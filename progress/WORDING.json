@@ -1,4 +1,79 @@
 {
-    "format": "terms の 1 項目が 1 語。ja・en が使う言葉、description が 30 文字以内の説明、avoid が使わない言い換え（ja・en）。呼び方に揺れのある専門の言葉を、ここで 1 つに決める。ここにある言葉は、ページ・人が読む md・会話のどれでも、決めた呼び方で書く（.claude/rules/readable.md の「言葉を選ぶ」）。言葉の意味の定義はページの定義（def-）にあり、ここには書かない。足す・変えるのは人が決めたとき",
-    "terms": []
+    "format": "terms の 1 項目が 1 語。ja・en が使う言葉、description が 30 文字以内の説明、avoid が使わない言い換え（ja・en）。呼び方に揺れのある専門の言葉（訳語が複数ある・分野で呼び名が違う）と、短い言い換えが起きやすい専門の言葉を、ここで 1 つの呼び方に決める。ここにある言葉は、ページ・人が読む md・会話・別の LLM への依頼文のどれでも、決めた呼び方で書く（.claude/rules/wording.md）。言葉の意味の定義はページの定義（def-）にあり、ここには書かない。足す・変えるのは人が決めたとき。検査は check.py の wording（avoid の ja を、ページと progress/ の md から部分一致で拾う。同じ行に決めた呼び方があれば拾わない）",
+    "terms": [
+        {
+            "ja": "確率ベクトル",
+            "en": "probability vector",
+            "description": "成分が非負で和が 1 の行ベクトル",
+            "avoid": {
+                "ja": [
+                    "確率の並び"
+                ],
+                "en": []
+            }
+        },
+        {
+            "ja": "観測量",
+            "en": "observable",
+            "description": "状態ごとの値を並べた列ベクトル",
+            "avoid": {
+                "ja": [
+                    "値の並び",
+                    "オブザーバブル"
+                ],
+                "en": []
+            }
+        },
+        {
+            "ja": "確率行列",
+            "en": "stochastic matrix",
+            "description": "成分が非負で各行の和が 1 の正方行列",
+            "avoid": {
+                "ja": [
+                    "マルコフ行列",
+                    "確率的行列"
+                ],
+                "en": [
+                    "Markov matrix"
+                ]
+            }
+        },
+        {
+            "ja": "遷移行列",
+            "en": "transition matrix",
+            "description": "マルコフ連鎖の 1 ステップの遷移確率の行列",
+            "avoid": {
+                "ja": [
+                    "推移行列",
+                    "推移確率行列"
+                ],
+                "en": []
+            }
+        },
+        {
+            "ja": "定常分布",
+            "en": "stationary distribution",
+            "description": "遷移行列を掛けても変わらない確率ベクトル",
+            "avoid": {
+                "ja": [
+                    "不変分布"
+                ],
+                "en": [
+                    "invariant distribution"
+                ]
+            }
+        },
+        {
+            "ja": "詳細つり合い",
+            "en": "detailed balance",
+            "description": "どの 2 状態の間でも、流れが両向きで等しいこと",
+            "avoid": {
+                "ja": [
+                    "詳細釣り合い",
+                    "詳細平衡"
+                ],
+                "en": []
+            }
+        }
+    ]
 }

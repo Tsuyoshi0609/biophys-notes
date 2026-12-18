@@ -36,7 +36,7 @@ git に載るものは、同じコミットに入れる。
 | サイトの仕組み（文字・論理グラフ・例・検査・非公開の版）を変えた | `progress/method.md` |
 | 環境の作り方を変えた・サイトの説明が古くなった | `README.md` |
 | 文字を足した・変えた | `notation/notation.toml`（変えたなら、図のセルも。`notation.md`） |
-| 言葉の呼び方を決めた・変えた | `progress/WORDING.json`（変えたなら、使っているページと文書もすべて。`readable.md` の「言葉を選ぶ」） |
+| 言葉の呼び方を決めた・変えた | `progress/WORDING.json`（変えたなら、使っているページと文書もすべて。`wording.md`） |
 | 決まり・スキルを足した・変えた・消した | `CLAUDE.md` の表 |
 
 作業の終わりに、`scripts/` のファイルの一覧と `scripts/README.md` を見比べる。

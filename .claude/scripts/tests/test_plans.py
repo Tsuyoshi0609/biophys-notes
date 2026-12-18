@@ -38,10 +38,6 @@ PLAN = """# 遷移行列
 
 サイトの前のページを受ける。ここは渡さない。
 
-## 確認の記録
-
-利用者の言葉。ここも渡さない。
-
 ## 見直し
 
 図が無く、流れがつかめない。
@@ -83,8 +79,7 @@ class PlansTest(unittest.TestCase):
         self.assertIn("図が無く、流れがつかめない。", text)
         self.assertIn("(11/12, 1/12, 0)", text)              # U/B/F の値は examples/ubf.py から
         self.assertIn("です・ます", text)                      # 固定する線
-        self.assertNotIn("サイト", text)                      # 立ち位置・確認の記録は渡さない
-        self.assertNotIn("利用者の言葉", text)
+        self.assertNotIn("サイト", text)                      # 立ち位置は渡さない
         for word in ("1 節 1 項目", "core.md", "目標:", "確かめの問いを使い"):
             self.assertNotIn(word, text)                      # 作り方・構成を指定しない（.claude/rules/delegation.md）
 
@@ -92,6 +87,15 @@ class PlansTest(unittest.TestCase):
         self.run_script("plans.py", "set", "markov-chains", "承認")
         p = self.tmp / "progress/plans/markov-chains.md"
         p.write_text(p.read_text(encoding="utf-8").replace("## 完成像", "## 結論"), encoding="utf-8")
+        code, out = self.run_script("plans.py", "brief", "markov-chains")
+        self.assertEqual(code, 1)
+        self.assertIn("完成像", out["error"])
+
+    def test_brief_refuses_a_plan_with_template_questions_left(self):
+        self.run_script("plans.py", "set", "markov-chains", "承認")
+        p = self.tmp / "progress/plans/markov-chains.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("## 完成像\n", "## 完成像\n\n〔読み終えた人に何を頼むとできるか〕\n"),
+                     encoding="utf-8")
         code, out = self.run_script("plans.py", "brief", "markov-chains")
         self.assertEqual(code, 1)
         self.assertIn("完成像", out["error"])

@@ -34,10 +34,11 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 ## 最初に読む（セッションの始めに、この順で）
 
 1. [.claude/rules/big-picture.md](.claude/rules/big-picture.md) — **心掛け。** 手を動かす前に毎回通す問い
+   と [.claude/rules/wording.md](.claude/rules/wording.md)・`progress/WORDING.json` — **言葉の選び方。** どの文章を書くときも
 2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
 3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
 4. `progress/plans/series.md` と、いま作っているページの構成案
-5. ページを書く・直すときだけ: `structure.md`・`page.md`・`writing.md`・`readability.md`・`media.md`・`math.md`・`notation.md`・`style.md`、`progress/WORDING.json`
+5. ページを書く・直すときだけ: `structure.md`・`page.md`・`writing.md`・`readability.md`・`media.md`・`math.md`・`notation.md`・`style.md`
 6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
 7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
 
@@ -50,8 +51,9 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [delegation.md](.claude/rules/delegation.md) | **AI への指示の与え方。** 手順でなく目的・完成像・判断基準を渡す。固定するのは越えてはいけない線だけ。評価は成果物でする |
 | [rule-writing.md](.claude/rules/rule-writing.md) | ルールの作り方。根本の原因から一般の法則にする。起きた問題を例に使わない。判断を仕組みにせず判断基準を書く |
 | [layout.md](.claude/rules/layout.md) | **何をどこに置くか、足す・消すときにどの文書を直すか。** パスはルートからの相対で、`progress/` を省かない |
-| [docs.md](.claude/rules/docs.md) | 文書ごとの役割。`docs/` の報告とメモ、`progress/docs/` の書き方。`progress.md` は書き換え、`decisions.md` は章ごとにまとめ直す。md は 1 ファイル 250 行以内 |
-| [readable.md](.claude/rules/readable.md) | **人が読む md と会話をわかりやすく書く。** 主張と根拠を 1 つずつ。見出しに番号・ラベル・日付を付けない。`progress/WORDING.json` の言葉 |
+| [docs.md](.claude/rules/docs.md) | 文書ごとの役割。**後で誰かが使うものだけを載せ、直しの経緯はコミットのメッセージに。**`docs/` の報告とメモ、`progress/docs/` の書き方。`progress.md` は書き換え、`decisions.md` は章ごとにまとめ直す。md は 1 ファイル 250 行以内 |
+| [wording.md](.claude/rules/wording.md) | **言葉の選び方。** 短さより、指すものが 1 つに決まること。分野の用語を使い、自分で作った短い言い換えを使わない。揺れのある言葉は `progress/WORDING.json` |
+| [readable.md](.claude/rules/readable.md) | **人が読む md と会話をわかりやすく書く。** 主張と根拠を 1 つずつ。見出しに番号・ラベル・日付を付けない |
 | [policy.md](.claude/rules/policy.md) | `progress/policy/` の 2 文書の役割。変えるのは人。変えたら 並び → 構成案 → ページ の順に見直す |
 | [method.md](.claude/rules/method.md) | サイトの仕組みは `progress/method.md` に書く。仕組みを変えるのは人が決めてから |
 | [git-workflow.md](.claude/rules/git-workflow.md) | `main` に直接、確認せずにコミットする。**push は頼まれたときだけ（push は公開になる）。** 公開しないもの、非公開（caliber）の置き場所 |

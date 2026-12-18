@@ -7,7 +7,7 @@
   status  構成案の一覧（段・名前・状態・材料）。progress/plans/series.md の順
   brief   learn-it への依頼文を progress/plans/<名前>.brief.md に書き、そのパスを返す。
           渡すのは構成案の 目的・完成像・条件・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
-          立ち位置・確認の記録・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
+          立ち位置・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
 標準出力の最後の行は JSON。決まりは .claude/rules/structure.md・delegation.md。
 """
@@ -100,6 +100,9 @@ def brief(name: str) -> dict:
     missing = [h for h in REQUIRED if not sec.get(h)]
     if missing:
         raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（progress/plans/_template.md の形にする）")
+    unanswered = [h for h in TO_LEARN_IT if "〔" in sec.get(h, "")]
+    if unanswered:
+        raise Stop(f"{name} の構成案に、雛形の問い〔…〕が残っている: {'・'.join(unanswered)}（答えを書いて問いを消す）")
     lines = [LINE_PLACE.format(name=name, save_to=SAVE_TO), LINE_NOTATION.format(notation=NOTATION)] + LINES
     if re.search(r"U/B/F|ほどけ|折りたたみ|3 状態", sec["条件"]):
         lines.append("例の系の値: " + ubf_note())

@@ -15,6 +15,8 @@
              拾うのは書かれた色の値と色の引数だけ。ライブラリの既定の色は拾えない（tests/test_theme.py が見る）
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
+  wording    progress/WORDING.json の avoid（ja）の語が、ページか progress/ の md にある。同じ行に決めた呼び方もあれば、
+             別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   todo       下書きでないページに <!-- TODO が残っている
   structure  下書きでない本文のページに、導入・関連する話題・まとめ・演習の節が無い、または材料の節が残っている（.claude/rules/structure.md）
 """
@@ -137,6 +139,23 @@ def structure_problems(body: str) -> list:
     return out
 
 
+def check_wording(all_pages: list) -> None:
+    """辞書で使わないと決めた言い換えを拾う。決めた呼び方が同じ行にあれば、別名の紹介とみなす。"""
+    path = ROOT / "progress" / "WORDING.json"
+    if not path.exists():
+        return
+    terms = json.loads(path.read_text(encoding="utf-8")).get("terms", [])
+    files = list(all_pages) + sorted((ROOT / "progress").rglob("*.md"))
+    for p in files:
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for t in terms:
+                if t["ja"] in line:
+                    continue
+                for w in t.get("avoid", {}).get("ja", []):
+                    if w in line:
+                        report("wording", f"{rel(p)}:{i}", f"{w!r} は {t['ja']!r} と書く（progress/WORDING.json）")
+
+
 def main() -> int:
     symbols = check_notation()
     names = {s["name"] for s in symbols}
@@ -233,6 +252,8 @@ def main() -> int:
             for w in words:
                 if w in raw:
                     report("private", rel(p), f"公開しない語 {w!r} がある")
+
+    check_wording(all_pages)
 
     for line in problems:
         print(line)

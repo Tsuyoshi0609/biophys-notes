@@ -341,6 +341,18 @@ title: "three"
         out = self.check()[1]
         self.assertIn("公開のページから非公開のページ", out)
 
+    def test_wording(self):
+        words = {"format": "", "terms": [{"ja": "遷移行列", "en": "transition matrix", "description": "",
+                                           "avoid": {"ja": ["推移行列"], "en": []}}]}
+        self.write("progress/WORDING.json", json.dumps(words, ensure_ascii=False))
+        self.write("a/two.qmd", TWO_OK + "\n遷移行列（推移行列とも呼びます）を使う。\n")
+        self.assertEqual(self.check()[0], 0)                      # 別名の紹介は拾わない
+        self.write("a/two.qmd", TWO_OK + "\n推移行列を使う。\n")
+        self.write("progress/plans/x.md", "# x\n\n推移行列の話。\n")
+        out = self.check()[1]
+        self.assertIn("[wording] a/two.qmd:", out)
+        self.assertIn("[wording] progress/plans/x.md:3", out)
+
     def test_undefined_and_duplicate_label(self):
         self.write("a/two.qmd", TWO_OK + "\n@eq-none\n\n$$x$$ {#eq-h}\n")
         out = self.check()[1]
