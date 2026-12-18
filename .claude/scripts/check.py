@@ -12,6 +12,7 @@
   freeze     コードのセルのあるページの _freeze/ が古い（render.sh を打つ）
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が本文にある
+  todo       下書きでないページに <!-- TODO が残っている
 """
 from __future__ import annotations
 
@@ -166,6 +167,8 @@ def main() -> int:
         texts[p] = body
         if re.search(r"^draft:\s*true\s*$", raw.split("\n---", 1)[0], re.M):
             drafts.append(rel(p))
+        elif "<!-- TODO" in raw:
+            report("todo", rel(p), "下書きでないのに <!-- TODO が残っている")
         for lab in LABEL_DEF_RE.findall(body) + LABEL_CELL_RE.findall(raw):
             if lab in defs and defs[lab] != p:
                 report("label", rel(p), f"{lab} は {rel(defs[lab])} にもある")
