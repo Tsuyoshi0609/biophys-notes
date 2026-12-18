@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-22bde387f2d26bdcba9dafbaae16f09d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-f24c672a2df29243b17532743cb2aa28.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-22bde387f2d26bdcba9dafbaae16f09d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-62d0121bf6f9091176f04ed8e7e3e216.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-6fb9ec7eedca8db60ed6f9f6c6e42873.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-62d0121bf6f9091176f04ed8e7e3e216.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -431,6 +431,21 @@ window.Quarto = {
             </button> 
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/double-well.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/phase-space.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">位相空間・流れ・エネルギー面</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合いと定常状態の違い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -482,19 +497,19 @@ window.Quarto = {
 </header>
 
 
-<div id="def-double-well" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 1 (二重井戸ポテンシャル)</strong></span> <span class="math inline">\(U_0 &gt; 0\)</span>・<span class="math inline">\(a &gt; 0\)</span> に対して</p>
-<p><span id="eq-double-well"><span class="math display">\[
-\pot(x) = U_0 \left( \frac{x^2}{a^2} - 1 \right)^2
-\tag{1}\]</span></span></p>
-<p>を二重井戸ポテンシャルと呼ぶ。</p>
-</div>
-<div id="def-hamiltonian-1d" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 2 (1 次元のハミルトニアン)</strong></span> 質量 <span class="math inline">\(m\)</span> の粒子が <a href="#def-double-well" class="quarto-xref">定義&nbsp;<span>1</span></a> のポテンシャルの中にあるとき、</p>
+<div id="exm-hamiltonian-1d" class="theorem example">
+<p><span class="theorem-title"><strong>例 1 (1 次元のハミルトニアン)</strong></span> 質量 <span class="math inline">\(m\)</span> の粒子が、位置だけで決まるポテンシャル <span class="math inline">\(\pot(x)\)</span> の中にあるとき、</p>
 <p><span id="eq-hamiltonian"><span class="math display">\[
 \Ham(x, p) = \frac{p^2}{2m} + \pot(x)
-\tag{2}\]</span></span></p>
+\tag{1}\]</span></span></p>
 <p>をハミルトニアンと呼ぶ。</p>
+</div>
+<div id="exm-double-well" class="theorem example">
+<p><span class="theorem-title"><strong>例 2 (二重井戸ポテンシャル)</strong></span> <span class="math inline">\(U_0 &gt; 0\)</span>・<span class="math inline">\(a &gt; 0\)</span> に対して</p>
+<p><span id="eq-double-well"><span class="math display">\[
+\pot(x) = U_0 \left( \frac{x^2}{a^2} - 1 \right)^2
+\tag{2}\]</span></span></p>
+<p>を二重井戸ポテンシャルと呼ぶ。<span class="math inline">\(x = \pm a\)</span> に深さ <span class="math inline">\(U_0\)</span> の谷が 2 つあり、<span class="math inline">\(x = 0\)</span> が山になる。</p>
 </div>
 <div id="cell-fig-double-well" class="cell" data-execution_count="1">
 <details class="code-fold">

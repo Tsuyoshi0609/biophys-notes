@@ -14,7 +14,7 @@
     "href": "index.html#定理と仮定の地図",
     "title": "生物物理の基礎ノート",
     "section": "定理と仮定の地図",
-    "text": "定理と仮定の地図\n点は主張（定義・仮定・法則・補題・定理・命題・系）、矢印は「依るもの → 使う主張」。点を押すと、上流と下流だけが残る。\n\n  階層（Sugiyama 法）\n  PCA（2 次元）\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
+    "text": "定理と仮定の地図\n点は主張（定義・仮定・法則・補題・定理・命題・系）、矢印は「依るもの → 使う主張」。点を押すと、上流と下流だけが残る。\n\n  階層（Sugiyama 法・3 次元）\n  PCA（3 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>生物物理の基礎ノート</span>"
     ]
@@ -84,9 +84,108 @@
     "href": "statmech/index.html",
     "title": "統計力学",
     "section": "",
-    "text": "二重井戸の中の 1 粒子とハミルトン力学\n位相空間・流れ・エネルギー面",
+    "text": "読む順のページ（目次の順。自動で入る）:\n\n\n二重井戸の中の 1 粒子とハミルトン力学\n位相空間・流れ・エネルギー面\n詳細つり合いと定常状態の違い",
     "crumbs": [
       "統計力学"
+    ]
+  },
+  {
+    "objectID": "statmech/double-well.html",
+    "href": "statmech/double-well.html",
+    "title": "二重井戸の中の 1 粒子とハミルトン力学",
+    "section": "",
+    "text": "例 1 (1 次元のハミルトニアン) 質量 \\(m\\) の粒子が、位置だけで決まるポテンシャル \\(\\pot(x)\\) の中にあるとき、\n\\[\n\\Ham(x, p) = \\frac{p^2}{2m} + \\pot(x)\n\\tag{1}\\]\nをハミルトニアンと呼ぶ。\n\n\n例 2 (二重井戸ポテンシャル) \\(U_0 &gt; 0\\)・\\(a &gt; 0\\) に対して\n\\[\n\\pot(x) = U_0 \\left( \\frac{x^2}{a^2} - 1 \\right)^2\n\\tag{2}\\]\nを二重井戸ポテンシャルと呼ぶ。\\(x = \\pm a\\) に深さ \\(U_0\\) の谷が 2 つあり、\\(x = 0\\) が山になる。\n\n\n\nコード\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-1.8, 1.8, 400)\nU = (x**2 - 1) ** 2\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(x, U)\nax.set_xlabel(\"x / a\")\nax.set_ylabel(\"U / U0\")\nax.set_ylim(0, 2.5)\nplt.show()\n\n\n\n\n\n\n\n\n図 1: 二重井戸ポテンシャル（\\(U_0 = 1\\), \\(a = 1\\)）\n\n\n\n\n\n図 1 の 2 つの谷が、あとで状態 A・B になる。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>二重井戸の中の 1 粒子とハミルトン力学</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/phase-space.html",
+    "href": "statmech/phase-space.html",
+    "title": "位相空間・流れ・エネルギー面",
+    "section": "",
+    "text": "例 1 の \\(\\Ham\\) が一定の線が、位相空間 \\((x, p)\\) のエネルギー面になる。\n\n\n\n\n\n\nflowchart LR\n  A[井戸 A] -- 障壁を越える --&gt; B[井戸 B]\n  B -- 障壁を越える --&gt; A",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>位相空間・流れ・エネルギー面</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html",
+    "href": "statmech/detailed-balance.html",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "",
+    "text": "前提",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#前提",
+    "href": "statmech/detailed-balance.html#前提",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "",
+    "text": "なし",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#このページの文字",
+    "href": "statmech/detailed-balance.html#このページの文字",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "このページの文字",
+    "text": "このページの文字\n\\(\\Pmat\\)（遷移行列）・\\(\\statdist\\)（定常分布）・\\(\\Jmat\\)（流れの行列）。意味は 文字の表 にある。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#状態の連鎖で見ると",
+    "href": "statmech/detailed-balance.html#状態の連鎖で見ると",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "3 状態の連鎖で見ると",
+    "text": "3 状態の連鎖で見ると\nほどけ（U）・境界（B）・折りたたみ（F）の 3 状態の連鎖で、境界をはさんで U と F を行き来する流れを数える。 この連鎖は詳細つり合いを満たす。U から F へ直接に移る遷移を足すと、定常だが詳細つり合いを満たさない連鎖になる。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#本文",
+    "href": "statmech/detailed-balance.html#本文",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "本文",
+    "text": "本文\nこのページで分かるようになること:\n\n定常状態と詳細つり合いを、流れの式で書き分けられる\n詳細つり合いから定常状態が出ること、逆が出ないことを、どの定義・仮定から出るかとともに示せる\n\n\n遷移行列と流れ\n\n定義 1 (遷移行列) 状態の集合を \\(\\{1, \\dots, n\\}\\) とする。\\(n \\times n\\) の行列 \\(\\Pmat\\) が\n\\[\n\\Pmat_{ij} \\ge 0, \\qquad \\sum_{j=1}^{n} \\Pmat_{ij} = 1 \\quad (i = 1, \\dots, n)\n\\tag{1}\\]\nを満たすとき、\\(\\Pmat\\) を遷移行列と呼ぶ。行が今の状態、列が次の状態である。\n\n\n\n\n状態の列 \\(X_0, X_1, X_2, \\dots\\)（時間 \\(\\lagt\\) おき）について、今の状態が \\(i\\) である条件の下で、次の状態が \\(j\\) である確率は、過去の状態に依らず \\(\\Pmat_{ij}\\) である: \\(\\Pr(X_{t+1} = j \\mid X_t = i, X_{t-1}, \\dots, X_0) = \\Pmat_{ij}\\)。ここで \\(\\Pmat\\) は 定義 1 の遷移行列である。\n\n\n仮定 1: マルコフ性\n\n\n\n\n定義 2 (定常分布) \\(\\statdist_i \\ge 0\\)・\\(\\sum_i \\statdist_i = 1\\) の行ベクトル \\(\\statdist\\) が\n\\[\n\\sum_{i=1}^{n} \\statdist_i \\Pmat_{ij} = \\statdist_j \\quad (j = 1, \\dots, n)\n\\tag{2}\\]\nを満たすとき、\\(\\statdist\\) を遷移行列 \\(\\Pmat\\)（定義 1）の定常分布と呼ぶ。行列で書くと \\(\\statdist \\Pmat = \\statdist\\) である。\n\n\n定義 3 (流れの行列) 確率の行ベクトル \\(\\statdist\\) と遷移行列 \\(\\Pmat\\)（定義 1）に対して、\n\\[\n\\Jmat_{ij} = \\statdist_i \\Pmat_{ij}\n\\tag{3}\\]\nを成分とする行列 \\(\\Jmat\\) を流れの行列と呼ぶ。\n\n\n命題 1 (流れは同時分布である) \\(X_t\\) の分布が \\(\\statdist\\) であり、仮定 1 が成り立つとする。このとき \\(\\Pr(X_t = i, X_{t+1} = j) = \\Jmat_{ij}\\) である。\n\n依る仮定・法則: 仮定「マルコフ性」\n\n\n\n証明. 条件つき確率の定義から \\(\\Pr(X_t = i, X_{t+1} = j) = \\Pr(X_t = i) \\Pr(X_{t+1} = j \\mid X_t = i)\\) である。 右辺の第 1 因子は仮定から \\(\\statdist_i\\)、第 2 因子は 仮定 1 から \\(\\Pmat_{ij}\\) である。積は 式 3 の \\(\\Jmat_{ij}\\) に等しい。\n\n\n補題 1 (流れの行和と列和) 定義 3 の \\(\\Jmat\\) について、\n\\[\n\\sum_{j} \\Jmat_{ij} = \\statdist_i, \\qquad \\sum_{i} \\Jmat_{ij} = (\\statdist \\Pmat)_j .\n\\tag{4}\\]\n\n\n証明. 行和: 式 3 から \\(\\sum_j \\Jmat_{ij} = \\statdist_i \\sum_j \\Pmat_{ij}\\) で、式 1 から \\(\\sum_j \\Pmat_{ij} = 1\\) である。 列和: 式 3 から \\(\\sum_i \\Jmat_{ij} = \\sum_i \\statdist_i \\Pmat_{ij}\\) で、これは行ベクトルと行列の積 \\((\\statdist \\Pmat)_j\\) の定義そのものである。\n\n\n\n定常状態は「状態ごとの出入りのつり合い」\n\n命題 2 (定常の言い換え) \\(\\statdist\\) が \\(\\Pmat\\) の定常分布であることと、全ての \\(j\\) で\n\\[\n\\sum_{i} \\Jmat_{ij} = \\sum_{k} \\Jmat_{jk}\n\\tag{5}\\]\nが成り立つことは同値である。左辺は \\(j\\) に入る流れの和、右辺は \\(j\\) から出る流れの和である。\n\n\n証明. 式 4 から、式 5 の左辺は \\((\\statdist \\Pmat)_j\\)、右辺は \\(\\statdist_j\\) である。 よって 式 5 は \\((\\statdist \\Pmat)_j = \\statdist_j\\)、つまり 式 2 と同じ式である。\n\n\n\n詳細つり合いは「対ごとのつり合い」\n\n定義 4 (詳細つり合い) 確率の行ベクトル \\(\\statdist\\) と遷移行列 \\(\\Pmat\\) が、全ての \\(i, j\\) で\n\\[\n\\Jmat_{ij} = \\Jmat_{ji}, \\quad \\text{つまり} \\quad \\statdist_i \\Pmat_{ij} = \\statdist_j \\Pmat_{ji}\n\\tag{6}\\]\nを満たすとき、\\((\\statdist, \\Pmat)\\) は詳細つり合いを満たすという。ここで \\(\\Jmat\\) は 定義 3 の流れの行列である。\n\n\n定理 1 (詳細つり合いは定常を導く) \\((\\statdist, \\Pmat)\\) が詳細つり合いを満たせば、\\(\\statdist\\) は \\(\\Pmat\\) の定常分布である。\n\n\n証明. 式 6 を \\(i\\) について足すと \\(\\sum_i \\Jmat_{ij} = \\sum_i \\Jmat_{ji}\\) である。 右辺は添字の名前を替えれば \\(\\sum_k \\Jmat_{jk}\\) なので、全ての \\(j\\) で 式 5 が成り立つ。 命題 2 から、\\(\\statdist\\) は定常分布である。\n\n逆は成り立たない。式 5 は状態ごとの和のつり合いで、和が等しくても各対の流れは等しくなくてよい。\n\n例 1 (定常だが詳細つり合いでない連鎖) \\[\n\\Pmat^{\\circ} = \\begin{pmatrix} 1/2 & 2/5 & 1/10 \\\\ 1/10 & 1/2 & 2/5 \\\\ 2/5 & 1/10 & 1/2 \\end{pmatrix}, \\qquad\n\\statdist = (1/3, 1/3, 1/3)\n\\tag{7}\\]\nについて、\\(\\statdist\\) は \\(\\Pmat^{\\circ}\\) の定常分布だが、\\((\\statdist, \\Pmat^{\\circ})\\) は詳細つり合いを満たさない。\n\n\n証明. \\(\\Pmat^{\\circ}\\) の各列の和は 1 なので、\\(\\sum_i \\frac{1}{3} \\Pmat^{\\circ}_{ij} = \\frac{1}{3}\\) となり、式 2 が成り立つ。 一方 式 3 から \\(\\Jmat_{12} = \\frac{1}{3} \\cdot \\frac{2}{5} = \\frac{2}{15}\\)、\\(\\Jmat_{21} = \\frac{1}{3} \\cdot \\frac{1}{10} = \\frac{1}{30}\\) で、式 6 が \\((i, j) = (1, 2)\\) で成り立たない。\n\n\\(\\Jmat_{12} - \\Jmat_{21} = 1/10\\) は、状態 1 から 2 への正味の流れである。同じ計算で \\(2 \\to 3\\)、\\(3 \\to 1\\) の正味の流れも \\(1/10\\) になり、確率は輪を \\(1 \\to 2 \\to 3 \\to 1\\) の向きに回る。 状態ごとの出入りはつり合うので、各状態の確率は変わらない。\n\n命題 3 (2 状態では定常と詳細つり合いが一致する) \\(n = 2\\) のとき、\\(\\statdist\\) が \\(\\Pmat\\) の定常分布なら、\\((\\statdist, \\Pmat)\\) は詳細つり合いを満たす。\n\n\n証明. 命題 2 を \\(j = 1\\) で使うと \\(\\Jmat_{11} + \\Jmat_{21} = \\Jmat_{11} + \\Jmat_{12}\\)、つまり \\(\\Jmat_{21} = \\Jmat_{12}\\) である。 \\(i = j\\) の対では 式 6 は自明に成り立つので、全ての対で成り立つ。\n\n2 状態の連鎖には輪が作れない。定常と詳細つり合いの違いを見るには、状態が 3 つ以上要る。\n\n\nほどけ・境界・折りたたみの 3 状態で数える\n\n\nコード\nfrom fractions import Fraction as Fr\nfrom examples.ubf import P, PI, STATES, flow, vecmat\n\nJ = flow(P, PI)\nprint(\"π P = π:\", vecmat(PI, P) == PI)\nfor i, a in enumerate(STATES):\n    print(a, [str(x) for x in J[i]])\nprint(\"J は対称:\", all(J[i][j] == J[j][i] for i in range(3) for j in range(3)))\n\n\nπ P = π: True\nU ['11/40', '1/40', '0']\nB ['1/40', '1/40', '1/20']\nF ['0', '1/20', '11/20']\nJ は対称: True\n\n\nU と F の間に直接の遷移は無い（\\(\\Pmat_{UF} = \\Pmat_{FU} = 0\\)）。だから流れの通り道は U–B–F の一直線で、輪が無い。 U と B の間の流れは \\(\\Jmat_{UB} = \\Jmat_{BU} = 1/40\\)、B と F の間の流れは \\(\\Jmat_{BF} = \\Jmat_{FB} = 1/20\\) で、どちらも等しい。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#演習",
+    "href": "statmech/detailed-balance.html#演習",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "演習",
+    "text": "演習\n\n全ての状態の確率が時間で変わらない。この事実だけで、詳細つり合いが成り立つか。\n\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\n成り立つとは限らない。確率が変わらないことは 式 2 だけを言う。例 1 のように、輪を回る正味の流れがあっても確率は変わらない。\n\n\n\n\nほどけ・境界・折りたたみの連鎖に、U から F へ直接に移る遷移を足した。行の和が 1 になるように対角を減らすと、詳細つり合いは保たれるか。\n\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\n一般には保たれない。\\(\\Pmat_{UF} &gt; 0\\) で \\(\\Pmat_{FU} = 0\\) なら、\\(\\Jmat_{UF} &gt; 0 = \\Jmat_{FU}\\) となり、式 6 が \\((U, F)\\) で成り立たない。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/detailed-balance.html#このページを使うページ",
+    "href": "statmech/detailed-balance.html#このページを使うページ",
+    "title": "詳細つり合いと定常状態の違い",
+    "section": "このページを使うページ",
+    "text": "このページを使うページ\n\nなし",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
     ]
   },
   {
@@ -94,7 +193,7 @@
     "href": "quantum/index.html",
     "title": "量子力学",
     "section": "",
-    "text": "準備中。",
+    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
     "crumbs": [
       "量子力学"
     ]
@@ -104,7 +203,7 @@
     "href": "math/index.html",
     "title": "数学",
     "section": "",
-    "text": "準備中。",
+    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
     "crumbs": [
       "数学"
     ]
@@ -114,7 +213,7 @@
     "href": "advanced/index.html",
     "title": "発展",
     "section": "",
-    "text": "準備中。",
+    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
     "crumbs": [
       "発展"
     ]
@@ -124,7 +223,7 @@
     "href": "logic/index.html",
     "title": "論理グラフ",
     "section": "",
-    "text": "このサイトの定義・仮定・法則・補題・定理・命題・系を点で、依存を矢印（依るもの → それを使う主張）で描いたグラフ。 点の色は分野、形は種類である。具体例はグラフに入れない。\n\n階層（Sugiyama 法）: 依存の向きに層を分けて上から下へ並べ、矢印の交差が少なくなるように並べ替えた図\nPCA（2 次元）: 各主張を「祖先・自分・子孫に当たる主張に 1 を立てたベクトル」で表し、主成分分析で 2 次元に写した図。前提と帰結を多く共有する主張ほど近い\n\n\n  階層（Sugiyama 法）\n  PCA（2 次元）\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
+    "text": "このサイトの定義・仮定・法則・補題・定理・命題・系を点で、依存を矢印（依るもの → それを使う主張）で描いたグラフ。 点の色は分野、形は種類である。具体例はグラフに入れない。\nどちらの並べ方も 3 次元で、ドラッグで回し、ホイールで寄れる。\n\n階層（Sugiyama 法・3 次元）: 各主張を「依る主張の層の最大 + 1」の層に置き（Sugiyama 法の層の割り当て）、上から下へ並べた図。 同じ層の主張は水平な面の上に、矢印でつながるものが近くなるように置く\nPCA（3 次元）: 各主張を「祖先・自分・子孫に当たる主張に 1 を立てたベクトル」で表し、主成分分析で 3 次元に写した図。前提と帰結を多く共有する主張ほど近い\n\n\n  階層（Sugiyama 法・3 次元）\n  PCA（3 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
     "crumbs": [
       "論理グラフ"
     ]

@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-22bde387f2d26bdcba9dafbaae16f09d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-f24c672a2df29243b17532743cb2aa28.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-22bde387f2d26bdcba9dafbaae16f09d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-62d0121bf6f9091176f04ed8e7e3e216.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-6fb9ec7eedca8db60ed6f9f6c6e42873.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-62d0121bf6f9091176f04ed8e7e3e216.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -431,6 +431,21 @@ window.Quarto = {
             </button> 
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/double-well.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/phase-space.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">位相空間・流れ・エネルギー面</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">詳細つり合いと定常状態の違い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -463,13 +478,13 @@ window.Quarto = {
   <ul>
   <li><a href="#前提" id="toc-前提" class="nav-link active" data-scroll-target="#前提">前提</a></li>
   <li><a href="#このページの文字" id="toc-このページの文字" class="nav-link" data-scroll-target="#このページの文字">このページの文字</a></li>
-  <li><a href="#通しの例では" id="toc-通しの例では" class="nav-link" data-scroll-target="#通しの例では">通しの例では</a></li>
+  <li><a href="#状態の連鎖で見ると" id="toc-状態の連鎖で見ると" class="nav-link" data-scroll-target="#状態の連鎖で見ると">3 状態の連鎖で見ると</a></li>
   <li><a href="#本文" id="toc-本文" class="nav-link" data-scroll-target="#本文">本文</a>
   <ul class="collapse">
   <li><a href="#遷移行列と流れ" id="toc-遷移行列と流れ" class="nav-link" data-scroll-target="#遷移行列と流れ">遷移行列と流れ</a></li>
   <li><a href="#定常状態は状態ごとの出入りのつり合い" id="toc-定常状態は状態ごとの出入りのつり合い" class="nav-link" data-scroll-target="#定常状態は状態ごとの出入りのつり合い">定常状態は「状態ごとの出入りのつり合い」</a></li>
   <li><a href="#詳細つり合いは対ごとのつり合い" id="toc-詳細つり合いは対ごとのつり合い" class="nav-link" data-scroll-target="#詳細つり合いは対ごとのつり合い">詳細つり合いは「対ごとのつり合い」</a></li>
-  <li><a href="#通しの例-ほどけ境界折りたたみ" id="toc-通しの例-ほどけ境界折りたたみ" class="nav-link" data-scroll-target="#通しの例-ほどけ境界折りたたみ">通しの例: ほどけ・境界・折りたたみ</a></li>
+  <li><a href="#ほどけ境界折りたたみの-3-状態で数える" id="toc-ほどけ境界折りたたみの-3-状態で数える" class="nav-link" data-scroll-target="#ほどけ境界折りたたみの-3-状態で数える">ほどけ・境界・折りたたみの 3 状態で数える</a></li>
   </ul></li>
   <li><a href="#演習" id="toc-演習" class="nav-link" data-scroll-target="#演習">演習</a></li>
   <li><a href="#このページを使うページ" id="toc-このページを使うページ" class="nav-link" data-scroll-target="#このページを使うページ">このページを使うページ</a></li>
@@ -509,8 +524,8 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="このページの文字">このページの文字</h2>
 <p><span class="math inline">\(\Pmat\)</span>（遷移行列）・<span class="math inline">\(\statdist\)</span>（定常分布）・<span class="math inline">\(\Jmat\)</span>（流れの行列）。意味は <a href="../notation/index.html">文字の表</a> にある。</p>
 </section>
-<section id="通しの例では" class="level2">
-<h2 class="anchored" data-anchor-id="通しの例では">通しの例では</h2>
+<section id="状態の連鎖で見ると" class="level2">
+<h2 class="anchored" data-anchor-id="状態の連鎖で見ると">3 状態の連鎖で見ると</h2>
 <p>ほどけ（U）・境界（B）・折りたたみ（F）の 3 状態の連鎖で、境界をはさんで U と F を行き来する流れを数える。 この連鎖は詳細つり合いを満たす。U から F へ直接に移る遷移を足すと、定常だが詳細つり合いを満たさない連鎖になる。</p>
 </section>
 <section id="本文" class="level2">
@@ -620,9 +635,9 @@ window.Quarto = {
 </div>
 <p>2 状態の連鎖には輪が作れない。定常と詳細つり合いの違いを見るには、状態が 3 つ以上要る。</p>
 </section>
-<section id="通しの例-ほどけ境界折りたたみ" class="level3">
-<h3 class="anchored" data-anchor-id="通しの例-ほどけ境界折りたたみ">通しの例: ほどけ・境界・折りたたみ</h3>
-<div id="39861530" class="cell" data-execution_count="1">
+<section id="ほどけ境界折りたたみの-3-状態で数える" class="level3">
+<h3 class="anchored" data-anchor-id="ほどけ境界折りたたみの-3-状態で数える">ほどけ・境界・折りたたみの 3 状態で数える</h3>
+<div id="b5bbc23f" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>コード</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fractions <span class="im">import</span> Fraction <span class="im">as</span> Fr</span>
