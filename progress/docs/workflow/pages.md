@@ -13,7 +13,7 @@
 .venv/bin/python .claude/scripts/plans.py set <名前> 承認           # 人が構成案を承認したら
 .venv/bin/python .claude/scripts/plans.py brief <名前>              # learn-it への依頼文を作る
 .venv/bin/python .claude/scripts/plans.py set <名前> 材料 --material <題のフォルダ>
-.venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part <部> --plan progress/plans/<名前>.md [--after <ページ>]
+.venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part <部> --plan docs/plans/<名前>.md [--after <ページ>]
 .venv/bin/python .claude/scripts/plans.py set <名前> 下書き
 ```
 
@@ -21,7 +21,7 @@
 
 ## 出力
 
-- `progress/plans/<名前>.brief.md`（依頼文。git で追わない）
+- `docs/lessons/<名前>.brief.md`（依頼文。経過ファイルで、git で追わない）
 - `docs/lessons/<日付>-<名前>/`（learn-it の材料）
 - `<部>/<名前>.qmd`（下書き）と、`_quarto.yml` の目次への 1 行
 

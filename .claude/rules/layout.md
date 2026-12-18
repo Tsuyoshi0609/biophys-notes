@@ -12,13 +12,14 @@
 | `_theme/`・`_filters/`・`_quarto.yml` | 見た目と組み立て | 載せる |
 | `scripts/` | 作り直す・見る入口 | 載せる |
 | `.claude/scripts/` | 検査・文字の表・論理グラフ・構成案・取り込みのスクリプトとテスト | 載せる |
-| `progress/` | 目的・仕組み・構成案・進捗・判断の記録 | 載せる |
+| `progress/` | 目的・仕組み・ページの並び（`progress/plans/series.md`）・進捗・判断の記録 | 載せる |
+| `docs/plans/` | ページごとの構成案（`<名前>.md`）と雛形（`_template.md`）。利用者が承認する決まったことなので、`docs/` の中で例外として git に載せる | 載せる |
 | `docs/reports/` | Claude との会話でできた調査報告・まとめ（「調査して」「意見をまとめて」の答え） | 載せない |
 | `docs/notes/` | 人のメモ。Claude は頼まれない限り書き換えない | 載せない |
-| `docs/lessons/` | learn-it が作った説明の材料。Claude は読むだけで、中を直さない | 載せない |
+| `docs/lessons/` | 経過ファイル: learn-it が作った説明の材料（題ごとのフォルダ）と、learn-it への依頼文（`<名前>.brief.md`）。Claude は材料を読むだけで、中を直さない | 載せない |
 | `advanced/caliber/` | 未発表の研究のページ（別の非公開の git。`git-workflow.md` の「公開しないもの」） | このリポジトリでは追わない |
 
-`docs/` は基本的に git に載せない。載せるファイルは人が決め、`.gitignore` に例外（例 `!/docs/reports/<話題>.md`）を足す。
+`docs/` は、構成案（`docs/plans/`）のほかは git に載せない。載せるファイルは人が決め、`.gitignore` に例外（例 `!/docs/reports/<話題>.md`）を足す。
 `docs/` と `progress/` の中は、サイトのページとして読まれない（`.claude/scripts/pages.py` の `SKIP_DIRS`）。
 
 ディレクトリとファイルの役割は `progress/docs/files.md` にある。

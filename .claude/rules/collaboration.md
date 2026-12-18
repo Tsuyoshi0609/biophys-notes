@@ -1,6 +1,6 @@
 # 人と Claude の共同作業
 
-**サイトの方針とページは、人と Claude が相談しながら決める。** 共有の場は `progress/policy/`（方針）、`progress/plans/`（ページの並びと構成案）、
+**サイトの方針とページは、人と Claude が相談しながら決める。** 共有の場は `progress/policy/`（方針）、`progress/plans/series.md`（ページの並び）、`docs/plans/`（構成案）、
 `progress/method.md`（仕組み）、`progress/docs/progress.md`（いまの状態）、ページの qmd。
 Claude がほかの LLM に仕事を頼むときの決まりは `delegation.md`。
 

@@ -22,13 +22,14 @@
 | `requirements.txt` | Python の依存 |
 | `.github/workflows/`・`.githooks/` | 公開の Actions と、コミット前の検査 |
 
-## 材料（git に載らない）
+## 構成案と材料（`docs/`。構成案のほかは git に載らない）
 
 | 場所 | 役割 |
 |---|---|
 | `docs/reports/` | Claude が書いた調査報告とまとめ |
 | `docs/notes/` | 人のメモ |
-| `docs/lessons/` | learn-it が作った説明の材料（題ごとのフォルダ） |
+| `docs/plans/` | ページごとの構成案（目的・完成像・条件）と雛形 `_template.md`。`docs/` の中で、ここだけは git に載る |
+| `docs/lessons/` | 経過ファイル: learn-it が作った説明の材料（題ごとのフォルダ）と、learn-it への依頼文（`<名前>.brief.md`） |
 
 ## 進め方
 
@@ -38,7 +39,7 @@
 | `progress/policy/` | 目的（`goal.md`）と、扱う範囲（`scope.md`） |
 | `progress/method.md` | サイトの仕組み |
 | `progress/WORDING.json` | 呼び方に揺れのある言葉の、決めた呼び方 |
-| `progress/plans/` | ページの並び（`series.md`）と、ページごとの構成案。雛形は `_template.md` |
+| `progress/plans/series.md` | ページの並びと、各ページの問い |
 | `progress/docs/progress.md` | いまの状態と次の一手 |
 | `progress/docs/decisions.md` | 人が決めたことと理由 |
 | `progress/docs/files.md` | この文書 |

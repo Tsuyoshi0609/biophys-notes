@@ -8,7 +8,7 @@ Claude Code はリポジトリのルートで起動する。Claude が従う決�
 biophys-notes/
 ├── README.md               サイトの説明と準備
 ├── CLAUDE.md・.claude/     Claude の入口、ルール・スキル・スクリプト
-├── docs/                   材料（git に載らない）。reports/ は Claude の報告、notes/ は人のメモ、lessons/ は learn-it の材料
+├── docs/                   plans/ は構成案（git に載る）、reports/ は Claude の報告、notes/ は人のメモ、lessons/ は経過ファイル（learn-it の材料と依頼文）。plans/ のほかは git に載らない
 ├── statmech/・quantum/・math/・advanced/・logic/・notation/   サイトのページ（部ごと）
 ├── examples/               例に使う系の値
 ├── _theme/・_filters/・_quarto.yml   見た目と組み立て
@@ -28,13 +28,13 @@ biophys-notes/
 | `notation/notation.toml` | 使う文字。すべてのページが従う | 文字を決めたとき・変えたとき | 人（Claude が案を出す） |
 | `progress/WORDING.json` | 呼び方に揺れのある言葉の、決めた呼び方 | 言葉を決めたとき・変えたとき | 人（Claude が案を出す） |
 | `progress/plans/series.md` | ページの並びと、各ページの問い | 並びを変えたとき | 人 |
-| `progress/plans/<名前>.md` | 1 ページ分の目的・完成像・条件（構成案） | ページを作る前、直しを受けたとき | 人が承認する（Claude が書く） |
+| `docs/plans/<名前>.md` | 1 ページ分の目的・完成像・条件（構成案） | ページを作る前、直しを受けたとき | 人が承認する（Claude が書く） |
 | `progress/docs/progress.md` | いまの作業・直近の結果・次の一手 | 区切りごと | Claude |
 | `progress/docs/decisions.md` | 決めたことと理由 | 人が何かを決めたとき | 人（Claude が書く） |
 | `progress/docs/files.md`・`progress/docs/workflow.md`・`progress/docs/workflow/` | ファイルの説明と、作業の実行方法 | ファイルや手順を変えたとき | Claude |
 | `docs/reports/` | 会話でできた報告とまとめ | 頼まれたとき | Claude が書く。`progress/` に移すものは人が決める |
 | `docs/notes/` | 人のメモ | いつでも | 人 |
-| `docs/lessons/` | learn-it が作った説明の材料 | ページを作るとき | learn-it が書く。Claude は読むだけ |
+| `docs/lessons/` | 経過ファイル: learn-it が作った説明の材料と、learn-it への依頼文 | ページを作るとき | learn-it とスクリプトが書く。Claude は読むだけ |
 
 ## ふだんの使い方
 
@@ -54,9 +54,9 @@ biophys-notes/
 
 | 載せる | 載せない（`.gitignore`） |
 |---|---|
-| サイトのページ、`_freeze/`、`_theme/`・`_filters/`・`_quarto.yml`、`examples/`、`scripts/`、`notation/`、`requirements.txt`、`README.md`、`CLAUDE.md`、`progress/` の全部、`.claude/rules/`・`.claude/skills/`・`.claude/scripts/`・`.claude/settings.json` | `docs/` の中身、`_site/`・`_site-private/`、`.venv/`、`.claude/settings.local.json`・`.claude/private-words.txt`、非公開のページ（`advanced/caliber/`） |
+| サイトのページ、`_freeze/`、`_theme/`・`_filters/`・`_quarto.yml`、`examples/`、`scripts/`、`notation/`、`requirements.txt`、`README.md`、`CLAUDE.md`、`progress/` の全部、`docs/plans/`（構成案）、`.claude/rules/`・`.claude/skills/`・`.claude/scripts/`・`.claude/settings.json` | `docs/` の中身（`docs/plans/` を除く）、`_site/`・`_site-private/`、`.venv/`、`.claude/settings.local.json`・`.claude/private-words.txt`、非公開のページ（`advanced/caliber/`） |
 
-**このリポジトリもサイトも公開である。** `progress/` に書いたことも公開される。未発表の研究・他人の情報は `progress/` にも書かない（`.claude/rules/git-workflow.md` の「公開しないもの」）。
+**このリポジトリもサイトも公開である。** `progress/` と `docs/plans/` に書いたことも公開される。未発表の研究・他人の情報は、そこにも書かない（`.claude/rules/git-workflow.md` の「公開しないもの」）。
 
-**`docs/` の中身は git に載らないので、別のマシンには届かず、消すと git では戻せない。** 残したい内容は `progress/` の該当する文書に移す。
+**`docs/` の中身は（`docs/plans/` を除いて）git に載らないので、別のマシンには届かず、消すと git では戻せない。** 残したい内容は `progress/` の該当する文書に移す。
 特定のファイルを git に載せたいときは、`.gitignore` に例外（例 `!/docs/reports/<話題>.md`）を足す。

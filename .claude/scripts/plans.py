@@ -1,11 +1,11 @@
-"""構成案（progress/plans/<名前>.md）の状態を見る・進める、learn-it への依頼文を作る。
+"""構成案（docs/plans/<名前>.md）の状態を見る・進める、learn-it への依頼文を作る。
 
     .venv/bin/python .claude/scripts/plans.py status
     .venv/bin/python .claude/scripts/plans.py brief <名前>
     .venv/bin/python .claude/scripts/plans.py set <名前> <状態> [--material <題のフォルダ>]
 
   status  構成案の一覧（段・名前・状態・材料）。progress/plans/series.md の順
-  brief   learn-it への依頼文を progress/plans/<名前>.brief.md に書き、そのパスを返す。
+  brief   learn-it への依頼文を docs/lessons/<名前>.brief.md（経過ファイル）に書き、そのパスを返す。
           渡すのは構成案の 目的・完成像・条件・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
           立ち位置・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PLANS = ROOT / "progress" / "plans"
+PLANS = ROOT / "docs" / "plans"
+SERIES = ROOT / "progress" / "plans" / "series.md"
+LESSONS = ROOT / "docs" / "lessons"
 STATES = ["案", "承認", "材料", "下書き", "公開"]
 TO_LEARN_IT = ["目的", "完成像", "条件", "見直し"]
 REQUIRED = ["目的", "完成像", "条件"]
@@ -76,8 +78,7 @@ def plan_path(name: str) -> Path:
 
 
 def series_order() -> list:
-    s = PLANS / "series.md"
-    return re.findall(r"`([a-z0-9][a-z0-9-]*)`", s.read_text(encoding="utf-8")) if s.is_file() else []
+    return re.findall(r"`([a-z0-9][a-z0-9-]*)`", SERIES.read_text(encoding="utf-8")) if SERIES.is_file() else []
 
 
 def ubf_note() -> str:
@@ -99,7 +100,7 @@ def brief(name: str) -> dict:
         raise Stop(f"{name} の状態は「{meta.get('状態')}」。利用者が構成案を確かめて「承認」にしてから learn-it に回す")
     missing = [h for h in REQUIRED if not sec.get(h)]
     if missing:
-        raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（progress/plans/_template.md の形にする）")
+        raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（docs/plans/_template.md の形にする）")
     unanswered = [h for h in TO_LEARN_IT if "〔" in sec.get(h, "")]
     if unanswered:
         raise Stop(f"{name} の構成案に、雛形の問い〔…〕が残っている: {'・'.join(unanswered)}（答えを書いて問いを消す）")
@@ -112,7 +113,8 @@ def brief(name: str) -> dict:
             request += [f"## {h}", "", sec[h], ""]
     request += ["## 固定すること", "", "ここに書いたことだけは守ってください。ほか（構成・節の切り方・例の出し方・説明の形）は、目的と完成像に合わせて自由に決めてください。", ""]
     request += [f"- {l}" for l in lines]
-    out = PLANS / f"{name}.brief.md"
+    LESSONS.mkdir(parents=True, exist_ok=True)
+    out = LESSONS / f"{name}.brief.md"
     out.write_text("\n".join(request).rstrip() + "\n", encoding="utf-8")
     return {"status": 0, "brief": str(out.relative_to(ROOT)), "chars": len("\n".join(request))}
 
@@ -135,8 +137,7 @@ def set_state(name: str, state: str, material: str | None) -> dict:
 
 def status() -> dict:
     order = series_order()
-    found = sorted(q.stem for q in PLANS.glob("*.md") if not q.name.startswith("_") and q.stem != "series"
-                   and not q.name.endswith(".brief.md"))
+    found = sorted(q.stem for q in PLANS.glob("*.md") if not q.name.startswith("_"))
     rows = []
     for name in order + [n for n in found if n not in order]:
         q = PLANS / f"{name}.md"

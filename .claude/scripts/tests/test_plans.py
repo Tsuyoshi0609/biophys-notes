@@ -52,7 +52,7 @@ class PlansTest(unittest.TestCase):
         for path, text in {"_quarto.yml": QUARTO, "notation/notation.toml": TOML, "index.qmd": "# top\n",
                            "notation/index.qmd": "# 文字\n", "a/index.qmd": "# a\n",
                            "a/one.qmd": "---\ntitle: one\ndraft: true\n---\n", "a/two.qmd": "---\ntitle: two\ndraft: true\n---\n",
-                           "progress/plans/markov-chains.md": PLAN,
+                           "docs/plans/markov-chains.md": PLAN,
                            "progress/plans/series.md": "| 2 | `markov-chains` | a | 問い |\n| 3 | `joint-distribution` | a | 問い |\n"}.items():
             p = self.tmp / path
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -73,6 +73,7 @@ class PlansTest(unittest.TestCase):
         self.assertEqual(self.run_script("plans.py", "set", "markov-chains", "承認")[0], 0)
         code, out = self.run_script("plans.py", "brief", "markov-chains")
         self.assertEqual(code, 0, out)
+        self.assertTrue(out["brief"].startswith("docs/lessons/"), out)   # 依頼文は経過ファイルの置き場所に
         text = (self.tmp / out["brief"]).read_text(encoding="utf-8")
         self.assertIn("/learn-it 遷移行列", text)
         self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
@@ -85,7 +86,7 @@ class PlansTest(unittest.TestCase):
 
     def test_brief_refuses_a_plan_without_the_required_fields(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")
-        p = self.tmp / "progress/plans/markov-chains.md"
+        p = self.tmp / "docs/plans/markov-chains.md"
         p.write_text(p.read_text(encoding="utf-8").replace("## 完成像", "## 結論"), encoding="utf-8")
         code, out = self.run_script("plans.py", "brief", "markov-chains")
         self.assertEqual(code, 1)
@@ -93,7 +94,7 @@ class PlansTest(unittest.TestCase):
 
     def test_brief_refuses_a_plan_with_template_questions_left(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")
-        p = self.tmp / "progress/plans/markov-chains.md"
+        p = self.tmp / "docs/plans/markov-chains.md"
         p.write_text(p.read_text(encoding="utf-8").replace("## 完成像\n", "## 完成像\n\n〔読み終えた人に何を頼むとできるか〕\n"),
                      encoding="utf-8")
         code, out = self.run_script("plans.py", "brief", "markov-chains")
@@ -107,7 +108,7 @@ class PlansTest(unittest.TestCase):
 
     def test_set_records_material(self):
         self.run_script("plans.py", "set", "markov-chains", "材料", "--material", "docs/lessons/x")
-        text = (self.tmp / "progress/plans/markov-chains.md").read_text(encoding="utf-8")
+        text = (self.tmp / "docs/plans/markov-chains.md").read_text(encoding="utf-8")
         self.assertIn("> 状態: 材料", text)
         self.assertIn("> 材料: docs/lessons/x", text)
         self.assertEqual(self.run_script("plans.py", "set", "markov-chains", "完成")[0], 1)
@@ -116,7 +117,7 @@ class PlansTest(unittest.TestCase):
         lesson = self.tmp / "_lessons" / "2026-12-18-markov-chains"
         lesson.mkdir(parents=True)
         (lesson / "core.md").write_text(CORE, encoding="utf-8")
-        code, out = self.run_script("import_lesson.py", str(lesson), "--part", "a", "--plan", "progress/plans/markov-chains.md")
+        code, out = self.run_script("import_lesson.py", str(lesson), "--part", "a", "--plan", "docs/plans/markov-chains.md")
         self.assertEqual(code, 0, out)
         page = (self.tmp / "a/markov-chains.qmd").read_text(encoding="utf-8")
         self.assertIn('title: "遷移行列"', page)

@@ -21,6 +21,5 @@ __pycache__/
 /docs/**
 !/docs/*/
 !/docs/**/.gitkeep
-
-# learn-it への依頼文（plans.py brief が毎回作り直す）
-/progress/plans/*.brief.md
+# 構成案は、利用者が承認する決まったことなので git に載せる
+!/docs/plans/*.md

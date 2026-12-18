@@ -1,11 +1,11 @@
 # 進捗 — いまの状態
 
 **LLM が現状を理解し、作業を引き継ぐための文書。** 常に書き換え、古い情報は捨てる（捨てる前に、残す価値のあるものを
-`progress/docs/decisions.md`・`progress/policy/`・`progress/plans/` へ移す）。書き方は `.claude/rules/docs.md` の「いまの状態」。200 行以内。
+`progress/docs/decisions.md`・`progress/policy/`・`docs/plans/` へ移す）。書き方は `.claude/rules/docs.md` の「いまの状態」。200 行以内。
 
 ## いま何をしているか
 
-- **段 1 の最初のページ `vectors-matrices` を作り直している。** 構成案（`progress/plans/vectors-matrices.md`）を、読み終えた人ができることだけを分野の用語で書く形に直した。状態は「案」で、人の承認を待っている。
+- **段 1 の最初のページ `vectors-matrices` を作り直している。** 構成案（`docs/plans/vectors-matrices.md`）を、読み終えた人ができることだけを分野の用語で書く形に直した。状態は「案」で、人の承認を待っている。
 
 ## 直近の結果
 

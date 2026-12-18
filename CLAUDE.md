@@ -2,8 +2,9 @@
 
 **ここは、統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
 サイト（Quarto の book）のページ・テーマ・例のコードはルートに置き、`progress/` がそれを導き、記録する。`progress/` は、目的と扱う範囲（`progress/policy/`）・
-サイトの仕組み（`progress/method.md`）・ページの並びと構成案（`progress/plans/`）・いまの状態と案内（`progress/docs/`）を持つ。
-会話でできた報告・人のメモ・説明の材料は `docs/` に置く。**`docs/` は材料で git に載せず、`progress/` は決まったことで git に載せる。**
+サイトの仕組み（`progress/method.md`）・ページの並び（`progress/plans/series.md`）・いまの状態と案内（`progress/docs/`）を持つ。
+ページごとの構成案は `docs/plans/`、会話でできた報告は `docs/reports/`、人のメモは `docs/notes/`、経過ファイル（learn-it の材料と依頼文）は `docs/lessons/` に置く。
+**`docs/` は git に載せない。ただし構成案（`docs/plans/`）だけは、利用者が承認する決まったことなので git に載せる。** `progress/` は決まったことで git に載せる。
 サイトの説明と準備は [README.md](README.md)、人向けの進め方の説明は [progress/README.md](progress/README.md)。
 
 公開先は https://tsuyoshi0609.github.io/biophys-notes/ 。`main` に push すると GitHub Actions が check → render → gh-pages に公開する。
@@ -18,8 +19,8 @@ progress/policy/（goal・scope）   いちばん下の判断基準。人が決�
    ↓ 変わったときだけ見直す
 progress/plans/series.md          どのページを、どの順で作るか
    ↓
-progress/plans/<名前>.md          1 ページの目的・完成像・条件（構成案）。人が承認する。状態: 案 → 承認 → 材料 → 下書き → 公開
-   ↓ 説明の材料は learn-it が docs/lessons/ に作る
+docs/plans/<名前>.md              1 ページの目的・完成像・条件（構成案）。人が承認する。状態: 案 → 承認 → 材料 → 下書き → 公開
+   ↓ 説明の材料と依頼文（経過ファイル）は docs/lessons/ に入る
 <部>/<名前>.qmd                   ページ
 
 progress/method.md           サイトの仕組み（文字・論理グラフ・例の値・見た目・検査・非公開の版）

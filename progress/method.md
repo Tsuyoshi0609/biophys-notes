@@ -28,7 +28,7 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 
 ## ページを作る流れ
 
-**1 ページごとに、構成案（`progress/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
+**1 ページごとに、構成案（`docs/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
 スキルは `lesson-plan`・`lesson-draft`・`lesson-publish` の 3 つ（`.claude/skills/`）。
 
 ## 検査

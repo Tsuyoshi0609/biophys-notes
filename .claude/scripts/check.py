@@ -15,7 +15,7 @@
              拾うのは書かれた色の値と色の引数だけ。ライブラリの既定の色は拾えない（tests/test_theme.py が見る）
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
-  wording    progress/WORDING.json の avoid（ja）の語が、ページか progress/ の md にある。同じ行に決めた呼び方もあれば、
+  wording    progress/WORDING.json の avoid（ja）の語が、ページ・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   todo       下書きでないページに <!-- TODO が残っている
   structure  下書きでない本文のページに、導入・関連する話題・まとめ・演習の節が無い、または材料の節が残っている（.claude/rules/structure.md）
@@ -145,7 +145,7 @@ def check_wording(all_pages: list) -> None:
     if not path.exists():
         return
     terms = json.loads(path.read_text(encoding="utf-8")).get("terms", [])
-    files = list(all_pages) + sorted((ROOT / "progress").rglob("*.md"))
+    files = list(all_pages) + sorted((ROOT / "progress").rglob("*.md")) + sorted((ROOT / "docs" / "plans").glob("*.md"))
     for p in files:
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             for t in terms:
