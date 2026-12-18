@@ -37,7 +37,6 @@ book:
     - part: quantum/index.qmd
     - part: math/index.qmd
     - part: advanced/index.qmd
-    - teaching/index.qmd
     - logic/index.qmd
 
 format:

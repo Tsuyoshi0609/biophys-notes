@@ -1,6 +1,6 @@
 # biophys-notes
 
-統計力学・量子力学・数学・発展の教材サイト（Quarto の book）。公開先は https://tsuyoshi0609.github.io/biophys-notes/ 。
+統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイト（Quarto の book）。公開先は https://tsuyoshi0609.github.io/biophys-notes/ 。
 main に push すると GitHub Actions が check → render → gh-pages に公開する。
 
 ## 作業の流れ

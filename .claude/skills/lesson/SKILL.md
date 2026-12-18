@@ -1,6 +1,6 @@
 ---
 name: lesson
-description: learn-it で作った説明（_lessons/ の題のフォルダ）を教材サイトの下書きのページに取り込むとき（/lesson import）、下書きを直すとき（/lesson edit）、見直したページを公開するとき（/lesson publish）に使う。
+description: learn-it で作った説明（_lessons/ の題のフォルダ）をサイトの下書きのページに取り込むとき（/lesson import）、下書きを直すとき（/lesson edit）、見直したページを公開するとき（/lesson publish）に使う。
 ---
 # lesson
 
