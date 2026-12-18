@@ -134,6 +134,9 @@ class CheckTest(unittest.TestCase):
         self.assertNotIn("exm-ball", ids)
         self.assertEqual({n["id"]: n["assumptions"] for n in g["nodes"]}["thm-ok"], ["law-newton"])
         self.assertEqual(g["fields"], [{"id": "a", "name": "a"}])
+        # 畳みの題は、その囲みに入っている主張の種類から付く（定義しか無い囲みを「定義と定理」と呼ばない）
+        self.assertEqual(g["pages"]["a/one.qmd"]["claims"], ["この節の定義"])
+        self.assertEqual(g["pages"]["a/two.qmd"]["claims"], ["この節の法則", "この節の定理"])
         again = self.run_script("logic_build.py")
         g2 = json.loads((self.tmp / "_logic" / "graph.json").read_text(encoding="utf-8"))
         self.assertEqual([n["pca"] for n in g["nodes"]], [n["pca"] for n in g2["nodes"]])

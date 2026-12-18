@@ -6,7 +6,7 @@
 --      （番号はページの中だけで振るので、番号ではどのページの主張か分からないため）
 --   2. 補題・定理・命題・系の末尾に「依る仮定」（推移的に集めた仮定）を足す。.cited なら出典を足す
 --   3. 主旋律から外すものを折りたたむ（読みたい人だけが開く。.claude/rules/readability.md・math.md）:
---      :::: {.claims} → 「この節の定義と定理」、::: {.fold title="…"} → その題、証明（.proof）→ 「証明」。
+--      :::: {.claims} → 中の種類から「この節の定義」「この節の定義と定理」など（logic_build.py が決める）、::: {.fold title="…"} → その題、証明（.proof）→ 「証明」。
 --      折りたたみの中を指すリンクで来たら開く（_theme/folds.html）
 --   4. ::: {.part-pages} ::: に、部の入口から同じフォルダのページを目次の順に並べる
 --   5. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
@@ -14,6 +14,7 @@
 local graph = nil
 local here = nil
 local nodes_by_id = {}
+local claims_seen = 0   -- このページで、いくつめの .claims か
 
 local function load()
   local dir = quarto.project.directory or "."
@@ -252,7 +253,10 @@ return {
         end,
         Div = function(el)
           if el.classes:includes("claims") then
-            return folded("この節の定義と定理", "claims", {el})
+            claims_seen = claims_seen + 1
+            local info = graph.pages and graph.pages[here]
+            local title = info and info.claims and info.claims[claims_seen]
+            return folded(title or "この節の定義と定理", "claims", {el})
           elseif el.classes:includes("fold") then
             return folded(el.attributes["title"] or "詳しく", "fold", {el})
           elseif el.classes:includes("part-pages") then

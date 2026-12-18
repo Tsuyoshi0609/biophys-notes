@@ -43,8 +43,8 @@ CLAIMS_RE = re.compile(r"(?:^|\s)\.claims(?:\s|$)")   # 主張のまとめの囲
 
 
 def blocks(text: str) -> list:
-    """一番外側の ::: の塊と、.claims の囲みのすぐ内側の塊: {attrs, start, end, body, in_claims}（行は 0 始まり、end は閉じの行）。
-    始まりの行の順に並べる。"""
+    """一番外側の ::: の塊と、.claims の囲みのすぐ内側の塊: {attrs, start, end, body, in_claims, claims_at}
+    （行は 0 始まり、end は閉じの行。claims_at は囲みの始まりの行で、囲みの外なら None）。始まりの行の順に並べる。"""
     lines = text.split("\n")
     out, stack = [], []
     for i, line in enumerate(lines):
@@ -57,8 +57,28 @@ def blocks(text: str) -> list:
             start, attrs = stack.pop()
             if all(CLAIMS_RE.search(a) for _, a in stack):
                 out.append({"attrs": attrs, "start": start, "end": i, "body": "\n".join(lines[start + 1:i]),
-                            "in_claims": bool(stack)})
+                            "in_claims": bool(stack), "claims_at": stack[0][0] if stack else None})
     out.sort(key=lambda b: b["start"])
+    return out
+
+
+KIND_OF_RE = re.compile(r"#(%s|exm)-" % "|".join(KINDS))
+
+
+def claims_titles(text: str) -> list:
+    """.claims の囲みごとの畳みの題（「この節の定義と定理」など）を、ページに出る順に。中に入っている種類だけを、出てくる順に挙げる。"""
+    bl = blocks(text)
+    out = []
+    for w in bl:
+        if w["in_claims"] or not CLAIMS_RE.search(w["attrs"]):
+            continue
+        names = []
+        for b in bl:
+            m = KIND_OF_RE.search(b["attrs"]) if b["claims_at"] == w["start"] else None
+            name = (KINDS.get(m.group(1)) or "具体例") if m else None
+            if name and name not in names:
+                names.append(name)
+        out.append("この節の" + ("と".join(names) if len(names) <= 2 else "・".join(names)) if names else "この節のまとめ")
     return out
 
 
@@ -71,13 +91,14 @@ def name_of(kind: str, body: str) -> str:
 
 
 def read(page_paths: list) -> dict:
-    """ページの主張を読む。{nodes, labels, problems}。problems は (ページ, 行, 文)。"""
-    nodes, labels, problems = {}, {}, []
+    """ページの主張を読む。{nodes, labels, problems, claims}。problems は (ページ, 行, 文)、claims はページごとの畳みの題の並び。"""
+    nodes, labels, problems, claims = {}, {}, [], {}
     for path in page_paths:
         page = pages.rel(path)
         body, _ = pages.masked(pages.strip_front_matter(path.read_text(encoding="utf-8")))
         lines = body.split("\n")
         bl = blocks(body)
+        claims[page] = claims_titles(body)
         for b in bl:
             e = EXM_RE.search(b["attrs"])
             if e:
@@ -110,7 +131,7 @@ def read(page_paths: list) -> dict:
                 labels[eq] = {"page": page, "node": nid}
         for eq in EQ_DEF_RE.findall(body):
             labels.setdefault(eq, {"page": page, "node": None})
-    return {"nodes": nodes, "labels": labels, "problems": problems}
+    return {"nodes": nodes, "labels": labels, "problems": problems, "claims": claims}
 
 
 def deps(graph: dict) -> dict:

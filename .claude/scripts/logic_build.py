@@ -122,7 +122,8 @@ def build(include_private: bool) -> dict:
                       "private": n["page"] in private})
     page_info = {}
     for p in listed:
-        page_info[p] = {"title": pages.title_of(pages.ROOT / p), "url": p[:-4] + ".html", "private": p in private}
+        page_info[p] = {"title": pages.title_of(pages.ROOT / p), "url": p[:-4] + ".html", "private": p in private,
+                        "claims": graph["claims"].get(p, [])}    # _filters/logic.lua が、.claims の畳みの題に順に使う
     order = {p: i for i, p in enumerate(listed)}
     nodes.sort(key=lambda n: (order[n["page"]], n["id"]))
     fields = []
