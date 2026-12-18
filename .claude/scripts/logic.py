@@ -27,6 +27,8 @@ KINDS = {"def": "定義", "asm": "仮定", "law": "法則", "lem": "補題", "th
 NEEDS_PROOF = {"lem", "thm", "prp", "cor"}
 BASE = {"def", "asm", "law"}          # 証明の無い主張。依ってよいのは互いだけ
 CAPTION_NAMED = {"asm", "law"}        # 名前が最後の段落にある種類（Quarto の独自の参照の種類）
+# 通しの例（特定の系）を指す語。主張（定義・仮定・定理…）の文に出たら、それは具体例なので exm- にする（.claude/rules/math.md）
+CONCRETE = ("二重井戸", "U/B/F", "ほどけ", "折りたたみ", "examples.ubf", "examples/ubf")
 OPEN_RE = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE_RE = re.compile(r"^(:{3,})\s*$")
 ID_RE = re.compile(r"#((%s)-[\w-]+)" % "|".join(KINDS))
@@ -90,7 +92,8 @@ def read(page_paths: list) -> dict:
             text = b["body"] + ("\n" + proof["body"] if proof else "")
             node = {"id": nid, "kind": kind, "name": name_of(kind, b["body"]), "page": page, "line": b["start"] + 1,
                     "cited": cited, "source": src.group(1) if src else "", "has_proof": proof is not None,
-                    "refs": sorted(set(REF_RE.findall(text)) - {nid})}
+                    "refs": sorted(set(REF_RE.findall(text)) - {nid}),
+                    "concrete": sorted({w for w in CONCRETE if w in b["body"]})}
             if nid in nodes:
                 problems.append((page, b["start"] + 1, f"{nid} は {nodes[nid]['page']} にもある"))
             nodes[nid] = node
@@ -154,6 +157,9 @@ def problems(graph: dict, private: set) -> list:
         where = (n["page"], n["line"])
         if n["kind"] in NEEDS_PROOF and not n["has_proof"] and not n["cited"]:
             out.append((*where, f"{nid} に証明（すぐ後ろの ::: {{.proof}}）が無い。文献の結果なら .cited と source を付ける"))
+        if n.get("concrete"):
+            out.append((*where, f"{nid} の文が特定の系（{'・'.join(n['concrete'])}）を指している。具体例なら ::: {{#exm-…}} にし、"
+                                "一般の主張なら特定の系を出さずに書く（具体例は論理グラフに入れない）"))
         if n["cited"] and not n["source"]:
             out.append((*where, f"{nid} は .cited なのに source=\"…\" が無い"))
         if n["kind"] in NEEDS_PROOF and n["has_proof"] and not dep[nid]:

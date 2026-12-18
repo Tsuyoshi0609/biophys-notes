@@ -146,6 +146,24 @@ class CheckTest(unittest.TestCase):
 """)
         self.assertIn("thm-bad が具体例 @exm-ball に依っている", self.check()[1])
 
+    def test_concrete_system_must_be_an_example(self):
+        self.write("a/two.qmd", TWO_OK + """
+::: {#def-well}
+## 二重井戸ポテンシャル
+
+二重井戸ポテンシャルと呼ぶ。
+:::
+
+::: {#exm-well-ok}
+## 二重井戸ポテンシャル
+
+二重井戸ポテンシャルと呼ぶ。
+:::
+""")
+        out = self.check()[1]
+        self.assertIn("def-well の文が特定の系（二重井戸）を指している", out)
+        self.assertNotIn("exm-well-ok の文", out)
+
     def test_clean_tree_passes(self):
         code, out = self.check()
         self.assertEqual(code, 0, out)
