@@ -3,7 +3,7 @@ title: "二重井戸の中の 1 粒子とハミルトン力学"
 draft: true
 ---
 
-::: {#def-hamiltonian-1d}
+::: {#exm-hamiltonian-1d}
 ## 1 次元のハミルトニアン
 
 質量 $m$ の粒子が、位置だけで決まるポテンシャル $\pot(x)$ の中にあるとき、

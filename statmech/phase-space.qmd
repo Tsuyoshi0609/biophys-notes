@@ -3,7 +3,7 @@ title: "位相空間・流れ・エネルギー面"
 draft: true
 ---
 
-@def-hamiltonian-1d の $\Ham$ が一定の線が、位相空間 $(x, p)$ のエネルギー面になる。
+@exm-hamiltonian-1d の $\Ham$ が一定の線が、位相空間 $(x, p)$ のエネルギー面になる。
 
 ```{mermaid}
 flowchart LR

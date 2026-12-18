@@ -27,7 +27,7 @@ KINDS = {"def": "定義", "asm": "仮定", "law": "法則", "lem": "補題", "th
 NEEDS_PROOF = {"lem", "thm", "prp", "cor"}
 BASE = {"def", "asm", "law"}          # 証明の無い主張。依ってよいのは互いだけ
 CAPTION_NAMED = {"asm", "law"}        # 名前が最後の段落にある種類（Quarto の独自の参照の種類）
-# 通しの例（特定の系）を指す語。主張（定義・仮定・定理…）の文に出たら、それは具体例なので exm- にする（.claude/rules/math.md）
+# 例の系（見せるために選んだ系）の名前。主張（定義・仮定・定理…）の文に出たら、それは具体例なので exm- にする（.claude/rules/math.md）
 CONCRETE = ("二重井戸", "U/B/F", "ほどけ", "折りたたみ", "examples.ubf", "examples/ubf")
 OPEN_RE = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE_RE = re.compile(r"^(:{3,})\s*$")
