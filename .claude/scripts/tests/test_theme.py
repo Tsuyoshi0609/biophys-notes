@@ -51,6 +51,24 @@ class ThemeTest(unittest.TestCase):
         finally:
             shutil.rmtree(tmp)
 
+    def test_japanese_text_draws_without_warnings(self):
+        # 図の日本語は、テーマから作る matplotlibrc の字体だけで描け、警告を出さない（警告はセルの出力としてページに出る）
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(SCRIPTS, tmp / ".claude" / "scripts", ignore=shutil.ignore_patterns("tests", "__pycache__"))
+            shutil.copytree(REPO / "_theme", tmp / "_theme")
+            subprocess.run([sys.executable, str(tmp / ".claude" / "scripts" / "theme_build.py")], check=True, capture_output=True)
+            code = ("import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt\n"
+                    "from matplotlib import font_manager as fm\n"
+                    "fig, ax = plt.subplots(); ax.text(0.5, 0.5, '確率ベクトル $p$'); fig.canvas.draw()\n"
+                    "print(fm.findfont(fm.FontProperties(family=['sans-serif'])))")
+            r = subprocess.run([sys.executable, "-W", "always", "-c", code], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stderr.strip(), "", "図の日本語が警告を出した（この機械に日本語の字体が無い？）")
+            self.assertNotIn("DejaVu", r.stdout, "日本語の字体が見つからず、既定の字体に落ちた")
+        finally:
+            shutil.rmtree(tmp)
+
 
 if __name__ == "__main__":
     unittest.main()

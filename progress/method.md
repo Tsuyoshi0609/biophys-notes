@@ -25,7 +25,8 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 
 ## 見た目
 
-**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** Python の図の既定の色は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。決まりは `.claude/rules/style.md`。
+**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** Python の図の既定の色と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
+字体は日本語の字体を `font.sans-serif` に並べ、機械に入っている最初のものが使われる。ページのセルは見た目を設定しない（`check.py` の `look`）。決まりは `.claude/rules/style.md`。
 
 ## ページを作る流れ
 
@@ -35,7 +36,7 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## 検査
 
 **`.claude/scripts/check.py` が、決まりのうち機械で確かめられるものを確かめる。** コミットの前（`.githooks/pre-commit`）と Actions で走り、0 件でなければ止まる。
-確かめる内容は、スクリプトの頭の一覧にある。
+確かめる内容は、スクリプトの頭の一覧にある。セルの警告（stderr）は `_freeze/` の出力から拾う（`output`）。ページにそのまま出るためである。
 
 ## 非公開の版
 

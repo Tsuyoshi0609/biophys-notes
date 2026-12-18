@@ -6,6 +6,7 @@
   Python の図（matplotlib）の既定の色。セルは根で動く（_quarto.yml の execute-dir: project）ので、
   図のコードが色を書かなければ、どのページの図もテーマの役の色で描かれる。
   図は PNG を 1 枚だけ作るので、明るい地の役（_theme/light.scss）から作る。
+  図の字体も、ここで 1 回だけ決める（日本語の字体を font.sans-serif に並べる。下の FONTS）。
 色の値はテーマにだけ書く（.claude/rules/style.md）。ここは役 → ライブラリの設定の対応だけを持つ。
 """
 from __future__ import annotations
@@ -18,6 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 LIGHT = ROOT / "_theme" / "light.scss"
 OUT = ROOT / "matplotlibrc"
 ROLES = ("$body-bg", "$body-color", "$text-muted", "$rule")
+# 図の字体。日本語の字を持つ字体を、よく入っている順に並べ、最後に matplotlib の既定を置く。
+# font.sans-serif の並びは、入っていない字体を黙って飛ばす（font.family に並べると、無い字体ごとに警告がセルの出力に出る）。
+# 機械に 1 つも入っていなければ日本語の字が欠け、その警告を check.py の output が拾う
+FONTS = ("Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP",
+         "Yu Gothic", "IPAexGothic", "IPAGothic", "DejaVu Sans")
 
 
 def theme(path: Path) -> dict:
@@ -46,6 +52,8 @@ def matplotlibrc(t: dict) -> str:
         f"axes.facecolor: {bg}",
         f"savefig.facecolor: {bg}",
         "image.cmap: Greys",
+        "font.family: sans-serif",
+        "font.sans-serif: " + ", ".join(FONTS),
         "",
     ])
 

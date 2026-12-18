@@ -240,6 +240,33 @@ title: "three"
         self.write("a/two.qmd", page.replace('title: "three"', 'title: "three"\ndraft: true'))
         self.assertNotIn("[structure]", self.check()[1])        # 下書きは確かめない
 
+    def test_look_settings_belong_to_the_theme(self):
+        # 図の字体・rc をページで決めると、機械ごとに違う警告がページに出る。見た目はテーマ（theme_build.py）だけで決める
+        self.write("a/two.qmd", TWO_OK + """
+```{python}
+import matplotlib.pyplot as plt
+plt.rcParams["font.family"] = ["X"]
+ax.set_title("t", fontname="X")
+```
+""")
+        lines = [l for l in self.check()[1].splitlines() if l.startswith("[look]")]
+        self.assertEqual(len(lines), 2, lines)
+
+    def test_cell_stderr_is_reported(self):
+        # セルの警告は、そのままページに出る。_freeze/ の出力に stderr があれば拾う
+        page = TWO_OK + "\n```{python}\nprint(1)\n```\n"
+        self.write("a/two.qmd", page)
+        import hashlib
+        md = "::: {.cell-output .cell-output-stderr}\n```\nfindfont: Font family 'Z' not found.\nsecond\n```\n:::\n"
+        self.write("_freeze/a/two/execute-results/html.json",
+                   json.dumps({"hash": hashlib.md5(page.encode("utf-8")).hexdigest(), "result": {"markdown": md}}))
+        out = self.check()[1]
+        self.assertIn("[output] a/two.qmd: セルが stderr を出し", out)
+        self.assertIn("findfont: Font family 'Z' not found. ほか 1 行", out)
+        self.write("_freeze/a/two/execute-results/html.json",
+                   json.dumps({"hash": hashlib.md5(page.encode("utf-8")).hexdigest(), "result": {"markdown": "1\n"}}))
+        self.assertNotIn("[output]", self.check()[1])
+
     def test_clean_tree_passes(self):
         code, out = self.check()
         self.assertEqual(code, 0, out)
