@@ -74,6 +74,12 @@ crossref:
       reference-prefix: 仮定
       caption-prefix: 仮定
       space-before-numbering: true
+    # 法則（::: {#law-…}。最後の段落が名前）。物理の基本法則など、証明せずに置く経験則
+    - kind: float
+      key: law
+      reference-prefix: 法則
+      caption-prefix: 法則
+      space-before-numbering: true
 
 execute:
   freeze: auto

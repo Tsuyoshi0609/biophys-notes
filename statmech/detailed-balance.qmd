@@ -142,7 +142,7 @@ $(\statdist, \Pmat)$ が詳細つり合いを満たせば、$\statdist$ は $\Pm
 
 逆は成り立たない。@eq-in-out は状態ごとの和のつり合いで、和が等しくても各対の流れは等しくなくてよい。
 
-::: {#prp-cycle-counterexample}
+::: {#exm-cycle-counterexample}
 ## 定常だが詳細つり合いでない連鎖
 
 $$
@@ -198,7 +198,7 @@ U と B の間の流れは $\Jmat_{UB} = \Jmat_{BU} = 1/40$、B と F の間の�
 ::: {.callout-tip collapse="true"}
 ## 答え
 
-成り立つとは限らない。確率が変わらないことは @eq-stationary だけを言う。@prp-cycle-counterexample のように、輪を回る正味の流れがあっても確率は変わらない。
+成り立つとは限らない。確率が変わらないことは @eq-stationary だけを言う。@exm-cycle-counterexample のように、輪を回る正味の流れがあっても確率は変わらない。
 :::
 
 2. ほどけ・境界・折りたたみの連鎖に、U から F へ直接に移る遷移を足した。行の和が 1 になるように対角を減らすと、詳細つり合いは保たれるか。

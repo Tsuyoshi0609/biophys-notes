@@ -10,7 +10,8 @@
     @def-irreducible と @asm-markov から …
     :::
 
-- 主張の id は def・asm・lem・thm・prp・cor のどれかで始める。仮定（asm）は最後の段落が名前、ほかは中の「## 」が名前
+- 主張の id は def・asm・law・lem・thm・prp・cor のどれかで始める。仮定（asm）・法則（law）は最後の段落が名前、ほかは中の「## 」が名前
+- 具体例（exm）は主張ではない。グラフに入れず、主張が具体例に依ることも許さない
 - 補題・定理・命題・系は、すぐ後ろに証明（.proof）を置く。文献の結果をそのまま使うなら、証明の代わりに
   `{#thm-x .cited source="著者 年, 定理 1.1"}` と書く
 - 依存は、主張とその証明の中の参照（@def-…・@thm-…・@eq-…）。式の参照は、その式を含む主張への依存になる
@@ -22,13 +23,16 @@ from pathlib import Path
 
 import pages
 
-KINDS = {"def": "定義", "asm": "仮定", "lem": "補題", "thm": "定理", "prp": "命題", "cor": "系"}
+KINDS = {"def": "定義", "asm": "仮定", "law": "法則", "lem": "補題", "thm": "定理", "prp": "命題", "cor": "系"}
 NEEDS_PROOF = {"lem", "thm", "prp", "cor"}
+BASE = {"def", "asm", "law"}          # 証明の無い主張。依ってよいのは互いだけ
+CAPTION_NAMED = {"asm", "law"}        # 名前が最後の段落にある種類（Quarto の独自の参照の種類）
 OPEN_RE = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE_RE = re.compile(r"^(:{3,})\s*$")
 ID_RE = re.compile(r"#((%s)-[\w-]+)" % "|".join(KINDS))
 EQ_DEF_RE = re.compile(r"\{#(eq-[\w-]+)")
-REF_RE = re.compile(r"(?<![\w@])-?@((?:%s|eq)-[\w-]*\w)" % "|".join(KINDS))
+REF_RE = re.compile(r"(?<![\w@])-?@((?:%s|eq|exm)-[\w-]*\w)" % "|".join(KINDS))
+EXM_RE = re.compile(r"#(exm-[\w-]+)")
 SOURCE_RE = re.compile(r'source="([^"]*)"')
 
 
@@ -50,7 +54,7 @@ def blocks(text: str) -> list:
 
 
 def name_of(kind: str, body: str) -> str:
-    if kind == "asm":
+    if kind in CAPTION_NAMED:
         paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
         return paras[-1].replace("\n", " ") if paras else ""
     m = re.search(r"^##\s+(.+?)\s*$", body, re.M)
@@ -65,6 +69,12 @@ def read(page_paths: list) -> dict:
         body, _ = pages.masked(pages.strip_front_matter(path.read_text(encoding="utf-8")))
         lines = body.split("\n")
         bl = blocks(body)
+        for b in bl:
+            e = EXM_RE.search(b["attrs"])
+            if e:
+                labels[e.group(1)] = {"page": page, "node": None, "example": True}
+                for eq in EQ_DEF_RE.findall(b["body"]):
+                    labels[eq] = {"page": page, "node": None, "example": True}
         for k, b in enumerate(bl):
             m = ID_RE.search(b["attrs"])
             if not m:
@@ -148,13 +158,15 @@ def problems(graph: dict, private: set) -> list:
             out.append((*where, f"{nid} は .cited なのに source=\"…\" が無い"))
         if n["kind"] in NEEDS_PROOF and n["has_proof"] and not dep[nid]:
             out.append((*where, f"{nid} の主張と証明が、どの定義・仮定・定理・式も参照していない（導出の根拠を書く）"))
-        if n["kind"] in ("def", "asm"):
-            bad = [d for d in dep[nid] if nodes[d]["kind"] not in ("def", "asm")]
+        if n["kind"] in BASE:
+            bad = [d for d in dep[nid] if nodes[d]["kind"] not in BASE]
             if bad:
                 out.append((*where, f"{nid}（{KINDS[n['kind']]}）が定理などに依っている: {', '.join(bad)}"))
         for r in n["refs"]:
             if r not in graph["labels"]:
                 out.append((*where, f"{nid} の参照 @{r} の指す先が無い"))
+            elif graph["labels"][r].get("example"):
+                out.append((*where, f"{nid} が具体例 @{r} に依っている（具体例は主張の根拠にしない。一般の主張を立てて参照する）"))
         if n["page"] not in private:
             leak = [d for d in dep[nid] if nodes[d]["page"] in private]
             if leak:

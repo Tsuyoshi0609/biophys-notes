@@ -13,4 +13,4 @@ __pycache__/
 # 非公開（caliber）: 別の git。_quarto-private.yml はそこへの symlink
 /advanced/caliber/
 /_quarto-private.yml
-/_freeze/advanced/caliber/
+/_freeze/advanced/caliber

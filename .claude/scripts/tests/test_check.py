@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import sys
@@ -93,6 +94,57 @@ class CheckTest(unittest.TestCase):
     def check(self) -> tuple[int, str]:
         r = self.run_script("check.py")
         return r.returncode, r.stdout
+
+    def test_law_and_examples(self):
+        self.write("a/two.qmd", TWO_OK + """
+::: {#law-newton}
+力は運動量の時間微分に等しい。
+
+ニュートンの運動方程式
+:::
+
+::: {#exm-ball}
+## 落ちる球
+@law-newton を使う。
+:::
+
+::: {#thm-ok}
+## 法則から
+主張。
+:::
+
+::: {.proof}
+@law-newton と @def-h から。
+:::
+""")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        r = self.run_script("logic_build.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        g = json.loads((self.tmp / "_logic" / "graph.json").read_text(encoding="utf-8"))
+        ids = {n["id"] for n in g["nodes"]}
+        self.assertNotIn("exm-ball", ids)
+        self.assertEqual({n["id"]: n["assumptions"] for n in g["nodes"]}["thm-ok"], ["law-newton"])
+        self.assertEqual(g["fields"], [{"id": "a", "name": "a"}])
+        again = self.run_script("logic_build.py")
+        g2 = json.loads((self.tmp / "_logic" / "graph.json").read_text(encoding="utf-8"))
+        self.assertEqual([n["pca"] for n in g["nodes"]], [n["pca"] for n in g2["nodes"]])
+
+    def test_statement_must_not_rest_on_example(self):
+        self.write("a/two.qmd", TWO_OK + """
+::: {#exm-ball}
+## 落ちる球
+:::
+
+::: {#thm-bad}
+## 例に依る
+:::
+
+::: {.proof}
+@exm-ball から。
+:::
+""")
+        self.assertIn("thm-bad が具体例 @exm-ball に依っている", self.check()[1])
 
     def test_clean_tree_passes(self):
         code, out = self.check()
