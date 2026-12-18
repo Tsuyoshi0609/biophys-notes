@@ -6,7 +6,7 @@
 --      （番号はページの中だけで振るので、番号ではどのページの主張か分からないため）
 --   2. 補題・定理・命題・系の末尾に「依る仮定」（推移的に集めた仮定）を足す。.cited なら出典を足す
 --   3. ::: {.prereq} ::: に前提のページ、::: {.used-in} ::: にこのページを使うページを入れる
---   4. ::: {.logic-graph} ::: に論理グラフ（3d-force-graph・three.js で 3 次元）を描く
+--   4. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
 
 local graph = nil
 local here = nil
@@ -55,7 +55,7 @@ local function page_list(list)
 end
 
 local function graph_html(height)
-  -- 点だけで描く（文字を入れない）。色 = 分野、形 = 種類。名前は点に触れたときだけ下の欄に出す。3 次元（three.js）
+  -- 点だけで描く（文字を入れない）。色 = 分野、形 = 種類。名前は点に触れたときだけ下の欄に出す。階層は 3 次元、PCA は 2 次元
   local data = {nodes = {}, links = {}, fields = graph.fields or {}}
   for _, n in ipairs(graph.nodes) do
     table.insert(data.nodes, {id = n.id, kind = n.kind, kind_name = n.kind_name, name = n.name,
@@ -68,8 +68,8 @@ local function graph_html(height)
   return [=[
 <div class="logic-toolbar" style="display:flex; gap:.5em; align-items:center; margin:.5em 0">
   <button type="button" class="btn btn-sm btn-outline-secondary active" data-layout="sugiyama">階層（Sugiyama 法・3 次元）</button>
-  <button type="button" class="btn btn-sm btn-outline-secondary" data-layout="pca">PCA（3 次元）</button>
-  <span style="font-size:.85em; color:var(--bs-secondary-color)">ドラッグで回す・ホイールで寄る</span>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-layout="pca">PCA（2 次元）</button>
+  <span id="logic-hint" style="font-size:.85em; color:var(--bs-secondary-color)">ドラッグで回す・ホイールで寄る</span>
 </div>
 <div id="logic-legend" style="font-size:.85em; margin-bottom:.4em"></div>
 <div id="logic-cy" style="height:]=] .. (height or "70vh") .. [=[; border:1px solid var(--bs-border-color); border-radius:14px; overflow:hidden; position:relative"></div>
@@ -124,13 +124,13 @@ data.nodes.forEach(n => { up[n.id] = []; down[n.id] = []; });
 data.links.forEach(l => { up[l.target].push(l.source); down[l.source].push(l.target); });
 const reach = (start, adj) => { const seen = new Set(), st = [start]; while (st.length) { const v = st.pop(); for (const u of adj[v]) if (!seen.has(u)) { seen.add(u); st.push(u); } } return seen; };
 
-// PCA の座標（3 成分）。同じ座標に重なった点は、小さな円の上に等間隔に並べる（決まった並べ方）
-const span = Math.max(...[0, 1, 2].map(a => Math.max(...data.nodes.map(n => n.pca[a])) - Math.min(...data.nodes.map(n => n.pca[a]))), 1e-9);
+// PCA の座標（第 1・第 2 主成分）。z = 0 の平面に置く。同じ座標に重なった点は、小さな円の上に等間隔に並べる（決まった並べ方）
+const span = Math.max(...[0, 1].map(a => Math.max(...data.nodes.map(n => n.pca[a])) - Math.min(...data.nodes.map(n => n.pca[a]))), 1e-9);
 const S = 160 / span, groups = {};
 data.nodes.forEach(n => { const k = n.pca.map(x => x.toFixed(4)).join(","); (groups[k] = groups[k] || []).push(n); });
 Object.values(groups).forEach(g => g.forEach((n, i) => {
   const r = g.length > 1 ? 9 : 0, t = 2 * Math.PI * i / g.length;
-  n.pcaPos = [n.pca[0] * S + r * Math.cos(t), n.pca[1] * S + r * Math.sin(t), n.pca[2] * S];
+  n.pcaPos = [n.pca[0] * S + r * Math.cos(t), n.pca[1] * S + r * Math.sin(t), 0];
 }));
 
 const box = document.getElementById("logic-cy");
@@ -174,14 +174,22 @@ Graph.onNodeClick(n => {
 });
 Graph.onBackgroundClick(() => { selected = null; paint(); });
 
+// PCA は 2 次元: 平面を正面（+z の側）から見る向きにカメラを置き、回転を止めて、ドラッグを平行移動にする。階層に戻すと回転を戻す
+const controls = Graph.controls(), hint = document.getElementById("logic-hint");
 const setLayout = (name) => {
-  if (name === "pca") {
+  const flat = name === "pca";
+  if (flat) {
     Graph.dagMode(null);
     data.nodes.forEach(n => { [n.fx, n.fy, n.fz] = n.pcaPos; });
+    Graph.cameraPosition({x: 0, y: 0, z: 400}, {x: 0, y: 0, z: 0}, 0);
   } else {
     data.nodes.forEach(n => { n.fx = n.fy = n.fz = undefined; });
     Graph.dagMode("td");
   }
+  controls.enableRotate = !flat;
+  controls.mouseButtons.LEFT = flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  controls.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  hint.textContent = flat ? "ドラッグで動かす・ホイールで寄る" : "ドラッグで回す・ホイールで寄る";
   Graph.d3ReheatSimulation();
   setTimeout(() => Graph.zoomToFit(500, 30), 700);
 };

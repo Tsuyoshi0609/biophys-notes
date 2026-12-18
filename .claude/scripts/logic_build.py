@@ -4,7 +4,7 @@
 
 書くもの: _logic/graph.json（git で追わない。_filters/logic.lua が読む）
   labels   id → {page, node}            参照の行き先（式は、それを含む主張）
-  nodes    主張の一覧                    id・種類・名前・ページ・分野・依る主張・依る仮定（推移的に）・PCA の 3 成分の座標（pca）・Sugiyama 法の層（layer）
+  nodes    主張の一覧                    id・種類・名前・ページ・分野・依る主張・依る仮定（推移的に）・PCA の 2 成分の座標（pca）・Sugiyama 法の層（layer）
   fields   分野の一覧（目次の順）          id（ページの一番上のフォルダ）・名前（そのフォルダの index.qmd の題）
 
 PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫なら 1」の N 次元のベクトルにし、中心化して
@@ -86,8 +86,8 @@ def pca(ids: list, dep: dict) -> dict:
     mean = [sum(X[i][j] for i in range(n)) / n for j in range(n)]
     Xc = [[X[i][j] - mean[j] for j in range(n)] for i in range(n)]
     C = [[sum(Xc[k][i] * Xc[k][j] for k in range(n)) / n for j in range(n)] for i in range(n)]
-    vecs = top_eigvecs(C, 3)
-    return {v: [round(sum(Xc[i][j] * vecs[a][j] for j in range(n)), 6) for a in range(3)] for i, v in enumerate(ids)}
+    vecs = top_eigvecs(C, 2)
+    return {v: [round(sum(Xc[i][j] * vecs[a][j] for j in range(n)), 6) for a in range(2)] for i, v in enumerate(ids)}
 
 
 def layers(ids: list, dep: dict) -> dict:
