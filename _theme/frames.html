@@ -1,18 +1,36 @@
 <script>
-// 触れるページの部品を、読む人の画面を動かさずに見せる。
-// iframe の src に #部品 を付けると、ブラウザは外のページごとその部品の位置へ動かし、読む人はページを開いた途端に下へ飛ばされる。
-// そこで src には # を付けず、data-anchor の部品の位置まで iframe の中だけを動かす（同じ源のページなので中を読める）
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
-    const go = () => {
+    const show = () => {
+      let w, d, el;
       try {
-        const w = frame.contentWindow;
-        const el = w.document.getElementById(frame.dataset.anchor);
-        if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY);
-      } catch (e) { /* 別の源のページは動かせない */ }
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
     };
-    // 中のページは読み込みの後も式や部品を描いて高さが変わるので、少し後にも合わせ直す
-    frame.addEventListener("load", () => { go(); setTimeout(go, 600); setTimeout(go, 2000); });
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
   });
 });
 </script>

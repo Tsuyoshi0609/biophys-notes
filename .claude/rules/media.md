@@ -24,7 +24,7 @@
 | もの | 置き場所 | 決まり |
 |---|---|---|
 | 動画 | `<部>/media/<ページ名>.mp4`（字幕 `.vtt`・表紙 `.png` も同じ名前で） | 1 本 20 MB まで（`check.py` の `media`）。超えたら `ffmpeg -crf 28` などで縮める。ページには `{{< video media/<ページ名>.mp4 >}}` |
-| 触れるページ（learn-it の `index.html`） | `<部>/media/<ページ名>/index.html` | 操作の部品は、説明の流れの中の、その部品を使う位置に `<iframe src="media/<ページ名>/index.html" data-anchor="<部品の id>" loading="lazy" class="lesson-frame">` で埋める（`import_lesson.py` が置く）。`src` に `#<部品の id>` を付けない（ブラウザが読む人のページごと部品の位置へ動かす。`_theme/frames.html` が iframe の中だけを動かす）。`_quarto.yml` の `project.resources` に `"*/media/**"` があるので、そのまま公開される |
+| 触れるページ（learn-it の `index.html`） | `<部>/media/<ページ名>/index.html` | 操作の部品は、説明の流れの中の、その部品を使う位置に `<iframe src="media/<ページ名>/index.html" data-anchor="<部品の id>" loading="lazy" class="lesson-frame">` で埋める（`import_lesson.py` が置く）。`src` に `#<部品の id>` を付けない（ブラウザが読む人のページごと部品の位置へ動かす）。`_theme/frames.html` が、iframe の中で部品だけを残し、枠の高さを部品に合わせる（材料の本文は見せない）。写しは、そのページの一部なので、部品の中の記号と呼び名をページに合わせて直す（`docs/lessons/` の元は直さない）。`_quarto.yml` の `project.resources` に `"*/media/**"` があるので、そのまま公開される |
 | 画像 | セルで描く（`_freeze/` に入る）。描けないものだけ `<部>/media/` に置く | 1 枚 2 MB まで |
 
 - ファイル 1 つ 50 MB まで（GitHub の上限 100 MB より手前で止める）
