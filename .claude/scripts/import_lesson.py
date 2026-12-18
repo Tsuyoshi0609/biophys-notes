@@ -172,7 +172,7 @@ def build_page(title: str, sec: dict, slug: str, has_page: bool, video: dict | N
                 f'  <source src="{video["mp4"]}" type="video/mp4">{track}', "</video>", "```", ""]
     if has_page:
         out += ["```{=html}", f'<iframe src="media/{slug}/index.html" loading="lazy" title="{title}"',
-                '        style="width:100%; height:80vh; border:1px solid #ddd; border-radius:6px"></iframe>', "```", "",
+                '        class="lesson-frame"></iframe>', "```", "",
                 f"[別の窓で開く](media/{slug}/index.html)", ""]
     out += ["## 関連する話題", ""]
     out += [ps["関連する話題"], ""] if ps.get("関連する話題") else ["<!-- TODO: 関連する話題 2〜4 個 -->", ""]

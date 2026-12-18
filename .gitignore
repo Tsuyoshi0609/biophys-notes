@@ -9,6 +9,7 @@ __pycache__/
 /.claude/private-words.txt
 /.claude/settings.local.json
 /_logic/
+/matplotlibrc
 /_site-private/
 # 非公開（caliber）: 別の git。_quarto-private.yml はそこへの symlink
 /advanced/caliber/

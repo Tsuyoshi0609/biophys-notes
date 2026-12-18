@@ -166,6 +166,29 @@ class CheckTest(unittest.TestCase):
         self.assertIn("def-well の文が特定の系（二重井戸）を指している", out)
         self.assertNotIn("exm-well-ok の文", out)
 
+    def test_colors_written_in_pages(self):
+        self.write("a/two.qmd", TWO_OK + """
+```{python}
+ax.plot(x, y, color="tab:red")
+ax.imshow(z, cmap="viridis")
+```
+
+```{mermaid}
+flowchart LR
+  A --> B
+  style A fill:#aa3300
+```
+
+<span style="background: rgb(10, 20, 30)">字</span>
+
+強調は $\\textcolor{red}{x}$ で。
+""")
+        out = self.check()[1]
+        lines = [l for l in out.splitlines() if l.startswith("[color]")]
+        self.assertEqual(len(lines), 5, out)
+        # 1 行に 1 件。ラベル（{#def-h}）・見出し・式の番号は色ではない
+        self.assertNotIn("one.qmd", "\n".join(lines))
+
     def test_structure_of_reviewed_pages(self):
         page = """---
 title: "three"

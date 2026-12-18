@@ -11,6 +11,8 @@
   xref       別のページの式を直接指した（その式を含む定義・定理を指す）／公開のページが非公開のページを指した
   logic      主張の決まり（証明が無い・根拠の参照が無い・依存の輪・出典の無い引用など。.claude/rules/math.md）
   freeze     コードのセルのあるページの _freeze/ が古い・examples/ が変わった（render.sh を打つ）
+  color      ページ（本文・コードのセル・図式）に色を直に書いた（.claude/rules/style.md）。
+             拾うのは書かれた色の値と色の引数だけ。ライブラリの既定の色は拾えない（tests/test_theme.py が見る）
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
   todo       下書きでないページに <!-- TODO が残っている
@@ -42,6 +44,10 @@ LABEL_DEF_RE = re.compile(r"\{#((?:%s)-[\w-]+)" % LABEL_KINDS)
 LABEL_CELL_RE = re.compile(r"^#\|\s*label:\s*((?:%s)-[\w-]+)" % LABEL_KINDS, re.M)
 REF_RE = re.compile(r"(?<![\w@])-?@((?:%s)-[\w-]*\w)" % LABEL_KINDS)
 CMD_RE = re.compile(r"\\([A-Za-z]+)")
+# 色の値（#rgb・#rrggbb・rgb()・hsl()）と、色を決める引数・属性（color=・facecolor=・cmap=・fill:・stroke:・background:・\\textcolor{…}）。
+# ラベルの {#def-…} と HTML の &#…; は色ではないので外す
+COLOR_RE = re.compile(r"(?<![{\w&])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])|\b(?:rgba?|hsla?)\("
+                      r"|\b\w*colou?rs?\s*[=:]|\b(?:cmap|fill|stroke|background)\s*[=:]|\\(?:text)?color\{")
 
 problems: list = []
 
@@ -202,6 +208,14 @@ def main() -> int:
                 report("xref", where, f"公開のページから非公開のページ（{target}）の @{lab} を指した")
             elif lab.startswith(("eq-", "fig-", "tbl-")):
                 report("xref", where, f"@{lab} は {target} にある。別のページの式・図は直接指さず、それを含む定義・定理を指す")
+
+    for p in all_pages:
+        body = pages.strip_front_matter(p.read_text(encoding="utf-8"))
+        for i, line in enumerate(body.splitlines(), 1):
+            m = COLOR_RE.search(line)
+            if m:
+                report("color", f"{rel(p)}:{i}", f"色を直に書いた（{m.group(0).strip()}）。"
+                       "色はテーマの役から決まる既定に任せる（.claude/rules/style.md）")
 
     graph = logic.read(all_pages)
     for page, line, msg in logic.problems(graph, private):

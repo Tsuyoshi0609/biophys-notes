@@ -1,6 +1,7 @@
 /*-- scss:defaults --*/
 // 色の値は light.scss・dark.scss。ここは役（リンク・差し色・補足…）から Bootstrap・Quarto の変数を決めるだけ
-$primary: $link;
+// $primary はライブラリが既定の差し色に使う（図式のラベル・ボタン・選択など）。リンクでない部品が青くならないよう、本文の色にする
+$primary: $body-color;
 $link-color: $link;
 $link-hover-color: $link;
 $link-decoration: none;
@@ -108,3 +109,5 @@ pre, div.sourceCode { background: $code-bg; border: 1px solid $rule; border-radi
 .cards .card-body { color: $text-muted; font-size: .92rem; line-height: 1.6; }
 @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
 .home #title-block-header { display: none; }
+// 取り込んだ触れるページの枠（import_lesson.py が書く）
+.lesson-frame { width: 100%; height: 80vh; border: 1px solid $rule; border-radius: 6px; }
