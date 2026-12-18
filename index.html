@@ -47,7 +47,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-9ab1e802fcc5a5a6562897c68c24e72e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-f96d2219453da0876632d9fd1d208777.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,6 +74,61 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "サーチ"
   }
 }</script>
+<!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
+<script>
+window.MathJax = window.MathJax || {};
+window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
+    "conf": "\\mathbf{x}",
+    "mom": "\\mathbf{p}",
+    "Ham": "\\mathcal{H}",
+    "Lag": "\\mathcal{L}",
+    "pot": "U",
+    "kB": "k_{\\mathrm{B}}",
+    "partfn": "Z",
+    "nstates": "\\Omega",
+    "entropy": "S",
+    "Eint": "E",
+    "Fhelm": "F",
+    "Ggibbs": "G",
+    "chempot": "\\mu",
+    "phdens": "\\rho",
+    "rc": "\\xi",
+    "contacts": "Q",
+    "avg": [
+        "\\langle #1 \\rangle",
+        1
+    ],
+    "Var": "\\operatorname{Var}",
+    "fric": "\\gamma",
+    "diffc": "D",
+    "Pmat": "\\mathbf{P}",
+    "Jmat": "\\mathbf{J}",
+    "statdist": "\\pi",
+    "lagt": "\\tau",
+    "commit": "q^{+}",
+    "kon": "k_{\\mathrm{on}}",
+    "koff": "k_{\\mathrm{off}}",
+    "pathmeas": "\\mathbb{P}",
+    "nsteps": "L",
+    "tilt": "\\lambda",
+    "ncross": "A",
+    "doobh": "h",
+    "eigmax": "\\Lambda",
+    "Keff": "K_{\\mathrm{eff}}",
+    "Hop": "\\hat{H}",
+    "densop": "\\hat{\\rho}",
+    "epos": "\\mathbf{r}",
+    "edens": "n",
+    "Exc": "E_{\\mathrm{xc}}",
+    "dd": "\\mathrm{d}",
+    "Expect": "\\mathbb{E}",
+    "KL": [
+        "D_{\\mathrm{KL}}(#1 \\,\\|\\, #2)",
+        2
+    ],
+    "Reals": "\\mathbb{R}"
+}});
+</script>
 <script src="site_libs/quarto-diagram/mermaid.min.js"></script>
 <script src="site_libs/quarto-diagram/mermaid-init.js"></script>
 <link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
@@ -171,18 +226,6 @@ ul.task-list li input[type="checkbox"] {
             </button> 
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./statmech/01-double-well.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="./statmech/02-phase-space.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">位相空間・流れ・エネルギー面</span></span></a>
-  </div>
-</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
