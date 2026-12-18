@@ -54,7 +54,7 @@ local function page_list(list)
   return pandoc.BulletList(items)
 end
 
-local function graph_html()
+local function graph_html(height)
   -- 点だけで描く（文字を入れない）。色 = 分野、形 = 種類。名前は点に触れたときだけ下の欄に出す
   local data = {nodes = {}, edges = {}, fields = graph.fields or {}}
   for _, n in ipairs(graph.nodes) do
@@ -71,7 +71,7 @@ local function graph_html()
   <button type="button" class="btn btn-sm btn-outline-secondary" data-layout="pca">PCA（2 次元）</button>
 </div>
 <div id="logic-legend" style="font-size:.85em; margin-bottom:.4em"></div>
-<div id="logic-cy" style="height:70vh; border:1px solid #ddd; border-radius:6px"></div>
+<div id="logic-cy" style="height:]=] .. (height or "70vh") .. [=[; border:1px solid var(--bs-border-color); border-radius:14px"></div>
 <div id="logic-info" style="min-height:2.5em; margin-top:.5em; font-size:.95em">点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。</div>
 <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
 <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
@@ -79,7 +79,8 @@ local function graph_html()
 <script>
 (function () {
   const data = ]=] .. quarto.json.encode(data) .. [=[;
-  const palette = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#76b7b2", "#edc948", "#9c755f"];
+  // 分野の色。青はリンクだけに使うので入れない（.claude/rules/style.md）。1 番目は差し色の緑
+  const palette = ["#2f8f5b", "#c98a1b", "#b5543c", "#7a5aa6", "#6b7075", "#8a9a3b", "#a0527a"];
   const fieldColor = {}, fieldName = {};
   data.fields.forEach((f, i) => { fieldColor[f.id] = palette[i % palette.length]; fieldName[f.id] = f.name; });
   const kinds = [["def", "定義", "ellipse"], ["asm", "仮定", "triangle"], ["law", "法則", "hexagon"],
@@ -124,7 +125,7 @@ local function graph_html()
       {selector: "node", style: {"width": 16, "height": 16, "label": "",
         "shape": (e) => shape[e.data("kind")] || "ellipse",
         "background-color": (e) => fieldColor[e.data("field")] || "#999",
-        "border-width": 1, "border-color": "#333"}},
+        "border-width": 1, "border-color": "#00000055"}},
       {selector: "edge", style: {"curve-style": "bezier", "target-arrow-shape": "triangle", "arrow-scale": 0.7,
         "width": 1, "line-color": "#c8c8c8", "target-arrow-color": "#c8c8c8"}},
       {selector: ".focus", style: {"width": 24, "height": 24, "border-width": 3, "border-color": "#000"}},
@@ -198,7 +199,7 @@ return {
             local info = graph.pages[here]
             return pandoc.Div({page_list(info and info.used_in)}, el.attr)
           elseif el.classes:includes("logic-graph") then
-            return pandoc.RawBlock("html", graph_html())
+            return pandoc.RawBlock("html", graph_html(el.attributes["height"]))
           end
           return nil
         end,

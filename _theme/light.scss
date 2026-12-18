@@ -1,0 +1,12 @@
+/*-- scss:defaults --*/
+// 色はこの 2 つのファイル（light.scss・dark.scss）にだけ書く（.claude/rules/style.md）
+$bs-body-bg-hint: #ffffff;
+$body-bg: #ffffff;
+$body-color: #1c1d1f;          // 本文
+$text-muted: #62666b;          // 補足（図の説明・出典）
+$surface: #f7f8f7;             // 淡い地（定義・左の目次）
+$rule: #e4e6e4;                // 線
+$link: #1a5fb4;                // リンク（青はリンクだけ）
+$accent: #2f8f5b;              // 差し色（緑。目印だけ）
+$accent-soft: #e8f3ec;
+$code-bg: #f2f3f1;

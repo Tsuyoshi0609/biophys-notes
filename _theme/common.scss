@@ -1,0 +1,98 @@
+/*-- scss:defaults --*/
+// 色の値は light.scss・dark.scss。ここは役（リンク・差し色・補足…）から Bootstrap・Quarto の変数を決めるだけ
+$primary: $link;
+$link-color: $link;
+$link-hover-color: $link;
+$link-decoration: none;
+$link-hover-decoration: underline;
+$secondary: $text-muted;
+$border-color: $rule;
+$code-color: $body-color;
+$code-bg: $code-bg;
+$navbar-bg: $body-bg;
+$navbar-fg: $body-color;
+$navbar-hl: $link;
+$sidebar-bg: $surface;
+$sidebar-fg: $body-color;
+$sidebar-hl: $link;
+$toc-color: $link;
+$footer-bg: $body-bg;
+$callout-color-note: $text-muted;      // 既定の青を使わない
+$callout-color-tip: $accent;
+$callout-color-important: #b5543c;
+$callout-color-warning: #c98a1b;
+$callout-color-caution: #c98a1b;
+$font-family-sans-serif: "Inter", "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, monospace;
+$headings-font-weight: 700;
+$line-height-base: 1.85;
+$font-size-root: 17px;
+
+/*-- scss:rules --*/
+// ---- 文字 ----
+body { letter-spacing: 0.01em; }
+h1, h2, h3, .title { letter-spacing: -0.02em; }
+h1.title, .quarto-title h1 { font-weight: 800; }
+h2 { border-bottom: none; margin-top: 2.2rem; }
+h2::before {                              // 見出しの印（差し色の短い棒）
+  content: ""; display: inline-block; width: .32em; height: .9em; margin-right: .45em;
+  background: $accent; border-radius: 2px; vertical-align: -0.06em;
+}
+#title-block-header h2::before, .callout h2::before, .sidebar h2::before { content: none; }
+em { font-style: normal; font-weight: 600; }   // 和文の斜体は読みにくい。強調は太字だけ
+.figure-caption, figcaption, .quarto-float-caption, .caption { color: $text-muted; }
+
+// ---- リンク（青はリンクだけ） ----
+a, a:visited { color: $link; }
+.sidebar-item .active, .sidebar nav[role="doc-toc"] ul > li > a.active {
+  color: $link; font-weight: 600;
+}
+.sidebar-item-container .active { box-shadow: inset 3px 0 0 $accent; padding-left: .5em; } // 今いるページの印
+.quarto-title-meta, .breadcrumb, .breadcrumb a { color: $text-muted; }
+
+// ---- コード ----
+code:not(pre code) { background: $code-bg; color: $body-color; padding: .1em .35em; border-radius: 4px; }
+pre, div.sourceCode { background: $code-bg; border: 1px solid $rule; border-radius: 8px; }
+
+// ---- 主張の囲み（色でなく線と地で種類を分ける） ----
+.definition {
+  background: $surface; border: 1px solid $rule; border-radius: 10px; padding: .9rem 1.1rem; margin: 1.2rem 0;
+}
+.theorem, .proposition {
+  border-left: 4px solid $accent; padding: .2rem 0 .2rem 1rem; margin: 1.2rem 0;
+}
+.lemma, .corollary { border-left: 1.5px solid $rule; padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
+[id^="asm-"], [id^="law-"] {
+  border: 1.5px dashed $rule; border-radius: 10px; padding: .7rem 1.1rem; margin: 1.2rem 0;
+}
+.example { padding-left: 1rem; border-left: 1.5px dotted $rule; }
+.proof { color: $body-color; margin: .4rem 0 1.4rem 1rem; }
+.theorem-title, .definition-title, .proposition-title, .lemma-title, .corollary-title { font-weight: 700; }
+.logic-assumptions { color: $text-muted; font-size: .9em; }
+
+// ---- 左の目次・上の帯 ----
+.sidebar { border-right: 1px solid $rule; }
+.sidebar-item-section > .sidebar-item-container .sidebar-item-text { font-weight: 600; }
+.navbar { border-bottom: 1px solid $rule; box-shadow: none; }
+.navbar-title { font-weight: 700; letter-spacing: -0.01em; }
+
+// ---- 差し色（目印だけ。文の意味を色で持たせない） ----
+.accent { color: $accent; }
+
+// ---- トップページ ----
+.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; margin: 1rem 0 2.5rem; }
+.hero h1.hero-title { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; margin: 0 0 1rem; }
+.hero h1.hero-title::before { content: none; }
+.hero .hero-lead { color: $text-muted; font-size: 1.05rem; }
+.hero video, .hero img { width: 100%; height: auto; border-radius: 16px; background: $surface; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 2.5rem; }
+.cards a.card-link {
+  display: block; padding: 1.1rem 1.2rem; border: 1px solid $rule; border-radius: 14px; background: $body-bg;
+  color: $body-color; text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.cards a.card-link:hover { border-color: $accent; transform: translateY(-2px); text-decoration: none; }
+.cards .card-head { color: $link; font-weight: 700; font-size: 1.05rem; margin-bottom: .3rem; }
+.cards .card-body { color: $text-muted; font-size: .92rem; line-height: 1.6; }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+.home #title-block-header { display: none; }

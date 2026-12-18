@@ -1,14 +1,42 @@
-# 生物物理の基礎ノート {.unnumbered}
+---
+title: "生物物理の基礎ノート"
+toc: false
+body-classes: home
+---
 
-統計力学・量子力学・数学・発展（分子動力学・自由エネルギー・速度論・電子構造）を、1 つの通しの例「二重井戸ポテンシャルの中の粒子」で読む教材です。
+```{=html}
+<section class="hero">
+  <div>
+    <h1 class="hero-title">Let's build it from <span class="accent">first principles</span>.</h1>
+    <p class="hero-lead">統計力学・量子力学・数学から、分子シミュレーションとデータ駆動の手法までを、定義・仮定・定理と導出でつなぐノート。
+    どの主張も、参照を辿ればどの前提に依るかが分かるように書く。</p>
+  </div>
+  <div class="hero-media">
+    <video autoplay muted loop playsinline preload="metadata" poster="media/home/1efa.png" aria-label="lac リプレッサーの二量体がオペレーター DNA に結合した構造（PDB 1EFA）が回っている">
+      <source src="media/home/1efa.mp4" type="video/mp4">
+    </video>
+  </div>
+</section>
 
-## 読む順番
-
-```{mermaid}
-flowchart LR
-  N[文字の表] --> S1[統計力学 I・II]
-  S1 --> S3[統計力学 III]
-  S1 --> Q[量子力学]
-  M[数学] -.必要なときに.-> S1
-  S3 --> A[発展]
+<div class="cards">
+  <a class="card-link" href="statmech/index.html">
+    <div class="card-head">基礎から読む</div>
+    <div class="card-body">マルコフ連鎖・固有値・詳細つり合いから、作用素とデータ駆動の手法へ。目次の順に読む。</div>
+  </a>
+  <a class="card-link" href="logic/index.html">
+    <div class="card-head">論理グラフから辿る</div>
+    <div class="card-body">知りたい定理から、それが依る仮定と定義を上流へ辿る。</div>
+  </a>
+  <a class="card-link" href="notation/index.html">
+    <div class="card-head">文字の表</div>
+    <div class="card-body">全ページで使う記号と、その意味の一覧。</div>
+  </a>
+</div>
 ```
+
+## 定理と仮定の地図
+
+点は主張（定義・仮定・法則・補題・定理・命題・系）、矢印は「依るもの → 使う主張」。点を押すと、上流と下流だけが残る。
+
+::: {.logic-graph height="46vh"}
+:::
