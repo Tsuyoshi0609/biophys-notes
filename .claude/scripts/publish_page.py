@@ -4,8 +4,9 @@
 
 すること:
   - <!-- TODO が残っていれば、何も変えずに止まる
+  - 構成の決まり（.claude/rules/structure.md。check.py の structure）に外れていれば、何も変えずに止まる
   - 頭の draft: true を消す
-  - 部の入口（<部>/index.qmd）の一覧に、まだ無ければ「- [題](名前.qmd)」を足す
+  （部の入口の一覧は ::: {.part-pages} が目次から自動で作るので、ここでは触らない）
 標準出力の最後の行は JSON。
 """
 from __future__ import annotations
@@ -31,24 +32,24 @@ def main() -> int:
     if todos:
         print(json.dumps({"status": 1, "error": f"TODO が残っている（行 {todos}）"}, ensure_ascii=False))
         return 1
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import check
+    import pages
+    if check.is_content_page(str(page.relative_to(ROOT))):
+        body, _ = pages.masked(pages.strip_front_matter(text))
+        bad = check.structure_problems(body)
+        if bad:
+            print(json.dumps({"status": 1, "error": "構成の決まりに外れている: " + " / ".join(bad)}, ensure_ascii=False))
+            return 1
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
     if not m:
         print(json.dumps({"status": 1, "error": "頭（--- … ---）が無い"}, ensure_ascii=False))
         return 1
     head = m.group(1)
-    title = re.search(r'^title:\s*"?(.*?)"?\s*$', head, re.M)
     new_head = re.sub(r"^draft:\s*true\s*\n?", "", head + "\n", flags=re.M).rstrip("\n")
     page.write_text(f"---\n{new_head}\n---\n" + text[m.end():], encoding="utf-8")
 
-    index = page.parent / "index.qmd"
-    added = False
-    if index != page and index.is_file() and title:
-        it = index.read_text(encoding="utf-8")
-        if f"]({page.name})" not in it:
-            index.write_text(it.rstrip("\n") + f"\n- [{title.group(1)}]({page.name})\n", encoding="utf-8")
-            added = True
-    print(json.dumps({"status": 0, "page": str(page.relative_to(ROOT)), "was_draft": new_head != head,
-                      "added_to_index": added}, ensure_ascii=False))
+    print(json.dumps({"status": 0, "page": str(page.relative_to(ROOT)), "was_draft": new_head != head}, ensure_ascii=False))
     return 0
 
 

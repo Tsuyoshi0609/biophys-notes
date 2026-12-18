@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -48,7 +49,7 @@ class ImportTest(unittest.TestCase):
         shutil.copytree(SCRIPTS, self.site / ".claude" / "scripts", ignore=shutil.ignore_patterns("tests", "__pycache__"))
         for path, text in {"_quarto.yml": QUARTO + "    - part: b/index.qmd\n", "notation/notation.toml": TOML,
                            "index.qmd": "# top\n", "notation/index.qmd": "# 文字\n",
-                           "a/index.qmd": "# a\n\n- [one](one.qmd)\n", "a/one.qmd": "# one\n", "a/two.qmd": "# two\n",
+                           "a/index.qmd": "# a\n\n- [one](one.qmd)\n", "a/one.qmd": "---\ntitle: one\ndraft: true\n---\n", "a/two.qmd": "---\ntitle: two\ndraft: true\n---\n",
                            "b/index.qmd": "# b\n"}.items():
             p = self.site / path
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -99,10 +100,16 @@ class ImportTest(unittest.TestCase):
         self.assertIn("TODO", out["error"])
         cleaned = "\n".join(l for l in page.splitlines() if "<!-- TODO" not in l)
         (self.site / "a/detailed-balance.qmd").write_text(cleaned, encoding="utf-8")
+        # 材料の節（目標・結果・確かめの問いの無い ### ）が残っていれば公開しない
+        code, out = self.run_script("publish_page.py", "a/detailed-balance.qmd")
+        self.assertEqual(code, 1)
+        self.assertIn("材料: 要点", out["error"])
+        rewritten = re.sub(r"(?ms)^### 材料: .*?(?=^## )", "", cleaned)
+        (self.site / "a/detailed-balance.qmd").write_text(rewritten, encoding="utf-8")
         code, out = self.run_script("publish_page.py", "a/detailed-balance.qmd")
         self.assertEqual(code, 0, out)
         self.assertNotIn("draft: true", (self.site / "a/detailed-balance.qmd").read_text(encoding="utf-8"))
-        self.assertIn("- [詳細つり合い](detailed-balance.qmd)", (self.site / "a/index.qmd").read_text(encoding="utf-8"))
+        self.assertEqual((self.site / "a/index.qmd").read_text(encoding="utf-8"), "# a\n\n- [one](one.qmd)\n")  # 入口は触らない
 
     def test_part_without_chapters_and_refusals(self):
         code, out = self.run_script("import_lesson.py", str(self.lesson), "--part", "b")

@@ -14,6 +14,7 @@
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
   todo       下書きでないページに <!-- TODO が残っている
+  structure  下書きでない本文のページに、導入・関連する話題・まとめ・演習の節と、本文の節ごとの goal・result・check が無い（.claude/rules/structure.md）
 """
 from __future__ import annotations
 
@@ -97,6 +98,49 @@ def similar(a: str, b: str) -> bool:
     return any(t[:k] + t[k + 1:] == s for k in range(len(t)))
 
 
+REQUIRED_SECTIONS = ("導入", "関連する話題", "まとめ", "演習")
+SECTION_PARTS = ("goal", "result", "check")
+DIV_OPEN_RE = re.compile(r"^:::+\s*\{([^}]*)\}")
+
+
+def is_content_page(r: str) -> bool:
+    """本文のページか（入口・文字の表・論理グラフを除く）。"""
+    return not (r.endswith("index.qmd") or r.startswith(("notation/", "logic/")))
+
+
+def structure_problems(body: str) -> list:
+    """ページの形（.claude/rules/structure.md）に外れた所の一覧。主張の ::: の中の見出しは数えない。"""
+    out, depth = [], 0
+    top, sections = [], []          # 一番外の ## の見出し、### の節（見出し・中の div の種類）
+    for line in body.split("\n"):
+        s = line.strip()
+        m = DIV_OPEN_RE.match(s)
+        if m:
+            if depth == 0 and sections:
+                for part in SECTION_PARTS:
+                    if "." + part in m.group(1).split():
+                        sections[-1][1].add(part)
+            depth += 1
+            continue
+        if re.match(r"^:::+\s*$", s):
+            depth = max(0, depth - 1)
+            continue
+        if depth:
+            continue
+        if line.startswith("### "):
+            sections.append((line[4:].strip(), set()))
+        elif line.startswith("## "):
+            top.append(line[3:].strip())
+    for name in REQUIRED_SECTIONS:
+        if name not in top:
+            out.append(f"「## {name}」の節が無い")
+    for title, parts in sections:
+        missing = [p for p in SECTION_PARTS if p not in parts]
+        if missing:
+            out.append(f"節「{title}」に {'・'.join('.' + p for p in missing)} が無い（節の目標・結果・確かめの問い）")
+    return out
+
+
 def main() -> int:
     symbols = check_notation()
     names = {s["name"] for s in symbols}
@@ -112,8 +156,12 @@ def main() -> int:
         texts[p] = body
         if re.search(r"^draft:\s*true\s*$", raw.split("\n---", 1)[0], re.M):
             drafts.append(rel(p))
-        elif "<!-- TODO" in raw:
-            report("todo", rel(p), "下書きでないのに <!-- TODO が残っている")
+        else:
+            if "<!-- TODO" in raw:
+                report("todo", rel(p), "下書きでないのに <!-- TODO が残っている")
+            if is_content_page(rel(p)):
+                for msg in structure_problems(body):
+                    report("structure", rel(p), msg)
         for lab in LABEL_DEF_RE.findall(body) + LABEL_CELL_RE.findall(raw):
             if lab in defs and defs[lab] != p:
                 report("label", rel(p), f"{lab} は {rel(defs[lab])} にもある")

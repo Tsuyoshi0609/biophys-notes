@@ -47,6 +47,7 @@ domain = "m"
 
 ONE = """---
 title: "one"
+draft: true
 ---
 
 ::: {#def-h}
@@ -60,6 +61,7 @@ $$ {#eq-h}
 
 TWO_OK = """---
 title: "two"
+draft: true
 ---
 
 @def-h を使う。
@@ -164,6 +166,57 @@ class CheckTest(unittest.TestCase):
         self.assertIn("def-well の文が特定の系（二重井戸）を指している", out)
         self.assertNotIn("exm-well-ok の文", out)
 
+    def test_structure_of_reviewed_pages(self):
+        page = """---
+title: "three"
+---
+
+## 導入
+
+問い。
+
+### 節 A
+
+::: {.goal}
+目標。
+:::
+
+::: {#def-a}
+## A
+
+本文。
+:::
+
+::: {.result}
+結果。
+:::
+
+::: {.check}
+問い。
+:::
+
+### 節 B
+
+::: {.goal}
+目標。
+:::
+
+## 関連する話題
+
+## まとめ
+
+## 演習
+"""
+        self.write("a/two.qmd", page)
+        out = self.check()[1]
+        self.assertNotIn("節「節 A」", out)                       # 主張の中の ## は節に数えない
+        self.assertIn("節「節 B」に .result・.check が無い", out)
+        self.assertNotIn("「## 導入」の節が無い", out)
+        self.write("a/two.qmd", page.replace("## まとめ\n", ""))
+        self.assertIn("「## まとめ」の節が無い", self.check()[1])
+        self.write("a/two.qmd", page.replace('title: "three"', 'title: "three"\ndraft: true'))
+        self.assertNotIn("[structure]", self.check()[1])        # 下書きは確かめない
+
     def test_clean_tree_passes(self):
         code, out = self.check()
         self.assertEqual(code, 0, out)
@@ -172,7 +225,7 @@ class CheckTest(unittest.TestCase):
         self.write("a/two.qmd", TWO_OK + "\n$\\mathcal{H}$ は保存する。\n")
         code, out = self.check()
         self.assertEqual(code, 1)
-        self.assertIn("[raw] a/two.qmd:7", out)
+        self.assertIn("[raw] a/two.qmd:8", out)
 
     def test_misspelled_macro(self):
         self.write("a/two.qmd", TWO_OK + "\n$\\ham$ は保存する。\n")
@@ -257,7 +310,7 @@ class CheckTest(unittest.TestCase):
     def test_private_pages(self):
         self.write("_quarto-private.yml", "book:\n  chapters:\n    - part: p/index.qmd\n      chapters:\n        - p/s.qmd\n")
         self.write("p/index.qmd", "# p\n")
-        self.write("p/s.qmd", "# s\n\n::: {#thm-s}\n## 秘密\n:::\n\n::: {.proof}\n@def-h から。\n:::\n")
+        self.write("p/s.qmd", "---\ntitle: s\ndraft: true\n---\n\n::: {#thm-s}\n## 秘密\n:::\n\n::: {.proof}\n@def-h から。\n:::\n")
         self.write(".claude/private-words.txt", "秘密\n")
         code, out = self.check()
         self.assertEqual(code, 0, out)
