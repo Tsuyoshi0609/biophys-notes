@@ -1,0 +1,542 @@
+---
+title: "ベクトル・行列・確率ベクトル"
+draft: true
+---
+
+```{python}
+#| include: false
+from fractions import Fraction as Fr
+from IPython.display import Markdown
+from examples.ubf import P, STATES, vecmat
+
+def fr(x):
+    x = Fr(x)
+    if x.denominator == 1:
+        return str(x.numerator)
+    sign = "-" if x < 0 else ""
+    return rf"{sign}\tfrac{{{abs(x.numerator)}}}{{{x.denominator}}}"
+
+def row(v):
+    return r"\left(" + r",\ ".join(fr(x) for x in v) + r"\right)"
+
+def col(v):
+    return row(v) + r"^{\mathsf T}"
+
+def matvec(A, f):
+    return tuple(sum(A[i][j] * f[j] for j in range(len(f))) for i in range(len(A)))
+
+def dot(p, f):
+    return sum(a * b for a, b in zip(p, f))
+
+def inverse(A):
+    n = len(A)
+    M = [[Fr(x) for x in r] + [Fr(int(i == j)) for j in range(n)] for i, r in enumerate(A)]
+    for c in range(n):
+        k = next(r for r in range(c, n) if M[r][c] != 0)
+        M[c], M[k] = M[k], M[c]
+        M[c] = [x / M[c][c] for x in M[c]]
+        for r in range(n):
+            if r != c:
+                M[r] = [a - M[r][c] * b for a, b in zip(M[r], M[c])]
+    return tuple(tuple(r[n:]) for r in M)
+
+def m(s):
+    return Markdown(f"${s}$")
+
+n = len(STATES)
+U, B, F = range(n)
+e = [tuple(Fr(int(i == k)) for i in range(n)) for k in range(n)]
+PT = tuple(tuple(P[j][i] for j in range(n)) for i in range(n))
+Pinv = inverse(P)
+
+# 全部 U から 1 ステップ後の確率ベクトルを、もう 1 ステップ進める
+p = vecmat(e[U], P)
+pP = vecmat(p, P)
+PeF = matvec(P, e[F])
+assert sum(pP) == 1 and dot(pP, e[F]) == dot(p, PeF)
+
+# 確率行列でない 2 つの行列: 転置と逆行列
+eU_PT = vecmat(e[U], PT)
+q = (Fr(0), Fr(5, 12), Fr(7, 12))          # 転置で写しても確率ベクトルのままの確率ベクトル
+qPT = vecmat(q, PT)
+assert sum(eU_PT) != 1 and sum(qPT) == 1 and min(qPT) >= 0
+assert all(sum(r) == 1 for r in Pinv) and min(Pinv[U]) < 0
+
+# 演習 1
+h = (Fr(1, 2), Fr(0), Fr(1, 2))
+hP, PeB = vecmat(h, P), matvec(P, e[B])
+assert dot(hP, e[B]) == dot(h, PeB)
+```
+
+## 導入
+
+タンパク質の鎖をたくさん用意し、1 本ずつの形を 3 つの状態に粗く分けて見るとします。
+ほどけた状態 U、U と F の間の境界の状態 B、折りたたまれた状態 F です。この順に状態 1・2・3 とし、添字にも U・B・F を使います。
+
+この系について 3 つの数を並べたくなる場面は、2 種類あります。
+1 つは「鎖の何割が U・B・F にいるか」です。もう 1 つは「状態ごとに、ある量がいくつか」で、たとえば「F にいれば 1、ほかなら 0」という量です。
+どちらも 3 つの数の並びですが、守る決まりも、時間が進んだときの変わり方も違います。
+
+では、1 ステップ後に F にいる鎖の割合は、どう計算するでしょうか。2 通りが思いつきます。
+1 つは、鎖の分布を先に 1 ステップ進めてから、F にいる割合を数える方法です。
+もう 1 つは、「今どの状態にいれば、1 ステップ後に F にいる確率はいくらか」を先に求めて、今の分布で平均する方法です。
+2 つは同じ数になるでしょうか。なるなら、なぜでしょうか。
+
+このページの答えは、次の 3 つです。
+
+- 状態の確率は行ベクトル（確率ベクトル）として、状態ごとの値は列ベクトル（観測量）として書きます
+- 確率行列 $\Pmat$ を確率ベクトルに右から掛けると、1 ステップ後の確率ベクトルになります。観測量に左から掛けると、1 ステップ後の値の期待値を今の状態ごとに並べた、新しい観測量になります
+- 上の 2 通りの計算は、行列の積の結合法則によって、いつも同じ数になります
+
+@fig-multiplication-order が、このページの全体の絵です。
+
+```{python}
+#| label: fig-multiplication-order
+#| fig-cap: "確率ベクトル・確率行列・観測量を掛ける順。上は形と添字です。確率ベクトル（実線）の添字は $\\Pmat$ の行の添字（今の状態）と、観測量（破線）の添字は $\\Pmat$ の列の添字（1 ステップ後の状態）と足し合わされます。下は時間の線です。確率ベクトルは右から $\\Pmat$ を掛けて 1 ステップ後へ進み、観測量は左から $\\Pmat$ を掛けて今の状態の関数になります。どちらの時刻で出会っても、同じ数になります。"
+import matplotlib.pyplot as plt
+
+plt.rcParams["font.family"] = ["Hiragino Sans", "Noto Sans CJK JP", "sans-serif"]   # 日本語のラベル
+
+fig, (top, low) = plt.subplots(2, 1, figsize=(8, 6.6), gridspec_kw={"height_ratios": [2.3, 1]})
+for ax in (top, low):
+    ax.set_aspect("equal")
+    ax.axis("off")
+top.set_xlim(0, 16)
+top.set_ylim(1.7, 11)
+low.set_xlim(0, 16)
+low.set_ylim(0, 4.3)
+
+def line(ax, xs, ys, ls="-", lw=1.3):
+    ax.set_prop_cycle(None)          # 線の色はテーマの本文の色。種類は線の形で分ける
+    ax.plot(xs, ys, linestyle=ls, lw=lw)
+
+def box(ax, x0, y0, w, h, ls="-"):
+    line(ax, [x0, x0 + w, x0 + w, x0, x0], [y0, y0, y0 + h, y0 + h, y0], ls)
+
+def text(ax, x, y, s, size=10, **kw):
+    ax.text(x, y, s, size=size, ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), **kw)
+
+S = ["U", "B", "F"]
+# 確率ベクトル（行）
+for k in range(3):
+    box(top, 0.4 + k, 7.0, 1, 1)
+    text(top, 0.9 + k, 7.5, rf"$p_{{\mathrm{{{S[k]}}}}}$", 11)
+text(top, 1.9, 9.0, r"確率ベクトル $\langle p|$", 11, weight="bold")
+text(top, 1.9, 8.45, "行（1 × 3）", 9)
+text(top, 1.9, 6.5, "添字は今の状態", 9)
+text(top, 4.05, 7.5, "×", 14)
+# 確率行列
+for k in range(4):
+    line(top, [4.9, 7.9], [6.0 + k, 6.0 + k])
+    line(top, [4.9 + k, 4.9 + k], [6.0, 9.0])
+for k in range(3):
+    text(top, 5.4 + k, 9.3, S[k], 9)
+    text(top, 4.6, 8.5 - k, S[k], 9)
+text(top, 6.4, 7.5, r"$\mathbf{P}_{ij}$", 11)
+text(top, 6.4, 10.5, r"確率行列 $\mathbf{P}$", 11, weight="bold")
+text(top, 6.4, 9.85, "列 j = 1 ステップ後の状態", 9)
+text(top, 6.4, 5.6, "行 i = 今の状態", 9)
+text(top, 8.75, 7.5, "×", 14)
+# 観測量（列）
+for k in range(3):
+    box(top, 9.6, 8.0 - k, 1, 1, "--")
+    text(top, 10.1, 8.5 - k, rf"$f_{{\mathrm{{{S[k]}}}}}$", 11)
+text(top, 10.1, 10.5, r"観測量 $|f\rangle$", 11, weight="bold")
+text(top, 10.1, 9.85, "列（3 × 1）", 9)
+text(top, 10.1, 5.6, "添字は 1 ステップ後の状態", 9)
+text(top, 11.55, 7.5, "=", 14)
+box(top, 12.3, 7.0, 1.5, 1)
+text(top, 13.05, 7.5, "数", 10)
+text(top, 13.05, 8.45, "期待値", 10, weight="bold")
+# 先に掛ける 2 つの組
+line(top, [0.4, 0.4, 7.9, 7.9], [4.95, 4.7, 4.7, 4.95])
+text(top, 0.4, 4.25, r"先に $\langle p|\mathbf{P}$ を掛ける → 1 ステップ後の確率ベクトル（行）", 9.5, ha="left")
+line(top, [4.9, 4.9, 10.6, 10.6], [3.45, 3.2, 3.2, 3.45], "--")
+text(top, 4.9, 2.75, r"先に $\mathbf{P}|f\rangle$ を掛ける → 観測量（列）", 9.5, ha="left")
+text(top, 4.9, 2.2, r"成分 $i$ = 今 $i$ にいるときの、1 ステップ後の $f$ の期待値", 9.5, ha="left")
+
+# 時間の線
+text(low, 3.0, 4.0, "今", 11, weight="bold")
+text(low, 13.0, 4.0, "1 ステップ後", 11, weight="bold")
+text(low, 3.0, 3.0, r"$\langle p|$", 13)
+text(low, 13.0, 3.0, r"$\langle p|\mathbf{P}$", 13)
+low.annotate("", xy=(11.9, 3.0), xytext=(4.1, 3.0), arrowprops=dict(arrowstyle="-|>", lw=1.3))
+text(low, 8.0, 3.35, r"右から $\mathbf{P}$ を掛ける", 9.5)
+text(low, 3.0, 1.85, r"$\mathbf{P}|f\rangle$", 13)
+text(low, 13.0, 1.85, r"$|f\rangle$", 13)
+low.annotate("", xy=(4.1, 1.85), xytext=(11.9, 1.85), arrowprops=dict(arrowstyle="-|>", lw=1.3, linestyle="--"))
+text(low, 8.0, 2.2, r"左から $\mathbf{P}$ を掛ける", 9.5)
+text(low, 3.0, 0.55, r"今で出会う: $\langle p|(\mathbf{P}|f\rangle)$", 10)
+text(low, 8.0, 0.55, "=", 13)
+text(low, 13.0, 0.55, r"1 ステップ後で出会う: $(\langle p|\mathbf{P})|f\rangle$", 10)
+fig.tight_layout()
+plt.show()
+```
+
+読み終えると、次のことができるようになります。
+
+- 1 ステップ後の期待値を 2 通りの順で計算し、2 つが一致する理由を言える
+- 与えられた正方行列が、すべての確率ベクトルを確率ベクトルに写すかを判定できる。写さない行列の例を自分で作れる
+- 確率を行に、観測量を列に置く理由を言える。確率を列に置く教科書の式を、このページの書き方に直せる
+
+ここで決める書き方は、後のマルコフ連鎖・固有ベクトル・詳細つり合いのページがすべて従う約束です。
+
+## 前提
+
+行列の積と、離散の確率変数の期待値の計算だけを使います。
+
+::: {.prereq}
+:::
+
+## このページの文字
+
+$\Pmat$（確率行列）・$\bra{p}$（ブラ、行ベクトル）・$\ket{f}$（ケット、列ベクトル）・$\braket{p}{f}$（ブラとケットの積）・$\sandwich{p}{\Pmat}{f}$（行列を挟んだブラケット）・$\Expect$（期待値）・$\indvec$（指示ベクトル）・$\onevec$（成分が全部 1 の列ベクトル）。
+意味は [文字の表](../notation/index.qmd) にあります。
+
+## 本文
+
+### 状態の確率と、状態ごとの値は、役の違うベクトルです
+
+導入の 2 種類の並びを、それぞれ定義します。1 つめは、どの状態に、全体の何割がいるかの並びです。
+
+::: {#def-probability-vector}
+## 確率ベクトル
+
+$n$ 個の状態 $1,\dots,n$ を考えます。行ベクトル $p=(p_1,\dots,p_n)$ が
+
+$$
+p_i \ge 0 \quad (i=1,\dots,n), \qquad \sum_{i=1}^{n} p_i = 1
+$$ {#eq-probability-vector}
+
+を満たすとき、$p$ を確率ベクトルと呼びます。$p_i$ は、状態 $i$ にいる確率です。
+行ベクトルであることを目に見せたいときは、$p$ を $\bra{p}$ と書きます。
+:::
+
+2 つめは、状態ごとに、ある量の値を並べたものです。こちらには、和が 1 のような決まりがありません。
+
+::: {#def-observable}
+## 観測量
+
+状態 $i$ に実数 $f_i$ を 1 つずつ割り当て、縦に並べた列ベクトル $\ket{f}=(f_1,\dots,f_n)^{\mathsf T}$ を観測量と呼びます。
+$f_i$ は、状態が $i$ のときの観測量の値です。成分の符号にも和にも、制約はありません。
+:::
+
+2 つを掛けると、確率で重みを付けた値の平均、つまり期待値になります。
+
+::: {#def-expectation}
+## 期待値
+
+確率ベクトル $\bra{p}$（@def-probability-vector）と観測量 $\ket{f}$（@def-observable）について、
+
+$$
+\Expect_p[f] = \braket{p}{f} = \sum_{i=1}^{n} p_i f_i
+$$ {#eq-expectation}
+
+を、$\bra{p}$ についての $f$ の期待値と呼びます。
+:::
+
+@eq-expectation の $\braket{p}{f}$ は、行ベクトル（$1\times n$）と列ベクトル（$n\times 1$）の積です。だから結果は数 1 つです。
+2 種類のベクトルの違いを、下の表にまとめます。後の 2 行は、この先の節で確かめます。
+
+```{python}
+#| output: asis
+print(rf"""
+| | 確率ベクトル $\bra{{p}}$ | 観測量 $\ket{{f}}$ |
+|---|---|---|
+| 形 | 行ベクトル（$1\times n$） | 列ベクトル（$n\times 1$） |
+| 成分の意味 | 状態 $i$ にいる確率 $p_i$ | 状態が $i$ のときの値 $f_i$ |
+| 成分の決まり | 非負で、和が 1 | 無い（負でも、和がいくつでもよい） |
+| 例 | ${row(p)}$ | $\ket{{\indvec_{{\mathrm F}}}}={col(e[F])}$（F にいれば 1） |
+| 確率行列を掛ける向き | 右から: $\bra{{p}}\Pmat$ | 左から: $\Pmat\ket{{f}}$ |
+| 掛けて得るもの | 1 ステップ後の確率ベクトル | 今の状態ごとの、1 ステップ後の値の期待値 |
+
+: 確率ベクトルと観測量 {{#tbl-two-vectors}}
+""")
+```
+
+表の例を読みます。確率ベクトル `{python} m(row(p))` では、鎖の `{python} m(fr(p[U]))` が U に、`{python} m(fr(p[B]))` が B にいて、F には 1 本もいません。
+だから観測量 $\ket{\indvec_{\mathrm F}}$ との積は $\braket{p}{\indvec_{\mathrm F}}=$ `{python} m(fr(dot(p, e[F])))` で、F にいる確率 0 と同じです。
+
+$\indvec_{\mathrm F}$ は、F の成分だけが 1 で、ほかが 0 のベクトル（指示ベクトル）です。ここに 1 つ、つまずきやすい所があります。
+同じ数の並び $(0,0,1)$ でも、行に置くと「確実に F にいる」確率ベクトル $\bra{\indvec_{\mathrm F}}$ です。列に置くと「F にいれば 1」の観測量 $\ket{\indvec_{\mathrm F}}$ です。
+**役を決めるのは、数の並びではなく、行か列かです。**
+
+### 確率行列は、行が今の状態、列が 1 ステップ後の状態です
+
+1 ステップの間に、鎖は状態を移ります。今 $i$ にいる鎖が 1 ステップ後に $j$ にいる確率を $\Pmat_{ij}$ と書き、行列に並べます。
+
+::: {#def-stochastic-matrix}
+## 確率行列
+
+$n\times n$ の行列 $\Pmat$ が
+
+$$
+\Pmat_{ij} \ge 0 \quad (i,j=1,\dots,n), \qquad \sum_{j=1}^{n} \Pmat_{ij} = 1 \quad (i=1,\dots,n)
+$$ {#eq-stochastic-matrix}
+
+を満たすとき、$\Pmat$ を確率行列と呼びます。行の添字 $i$ は今の状態、列の添字 $j$ は 1 ステップ後の状態を表します。
+$\Pmat_{ij}$ は、今 $i$ にいるときに、1 ステップ後に $j$ にいる確率です。
+:::
+
+@eq-stochastic-matrix は、$\Pmat$ の各行が確率ベクトル（@def-probability-vector）であることを言っています。
+成分が全部 1 の列ベクトル $\ket{\onevec}$ を使うと、各行の和が 1 であることは $\Pmat\ket{\onevec}=\ket{\onevec}$ とも書けます。
+鎖の例の確率行列は、次の値です。
+
+```{python}
+#| output: asis
+lines = ["| 今 ＼ 1 ステップ後 | U | B | F | 行の和 |", "|:-:|:-:|:-:|:-:|:-:|"]
+for i, s in enumerate(STATES):
+    lines.append(f"| {s} | " + " | ".join(f"${fr(x)}$" for x in P[i]) + f" | ${fr(sum(P[i]))}$ |")
+print("\n".join(lines) + "\n\n: 鎖の例の確率行列 $\\Pmat$ {#tbl-example-matrix}\n")
+```
+
+B の行を読みます。今 B にいる鎖は、1 ステップ後に U へ `{python} m(fr(P[B][U]))`、B に `{python} m(fr(P[B][B]))`、F へ `{python} m(fr(P[B][F]))` の確率で移ります。
+U と F の間の成分 $\Pmat_{\mathrm{UF}}$ と $\Pmat_{\mathrm{FU}}$ は 0 です。U と F の間には直接の遷移が無く、鎖は必ず B を通ります。
+
+### 右から掛けると、確率ベクトルが 1 ステップ進みます
+
+今の確率ベクトル $\bra{p}$ から、1 ステップ後の確率ベクトルを求めます。
+1 ステップ後に $j$ にいる鎖は、今どこかの $i$ にいて、$i$ から $j$ へ移った鎖です。
+だから、今 $i$ にいる確率 $p_i$ と、$i$ から $j$ へ移る確率 $\Pmat_{ij}$ を掛け、$i$ について足します。
+
+$$
+(\bra{p}\Pmat)_j = \sum_{i=1}^{n} p_i\,\Pmat_{ij}
+$$ {#eq-right-multiply}
+
+@eq-right-multiply は、行ベクトル $\bra{p}$ に $\Pmat$ を右から掛けた積の、成分そのものです。
+足す添字 $i$ は、$p$ の添字であり、$\Pmat$ の行の添字です。どちらも今の状態です。
+
+例で計算します。全部 U から出発した鎖の分布は $\bra{\indvec_{\mathrm U}}$ です。1 ステップ後には、$\Pmat$ の U の行 `{python} m(row(p))` になります。
+これを $\bra{p}$ として、もう 1 ステップ進めると `{python} m(rf"\bra{{p}}\Pmat = {row(pP)}")` です。
+F の成分 `{python} m(fr(pP[F]))` は、「B にいる確率 `{python} m(fr(p[B]))`」×「B から F へ移る確率 `{python} m(fr(P[B][F]))`」です。
+U にいる `{python} m(fr(p[U]))` は、U から F へ直接移れないので効きません。成分の和は `{python} m(fr(sum(pP)))` で、$\bra{p}\Pmat$ はまた確率ベクトルです。
+
+では、右から掛けた結果は、いつも確率ベクトルでしょうか。行列のどの性質が、それを保証するのでしょうか。
+
+### 確率ベクトルを確率ベクトルに写すのは、確率行列だけです
+
+行列に負の成分があったら、何が起きるでしょうか。行の和が 1 からずれていたら、どうでしょうか。次の定理が答えです。
+
+::: {#thm-stochastic-iff-preserves}
+## 確率行列と、確率ベクトルを確率ベクトルに写すこと
+
+$n\times n$ の行列 $\mathbf{M}$ について、次の 2 つは同値です。
+
+- (a) $\mathbf{M}$ は確率行列である（@def-stochastic-matrix）
+- (b) どの確率ベクトル $\bra{p}$（@def-probability-vector）についても、$\bra{p}\mathbf{M}$ は確率ベクトルである
+:::
+
+::: {.proof}
+(a) から (b) へは、$\bra{p}\mathbf{M}$ の成分を @eq-probability-vector と @eq-stochastic-matrix で調べます。
+(b) から (a) へは、確実に 1 つの状態にいる確率ベクトルを入れます。すると $\mathbf{M}$ の行が 1 本ずつ出てきます。
+
+(a) ⇒ (b): $\bra{p}\mathbf{M}$ の成分は $(\bra{p}\mathbf{M})_j=\sum_i p_i\mathbf{M}_{ij}$ です。
+@eq-probability-vector から $p_i\ge 0$、@eq-stochastic-matrix から $\mathbf{M}_{ij}\ge 0$ なので、どの項も非負です。だから $(\bra{p}\mathbf{M})_j\ge 0$ です。成分の和は
+
+$$
+\sum_{j}(\bra{p}\mathbf{M})_j=\sum_{i}p_i\Big(\sum_{j}\mathbf{M}_{ij}\Big)=\sum_i p_i\cdot 1=1
+$$
+
+です。2 つめの等号で @eq-stochastic-matrix の行の和を、3 つめの等号で @eq-probability-vector の和を使いました。よって $\bra{p}\mathbf{M}$ は @eq-probability-vector を満たします。
+
+(b) ⇒ (a): 状態 $i$ の成分だけが 1 でほかが 0 の行ベクトルを、$\bra{\indvec_i}$ と書きます。$\bra{\indvec_i}$ は @eq-probability-vector を満たすので、確率ベクトルです。
+$\bra{\indvec_i}\mathbf{M}$ の成分 $\sum_k (\indvec_i)_k\mathbf{M}_{kj}$ で残るのは、$k=i$ の項だけです。
+つまり $\bra{\indvec_i}\mathbf{M}=(\mathbf{M}_{i1},\dots,\mathbf{M}_{in})$ は、$\mathbf{M}$ の第 $i$ 行です。
+(b) からこの行は確率ベクトルなので、$\mathbf{M}_{ij}\ge 0$ と $\sum_j\mathbf{M}_{ij}=1$ が成り立ちます。
+$i=1,\dots,n$ のすべてで成り立つので、$\mathbf{M}$ は @eq-stochastic-matrix を満たします。
+:::
+
+@thm-stochastic-iff-preserves は、判定のしかたも教えます。見るのは、負の成分が無いかと、各行の和が 1 かの 2 つだけです。
+どちらかが欠けた行 $i$ があれば、確率ベクトル $\bra{\indvec_i}$ は、確率ベクトルでないものに写ります。
+
+鎖の例の $\Pmat$ から作った、確率行列でない 2 つの行列で確かめます。
+
+- 転置 $\Pmat^{\mathsf T}$ は、成分は非負ですが、各行の和が 1 ではありません（各列の和が 1 です）。U の行を取り出すと `{python} m(rf"\bra{{\indvec_{{\mathrm U}}}}\Pmat^{{\mathsf T}} = {row(eU_PT)}")` で、和は `{python} m(fr(sum(eU_PT)))` です
+- 1 ステップを戻す行列 $\Pmat^{-1}$ は、各行の和は 1 ですが、負の成分があります。`{python} m(rf"\bra{{\indvec_{{\mathrm U}}}}\Pmat^{{-1}} = {row(Pinv[U])}")` は、負の「確率」を含みます。1 ステップを戻す行列は、確率行列とは限りません
+
+::: {.callout-warning}
+## よくある誤解: 1 つの確率ベクトルで確かめれば分かる
+
+分かりません。$\Pmat^{\mathsf T}$ は `{python} m(row(q))` を、確率ベクトル `{python} m(row(qPT))` に写します。
+しかし $\bra{\indvec_{\mathrm U}}$ は、和が `{python} m(fr(sum(eU_PT)))` のものに写します。
+@thm-stochastic-iff-preserves の (b) は「どの確率ベクトルについても」です。判定には、すべての $\bra{\indvec_i}$ を調べます。
+:::
+
+下では、行列を選んで、$\bra{\indvec_{\mathrm U}}$・$\bra{\indvec_{\mathrm B}}$・$\bra{\indvec_{\mathrm F}}$ を写した結果を見られます。成分を書き換えて、自分で反例を作ることもできます。
+
+```{=html}
+<iframe src="media/vectors-matrices/index.html#tester" loading="lazy" title="この行列は、確率ベクトルを確率ベクトルに写すか"
+        class="lesson-frame"></iframe>
+```
+
+### 左から掛けると、1 ステップ後の値の期待値が、今の状態ごとに並びます
+
+今度は観測量 $\ket{f}$ に、$\Pmat$ を左から掛けます。積は列ベクトルで、成分は次の式です。
+
+$$
+(\Pmat\ket{f})_i = \sum_{j=1}^{n} \Pmat_{ij}\,f_j
+$$ {#eq-left-multiply}
+
+足す添字 $j$ は、$\Pmat$ の列の添字であり、$f$ の添字です。どちらも 1 ステップ後の状態です。
+
+@eq-left-multiply を読みます。$\Pmat$ の第 $i$ 行は、今 $i$ にいる鎖が 1 ステップ後にどこにいるかの確率ベクトルでした。
+@eq-left-multiply は、この確率ベクトルについての $f$ の期待値（@eq-expectation）です。
+だから $(\Pmat\ket{f})_i$ は、**今 $i$ にいるときの、1 ステップ後の $f$ の期待値** です。$\bra{\indvec_i}$ を使えば $(\Pmat\ket{f})_i=\bra{\indvec_i}\Pmat\ket{f}$ とも書けます。
+
+例で計算します。観測量を $\ket{\indvec_{\mathrm F}}$（F にいれば 1）とすると、`{python} m(rf"\Pmat\ket{{\indvec_{{\mathrm F}}}} = {col(PeF)}")` です。
+成分を上から読みます。1 ステップ後に F にいる確率は、今 U なら `{python} m(fr(PeF[U]))`、今 B なら `{python} m(fr(PeF[B]))`、今 F なら `{python} m(fr(PeF[F]))` です。
+$\Pmat\ket{\indvec_{\mathrm F}}$ は、$\Pmat$ の F の列そのものです。
+
+::: {.callout-warning}
+## よくある誤解: $\Pmat\ket{f}$ は「1 ステップ後の $f$」
+
+違います。$\Pmat\ket{f}$ は今の状態の関数で、今の状態を受け取って、1 ステップ後の値の期待値を返す観測量です。
+確率ベクトルでもないので、成分の和は 1 でなくてかまいません。上の例でも、$\Pmat\ket{\indvec_{\mathrm F}}$ の成分の和は `{python} m(fr(sum(PeF)))` です。
+:::
+
+### 2 通りの順で計算しても、期待値は同じです
+
+導入の問いに戻ります。1 ステップ後の $f$ の期待値は、2 通りに計算できます。
+1 つは、確率ベクトルを先に進めて、$\bra{p}\Pmat$ と $\ket{f}$ の積をとる順です。
+もう 1 つは、観測量に先に $\Pmat$ を掛けて、$\bra{p}$ と $\Pmat\ket{f}$ の積をとる順です。
+
+::: {#thm-two-orders}
+## 2 通りの順で、同じ期待値になる
+
+$\bra{p}$ を確率ベクトル、$\Pmat$ を確率行列、$\ket{f}$ を観測量とします。このとき $\bra{p}\Pmat$ は確率ベクトル、$\Pmat\ket{f}$ は観測量で、
+
+$$
+\Expect_{p\Pmat}[f] = (\bra{p}\Pmat)\ket{f} = \bra{p}(\Pmat\ket{f}) = \Expect_p[\Pmat f]
+$$ {#eq-two-orders}
+
+が成り立ちます。そこで括弧を省き、この数を $\sandwich{p}{\Pmat}{f}$ と書きます。
+:::
+
+::: {.proof}
+両辺を成分で書くと、同じ二重和を、足す順だけ変えたものになります。
+
+$\bra{p}\Pmat$ は、$\Pmat$ が確率行列なので、@thm-stochastic-iff-preserves から確率ベクトルです。
+$\Pmat\ket{f}$ は実数を縦に並べた列ベクトルなので、@def-observable の観測量です。だから @eq-two-orders の両端は、@def-expectation の期待値として読めます。
+
+左の順は、@eq-right-multiply と @eq-expectation から次の形です。
+
+$$
+(\bra{p}\Pmat)\ket{f}=\sum_{j}\Big(\sum_{i}p_i\Pmat_{ij}\Big)f_j=\sum_{j}\sum_{i}p_i\,\Pmat_{ij}\,f_j
+$$
+
+右の順は、@eq-left-multiply と @eq-expectation から次の形です。
+
+$$
+\bra{p}(\Pmat\ket{f})=\sum_{i}p_i\Big(\sum_{j}\Pmat_{ij}f_j\Big)=\sum_{i}\sum_{j}p_i\,\Pmat_{ij}\,f_j
+$$
+
+どちらも $n^2$ 個の項 $p_i\Pmat_{ij}f_j$ の和です。有限個の和は、足す順を変えても同じです。よって @eq-two-orders が成り立ちます。
+:::
+
+@eq-two-orders の中ほどの等号は、行列の積の結合法則 $(\mathbf{A}\mathbf{B})\mathbf{C}=\mathbf{A}(\mathbf{B}\mathbf{C})$ の、$\mathbf{A}$ が $1\times n$、$\mathbf{C}$ が $n\times 1$ の場合です。
+**この等号だけなら、$\Pmat$ が確率行列でなくても成り立ちます。** 確率行列であることは、両端を期待値として読むために使います。
+
+導入の問いの数で確かめます。$\bra{p}=$ `{python} m(row(p))`（全部 U から出発して 1 ステップ後）、$\ket{f}=\ket{\indvec_{\mathrm F}}$ とします。
+
+- 確率ベクトルを先に進める: `{python} m(rf"\bra{{p}}\Pmat = {row(pP)}")` と $\ket{\indvec_{\mathrm F}}$ の積は `{python} m(fr(dot(pP, e[F])))` です
+- 観測量に先に掛ける: $\bra{p}$ と `{python} m(rf"\Pmat\ket{{\indvec_{{\mathrm F}}}} = {col(PeF)}")` の積は `{python} m(fr(dot(p, PeF)))` です
+
+2 つは同じ数で、どちらも「全部 U から出発した鎖が、2 ステップ後に F にいる確率」です。
+下では、確率ベクトルと観測量を変えて試せます。表の 9 つのます目は項 $p_i(\Pmat^k)_{ij}f_j$ で、列ごとに先に足すと左の順、行ごとに先に足すと右の順になります。
+$\Pmat$ を掛ける回数 $k$ も変えられます。
+
+```{=html}
+<iframe src="media/vectors-matrices/index.html#calc" loading="lazy" title="2 通りの順で、期待値を計算する"
+        class="lesson-frame"></iframe>
+```
+
+### 確率を行に、観測量を列に置くのは、添字が出会う位置のためです
+
+ここまでの書き方には、理由があります。行列の積は、隣り合う添字どうしを掛けて足します（$(\mathbf{A}\mathbf{B})_{ik}=\sum_j\mathbf{A}_{ij}\mathbf{B}_{jk}$）。
+$\Pmat$ の行の添字は今の状態、列の添字は 1 ステップ後の状態でした。
+
+- 確率ベクトルの添字は、今の状態です。$\Pmat$ の行の添字と足し合わせるには、確率ベクトルは $\Pmat$ の左に立ちます。左に立つベクトルは行ベクトルです
+- 観測量の添字は、1 ステップ後の状態の値として使います。$\Pmat$ の列の添字と足し合わせるには、観測量は $\Pmat$ の右に立ちます。右に立つベクトルは列ベクトルです
+
+こう置くと、$\sandwich{p}{\Pmat}{f}$ は左から右へ、時間の順に読めます。今の確率、1 ステップの遷移、1 ステップ後の値の順です。
+
+一方で、確率ベクトルを列ベクトルとして書く教科書もあります。その流儀では、確率行列はこのページの $\Pmat$ の転置 $\mathbf{T}=\Pmat^{\mathsf T}$ になり、各列の和が 1 です。
+次の表で読み替えます。
+
+| | このページ（確率は行） | 列の流儀（確率は列） |
+|---|---|---|
+| 確率ベクトル | $\bra{p}=(p_1,\dots,p_n)$ | $q=p^{\mathsf T}$（列） |
+| 行列の成分 | $\Pmat_{ij}$: 今 $i$ → 1 ステップ後 $j$ | $\mathbf{T}_{ij}=\Pmat_{ji}$: 今 $j$ → 1 ステップ後 $i$ |
+| 和が 1 になる向き | 各行 | 各列 |
+| 1 ステップ進める | $\bra{p}\Pmat$ | $\mathbf{T}q$ |
+| 観測量に掛ける | $\Pmat\ket{f}$ | $\mathbf{T}^{\mathsf T}f$ |
+| 期待値 | $\braket{p}{f}$ | $f^{\mathsf T}q$ |
+
+: 確率を行に置く流儀と、列に置く流儀 {#tbl-conventions}
+
+読み替えの規則は 1 つです。列の流儀の式を転置すると、このページの式になります。たとえば $(\mathbf{T}q)^{\mathsf T}=q^{\mathsf T}\mathbf{T}^{\mathsf T}=\bra{p}\Pmat$ です。
+
+::: {.callout-warning}
+## よくある誤解: 確率行列は、各列の和が 1
+
+確率を列ベクトルで書く流儀の言い方です。このページの流儀では、各行の和が 1 です。
+列の流儀の $\mathbf{T}$ を、このページの書き方のまま右から掛けてはいけません。前の節の $\Pmat^{\mathsf T}$ が、その失敗の例です（$\bra{\indvec_{\mathrm U}}$ を、和が `{python} m(fr(sum(eU_PT)))` のものに写しました）。
+:::
+
+[このページの説明を 1 枚にまとめた、触れるページを別の窓で開く](media/vectors-matrices/index.html)
+
+## 関連する話題
+
+- **マルコフ連鎖.** 確率行列を 1 ステップの遷移の規則として使うと、確率ベクトルの時間発展 $\bra{p(t+1)}=\bra{p(t)}\Pmat$ が書けます。これが次のマルコフ連鎖のページの出発点です。そこで出会う定常分布は、$\Pmat$ に左から掛かる行ベクトル（左固有ベクトル）として、ゆっくり変わる観測量は、右から掛かる列ベクトル（右固有ベクトル）として現れます。このページの行と列の区別が、2 種類の固有ベクトルの役の区別になります
+- **コルモゴロフの前進方程式と後退方程式.** 時間と状態が連続になると、確率密度を時間発展させる方程式（前進方程式。拡散ではフォッカー–プランク方程式）と、観測量の期待値を今の状態の関数として時間発展させる方程式（後退方程式）の 2 つが現れます。右から掛けて確率ベクトルを進めることと、左から掛けて観測量を進めることの、連続版です。行ベクトルは測度（確率密度）に、列ベクトルは関数に、その積 $\sum_i p_i f_i$ は積分 $\int p(x) f(x)\,dx$ に置き換わります
+- **量子力学のブラとケット.** このページの $\bra{p}$・$\ket{f}$・$\sandwich{p}{\Pmat}{f}$ は、量子力学のディラックの記法を借りています。量子力学では、ブラはケットの複素共役転置で、同じ状態を指す 2 つの書き方です。このページでは、行と列は別の種類のもの（確率と値）で、$\bra{p}$ と $\ket{p}$ を入れ替えて使うことはできません
+
+## まとめ
+
+導入の問いには、次のように答えられます。
+状態の確率は行ベクトル（@def-probability-vector）、状態ごとの値は列ベクトル（@def-observable）として書き、その積が期待値です（@def-expectation）。
+確率行列（@def-stochastic-matrix）は、行の添字が今の状態、列の添字が 1 ステップ後の状態です。
+右から掛けると確率ベクトルが 1 ステップ進み、確率ベクトルを確率ベクトルに写す行列は確率行列だけです（@thm-stochastic-iff-preserves）。
+左から掛けると、1 ステップ後の値の期待値を今の状態ごとに並べた観測量になります。
+1 ステップ後の期待値は、確率ベクトルを先に進めても、観測量に先に掛けても同じで、それは行列の積の結合法則です（@thm-two-orders）。
+
+## 演習
+
+1. 鎖の例の $\Pmat$ と、確率ベクトル $\bra{p}=$ `{python} m(row(h))`、観測量 $\ket{\indvec_{\mathrm B}}$（B にいれば 1）を使います。1 ステップ後の $\ket{\indvec_{\mathrm B}}$ の期待値を 2 通りの順で計算してください。2 つが一致する理由も言ってください。
+
+::: {.callout-tip collapse="true"}
+## 答え
+
+確率ベクトルを先に進めると `{python} m(rf"\bra{{p}}\Pmat = {row(hP)}")` なので、期待値は `{python} m(fr(dot(hP, e[B])))` です。
+観測量に先に掛けると `{python} m(rf"\Pmat\ket{{\indvec_{{\mathrm B}}}} = {col(PeB)}")` なので、$\bra{p}$ との積は `{python} m(fr(dot(h, PeB)))` です。
+どちらも二重和 $\sum_i\sum_j p_i\Pmat_{ij}f_j$ で、$i$ と $j$ のどちらから先に足すかだけが違います（@thm-two-orders、行列の積の結合法則）。
+:::
+
+2. 1 ステップを戻す行列 $\Pmat^{-1}$ は、行が `{python} m(row(Pinv[U]))`、`{python} m(row(Pinv[B]))`、`{python} m(row(Pinv[F]))` です。各行の和は 1 です。
+   $\Pmat^{-1}$ は、すべての確率ベクトルを確率ベクトルに写しますか。写さないなら、写した先が確率ベクトルでなくなる確率ベクトルを 1 つ挙げてください。
+   また、成分が全部非負でも、ある確率ベクトルを確率ベクトルでないものに写す行列を、1 つ作ってください。
+
+::: {.callout-tip collapse="true"}
+## 答え
+
+写しません。$\Pmat^{-1}$ には負の成分があるので、@thm-stochastic-iff-preserves の (a) を満たしません。
+たとえば `{python} m(rf"\bra{{\indvec_{{\mathrm U}}}}\Pmat^{{-1}} = {row(Pinv[U])}")` は、負の成分を含みます。
+非負の例には $\Pmat^{\mathsf T}$ があります。`{python} m(rf"\bra{{\indvec_{{\mathrm U}}}}\Pmat^{{\mathsf T}}")` の和は `{python} m(fr(sum(eU_PT)))` です。
+一般に、行の和が 1 でない行 $i$ があれば、$\bra{\indvec_i}$ を写すとその行が出るので、和が 1 になりません。
+:::
+
+3. ある教科書は、確率を列ベクトル $q$ で書きます。そして $q(t+1)=\mathbf{T}q(t)$、期待値を $f^{\mathsf T}q(t)$ と書きます。$\mathbf{T}$ は各列の和が 1 です。
+   この 2 つの式を、このページの書き方に直してください。$\mathbf{T}_{ij}$ が何の確率かと、このページが確率を行に置く理由も言ってください。
+
+::: {.callout-tip collapse="true"}
+## 答え
+
+$\bra{p}=q^{\mathsf T}$、$\Pmat=\mathbf{T}^{\mathsf T}$ と置きます。式を転置すると $\bra{p(t+1)}=\bra{p(t)}\Pmat$ です。期待値は $f^{\mathsf T}q(t)=\braket{p(t)}{f}$ です。
+$\mathbf{T}_{ij}=\Pmat_{ji}$ は、今 $j$ にいるときに、1 ステップ後に $i$ にいる確率です。
+このページでは、$\Pmat$ の行の添字を今の状態にします。今の状態の確率は行の添字と足し合わせるので、$\Pmat$ の左に立ちます。左に立つベクトルは行ベクトルです。
+:::
+
+## このページを使うページ
+
+::: {.used-in}
+:::

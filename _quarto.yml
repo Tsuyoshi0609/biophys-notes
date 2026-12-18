@@ -40,7 +40,9 @@ book:
     - notation/index.qmd
     - statmech/index.qmd
     - quantum/index.qmd
-    - math/index.qmd
+    - part: math/index.qmd
+      chapters:
+        - math/vectors-matrices.qmd
     - advanced/index.qmd
     - logic/index.qmd
 
