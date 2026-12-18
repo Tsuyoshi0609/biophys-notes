@@ -1,0 +1,44 @@
+"""examples/ubf.py の値が、書いてある性質を持つか。"""
+from __future__ import annotations
+
+import sys
+import unittest
+from fractions import Fraction as Fr
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from examples import ubf  # noqa: E402
+
+
+class UBFTest(unittest.TestCase):
+    def test_rows_are_probabilities(self):
+        for row in ubf.P:
+            self.assertEqual(sum(row), 1)
+            self.assertTrue(all(x >= 0 for x in row))
+
+    def test_stationary(self):
+        self.assertEqual(ubf.vecmat(ubf.PI, ubf.P), ubf.PI)
+        self.assertEqual(ubf.stationary(ubf.P), ubf.PI)
+        self.assertEqual(sum(ubf.PI), 1)
+
+    def test_detailed_balance(self):
+        J = ubf.flow(ubf.P, ubf.PI)
+        for i in range(3):
+            for j in range(3):
+                self.assertEqual(J[i][j], J[j][i])
+
+    def test_eigenvalues(self):
+        for lam in ubf.EIGENVALUES:
+            self.assertEqual(ubf.char_value(ubf.P, lam), 0)
+        trace = sum(ubf.P[i][i] for i in range(3))
+        self.assertEqual(sum(ubf.EIGENVALUES), trace)
+        self.assertEqual(ubf.EIGENVALUES[0] * ubf.EIGENVALUES[1] * ubf.EIGENVALUES[2], ubf.det(ubf.P))
+
+    def test_power_keeps_stationary(self):
+        P5 = ubf.matpow(ubf.P, 5)
+        self.assertEqual(ubf.vecmat(ubf.PI, P5), ubf.PI)
+        self.assertGreater(P5[0][2], Fr(0))   # 5 段後には U から F へ直接の成分が育つ
+
+
+if __name__ == "__main__":
+    unittest.main()

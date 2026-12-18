@@ -8,3 +8,9 @@ __pycache__/
 /_lessons/
 /.claude/private-words.txt
 /.claude/settings.local.json
+/_logic/
+/_site-private/
+# 非公開（caliber）: 別の git。_quarto-private.yml はそこへの symlink
+/advanced/caliber/
+/_quarto-private.yml
+/_freeze/advanced/caliber/

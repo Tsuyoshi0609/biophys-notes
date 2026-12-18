@@ -48,16 +48,20 @@ ONE = """---
 title: "one"
 ---
 
+::: {#def-h}
+## ハミルトニアン
+
 $$
 \\Ham = p^2/2 + \\pot(x)
 $$ {#eq-h}
+:::
 """
 
 TWO_OK = """---
 title: "two"
 ---
 
-[one のページ](one.qmd) の @eq-h を使う。
+@def-h を使う。
 """
 
 
@@ -108,9 +112,88 @@ class CheckTest(unittest.TestCase):
         self.write("a/two.qmd", TWO_OK + "\n`$\\mathcal{H}$` と書かない。\n\n```\n$\\mathcal{H}$\n```\n")
         self.assertEqual(self.check()[0], 0)
 
-    def test_xref_needs_link(self):
+    def test_cross_page_equation_is_refused(self):
         self.write("a/two.qmd", "---\ntitle: two\n---\n\n@eq-h を使う。\n")
         self.assertIn("[xref] a/two.qmd:5", self.check()[1])
+
+    def test_logic_rules(self):
+        self.write("a/two.qmd", TWO_OK + """
+::: {#thm-a}
+## 根拠なし
+主張。
+:::
+
+::: {#thm-b}
+## 証明なし
+@def-h による。
+:::
+
+::: {#lem-c .cited}
+## 出典なし
+:::
+
+::: {#def-d}
+## 定理に依る定義
+@thm-e を使う。
+:::
+
+::: {#thm-e}
+## 輪 1
+:::
+
+::: {.proof}
+@thm-f から。
+:::
+
+::: {#thm-f}
+## 輪 2
+:::
+
+::: {.proof}
+@thm-e から。
+:::
+""")
+        out = self.check()[1]
+        self.assertIn("thm-b に証明", out)
+        self.assertIn("lem-c は .cited なのに source", out)
+        self.assertIn("def-d（定義）が定理などに依っている", out)
+        self.assertIn("依存の輪", out)
+        self.assertIn("thm-a に証明", out)
+
+    def test_logic_ok(self):
+        self.write("a/two.qmd", TWO_OK + """
+::: {#asm-m}
+次の状態は今の状態だけで決まる。
+
+マルコフ性
+:::
+
+::: {#thm-g}
+## 良い定理
+主張。
+:::
+
+::: {.proof}
+@def-h と @asm-m から。
+:::
+
+::: {#thm-p .cited source="Seneta 2006, Thm 1.1"}
+## 引用
+:::
+""")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+
+    def test_private_pages(self):
+        self.write("_quarto-private.yml", "book:\n  chapters:\n    - part: p/index.qmd\n      chapters:\n        - p/s.qmd\n")
+        self.write("p/index.qmd", "# p\n")
+        self.write("p/s.qmd", "# s\n\n::: {#thm-s}\n## 秘密\n:::\n\n::: {.proof}\n@def-h から。\n:::\n")
+        self.write(".claude/private-words.txt", "秘密\n")
+        code, out = self.check()
+        self.assertEqual(code, 0, out)
+        self.write("a/two.qmd", TWO_OK + "\n@thm-s を使う。\n")
+        out = self.check()[1]
+        self.assertIn("公開のページから非公開のページ", out)
 
     def test_undefined_and_duplicate_label(self):
         self.write("a/two.qmd", TWO_OK + "\n@eq-none\n\n$$x$$ {#eq-h}\n")

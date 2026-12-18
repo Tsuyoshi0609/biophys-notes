@@ -4,6 +4,10 @@ project:
   # _ で始まるファイル・フォルダ（_lessons/ など）は Quarto が読み飛ばす
   resources:
     - "*/media/**"
+  # 論理グラフ（_logic/graph.json）を作る。_filters/logic.lua が読む
+  pre-render: .claude/scripts/logic_build.py
+  # セルは根から動かす（from examples.ubf import … が通る）
+  execute-dir: project
 
 lang: ja
 
@@ -31,6 +35,8 @@ book:
         text: 発展
       - href: teaching/index.qmd
         text: 授業
+      - href: logic/index.qmd
+        text: 論理グラフ
   chapters:
     - index.qmd
     - notation/index.qmd
@@ -43,6 +49,7 @@ book:
     - part: math/index.qmd
     - part: advanced/index.qmd
     - teaching/index.qmd
+    - logic/index.qmd
 
 format:
   html:
@@ -53,8 +60,20 @@ format:
     html-math-method: mathjax
     code-fold: true
 
+filters:
+  - _filters/logic.lua
+  - quarto
+
 crossref:
   chapters: false   # 式・図の番号はページの中だけで振る（ページを足しても他のページの番号は変わらない）
+
+  custom:
+    # 仮定（::: {#asm-…}。最後の段落が名前）。Quarto に無い種類なので足す
+    - kind: float
+      key: asm
+      reference-prefix: 仮定
+      caption-prefix: 仮定
+      space-before-numbering: true
 
 execute:
   freeze: auto

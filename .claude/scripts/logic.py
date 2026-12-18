@@ -1,0 +1,165 @@
+"""主張（定義・仮定・補題・定理・命題・系）と、その間の依存を読む。Python 3.9 以上・標準ライブラリだけ。
+
+ページの書き方（.claude/rules/math.md）:
+    ::: {#thm-perron-frobenius}
+    ## Perron–Frobenius
+    主張。
+    :::
+
+    ::: {.proof}
+    @def-irreducible と @asm-markov から …
+    :::
+
+- 主張の id は def・asm・lem・thm・prp・cor のどれかで始める。仮定（asm）は最後の段落が名前、ほかは中の「## 」が名前
+- 補題・定理・命題・系は、すぐ後ろに証明（.proof）を置く。文献の結果をそのまま使うなら、証明の代わりに
+  `{#thm-x .cited source="著者 年, 定理 1.1"}` と書く
+- 依存は、主張とその証明の中の参照（@def-…・@thm-…・@eq-…）。式の参照は、その式を含む主張への依存になる
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pages
+
+KINDS = {"def": "定義", "asm": "仮定", "lem": "補題", "thm": "定理", "prp": "命題", "cor": "系"}
+NEEDS_PROOF = {"lem", "thm", "prp", "cor"}
+OPEN_RE = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
+CLOSE_RE = re.compile(r"^(:{3,})\s*$")
+ID_RE = re.compile(r"#((%s)-[\w-]+)" % "|".join(KINDS))
+EQ_DEF_RE = re.compile(r"\{#(eq-[\w-]+)")
+REF_RE = re.compile(r"(?<![\w@])-?@((?:%s|eq)-[\w-]*\w)" % "|".join(KINDS))
+SOURCE_RE = re.compile(r'source="([^"]*)"')
+
+
+def blocks(text: str) -> list:
+    """一番外側の ::: の塊: {attrs, start, end, body}（行は 0 始まり、end は閉じの行）。"""
+    lines = text.split("\n")
+    out, stack = [], []
+    for i, line in enumerate(lines):
+        s = line.strip()
+        m = OPEN_RE.match(s)
+        if m:
+            stack.append((i, m.group(2)))
+            continue
+        if CLOSE_RE.match(s) and stack:
+            start, attrs = stack.pop()
+            if not stack:
+                out.append({"attrs": attrs, "start": start, "end": i, "body": "\n".join(lines[start + 1:i])})
+    return out
+
+
+def name_of(kind: str, body: str) -> str:
+    if kind == "asm":
+        paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+        return paras[-1].replace("\n", " ") if paras else ""
+    m = re.search(r"^##\s+(.+?)\s*$", body, re.M)
+    return m.group(1) if m else ""
+
+
+def read(page_paths: list) -> dict:
+    """ページの主張を読む。{nodes, labels, problems}。problems は (ページ, 行, 文)。"""
+    nodes, labels, problems = {}, {}, []
+    for path in page_paths:
+        page = pages.rel(path)
+        body, _ = pages.masked(pages.strip_front_matter(path.read_text(encoding="utf-8")))
+        lines = body.split("\n")
+        bl = blocks(body)
+        for k, b in enumerate(bl):
+            m = ID_RE.search(b["attrs"])
+            if not m:
+                continue
+            nid, kind = m.group(1), m.group(2)
+            cited = ".cited" in b["attrs"]
+            src = SOURCE_RE.search(b["attrs"])
+            proof = None
+            if k + 1 < len(bl) and ".proof" in bl[k + 1]["attrs"]:
+                between = lines[b["end"] + 1:bl[k + 1]["start"]]
+                if not any(x.strip() for x in between):
+                    proof = bl[k + 1]
+            text = b["body"] + ("\n" + proof["body"] if proof else "")
+            node = {"id": nid, "kind": kind, "name": name_of(kind, b["body"]), "page": page, "line": b["start"] + 1,
+                    "cited": cited, "source": src.group(1) if src else "", "has_proof": proof is not None,
+                    "refs": sorted(set(REF_RE.findall(text)) - {nid})}
+            if nid in nodes:
+                problems.append((page, b["start"] + 1, f"{nid} は {nodes[nid]['page']} にもある"))
+            nodes[nid] = node
+            labels[nid] = {"page": page, "node": nid}
+            for eq in EQ_DEF_RE.findall(text):
+                labels[eq] = {"page": page, "node": nid}
+        for eq in EQ_DEF_RE.findall(body):
+            labels.setdefault(eq, {"page": page, "node": None})
+    return {"nodes": nodes, "labels": labels, "problems": problems}
+
+
+def deps(graph: dict) -> dict:
+    """主張 → 直接に依る主張（式の参照は、その式を含む主張へ）。"""
+    out = {}
+    for nid, n in graph["nodes"].items():
+        ds = set()
+        for r in n["refs"]:
+            lab = graph["labels"].get(r)
+            if lab and lab["node"] and lab["node"] != nid:
+                ds.add(lab["node"])
+        out[nid] = sorted(ds)
+    return out
+
+
+def cycles(dep: dict) -> list:
+    """依存の輪（見つかった輪ごとに id の並び）。"""
+    color, stack, found = {}, [], []
+
+    def visit(v):
+        color[v] = 1
+        stack.append(v)
+        for w in dep.get(v, []):
+            if color.get(w) == 1:
+                found.append(stack[stack.index(w):] + [w])
+            elif not color.get(w):
+                visit(w)
+        stack.pop()
+        color[v] = 2
+
+    for v in sorted(dep):
+        if not color.get(v):
+            visit(v)
+    return found
+
+
+def ancestors(dep: dict, nid: str) -> set:
+    seen, todo = set(), list(dep.get(nid, []))
+    while todo:
+        v = todo.pop()
+        if v not in seen:
+            seen.add(v)
+            todo.extend(dep.get(v, []))
+    return seen
+
+
+def problems(graph: dict, private: set) -> list:
+    """論理の決まりに外れた所: (ページ, 行, 文)。"""
+    out = list(graph["problems"])
+    nodes, dep = graph["nodes"], deps(graph)
+    for nid, n in sorted(nodes.items()):
+        where = (n["page"], n["line"])
+        if n["kind"] in NEEDS_PROOF and not n["has_proof"] and not n["cited"]:
+            out.append((*where, f"{nid} に証明（すぐ後ろの ::: {{.proof}}）が無い。文献の結果なら .cited と source を付ける"))
+        if n["cited"] and not n["source"]:
+            out.append((*where, f"{nid} は .cited なのに source=\"…\" が無い"))
+        if n["kind"] in NEEDS_PROOF and n["has_proof"] and not dep[nid]:
+            out.append((*where, f"{nid} の主張と証明が、どの定義・仮定・定理・式も参照していない（導出の根拠を書く）"))
+        if n["kind"] in ("def", "asm"):
+            bad = [d for d in dep[nid] if nodes[d]["kind"] not in ("def", "asm")]
+            if bad:
+                out.append((*where, f"{nid}（{KINDS[n['kind']]}）が定理などに依っている: {', '.join(bad)}"))
+        for r in n["refs"]:
+            if r not in graph["labels"]:
+                out.append((*where, f"{nid} の参照 @{r} の指す先が無い"))
+        if n["page"] not in private:
+            leak = [d for d in dep[nid] if nodes[d]["page"] in private]
+            if leak:
+                out.append((*where, f"公開のページの {nid} が非公開のページの主張に依っている: {', '.join(leak)}"))
+    for cyc in cycles(dep):
+        n = nodes[cyc[0]]
+        out.append((n["page"], n["line"], "依存の輪: " + " → ".join(cyc)))
+    return out
