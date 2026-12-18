@@ -100,7 +100,7 @@ class ImportTest(unittest.TestCase):
         self.assertIn("TODO", out["error"])
         cleaned = "\n".join(l for l in page.splitlines() if "<!-- TODO" not in l)
         (self.site / "a/detailed-balance.qmd").write_text(cleaned, encoding="utf-8")
-        # 材料の節（目標・結果・確かめの問いの無い ### ）が残っていれば公開しない
+        # 材料の節が残っていれば公開しない
         code, out = self.run_script("publish_page.py", "a/detailed-balance.qmd")
         self.assertEqual(code, 1)
         self.assertIn("材料: 要点", out["error"])

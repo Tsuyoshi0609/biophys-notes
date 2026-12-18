@@ -1,0 +1,34 @@
+---
+name: lesson-publish
+description: このサイトの下書きのページを公開するとき（/lesson-publish <部>/<名前>.qmd）に使う。利用者が頼んだときだけ。push を兼ねる。
+---
+# lesson-publish
+
+## 達成する状態
+
+頼まれたページが `https://tsuyoshi0609.github.io/biophys-notes/<部>/<名前>.html` で読め（200 を返す）、構成案の状態が「公開」になっている。
+
+想定する利用者: サイトの書き手。下書きを読み終えて、公開してよいと判断した人。
+
+## 成功の判定
+
+- 公開の URL が 200 を返し、頼まれたページの中身が出る
+- `check.py` が 0 件で、`_freeze/` が今のページと合っている
+- 頼まれたページ以外に、意図しない変更が公開されていない
+
+## 越えてはいけない線
+
+- 利用者がそのとき頼んだときだけ push する。この依頼が push の依頼を兼ねる（`publish.md`）
+- `<!-- TODO` が残るページ・`check.py` が 0 件でないページを公開しない。直せないなら、何が残っているかを示して止まる
+- `push --force`・履歴の書き換えをしない。いったん公開したものは、消しても複製に残る
+- 公開しないもの（未発表の研究・他人の情報・`_site-private/`）が入っていないかを、push の前に差分で確かめる
+- 公開できたかは、Actions の終わりと URL の応答で確かめてから報告する。確かめていないことを「公開した」と言わない
+
+## 道具
+
+| したいこと | コマンド |
+|---|---|
+| 下書きの印を外す（TODO・構成を確かめる） | `.venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd` |
+| 作り直して確かめる | `./scripts/render.sh` → `.venv/bin/python .claude/scripts/check.py` |
+| 状態を記録する | `.venv/bin/python .claude/scripts/plans.py set <名前> 公開` |
+| 公開する | コミット → `git push origin main` → `gh run watch` → `curl -s -o /dev/null -w "%{http_code}" <URL>` |

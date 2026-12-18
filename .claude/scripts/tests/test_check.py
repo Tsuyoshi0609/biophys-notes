@@ -232,9 +232,9 @@ title: "three"
 """
         self.write("a/two.qmd", page)
         out = self.check()[1]
-        self.assertNotIn("節「節 A」", out)                       # 主張の中の ## は節に数えない
-        self.assertIn("節「節 B」に .result・.check が無い", out)
-        self.assertNotIn("「## 導入」の節が無い", out)
+        self.assertNotIn("[structure]", out)                    # 本文の節の切り方・部品の有無は確かめない
+        self.write("a/two.qmd", page.replace("### 節 B", "### 材料: 要点"))
+        self.assertIn("材料の節「材料: 要点」が残っている", self.check()[1])
         self.write("a/two.qmd", page.replace("## まとめ\n", ""))
         self.assertIn("「## まとめ」の節が無い", self.check()[1])
         self.write("a/two.qmd", page.replace('title: "three"', 'title: "three"\ndraft: true'))

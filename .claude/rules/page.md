@@ -9,7 +9,7 @@
 | 導入 | このページの問い・全体の中の立ち位置・結論の予告（`structure.md`） |
 | 前提 | `::: {.prereq}` `:::` だけを置く（論理グラフから自動で入る。`math.md`） |
 | このページの文字 | 新しく使う文字を、[文字の表](../notation/index.qmd) の名前で並べる |
-| 本文 | 例は使う所で紹介する（`readability.md` の 3）。見出しは `###` から。節ごとに目標（`.goal`）・結果（`.result`）・確かめの問い（`.check`）を置き、定義・仮定・定理と証明で組む（`structure.md`・`math.md`）。節に番号を付けない |
+| 本文 | 例は使う所で紹介する（`readability.md` の 3）。見出しは `###` から。節の切り方は自由（`structure.md`）。主張は定義・仮定・定理と証明で組む（`math.md`）。図・表は `media.md` の基準で使う。節に番号を付けない |
 | 関連する話題 | このページの結果が別の文脈でどう現れるか 2〜4 個（`structure.md`） |
 | まとめ | 導入の問いへの答え。新しい事実を足さない |
 | 演習 | 答えは `::: {.callout-tip collapse="true"}` で折りたたむ |
@@ -35,4 +35,4 @@
 
 - まだ見直していないページは、頭に `draft: true` を書く。上に「下書き」と出る。目次・リンク・検索には出る（`_quarto.yml` の `website: draft-mode: visible`。`book:` の下に書いても Quarto は読まない）
 - ただし URL を知っていれば開け、GitHub のリポジトリでも読める（book では `draft-mode: gone` が効かない）。見られて困るものは下書きでも置かない（`publish.md`）
-- 見直したら `draft: true` を消す（`/lesson publish`）
+- 見直したら `draft: true` を消す（`lesson-publish`）

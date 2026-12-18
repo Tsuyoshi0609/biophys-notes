@@ -3,8 +3,8 @@
     .venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part statmech [--slug <名前>] [--after <ページ名>]
 
 すること（決まりは .claude/rules/page.md・media.md）:
-  - core.md の 6 つの節を、ページの雛形（.claude/rules/page.md・structure.md）に流し込んで <部>/<名前>.qmd を書く（draft: true）。
-    --plan（構成案）があれば、その節を目標・結果・確かめの問いつきで本文に並べる
+  - core.md の 6 つの節を、ページの雛形（.claude/rules/page.md）に流し込んで <部>/<名前>.qmd を書く（draft: true）。
+    --plan（構成案）があれば、題と、目的・完成像・条件・立ち位置をコメントとして添える（本文の節は先に決めない）
     書き直しの要る所には <!-- TODO: … --> を残す（残ったままでは公開できない。check.py の todo）
   - 触れるページ（index.html）と、そこから読む手元のファイルを <部>/media/<名前>/ に写して iframe で埋める
   - 動画（<名前>.mp4・.srt・.png）を <部>/media/ に写す。字幕は .vtt に直す。20 MB を超えたら ffmpeg で縮める
@@ -121,46 +121,23 @@ def add_to_book(part: str, page: str, after: str | None) -> None:
     p.write_text("\n".join(lines), encoding="utf-8")
 
 
-def plan_sections(text: str) -> list[dict]:
-    """構成案の「節」の欄: ### 題 と「- 目標: …」「- 結果: …」「- 主張: …」「- 読む人の問い: …」「- 柱の式: …」「- 境目: …」「- 確かめの問い: … → …」。"""
-    out = []
-    for line in text.splitlines():
-        if line.startswith("### "):
-            out.append({"title": line[4:].strip()})
-        elif out:
-            m = re.match(r"^-\s*(目標|結果|主張|読む人の問い|柱の式|境目|確かめの問い)[:：]\s*(.*)$", line)
-            if m:
-                out[-1][m.group(1)] = m.group(2).strip()
-    return out
-
-
 def check_block(q: str, a: str) -> list[str]:
-    return [":::: {.check}", q, "", '::: {.callout-tip collapse="true"}', "## 答え", "", a or "<!-- TODO: 答え -->", ":::", "::::", ""]
+    return [f"{q}", "", '::: {.callout-tip collapse="true"}', "## 答え", "", a or "<!-- TODO: 答え -->", ":::", ""]
 
 
 def build_page(title: str, sec: dict, slug: str, has_page: bool, video: dict | None, plan: dict | None = None) -> str:
-    """雛形（.claude/rules/page.md・structure.md）。構成案があれば、その節を目標・結果・確かめの問いつきで並べる。"""
+    """雛形（.claude/rules/page.md）。本文の構成は材料のものを生かす（節を先に決めない。.claude/rules/structure.md）。"""
     ps = plan["sections"] if plan else {}
     out = ["---", f'title: "{title}"', "draft: true", "---", "",
-           "## 導入", "", "<!-- TODO: 問い・立ち位置・結論の予告を 3〜6 文で（構成案の問い・立ち位置・結論から。.claude/rules/structure.md） -->", ""]
-    for h in ("問い", "立ち位置", "結論"):
+           "## 導入", "", "<!-- TODO: 読む人が自分のこととして持てる問い・全体の絵・結論の向き（.claude/rules/structure.md） -->", ""]
+    for h in ("目的", "完成像", "条件", "立ち位置"):
         if ps.get(h):
             out += [f"<!-- 構成案の{h}: {ps[h]} -->", ""]
     out += ["## 前提", "", "::: {.prereq}", ":::", "",
             "## このページの文字", "", "<!-- TODO: 新しく使う文字を、文字の表の名前で並べる -->", "",
-            "## 本文", ""]
-    if ps.get("例"):
-        out += [f"<!-- 構成案の例: {ps['例']}。例は使う所で、初めて会う読む人に紹介する。例を共有していることは本文に書かない"
-                "（.claude/rules/readability.md の 3） -->", ""]
-    for s in plan_sections(ps.get("節", "")):
-        q, _, a = s.get("確かめの問い", "").partition("→")
-        out += [f"### {s['title']}", "", "::: {.goal}", s.get("目標", "<!-- TODO: 節の目標 -->"), ":::", "",
-                f"<!-- TODO: 主張を定義・定理と証明で書く（.claude/rules/math.md）。構成案の主張: {s.get('主張', '')} -->", "",
-                "<!-- TODO: ブロックの間を文で: 読む人の問い・柱の式の読み方と意味と使い道・境目・つながり（.claude/rules/readability.md）。"
-                + "".join(f"構成案の{k}: {s[k]}。" for k in ("読む人の問い", "柱の式", "境目") if s.get(k)) + " -->", "",
-                "::: {.result}", s.get("結果", "<!-- TODO: 節の結果 -->"), ":::", ""]
-        out += check_block(q.strip() or "<!-- TODO: 確かめの問い -->", a.strip())
-    out += ["<!-- TODO: 下の learn-it の材料を本文の節に書き直して移し、この材料の節は消す（.claude/rules/writing.md） -->", "",
+            "## 本文", "",
+            "<!-- TODO: 下の材料を本文にする。材料の構成・図・例・誤解を生かし、主張は math.md の形にする。"
+            "「### 材料: …」の見出しは残さない（.claude/rules/readability.md・media.md） -->", "",
             sec.get("1 文の答え", ""), ""]
     for h in ("要点", "絵", "例", "誤解"):
         if sec.get(h):
@@ -174,13 +151,12 @@ def build_page(title: str, sec: dict, slug: str, has_page: bool, video: dict | N
         out += ["```{=html}", f'<iframe src="media/{slug}/index.html" loading="lazy" title="{title}"',
                 '        class="lesson-frame"></iframe>', "```", "",
                 f"[別の窓で開く](media/{slug}/index.html)", ""]
-    out += ["## 関連する話題", ""]
-    out += [ps["関連する話題"], ""] if ps.get("関連する話題") else ["<!-- TODO: 関連する話題 2〜4 個 -->", ""]
-    out += ["## まとめ", "", "<!-- TODO: 導入の問いへの答えを、主張を参照して 3〜6 文で -->", ""]
+    out += ["## 関連する話題", "", "<!-- TODO: 関連する話題 2〜4 個 -->", ""]
+    out += ["## まとめ", "", "<!-- TODO: 導入の問いへの答えを、主張を参照して -->", ""]
     out += ["## 演習", ""]
     qs = questions(sec.get("確かめの問い", ""))
     for i, (q, a) in enumerate(qs, 1):
-        out += [f"{i}. {q}", "", '::: {.callout-tip collapse="true"}', "## 答え", "", a or "<!-- TODO: 答え -->", ":::", ""]
+        out += check_block(f"{i}. {q}", a)
     if not qs:
         out += ["<!-- TODO: 演習 2〜4 問（答えは折りたたむ） -->", ""]
     out += ["## このページを使うページ", "", "::: {.used-in}", ":::", ""]
@@ -193,7 +169,7 @@ def main() -> int:
     ap.add_argument("--part", required=True, help="部のフォルダ名（statmech など）")
     ap.add_argument("--slug", help="ページ名。無ければフォルダ名から日付を除いたもの")
     ap.add_argument("--after", help="この名前のページの次に置く（無ければ部の末尾）")
-    ap.add_argument("--plan", help="構成案（_plans/<名前>.md）。あれば、その節を目標・結果・確かめの問いつきで雛形に並べる")
+    ap.add_argument("--plan", help="構成案（_plans/<名前>.md）。あれば、題と、目的・完成像・条件をコメントとして添える")
     a = ap.parse_args()
     try:
         src = Path(a.folder).expanduser().resolve()

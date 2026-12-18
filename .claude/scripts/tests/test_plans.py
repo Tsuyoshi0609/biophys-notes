@@ -19,51 +19,32 @@ PLAN = """# 遷移行列
 > 状態: 案
 > 部: a
 > 段: 1
-> learn-it: text
 > 材料: なし
 
-## 問い
+## 目的
 
-何ステップ先の分布も遷移行列で決まるのはなぜか。
+行列の積を知っている学部生が、何ステップ先の分布も遷移行列で決まる理由を言えるようになる。
+
+## 完成像
+
+読んだ人が、2 ステップ先の確率を手で計算できる。
+
+## 条件
+
+- 行が今の状態。
+- 例は U/B/F の 3 状態の連鎖を使う。
 
 ## 立ち位置
 
 サイトの前のページを受ける。ここは渡さない。
 
-## 結論
-
-Chapman–Kolmogorov から決まる。
-
-## 節
-
-### マルコフ性
-
-- 目標: マルコフ性を式で書く。
-- 結果: 経路の確率が遷移行列の積になる。
-- 主張: 仮定 `markov`「マルコフ性」
-- 確かめの問い: 2 ステップの確率は？ → 行列の 2 乗の成分。
-
-## 例
-
-U/B/F で 2 ステップの行列を計算する。
-
-## 関連する話題
-
-- 隠れマルコフ: 一言。
-
-## 言及すべき内容
-
-- 行が今の状態。
-
-## learn-it の形
-
-text
-
 ## 確認の記録
 
 利用者の言葉。ここも渡さない。
 
-## learn-it の見直し
+## 見直し
+
+図が無く、流れがつかめない。
 """
 
 
@@ -98,11 +79,22 @@ class PlansTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         text = (self.tmp / out["brief"]).read_text(encoding="utf-8")
         self.assertIn("/learn-it 遷移行列", text)
-        self.assertIn("- 目標: マルコフ性を式で書く。", text)
+        self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
+        self.assertIn("図が無く、流れがつかめない。", text)
         self.assertIn("(11/12, 1/12, 0)", text)              # U/B/F の値は examples/ubf.py から
+        self.assertIn("です・ます", text)                      # 固定する線
         self.assertNotIn("サイト", text)                      # 立ち位置・確認の記録は渡さない
         self.assertNotIn("利用者の言葉", text)
-        self.assertNotIn("通しの例", text)                    # 例を共有していることは書き手の都合。learn-it の文に出させない
+        for word in ("1 節 1 項目", "core.md", "目標:", "確かめの問いを使い"):
+            self.assertNotIn(word, text)                      # 作り方・構成を指定しない（.claude/rules/delegation.md）
+
+    def test_brief_refuses_a_plan_without_the_required_fields(self):
+        self.run_script("plans.py", "set", "markov-chains", "承認")
+        p = self.tmp / "_plans/markov-chains.md"
+        p.write_text(p.read_text(encoding="utf-8").replace("## 完成像", "## 結論"), encoding="utf-8")
+        code, out = self.run_script("plans.py", "brief", "markov-chains")
+        self.assertEqual(code, 1)
+        self.assertIn("完成像", out["error"])
 
     def test_status_follows_series(self):
         code, out = self.run_script("plans.py", "status")
@@ -116,7 +108,7 @@ class PlansTest(unittest.TestCase):
         self.assertIn("> 材料: _lessons/x", text)
         self.assertEqual(self.run_script("plans.py", "set", "markov-chains", "完成")[0], 1)
 
-    def test_import_with_plan_lays_out_sections(self):
+    def test_import_with_plan_keeps_the_brief_as_comments(self):
         lesson = self.tmp / "_lessons" / "2026-12-18-markov-chains"
         lesson.mkdir(parents=True)
         (lesson / "core.md").write_text(CORE, encoding="utf-8")
@@ -124,14 +116,10 @@ class PlansTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         page = (self.tmp / "a/markov-chains.qmd").read_text(encoding="utf-8")
         self.assertIn('title: "遷移行列"', page)
-        self.assertIn("### マルコフ性\n\n::: {.goal}\nマルコフ性を式で書く。\n:::", page)
-        self.assertIn(":::: {.check}\n2 ステップの確率は？", page)
-        self.assertIn("行列の 2 乗の成分。", page)
+        self.assertIn("構成案の完成像: 読んだ人が、2 ステップ先の確率を手で計算できる。", page)   # コメントとして残る
+        self.assertNotIn("{.goal}", page)                    # 本文の節を先に決めない
         for h in ("## 導入", "## 関連する話題", "## まとめ", "## 演習", "::: {.used-in}"):
             self.assertIn(h, page)
-        self.assertNotIn("通しの例", page)                    # 雛形に書き手の帳簿の節を作らない
-        self.assertIn("U/B/F で 2 ステップの行列を計算する。", page)  # 構成案の例はコメントとして残る
-
 
 if __name__ == "__main__":
     unittest.main()

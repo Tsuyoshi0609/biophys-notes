@@ -6,10 +6,10 @@
 
   status  構成案の一覧（段・名前・状態・材料）。_plans/series.md の順
   brief   learn-it への依頼文を _plans/<名前>.brief.md に書き、そのパスを返す。
-          構成案のうち learn-it に渡す欄（問い・結論・節・例・関連する話題・言及すべき内容・learn-it の見直し）だけを抜き出す。
+          渡すのは構成案の 目的・完成像・条件・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
           立ち位置・確認の記録・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
-標準出力の最後の行は JSON。決まりは .claude/rules/structure.md、手順は .claude/skills/lesson/SKILL.md。
+標準出力の最後の行は JSON。決まりは .claude/rules/structure.md・delegation.md。
 """
 from __future__ import annotations
 
@@ -21,7 +21,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLANS = ROOT / "_plans"
 STATES = ["案", "承認", "材料", "下書き", "公開"]
-TO_LEARN_IT = ["問い", "結論", "節", "例", "関連する話題", "言及すべき内容", "learn-it の見直し"]
+TO_LEARN_IT = ["目的", "完成像", "条件", "見直し"]
+REQUIRED = ["目的", "完成像", "条件"]
+# 固定する線。作り方の指定（節の数・要点の形・問いの文面）は足さない
+LINE_PLACE = "置き場所: slug は {name}、save_to は {save_to}"
+LINE_NOTATION = "記号: {notation} の表にある量は、表のマクロで書く。表に無い量は使ってよいが、何を表すかを初めて出る所で書く"
+LINES = [
+    "文体: です・ます",
+    "数の根拠: 数・式・図の値は計算で確かめる。分数は分数のまま書く",
+    "用語: 専門用語は言い換えずに使い、初めて出る所で定義する",
+    "導出: 定義・定理・証明は、どの定義・式から出たかを辿れるように書く",
+    "図・表・動画: 図は空間の配置・因果や流れ・関係をつかむとき、表は複数の対象を複数の属性で比べるとき（目安 3 項目 × 2 軸以上）、"
+    "動画や触れるページは時間に沿った変化・操作の連続を見せるときに使う。文章が長く抽象的になるなら、図か表への置き換えを第一に考える。"
+    "削っても理解の速さと誤解の率がほとんど変わらないものは入れない",
+]
 NOTATION = "~/biophys-notes/notation/notation.toml"
 SAVE_TO = "~/biophys-notes/_lessons"
 
@@ -58,7 +71,7 @@ def parse(path: Path) -> dict:
 def plan_path(name: str) -> Path:
     p = PLANS / f"{name}.md"
     if not p.is_file():
-        raise Stop(f"{p.relative_to(ROOT)} が無い（/lesson plan で作る）")
+        raise Stop(f"{p.relative_to(ROOT)} が無い（lesson-plan で作る）")
     return p
 
 
@@ -78,39 +91,27 @@ def ubf_note() -> str:
 
 
 def brief(name: str) -> dict:
+    """依頼文。渡すのは目的・完成像・条件・見直しと、固定する線（置き場所・記号・数の根拠・図表の基準）だけ。
+    説明の構成・形（文・図・触れるページ・動画）は、頼まれた側が決める（.claude/rules/delegation.md）。"""
     plan = parse(plan_path(name))
     meta, sec = plan["meta"], plan["sections"]
     if meta.get("状態") not in ("承認", "材料"):
         raise Stop(f"{name} の状態は「{meta.get('状態')}」。利用者が構成案を確かめて「承認」にしてから learn-it に回す")
-    fmt = meta.get("learn-it", "text").split()[0]
-    body = [f"# {plan['title']}", ""]
+    missing = [h for h in REQUIRED if not sec.get(h)]
+    if missing:
+        raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（_plans/_template.md の形にする）")
+    lines = [LINE_PLACE.format(name=name, save_to=SAVE_TO), LINE_NOTATION.format(notation=NOTATION)] + LINES
+    if re.search(r"U/B/F|ほどけ|折りたたみ|3 状態", sec["条件"]):
+        lines.append("例の系の値: " + ubf_note())
+    request = [f"/learn-it {plan['title']}", ""]
     for h in TO_LEARN_IT:
         if sec.get(h):
-            body += [f"## {h}", "", sec[h], ""]
-    if re.search(r"U/B/F|ほどけ|境界|折りたたみ", sec.get("例", "")):
-        body += ["## 例の値", "", ubf_note(), ""]
-    request = [
-        f"/learn-it {plan['title']}",
-        "",
-        "次の構成に沿って説明を作ってください。",
-        "",
-        f"- slug: {name}",
-        f"- format: {fmt}",
-        "- reads: formula（主線を式で運ぶ）",
-        f"- notation: {NOTATION}（表にある量は表のマクロで書く。表に無い量は使ってよいが、何を表すかを初出で書く）",
-        f"- save_to: {SAVE_TO}",
-        "- core.md の「要点」は、下の「節」の順に 1 節 1 項目で書く。各項目に、その節の目標・結果・結果を支える式を入れる",
-        "- 定義・定理は「定義（名前）: …」「定理（名前）: … 証明: …」の形で書き、証明の各段で、どの定義・式から出たかを名指しする",
-        "- core.md の「確かめの問い」は、下の各節の確かめの問いを使い、答えを付ける",
-        "- 専門用語は言い換えずに使い、初出で定義する",
-        "- 例の数は計算で確かめ、分数のまま書く",
-        "",
-        "---",
-        "",
-    ] + body
+            request += [f"## {h}", "", sec[h], ""]
+    request += ["## 固定すること", "", "ここに書いたことだけは守ってください。ほか（構成・節の切り方・例の出し方・説明の形）は、目的と完成像に合わせて自由に決めてください。", ""]
+    request += [f"- {l}" for l in lines]
     out = PLANS / f"{name}.brief.md"
     out.write_text("\n".join(request).rstrip() + "\n", encoding="utf-8")
-    return {"status": 0, "brief": str(out.relative_to(ROOT)), "format": fmt, "chars": len("\n".join(request))}
+    return {"status": 0, "brief": str(out.relative_to(ROOT)), "chars": len("\n".join(request))}
 
 
 def set_state(name: str, state: str, material: str | None) -> dict:
