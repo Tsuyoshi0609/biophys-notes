@@ -1,0 +1,51 @@
+project:
+  type: book
+  output-dir: _site
+
+lang: ja
+
+book:
+  title: "生物物理の基礎ノート"
+  site-url: "https://tsuyoshi0609.github.io/biophys-notes/"
+  repo-url: "https://github.com/Tsuyoshi0609/biophys-notes"
+  repo-actions: [edit, issue]
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    left:
+      - href: index.qmd
+        text: ホーム
+      - href: notation/index.qmd
+        text: 文字の表
+      - href: statmech/index.qmd
+        text: 統計力学
+      - href: quantum/index.qmd
+        text: 量子力学
+      - href: math/index.qmd
+        text: 数学
+      - href: advanced/index.qmd
+        text: 発展
+      - href: teaching/index.qmd
+        text: 授業
+  chapters:
+    - index.qmd
+    - notation/index.qmd
+    - part: statmech/index.qmd
+      chapters:
+        - statmech/01-double-well.qmd
+        - statmech/02-phase-space.qmd
+    - part: quantum/index.qmd
+    - part: math/index.qmd
+    - part: advanced/index.qmd
+    - teaching/index.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    html-math-method: mathjax
+    code-fold: true
+
+execute:
+  freeze: auto
