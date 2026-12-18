@@ -2,5 +2,5 @@
 title: "統計力学"
 ---
 
-- [二重井戸の中の 1 粒子とハミルトン力学](01-double-well.qmd)
-- [位相空間・流れ・エネルギー面](02-phase-space.qmd)
+- [二重井戸の中の 1 粒子とハミルトン力学](double-well.qmd)
+- [位相空間・流れ・エネルギー面](phase-space.qmd)

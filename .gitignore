@@ -5,3 +5,6 @@
 __pycache__/
 
 **/*.quarto_ipynb
+/_lessons/
+/.claude/private-words.txt
+/.claude/settings.local.json

@@ -1,18 +1,18 @@
 ---
 title: "二重井戸の中の 1 粒子とハミルトン力学"
-status: 下書き
+draft: true
 ---
 
 二重井戸ポテンシャルを
 
 $$
-U(x) = U_0 \left( \frac{x^2}{a^2} - 1 \right)^2
+\pot(x) = U_0 \left( \frac{x^2}{a^2} - 1 \right)^2
 $$ {#eq-double-well}
 
 とする。ハミルトニアンは
 
 $$
-\mathcal{H}(x, p) = \frac{p^2}{2m} + U(x)
+\Ham(x, p) = \frac{p^2}{2m} + \pot(x)
 $$ {#eq-hamiltonian}
 
 である。

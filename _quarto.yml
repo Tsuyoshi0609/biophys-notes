@@ -1,6 +1,9 @@
 project:
   type: book
   output-dir: _site
+  # _ で始まるファイル・フォルダ（_lessons/ など）は Quarto が読み飛ばす
+  resources:
+    - "*/media/**"
 
 lang: ja
 
@@ -33,8 +36,8 @@ book:
     - notation/index.qmd
     - part: statmech/index.qmd
       chapters:
-        - statmech/01-double-well.qmd
-        - statmech/02-phase-space.qmd
+        - statmech/double-well.qmd
+        - statmech/phase-space.qmd
     - part: quantum/index.qmd
     - part: math/index.qmd
     - part: advanced/index.qmd
@@ -44,8 +47,13 @@ format:
   html:
     theme: cosmo
     toc: true
+    number-sections: false
+    include-in-header: _macros.html
     html-math-method: mathjax
     code-fold: true
+
+crossref:
+  chapters: false   # 式・図の番号はページの中だけで振る（ページを足しても他のページの番号は変わらない）
 
 execute:
   freeze: auto

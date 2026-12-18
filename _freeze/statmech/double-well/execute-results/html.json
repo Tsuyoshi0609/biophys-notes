@@ -1,0 +1,12 @@
+{
+  "hash": "84a3fe14585d8cbaf21906529eef3048",
+  "result": {
+    "engine": "jupyter",
+    "markdown": "---\ntitle: \"二重井戸の中の 1 粒子とハミルトン力学\"\ndraft: true\n---\n\n二重井戸ポテンシャルを\n\n$$\n\\pot(x) = U_0 \\left( \\frac{x^2}{a^2} - 1 \\right)^2\n$$ {#eq-double-well}\n\nとする。ハミルトニアンは\n\n$$\n\\Ham(x, p) = \\frac{p^2}{2m} + \\pot(x)\n$$ {#eq-hamiltonian}\n\nである。\n\n::: {#cell-fig-double-well .cell execution_count=1}\n``` {.python .cell-code}\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-1.8, 1.8, 400)\nU = (x**2 - 1) ** 2\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(x, U)\nax.set_xlabel(\"x / a\")\nax.set_ylabel(\"U / U0\")\nax.set_ylim(0, 2.5)\nplt.show()\n```\n\n::: {.cell-output .cell-output-display}\n![二重井戸ポテンシャル（$U_0 = 1$, $a = 1$）](double-well_files/figure-html/fig-double-well-output-1.png){#fig-double-well width=441 height=287}\n:::\n:::\n\n\n@fig-double-well の 2 つの谷が、あとで状態 A・B になる。\n\n",
+    "supporting": [
+      "double-well_files/figure-html"
+    ],
+    "filters": [],
+    "includes": {}
+  }
+}
