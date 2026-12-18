@@ -1,0 +1,114 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "生物物理の基礎ノート",
+    "section": "",
+    "text": "生物物理の基礎ノート\n統計力学・量子力学・数学・発展（分子動力学・自由エネルギー・速度論・電子構造）を、1 つの通しの例「二重井戸ポテンシャルの中の粒子」で読む教材です。",
+    "crumbs": [
+      "ホーム",
+      "生物物理の基礎ノート"
+    ]
+  },
+  {
+    "objectID": "index.html#読む順番",
+    "href": "index.html#読む順番",
+    "title": "生物物理の基礎ノート",
+    "section": "読む順番",
+    "text": "読む順番\n\n\n\n\n\n\nflowchart LR\n  N[文字の表] --&gt; S1[統計力学 I・II]\n  S1 --&gt; S3[統計力学 III]\n  S1 --&gt; Q[量子力学]\n  M[数学] -.必要なときに.-&gt; S1\n  S3 --&gt; A[発展]",
+    "crumbs": [
+      "ホーム",
+      "生物物理の基礎ノート"
+    ]
+  },
+  {
+    "objectID": "notation/index.html",
+    "href": "notation/index.html",
+    "title": "文字の表",
+    "section": "",
+    "text": "全ページの文字の唯一の正本です（notation.yml から作る予定。準備中）。",
+    "crumbs": [
+      "ホーム",
+      "文字の表"
+    ]
+  },
+  {
+    "objectID": "statmech/index.html",
+    "href": "statmech/index.html",
+    "title": "統計力学",
+    "section": "",
+    "text": "二重井戸の中の 1 粒子とハミルトン力学\n位相空間・流れ・エネルギー面",
+    "crumbs": [
+      "ホーム",
+      "統計力学"
+    ]
+  },
+  {
+    "objectID": "statmech/01-double-well.html",
+    "href": "statmech/01-double-well.html",
+    "title": "1  二重井戸の中の 1 粒子とハミルトン力学",
+    "section": "",
+    "text": "二重井戸ポテンシャルを\n\\[\nU(x) = U_0 \\left( \\frac{x^2}{a^2} - 1 \\right)^2\n\\tag{1.1}\\]\nとする。ハミルトニアンは\n\\[\n\\mathcal{H}(x, p) = \\frac{p^2}{2m} + U(x)\n\\tag{1.2}\\]\nである。\n\n\nコード\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-1.8, 1.8, 400)\nU = (x**2 - 1) ** 2\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(x, U)\nax.set_xlabel(\"x / a\")\nax.set_ylabel(\"U / U0\")\nax.set_ylim(0, 2.5)\nplt.show()\n\n\n\n\n\n\n\n\n図 1.1: 二重井戸ポテンシャル（\\(U_0 = 1\\), \\(a = 1\\)）\n\n\n\n\n\n図 1.1 の 2 つの谷が、あとで状態 A・B になる。",
+    "crumbs": [
+      "ホーム",
+      "統計力学",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>二重井戸の中の 1 粒子とハミルトン力学</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/02-phase-space.html",
+    "href": "statmech/02-phase-space.html",
+    "title": "2  位相空間・流れ・エネルギー面",
+    "section": "",
+    "text": "前のページの 式 1.2 のエネルギーが一定の線が、位相空間 \\((x, p)\\) のエネルギー面になる。 ポテンシャルは 式 1.1 である。\n\n\n\n\n\n\nflowchart LR\n  A[井戸 A] -- 障壁を越える --&gt; B[井戸 B]\n  B -- 障壁を越える --&gt; A",
+    "crumbs": [
+      "ホーム",
+      "統計力学",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>位相空間・流れ・エネルギー面</span>"
+    ]
+  },
+  {
+    "objectID": "quantum/index.html",
+    "href": "quantum/index.html",
+    "title": "量子力学",
+    "section": "",
+    "text": "準備中。",
+    "crumbs": [
+      "ホーム",
+      "量子力学"
+    ]
+  },
+  {
+    "objectID": "math/index.html",
+    "href": "math/index.html",
+    "title": "数学",
+    "section": "",
+    "text": "準備中。",
+    "crumbs": [
+      "ホーム",
+      "数学"
+    ]
+  },
+  {
+    "objectID": "advanced/index.html",
+    "href": "advanced/index.html",
+    "title": "発展",
+    "section": "",
+    "text": "準備中。",
+    "crumbs": [
+      "ホーム",
+      "発展"
+    ]
+  },
+  {
+    "objectID": "teaching/index.html",
+    "href": "teaching/index.html",
+    "title": "授業での使い方",
+    "section": "",
+    "text": "準備中。",
+    "crumbs": [
+      "ホーム",
+      "授業での使い方"
+    ]
+  }
+]
