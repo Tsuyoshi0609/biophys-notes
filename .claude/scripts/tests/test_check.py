@@ -351,8 +351,10 @@ title: "three"
         self.write("a/three.qmd", "# three\n")
         self.assertIn("[toc] a/three.qmd", self.check()[1])
 
-    def test_underscore_files_are_skipped(self):
-        self.write("_lessons/x/page.qmd", "$\\mathcal{H}$\n")
+    def test_material_and_underscore_dirs_are_skipped(self):
+        self.write("docs/lessons/x/page.qmd", "$\\mathcal{H}$\n")
+        self.write("_work/x/page.qmd", "$\\mathcal{H}$\n")
+        self.write("progress/plans/x.qmd", "$\\mathcal{H}$\n")
         self.assertEqual(self.check()[0], 0)
 
     def test_stale_notation(self):

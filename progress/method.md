@@ -1,0 +1,42 @@
+# サイトの仕組み
+
+**qmd のページと、文字の表・例の値・主張の間の参照から、Quarto が公開のサイトを組み立てる。** ページを書く人が守る決まりは `.claude/rules/` にあり、ここには仕組みそのものを書く。
+実行のコマンドは `progress/docs/workflow.md`、ファイルの役割は `progress/docs/files.md` にある。書き方は `.claude/rules/method.md`。
+
+## 全体の流れ
+
+ページ（`<部>/<名前>.qmd`）を書き、`./scripts/render.sh` で作り直すと `_site/` ができる。`main` に push すると、GitHub Actions が検査をして作り直し、`gh-pages` に公開する。
+Actions は Python を動かさない。Python のセルの結果は、手元で作り直したときに `_freeze/` に入り、それをコミットして使う。
+
+## 文字
+
+**文字の正本は `notation/notation.toml` の 1 つだけである。** `.claude/scripts/notation_build.py` が、そこから MathJax のマクロ（`_macros.html`）・TeX のマクロ（`_macros.tex`）・サイトの文字の表（`notation/_table.md`）を作る。
+ページは文字そのものでなくマクロで書くので、表の 1 行を直して作り直せば、全ページの文字が付け替わる。決まりは `.claude/rules/notation.md`。
+
+## 論理グラフ
+
+**主張（定義・仮定・法則・定理など）の間の参照が、そのまま依存の辺になる。** 作り直すたびに `.claude/scripts/logic_build.py`（`_quarto.yml` の pre-render）が全ページを読んで `_logic/graph.json` を作り、
+`_filters/logic.lua` が、各ページの前提・このページを使うページ・主張が依る仮定を本文に入れる。全体の図は `logic/index.qmd` にある。決まりは `.claude/rules/math.md`。
+
+## 例の値
+
+**例に使う系の値は `examples/ubf.py` にだけ書く。** ページの数は、セルがここから計算して出す。値を変えると、`.claude/scripts/freeze_examples.py` が `_freeze/` を古いと判定し、作り直しを求める。
+
+## 見た目
+
+**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** Python の図の既定の色は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。決まりは `.claude/rules/style.md`。
+
+## ページを作る流れ
+
+**1 ページごとに、構成案（`progress/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
+スキルは `lesson-plan`・`lesson-draft`・`lesson-publish` の 3 つ（`.claude/skills/`）。
+
+## 検査
+
+**`.claude/scripts/check.py` が、決まりのうち機械で確かめられるものを確かめる。** コミットの前（`.githooks/pre-commit`）と Actions で走り、0 件でなければ止まる。
+確かめる内容は、スクリプトの頭の一覧にある。
+
+## 非公開の版
+
+**未発表の研究のページは、別の非公開の git（`advanced/caliber/`）に置き、このリポジトリでは追わない。** ルートの `_quarto-private.yml` はその中への symlink で、
+`--profile private` を付けて作り直したときだけ、非公開のページを含む `_site-private/` ができる。公開の作り直しには、非公開のページも名前も入らない。

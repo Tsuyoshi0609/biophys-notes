@@ -1,11 +1,11 @@
-"""構成案（_plans/<名前>.md）の状態を見る・進める、learn-it への依頼文を作る。
+"""構成案（progress/plans/<名前>.md）の状態を見る・進める、learn-it への依頼文を作る。
 
     .venv/bin/python .claude/scripts/plans.py status
     .venv/bin/python .claude/scripts/plans.py brief <名前>
     .venv/bin/python .claude/scripts/plans.py set <名前> <状態> [--material <題のフォルダ>]
 
-  status  構成案の一覧（段・名前・状態・材料）。_plans/series.md の順
-  brief   learn-it への依頼文を _plans/<名前>.brief.md に書き、そのパスを返す。
+  status  構成案の一覧（段・名前・状態・材料）。progress/plans/series.md の順
+  brief   learn-it への依頼文を progress/plans/<名前>.brief.md に書き、そのパスを返す。
           渡すのは構成案の 目的・完成像・条件・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
           立ち位置・確認の記録・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PLANS = ROOT / "_plans"
+PLANS = ROOT / "progress" / "plans"
 STATES = ["案", "承認", "材料", "下書き", "公開"]
 TO_LEARN_IT = ["目的", "完成像", "条件", "見直し"]
 REQUIRED = ["目的", "完成像", "条件"]
@@ -36,7 +36,7 @@ LINES = [
     "削っても理解の速さと誤解の率がほとんど変わらないものは入れない",
 ]
 NOTATION = "~/biophys-notes/notation/notation.toml"
-SAVE_TO = "~/biophys-notes/_lessons"
+SAVE_TO = "~/biophys-notes/docs/lessons"
 
 
 class Stop(Exception):
@@ -99,7 +99,7 @@ def brief(name: str) -> dict:
         raise Stop(f"{name} の状態は「{meta.get('状態')}」。利用者が構成案を確かめて「承認」にしてから learn-it に回す")
     missing = [h for h in REQUIRED if not sec.get(h)]
     if missing:
-        raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（_plans/_template.md の形にする）")
+        raise Stop(f"{name} の構成案に欄が無い: {'・'.join(missing)}（progress/plans/_template.md の形にする）")
     lines = [LINE_PLACE.format(name=name, save_to=SAVE_TO), LINE_NOTATION.format(notation=NOTATION)] + LINES
     if re.search(r"U/B/F|ほどけ|折りたたみ|3 状態", sec["条件"]):
         lines.append("例の系の値: " + ubf_note())

@@ -5,7 +5,6 @@
 __pycache__/
 
 **/*.quarto_ipynb
-/_lessons/
 /.claude/private-words.txt
 /.claude/settings.local.json
 /_logic/
@@ -16,3 +15,12 @@ __pycache__/
 /_quarto-private.yml
 /_freeze/advanced/caliber
 /.research-skills/
+
+# 会話でできた文書・人のメモ・learn-it の材料: 空のフォルダだけを追う。
+# 1 つのファイルを追うときは、下に例外を足す（例 !/docs/reports/<話題>.md）
+/docs/**
+!/docs/*/
+!/docs/**/.gitkeep
+
+# learn-it への依頼文（plans.py brief が毎回作り直す）
+/progress/plans/*.brief.md

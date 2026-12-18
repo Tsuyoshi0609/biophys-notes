@@ -21,7 +21,7 @@
 
 - ファイル名は内容の英単語（`canonical-ensemble.qmd`）。**番号を付けない**。順番は `_quarto.yml` の `book.chapters` にだけ書く
 - 新しい部は `<部>/index.qmd` を作り、`book.chapters` に `- part: <部>/index.qmd` で足し、navbar にも足す
-- `_` で始まるファイル・フォルダは Quarto が読まない（`_lessons/`・`_table.md` など）
+- `_` で始まるファイル・フォルダは Quarto が読まない（`docs/lessons/`・`_table.md` など）
 - ページを足したら目次に足す。足し忘れは `check.py` の `toc` が拾う
 
 ## 番号
@@ -34,5 +34,5 @@
 ## 下書き
 
 - まだ見直していないページは、頭に `draft: true` を書く。上に「下書き」と出る。目次・リンク・検索には出る（`_quarto.yml` の `website: draft-mode: visible`。`book:` の下に書いても Quarto は読まない）
-- ただし URL を知っていれば開け、GitHub のリポジトリでも読める（book では `draft-mode: gone` が効かない）。見られて困るものは下書きでも置かない（`publish.md`）
+- ただし URL を知っていれば開け、GitHub のリポジトリでも読める（book では `draft-mode: gone` が効かない）。見られて困るものは下書きでも置かない（`git-workflow.md`）
 - 見直したら `draft: true` を消す（`lesson-publish`）

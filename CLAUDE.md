@@ -1,54 +1,93 @@
-# biophys-notes
+# CLAUDE.md — biophys-notes
 
-統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイト（Quarto の book）。公開先は https://tsuyoshi0609.github.io/biophys-notes/ 。
-main に push すると GitHub Actions が check → render → gh-pages に公開する。
+**ここは、統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
+サイト（Quarto の book）のページ・テーマ・例のコードはルートに置き、`progress/` がそれを導き、記録する。`progress/` は、目的と扱う範囲（`progress/policy/`）・
+サイトの仕組み（`progress/method.md`）・ページの並びと構成案（`progress/plans/`）・いまの状態と案内（`progress/docs/`）を持つ。
+会話でできた報告・人のメモ・説明の材料は `docs/` に置く。**`docs/` は材料で git に載せず、`progress/` は決まったことで git に載せる。**
+サイトの説明と準備は [README.md](README.md)、人向けの進め方の説明は [progress/README.md](progress/README.md)。
 
-## 作業の流れ（スキルは 3 つ。`.claude/skills/`）
+公開先は https://tsuyoshi0609.github.io/biophys-notes/ 。`main` に push すると GitHub Actions が check → render → gh-pages に公開する。
+**このリポジトリもサイトも公開である。**
 
-ページは 1 枚ずつ作る。途中の状態は `_plans/<名前>.md` の「> 状態:」にあり、会話を消したあとは `plans.py status` で、どのページが何を待っているかが分かる。
-並び（段 1〜3 の 18 ページ）は `_plans/series.md`。
+**パスはすべて、このファイルのあるディレクトリ（リポジトリのルート）からの相対で書いてある。** Claude Code はルートで起動する（[.claude/rules/layout.md](.claude/rules/layout.md)）。
 
-| スキル | 達成する状態 | 打つもの |
+## 層の関係
+
+```
+progress/policy/（goal・scope）   いちばん下の判断基準。人が決める。めったに変えない
+   ↓ 変わったときだけ見直す
+progress/plans/series.md          どのページを、どの順で作るか
+   ↓
+progress/plans/<名前>.md          1 ページの目的・完成像・条件（構成案）。人が承認する。状態: 案 → 承認 → 材料 → 下書き → 公開
+   ↓ 説明の材料は learn-it が docs/lessons/ に作る
+<部>/<名前>.qmd                   ページ
+
+progress/method.md           サイトの仕組み（文字・論理グラフ・例の値・見た目・検査・非公開の版）
+notation/notation.toml       使う文字の正本。すべてのページが従う
+progress/WORDING.json        呼び方に揺れのある言葉の、決めた呼び方
+progress/docs/files.md       ディレクトリとファイルの説明
+progress/docs/workflow.md    作業の実行方法とコマンド（細部は progress/docs/workflow/）
+progress/docs/progress.md    いまの状態。区切りごとに書き換え、古い情報は捨てる
+progress/docs/decisions.md   人が決めた、いま有効な判断と理由
+```
+
+## 最初に読む（セッションの始めに、この順で）
+
+1. [.claude/rules/big-picture.md](.claude/rules/big-picture.md) — **心掛け。** 手を動かす前に毎回通す問い
+2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
+3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
+4. `progress/plans/series.md` と、いま作っているページの構成案
+5. ページを書く・直すときだけ: `structure.md`・`page.md`・`writing.md`・`readability.md`・`media.md`・`math.md`・`notation.md`・`style.md`、`progress/WORDING.json`
+6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
+7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
+
+## ルール（`.claude/rules/`）
+
+| ファイル | 要点 |
+|---|---|
+| [big-picture.md](.claude/rules/big-picture.md) | **心掛け。** どの目的と完成像に効くか、読む人の分かり方が変わるか、骨組みは揃っているか、自分が決めてよいか |
+| [collaboration.md](.claude/rules/collaboration.md) | 誰が何を決めるか。聞き方（資料を読んでから、推奨する判断 ＋ 不安なところの質問の形で）。決まったことは該当する文書へ、理由は decisions へ |
+| [delegation.md](.claude/rules/delegation.md) | **AI への指示の与え方。** 手順でなく目的・完成像・判断基準を渡す。固定するのは越えてはいけない線だけ。評価は成果物でする |
+| [rule-writing.md](.claude/rules/rule-writing.md) | ルールの作り方。根本の原因から一般の法則にする。起きた問題を例に使わない。判断を仕組みにせず判断基準を書く |
+| [layout.md](.claude/rules/layout.md) | **何をどこに置くか、足す・消すときにどの文書を直すか。** パスはルートからの相対で、`progress/` を省かない |
+| [docs.md](.claude/rules/docs.md) | 文書ごとの役割。`docs/` の報告とメモ、`progress/docs/` の書き方。`progress.md` は書き換え、`decisions.md` は章ごとにまとめ直す。md は 1 ファイル 250 行以内 |
+| [readable.md](.claude/rules/readable.md) | **人が読む md と会話をわかりやすく書く。** 主張と根拠を 1 つずつ。見出しに番号・ラベル・日付を付けない。`progress/WORDING.json` の言葉 |
+| [policy.md](.claude/rules/policy.md) | `progress/policy/` の 2 文書の役割。変えるのは人。変えたら 並び → 構成案 → ページ の順に見直す |
+| [method.md](.claude/rules/method.md) | サイトの仕組みは `progress/method.md` に書く。仕組みを変えるのは人が決めてから |
+| [git-workflow.md](.claude/rules/git-workflow.md) | `main` に直接、確認せずにコミットする。**push は頼まれたときだけ（push は公開になる）。** 公開しないもの、非公開（caliber）の置き場所 |
+| [structure.md](.claude/rules/structure.md) | ページの構成: 固定する骨組みと自由にするもの、良い構成の判断基準。構成案に書くこと（目的・完成像・条件） |
+| [page.md](.claude/rules/page.md) | ページの雛形・ファイル名・目次・番号・下書き |
+| [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・演習・図 |
+| [readability.md](.claude/rules/readability.md) | ページの読みやすさ: 問いが先・式の読み方と意味と使い道・境目・書き手の帳簿を本文に出さない・文を足す前に図か表 |
+| [media.md](.claude/rules/media.md) | 図・表・動画をいつ使うかの判断基準、置き場所と大きさ |
+| [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方、導出を辿れること、論理グラフ |
+| [notation.md](.claude/rules/notation.md) | 文字はマクロで書く。正本は `notation/notation.toml` の 1 つだけ。足す・変えるのは人が決めてから |
+| [style.md](.claude/rules/style.md) | 色と見た目（青はリンクだけ・緑は目印だけ・ライブラリの既定の色もテーマの役から） |
+
+## スキルとコマンド
+
+| 種類 | 名前 | すること |
 |---|---|---|
-| `lesson-plan` | 説明を作る LLM に渡す「目的・完成像・条件」が書かれ、利用者が承認している（具体の構成は決めない） | `/lesson-plan <名前>` |
-| `lesson-draft` | 承認された構成案の完成像を満たす下書きのページが、プレビューで読める（説明は learn-it が文脈なしで作る） | `/lesson-draft <名前>` |
-| `lesson-publish` | ページが公開され、URL が 200 を返す（利用者が頼んだときだけ。push を兼ねる） | `/lesson-publish <ページ>` |
+| スキル | `lesson-plan` | 説明を作る LLM に渡す「目的・完成像・条件」（構成案）を書く。具体の構成は決めない。人が承認する |
+| スキル | `lesson-draft` | 承認された構成案から、learn-it に説明を作らせて、下書きのページにする |
+| スキル | `lesson-publish` | 下書きのページを公開する（頼まれたときだけ。push を兼ねる） |
+| スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
+| コマンド | `./scripts/render.sh`・`./scripts/render.sh preview` | サイトを作り直す（`_freeze/` を更新）・書きながら見る |
+| コマンド | `.venv/bin/python .claude/scripts/check.py` | 決まりを確かめる |
+| コマンド | `.venv/bin/python .claude/scripts/plans.py status` | どのページが何を待っているか |
 
-## 決まり（.claude/rules/）
+ほかのコマンドと、成功の確かめ方は [progress/docs/workflow.md](progress/docs/workflow.md)。
 
-決まり・スキル・雛形を書く・直すときは、先に `rule-writing.md` を読む。スキルと、別のエージェントへの依頼文は `delegation.md` に従う。
+## 守ること
 
-| ファイル | 中身 |
-|---|---|
-| `rule-writing.md` | ルールの作り方: 根本の原因から一般の法則にする・特定の場合だけの対策を入れない・起きた問題を例に使わない・判断を仕組みにせず判断基準を書く |
-| `delegation.md` | AI への指示の与え方: 手順でなく目的・完成像・判断基準を渡す・固定するのは越えてはいけない線だけ・評価は成果物でする |
-| `structure.md` | 構成: 固定する骨組みと自由にするもの・良い構成の判断基準。構成案に書くこと（目的・完成像・条件） |
-| `page.md` | ページの雛形・ファイル名・目次・番号・下書き |
-| `notation.md` | 文字はマクロで書く・付け替え方・ページをまたぐ参照 |
-| `writing.md` | 文体（です・ます）・例・演習・図 |
-| `readability.md` | 読みやすさ: 問いが先・式の読み方と意味と使い道・境目・書き手の帳簿を本文に出さない・文を足す前に図か表 |
-| `math.md` | 定義・仮定・補題・定理・証明の書き方、導出を辿れること、論理グラフ |
-| `media.md` | 図・表・動画をいつ使うかの判断基準、置き場所と大きさ |
-| `style.md` | 色と見た目（青はリンクだけ・緑は目印だけ・ライブラリの既定の色もテーマの役から） |
-| `publish.md` | コミット・push・公開しないもの・非公開（caliber）の置き場所 |
-
-## コマンド
-
-| したいこと | コマンド |
-|---|---|
-| 書きながら見る | `./scripts/render.sh preview` |
-| 非公開（caliber）も入れて見る | `./scripts/render.sh preview --profile private` |
-| 作り直す（Python のセルを実行し `_freeze/` を更新） | `./scripts/render.sh` |
-| 文字の表を作り直す | `.venv/bin/python .claude/scripts/notation_build.py` |
-| 決まりを確かめる | `.venv/bin/python .claude/scripts/check.py` |
-| 構成案の状態を見る | `.venv/bin/python .claude/scripts/plans.py status` |
-| learn-it の依頼文を作る | `.venv/bin/python .claude/scripts/plans.py brief <名前>` |
-| learn-it の出力を取り込む | `.venv/bin/python .claude/scripts/import_lesson.py <フォルダ> --part <部> --plan _plans/<名前>.md [--after <ページ>]` |
-| スクリプトのテスト | `.venv/bin/python -m unittest discover -s .claude/scripts/tests` |
-
-## 論理グラフ・例・非公開
-
-- 論理グラフは render のたびに `.claude/scripts/logic_build.py`（`_quarto.yml` の pre-render）が `_logic/graph.json` に作り、`_filters/logic.lua` が本文に入れる。全体は `logic/index.qmd`
-- 例に使う系の値は `examples/ubf.py`（3 状態）だけに書く。テストは `.claude/scripts/tests/test_ubf.py`
-- caliber は `advanced/caliber/`（別の非公開の git。このリポジトリでは gitignore）。根の `_quarto-private.yml` はその中への symlink。
-  公開の render（Actions を含む）には caliber のページも名前も入らない
+- **決めるのは人**（目的・扱う範囲・ページの並び・構成案の承認・文字と言葉・後のページが依る約束・公開）。Claude は案を出し、決まったことを書き込む（`collaboration.md`）
+- **`progress/docs/progress.md` を区切りごとに更新する。** セッションを終える前には必ず（`docs.md` の「いまの状態」）
+- **どの文書も、いまの状態だけを書く。** 経緯は積み重ねず git の履歴に任せ、人が決めた判断の理由は `progress/docs/decisions.md` の合う章に書く
+- **ほかの LLM に頼むときは、手順でなく、目的・完成像・条件を渡す**（`delegation.md`）
+- **文字は `notation/notation.toml` に従う。** 表に無い文字は、人が決めて表に足してから使う（`notation.md`）
+- **ページの数・図の値は計算から出す。** 例に使う系の値は `examples/ubf.py` にだけ書く（`writing.md`）
+- **ファイルを足す・変える・消すときは、説明の文書も同じ作業の中で直す**（`layout.md` の「一緒に直す文書」）
+- **`docs/` の中身は git で戻せないので、人の確認なしに消さない・移動しない**（`docs.md`）
+- **未発表の研究・他人の情報を、ページにも `progress/` にも書かない。** 非公開のページは `advanced/caliber/`（別の非公開の git）にだけ置く（`git-workflow.md` の「公開しないもの」）
+- 会話と md は日本語、ページの本文は「です・ます」。コミットの件名は英語
+- **push は、その push を頼まれたときだけ行う**（`git-workflow.md`）

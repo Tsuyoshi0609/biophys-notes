@@ -212,7 +212,7 @@ def main() -> int:
         report("logic", f"{page}:{line}", msg)
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [d for d in dirnames if d not in pages.SKIP_DIRS and d not in ("_lessons", "_logic")]
+        dirnames[:] = [d for d in dirnames if d not in pages.SKIP_DIRS and d != "_logic"]
         for f in filenames:
             q = Path(dirpath) / f
             if q.is_symlink():

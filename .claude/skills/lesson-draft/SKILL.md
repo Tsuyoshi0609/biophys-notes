@@ -1,6 +1,6 @@
 ---
 name: lesson-draft
-description: 承認された構成案（_plans/<名前>.md）から、learn-it に説明を作らせて、このサイトの下書きのページにするとき、下書きのページを直すときに使う（/lesson-draft <名前>）。
+description: 承認された構成案（progress/plans/<名前>.md）から、learn-it に説明を作らせて、このサイトの下書きのページにするとき、下書きのページを直すときに使う（/lesson-draft <名前>）。
 ---
 # lesson-draft
 
@@ -38,10 +38,10 @@ description: 承認された構成案（_plans/<名前>.md）から、learn-it �
 
 - 状態が「承認」でない構成案で、説明を作り始めない
 - learn-it に渡すのは依頼文だけ。サイトの事情・ほかのページ・利用者との会話・決まりのファイルを渡さない
-- push しない（公開は `lesson-publish`）。コミットはしてよい（`publish.md`）
+- push しない（公開は `lesson-publish`）。コミットはしてよい（`git-workflow.md`）
 - 数・式・図の値を手で書き写さない。例の値は `examples/` からセルで計算する（`writing.md`）
 - 表に無い量を使うなら、先に `notation/notation.toml` に足す（`notation.md`）
-- `_lessons/` の中は直さない（材料として読むだけ）
+- `docs/lessons/` の中は直さない（材料として読むだけ）
 - 未発表の研究（caliber）・他人の情報を、依頼文・下書きに書かない
 
 ## 返すもの
@@ -52,9 +52,9 @@ description: 承認された構成案（_plans/<名前>.md）から、learn-it �
 
 | したいこと | コマンド |
 |---|---|
-| 依頼文を作る | `.venv/bin/python .claude/scripts/plans.py brief <名前>` → `_plans/<名前>.brief.md` |
+| 依頼文を作る | `.venv/bin/python .claude/scripts/plans.py brief <名前>` → `progress/plans/<名前>.brief.md` |
 | 説明を作らせる | Agent（`subagent_type: general-purpose`、裏で。fork にしない）に、「Skill ツールで `research-skills:learn-it` を呼び、下の依頼文の全文を引数にして実行し、題のフォルダの絶対パスと作ったファイルの一覧を返す。質問はしない」と、依頼文の全文だけを渡す |
 | 状態を記録する | `.venv/bin/python .claude/scripts/plans.py set <名前> 材料 --material <題のフォルダ>`・`… set <名前> 下書き` |
-| 材料を雛形に取り込む | `.venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part <部> --plan _plans/<名前>.md [--after <ページ>]` |
+| 材料を雛形に取り込む | `.venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part <部> --plan progress/plans/<名前>.md [--after <ページ>]` |
 | 作り直して確かめる | `./scripts/render.sh` → `.venv/bin/python .claude/scripts/check.py` |
 | 見る | `./scripts/render.sh preview --no-browser --port 4321` → `http://localhost:4321/<部>/<名前>.html` |

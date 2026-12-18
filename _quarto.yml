@@ -1,7 +1,7 @@
 project:
   type: book
   output-dir: _site
-  # _ で始まるファイル・フォルダ（_lessons/ など）は Quarto が読み飛ばす
+  # _ で始まるファイル・フォルダ（docs/lessons/ など）は Quarto が読み飛ばす
   resources:
     - "*/media/**"
     - "media/**"

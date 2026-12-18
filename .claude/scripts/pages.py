@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SKIP_DIRS = {"_site", "_site-private", "_freeze", ".quarto", ".venv", ".git", "node_modules"}
+# docs/（材料）と progress/（進め方の文書）は、サイトのページを置く場所ではない（.claude/rules/layout.md）
+SKIP_DIRS = {"_site", "_site-private", "_freeze", ".quarto", ".venv", ".git", "node_modules", "docs", "progress"}
 FENCE_RE = re.compile(r"^(```+|~~~+)(.*)$")
 CHAPTER_RE = re.compile(r"(?:-|part:)\s+([\w./-]+\.qmd)")
 

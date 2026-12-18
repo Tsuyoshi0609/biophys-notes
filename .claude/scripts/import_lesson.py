@@ -169,7 +169,7 @@ def main() -> int:
     ap.add_argument("--part", required=True, help="部のフォルダ名（statmech など）")
     ap.add_argument("--slug", help="ページ名。無ければフォルダ名から日付を除いたもの")
     ap.add_argument("--after", help="この名前のページの次に置く（無ければ部の末尾）")
-    ap.add_argument("--plan", help="構成案（_plans/<名前>.md）。あれば、題と、目的・完成像・条件をコメントとして添える")
+    ap.add_argument("--plan", help="構成案（progress/plans/<名前>.md）。あれば、題と、目的・完成像・条件をコメントとして添える")
     a = ap.parse_args()
     try:
         src = Path(a.folder).expanduser().resolve()

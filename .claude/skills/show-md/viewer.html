@@ -1,0 +1,235 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Fonts follow the VS Code Markdown preview (system UI face, editor mono face, 14px / 1.6). Layout: the same reading bar as show-pdf over one sheet of rendered text, a contents rail on wide screens, source line numbers in the margin. */
+:root {
+  --desk: #e6e8eb;
+  --bar: #f7f8f9;
+  --paper: #ffffff;
+  --ink: #1d232b;
+  --muted: #5d6773;
+  --line: #cfd4da;
+  --soft: #f1f3f5;
+  --accent: #2f5d8a;
+  --mark: #fff3c4;
+  --paper-shadow: 0 1px 2px rgba(20, 30, 45, .12), 0 4px 14px rgba(20, 30, 45, .08);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", system-ui, "Ubuntu", "Droid Sans", sans-serif;
+  --mono: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #16191d; --bar: #1e2227; --paper: #1b1f24; --ink: #e3e7ec; --muted: #9aa4b0; --line: #333a42;
+    --soft: #242a31; --accent: #7fb0e0; --mark: #4a4120;
+    --paper-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 6px 18px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --desk: #16191d; --bar: #1e2227; --paper: #1b1f24; --ink: #e3e7ec; --muted: #9aa4b0; --line: #333a42;
+  --soft: #242a31; --accent: #7fb0e0; --mark: #4a4120;
+  --paper-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 6px 18px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+body { background: var(--desk); color: var(--ink); font-family: var(--sans); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bar); }
+
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bar); border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+.doc { min-width: 0; flex: 1 1 260px; display: flex; flex-direction: column; gap: 1px; }
+.doc h1 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc .src { font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.group { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.group > * + * { border-left: 1px solid var(--line); }
+button { font: 500 13px/1 var(--sans); color: var(--ink); background: transparent; border: 0; height: 30px; min-width: 32px; padding: 0 10px; cursor: pointer; }
+button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+button[aria-pressed="true"] { color: var(--accent); }
+.toast { font-size: 12px; color: var(--muted); min-width: 0; }
+
+.wrap {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; justify-content: center;
+  padding-block: 20px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 1100px) { .wrap { grid-template-columns: 220px minmax(0, 860px); } }
+.toc { display: none; }
+@media (min-width: 1100px) {
+  .toc { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); align-self: start;
+         max-height: calc(100vh - 96px); overflow: auto; font-size: 12.5px; line-height: 1.45; }
+}
+.toc .label { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 4px 0 8px; }
+.toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0 3px calc(var(--lv, 0) * 12px); }
+.toc a:hover { color: var(--accent); }
+
+.sheet { min-width: 0; max-width: 860px; width: 100%; background: var(--paper); box-shadow: var(--paper-shadow); border-radius: 4px;
+         padding-block: 28px 40px; padding-inline: clamp(16px, 5vw, 56px) clamp(16px, 5vw, 56px); box-sizing: border-box; }
+.md { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.blk { position: relative; scroll-margin-top: 80px; }
+.blk.hit { background: var(--mark); box-shadow: 0 0 0 6px var(--mark); border-radius: 2px; }
+.ln { position: absolute; right: calc(100% + 10px); top: .35em; font: 11px/1.4 var(--mono); color: var(--muted); opacity: .7;
+      background: none; border: 0; height: auto; min-width: 0; padding: 0; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ln:hover { color: var(--accent); opacity: 1; background: none; }
+body.no-ln .ln { display: none; }
+@media (max-width: 640px) { .ln { position: static; display: block; margin-bottom: -2px; } }
+
+.md h1, .md h2, .md h3, .md h4 { line-height: 1.35; text-wrap: balance; font-weight: 600; margin: 1.6em 0 .5em; }
+.md h1 { font-size: 2em; margin-top: .2em; padding-bottom: .3em; border-bottom: 1px solid var(--line); }
+.md h2 { font-size: 1.5em; padding-bottom: .3em; border-bottom: 1px solid var(--line); }
+.md h3 { font-size: 1.25em; }
+.md h4 { font-size: 1em; }
+.md p, .md ul, .md ol, .md blockquote, .md pre, .md .tbl { margin: 0 0 1em; }
+.md ul, .md ol { padding-left: 1.5em; }
+.md li + li { margin-top: .15em; }
+.md li > ul, .md li > ol { margin: .15em 0 0; }
+.md a { color: var(--accent); }
+.md code { font-family: var(--mono); font-size: 1em; background: var(--soft); padding: .1em .35em; border-radius: 3px; }
+.md pre { background: var(--soft); padding: 12px 14px; border-radius: 4px; overflow-x: auto; line-height: 1.5; }
+.md pre code { background: none; padding: 0; font-size: 1em; }
+.md blockquote { border-left: 3px solid var(--line); padding-left: 14px; color: var(--muted); margin-left: 0; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.md .tbl { overflow-x: auto; }
+.md table { border-collapse: collapse; }
+.md th, .md td { border: 1px solid var(--line); padding: 5px 10px; vertical-align: top; text-align: left; }
+.md th { background: var(--soft); font-weight: 600; }
+.md img { max-width: 100%; }
+.md math[display="block"] { margin: .6em 0; overflow-x: auto; overflow-y: hidden; }
+.md .math-err { color: #b3261e; font-family: var(--mono); }
+.md input[type="checkbox"] { margin-right: .4em; }
+.status { color: var(--muted); text-align: center; padding: 32px 0; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="bar">
+  <div class="doc">
+    <h1>__TITLE__</h1>
+    <div class="src" title="__SOURCE__">__HOST__:__SOURCE__</div>
+  </div>
+  <div class="controls">
+    <span class="toast" id="toast" aria-live="polite"></span>
+    <div class="group">
+      <button id="lnToggle" type="button" aria-pressed="true">行番号</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="toc" id="toc" aria-label="目次"></nav>
+  <main class="sheet"><article class="md" id="md"><p class="status">Markdown を描画しています…</p></article></main>
+</div>
+
+<script type="application/json" id="payload">__PAYLOAD__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script>
+(function () {
+  const SOURCE = document.querySelector(".src").title;
+  const data = JSON.parse(document.getElementById("payload").textContent);
+  const out = document.getElementById("md");
+  const toast = document.getElementById("toast");
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  if (!window.marked) { out.innerHTML = '<p class="status">marked を読み込めませんでした。ネットワークを確認して、ページを開き直してください。</p>'; return; }
+
+  function tex(src, display) {
+    if (!window.katex) return '<code>' + esc(src) + '</code>';
+    try { return katex.renderToString(src, { output: "mathml", displayMode: display, throwOnError: false }); }
+    catch (e) { return '<span class="math-err">' + esc(src) + '</span>'; }
+  }
+
+  marked.use({
+    gfm: true,
+    extensions: [
+      { name: "mathBlock", level: "block",
+        start(s) { const i = s.indexOf("$$"); return i < 0 ? undefined : i; },
+        tokenizer(s) { const m = /^\$\$([\s\S]+?)\$\$[^\S\n]*(?:\n|$)/.exec(s); if (m) return { type: "mathBlock", raw: m[0], text: m[1].trim() }; },
+        renderer(t) { return tex(t.text, true); } },
+      { name: "mathInline", level: "inline",
+        start(s) { const i = s.indexOf("$"); return i < 0 ? undefined : i; },
+        tokenizer(s) {
+          let m = /^\$`([^`]+?)`\$/.exec(s);                      // GitHub: $`...`$
+          if (!m) m = /^\$(?!\s)((?:\\.|[^\\$\n])+?)(?<!\s)\$(?![0-9])/.exec(s);   // $...$
+          if (m) return { type: "mathInline", raw: m[0], text: m[1] };
+        },
+        renderer(t) { return tex(t.text, false); } },
+    ],
+    renderer: {
+      code(code, lang) {
+        lang = (lang || "").trim().split(/\s+/)[0];
+        if (lang === "math") return tex(code, true);
+        if (lang === "mermaid") return '<pre class="mermaid">' + esc(code) + "</pre>";
+        return '<pre><code' + (lang ? ' class="language-' + esc(lang) + '"' : "") + ">" + esc(code) + "</code></pre>";
+      },
+      table(header, body) { return '<div class="tbl"><table><thead>' + header + "</thead><tbody>" + body + "</tbody></table></div>"; },
+    },
+  });
+
+  const tokens = marked.lexer(data.text);
+  let line = 1, html = "";
+  for (const t of tokens) {
+    const start = line;
+    line += (t.raw.match(/\n/g) || []).length;
+    if (t.type === "space") continue;
+    const list = [t]; list.links = tokens.links;
+    html += '<div class="blk" id="L' + start + '" data-line="' + start + '">'
+          + '<button class="ln" type="button" title="この行へのリンクをコピー" data-line="' + start + '">' + start + "</button>"
+          + marked.parser(list) + "</div>";
+  }
+  out.innerHTML = window.DOMPurify ? DOMPurify.sanitize(html, { ADD_ATTR: ["data-line"] }) : html;
+
+  // local images copied by prepare.py
+  out.querySelectorAll("img").forEach((img) => {
+    const ref = img.getAttribute("src");
+    if (ref && data.images[ref]) img.src = data.images[ref];
+  });
+  out.querySelectorAll('a[href^="http"]').forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+
+  // contents
+  const toc = document.getElementById("toc");
+  const heads = out.querySelectorAll("h1, h2, h3");
+  if (heads.length > 1) {
+    toc.innerHTML = '<div class="label">目次</div>';
+    heads.forEach((h) => {
+      const blk = h.closest(".blk");
+      const a = document.createElement("a");
+      a.href = "#" + blk.id; a.textContent = h.textContent;
+      a.style.setProperty("--lv", String(+h.tagName[1] - 1));
+      toc.appendChild(a);
+    });
+  }
+
+  // line numbers: toggle, copy "path:line", jump to #L<n>
+  const btn = document.getElementById("lnToggle");
+  function setLn(on) { document.body.classList.toggle("no-ln", !on); btn.setAttribute("aria-pressed", String(on)); store("show-md:ln", on ? "1" : "0"); }
+  setLn(load("show-md:ln") !== "0");
+  btn.addEventListener("click", () => setLn(btn.getAttribute("aria-pressed") !== "true"));
+
+  let toastTimer;
+  function say(msg) { toast.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.textContent = ""; }, 2500); }
+  out.addEventListener("click", (e) => {
+    const b = e.target.closest(".ln"); if (!b) return;
+    const ref = SOURCE + ":" + b.dataset.line;
+    history.replaceState(null, "", "#L" + b.dataset.line);
+    navigator.clipboard.writeText(ref).then(() => say("コピーしました: " + ref), () => say(ref));
+  });
+
+  function jump() {
+    const m = /^#L(\d+)$/.exec(location.hash); if (!m) return;
+    const n = +m[1]; let target = null;
+    out.querySelectorAll(".blk").forEach((b) => { if (+b.dataset.line <= n) target = b; });
+    out.querySelectorAll(".blk.hit").forEach((b) => b.classList.remove("hit"));
+    if (target) { target.classList.add("hit"); target.scrollIntoView({ block: "start" }); }
+  }
+  window.addEventListener("hashchange", jump);
+  jump();
+})();
+</script>

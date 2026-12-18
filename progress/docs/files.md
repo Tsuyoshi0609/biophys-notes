@@ -1,0 +1,55 @@
+# ファイルの説明
+
+**どのディレクトリとファイルが、何を担うか。** 書き方は `.claude/rules/docs.md`。仕組みの説明は `progress/method.md`、実行方法は `progress/docs/workflow.md` にある。
+
+## サイト
+
+| 場所 | 役割 |
+|---|---|
+| `README.md` | サイトの説明と準備 |
+| `index.qmd` | サイトのトップ |
+| `statmech/`・`quantum/`・`math/`・`advanced/` | 部ごとのページ。`index.qmd` は部の入口、`media/` は動画・触れるページ・描けない画像 |
+| `notation/` | 文字の正本（`notation.toml`）と、文字の表のページ |
+| `logic/` | 論理グラフのページ |
+| `examples/` | 例に使う系の値（`ubf.py`） |
+| `media/` | トップで使う画像 |
+| `_quarto.yml` | 目次（ページの順）と、組み立ての設定 |
+| `_theme/` | 色と見た目 |
+| `_filters/` | 論理グラフを本文に入れるフィルタ |
+| `_macros.html`・`_macros.tex` | 文字の表から作ったマクロ（手で直さない） |
+| `_freeze/` | Python のセルの結果（コミットする） |
+| `scripts/` | 作り直す・見る入口（`scripts/README.md`） |
+| `requirements.txt` | Python の依存 |
+| `.github/workflows/`・`.githooks/` | 公開の Actions と、コミット前の検査 |
+
+## 材料（git に載らない）
+
+| 場所 | 役割 |
+|---|---|
+| `docs/reports/` | Claude が書いた調査報告とまとめ |
+| `docs/notes/` | 人のメモ |
+| `docs/lessons/` | learn-it が作った説明の材料（題ごとのフォルダ） |
+
+## 進め方
+
+| 場所 | 役割 |
+|---|---|
+| `progress/README.md` | サイトの進め方と、ふだんの使い方 |
+| `progress/policy/` | 目的（`goal.md`）と、扱う範囲（`scope.md`） |
+| `progress/method.md` | サイトの仕組み |
+| `progress/WORDING.json` | 呼び方に揺れのある言葉の、決めた呼び方 |
+| `progress/plans/` | ページの並び（`series.md`）と、ページごとの構成案。雛形は `_template.md` |
+| `progress/docs/progress.md` | いまの状態と次の一手 |
+| `progress/docs/decisions.md` | 人が決めたことと理由 |
+| `progress/docs/files.md` | この文書 |
+| `progress/docs/workflow.md`・`progress/docs/workflow/` | 作業の実行方法 |
+
+## Claude の設定
+
+| 場所 | 役割 |
+|---|---|
+| `CLAUDE.md` | Claude の入口 |
+| `.claude/rules/` | 決まり |
+| `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-publish`・`show-md`・`show-pdf`） |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・構成案・取り込みのスクリプトと、そのテスト |
+| `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作） |

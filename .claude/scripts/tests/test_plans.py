@@ -56,8 +56,8 @@ class PlansTest(unittest.TestCase):
         for path, text in {"_quarto.yml": QUARTO, "notation/notation.toml": TOML, "index.qmd": "# top\n",
                            "notation/index.qmd": "# 文字\n", "a/index.qmd": "# a\n",
                            "a/one.qmd": "---\ntitle: one\ndraft: true\n---\n", "a/two.qmd": "---\ntitle: two\ndraft: true\n---\n",
-                           "_plans/markov-chains.md": PLAN,
-                           "_plans/series.md": "| 2 | `markov-chains` | a | 問い |\n| 3 | `joint-distribution` | a | 問い |\n"}.items():
+                           "progress/plans/markov-chains.md": PLAN,
+                           "progress/plans/series.md": "| 2 | `markov-chains` | a | 問い |\n| 3 | `joint-distribution` | a | 問い |\n"}.items():
             p = self.tmp / path
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
@@ -90,7 +90,7 @@ class PlansTest(unittest.TestCase):
 
     def test_brief_refuses_a_plan_without_the_required_fields(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")
-        p = self.tmp / "_plans/markov-chains.md"
+        p = self.tmp / "progress/plans/markov-chains.md"
         p.write_text(p.read_text(encoding="utf-8").replace("## 完成像", "## 結論"), encoding="utf-8")
         code, out = self.run_script("plans.py", "brief", "markov-chains")
         self.assertEqual(code, 1)
@@ -102,17 +102,17 @@ class PlansTest(unittest.TestCase):
         self.assertEqual(out["plans"][1]["state"], "未着手")
 
     def test_set_records_material(self):
-        self.run_script("plans.py", "set", "markov-chains", "材料", "--material", "_lessons/x")
-        text = (self.tmp / "_plans/markov-chains.md").read_text(encoding="utf-8")
+        self.run_script("plans.py", "set", "markov-chains", "材料", "--material", "docs/lessons/x")
+        text = (self.tmp / "progress/plans/markov-chains.md").read_text(encoding="utf-8")
         self.assertIn("> 状態: 材料", text)
-        self.assertIn("> 材料: _lessons/x", text)
+        self.assertIn("> 材料: docs/lessons/x", text)
         self.assertEqual(self.run_script("plans.py", "set", "markov-chains", "完成")[0], 1)
 
     def test_import_with_plan_keeps_the_brief_as_comments(self):
         lesson = self.tmp / "_lessons" / "2026-12-18-markov-chains"
         lesson.mkdir(parents=True)
         (lesson / "core.md").write_text(CORE, encoding="utf-8")
-        code, out = self.run_script("import_lesson.py", str(lesson), "--part", "a", "--plan", "_plans/markov-chains.md")
+        code, out = self.run_script("import_lesson.py", str(lesson), "--part", "a", "--plan", "progress/plans/markov-chains.md")
         self.assertEqual(code, 0, out)
         page = (self.tmp / "a/markov-chains.qmd").read_text(encoding="utf-8")
         self.assertIn('title: "遷移行列"', page)

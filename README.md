@@ -2,12 +2,14 @@
 
 統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイト（Quarto の book）。公開先: https://tsuyoshi0609.github.io/biophys-notes/
 
+サイトの進め方（人と Claude Code でどう作るか）は [progress/README.md](progress/README.md)、Claude が従う決まりは [CLAUDE.md](CLAUDE.md) にある。
+
 ## 更新のしかた
 
 ```sh
 ./scripts/render.sh            # Mac で作り直す（Python のセルを実行し、結果を _freeze/ に入れる）
 ./scripts/render.sh preview    # 書きながら見る
-git add -A && git commit -m "..." && git push origin main   # push すると GitHub Actions が公開する
+git add <ファイル> && git commit -m "..." && git push origin main   # push すると GitHub Actions が公開する
 ```
 
 - Python のセルを足した・直したページは、push の前に必ず `./scripts/render.sh` を打ち、`_freeze/` もコミットする（Actions は Python を実行しない）
