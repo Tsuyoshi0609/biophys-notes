@@ -6,7 +6,7 @@
 
   status  構成案の一覧（段・名前・状態・材料）。_plans/series.md の順
   brief   learn-it への依頼文を _plans/<名前>.brief.md に書き、そのパスを返す。
-          構成案のうち learn-it に渡す欄（問い・結論・節・通しの例・関連する話題・言及すべき内容・learn-it の見直し）だけを抜き出す。
+          構成案のうち learn-it に渡す欄（問い・結論・節・例・関連する話題・言及すべき内容・learn-it の見直し）だけを抜き出す。
           立ち位置・確認の記録・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
 標準出力の最後の行は JSON。決まりは .claude/rules/structure.md、手順は .claude/skills/lesson/SKILL.md。
@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PLANS = ROOT / "_plans"
 STATES = ["案", "承認", "材料", "下書き", "公開"]
-TO_LEARN_IT = ["問い", "結論", "節", "通しの例", "関連する話題", "言及すべき内容", "learn-it の見直し"]
+TO_LEARN_IT = ["問い", "結論", "節", "例", "関連する話題", "言及すべき内容", "learn-it の見直し"]
 NOTATION = "~/biophys-notes/notation/notation.toml"
 SAVE_TO = "~/biophys-notes/_lessons"
 
@@ -68,11 +68,11 @@ def series_order() -> list:
 
 
 def ubf_note() -> str:
-    """通しの例（U/B/F）の値。examples/ubf.py から作る（値を手で書き写さない）。"""
+    """例に使う 3 状態（U/B/F）の値。examples/ubf.py から作る（値を手で書き写さない）。"""
     sys.path.insert(0, str(ROOT))
     from examples import ubf  # noqa: E402
     row = lambda r: "(" + ", ".join(str(x) for x in r) + ")"  # noqa: E731
-    return ("通しの例は 3 状態のマルコフ連鎖: ほどけ U・境界 B・折りたたみ F（この順に状態 1・2・3）。遷移行列（行が今の状態、列が次の状態）は "
+    return ("例に使う 3 状態のマルコフ連鎖: ほどけ U・境界 B・折りたたみ F（この順に状態 1・2・3）。遷移行列（行が今の状態、列が次の状態）は "
             + ", ".join(row(r) for r in ubf.P) + "、定常分布は " + row(ubf.PI) + "、固有値は " + ", ".join(str(x) for x in ubf.EIGENVALUES)
             + "。U と F の間には直接の遷移が無い。数は分数のまま計算して確かめる。")
 
@@ -87,8 +87,8 @@ def brief(name: str) -> dict:
     for h in TO_LEARN_IT:
         if sec.get(h):
             body += [f"## {h}", "", sec[h], ""]
-    if re.search(r"U/B/F|ほどけ|境界|折りたたみ", sec.get("通しの例", "")):
-        body += ["## 通しの例の値", "", ubf_note(), ""]
+    if re.search(r"U/B/F|ほどけ|境界|折りたたみ", sec.get("例", "")):
+        body += ["## 例の値", "", ubf_note(), ""]
     request = [
         f"/learn-it {plan['title']}",
         "",

@@ -25,7 +25,8 @@ main に push すると GitHub Actions が check → render → gh-pages に公�
 | `structure.md` | 構成: 節は目標と結果で閉じる・確かめの問い・関連する話題・導入と結論。構成案に書くこと |
 | `page.md` | ページの雛形・ファイル名・目次・番号・下書き |
 | `notation.md` | 文字はマクロで書く・付け替え方・ページをまたぐ参照 |
-| `writing.md` | 文体・通しの例・演習・図 |
+| `writing.md` | 文体・例・演習・図 |
+| `readability.md` | 読みやすさ: 問いが先・式の読み方と意味と使い道・境目・書き手の帳簿を本文に出さない。構成案・見直し・ページにする段で読む |
 | `math.md` | 定義・仮定・補題・定理・証明の書き方、導出を辿れること、論理グラフ |
 | `media.md` | 動画・触れるページ・画像の置き場所と大きさ |
 | `style.md` | 色と見た目（青はリンクだけ・緑は目印だけ） |
@@ -45,9 +46,9 @@ main に push すると GitHub Actions が check → render → gh-pages に公�
 | learn-it の出力を取り込む | `.venv/bin/python .claude/scripts/import_lesson.py <フォルダ> --part <部> --plan _plans/<名前>.md [--after <ページ>]` |
 | スクリプトのテスト | `.venv/bin/python -m unittest discover -s .claude/scripts/tests` |
 
-## 論理グラフ・通しの例・非公開
+## 論理グラフ・例・非公開
 
 - 論理グラフは render のたびに `.claude/scripts/logic_build.py`（`_quarto.yml` の pre-render）が `_logic/graph.json` に作り、`_filters/logic.lua` が本文に入れる。全体は `logic/index.qmd`
-- 通しの例の値は `examples/ubf.py`（3 状態）だけに書く。テストは `.claude/scripts/tests/test_ubf.py`
+- 例に使う系の値は `examples/ubf.py`（3 状態）だけに書く。テストは `.claude/scripts/tests/test_ubf.py`
 - caliber は `advanced/caliber/`（別の非公開の git。このリポジトリでは gitignore）。根の `_quarto-private.yml` はその中への symlink。
   公開の render（Actions を含む）には caliber のページも名前も入らない

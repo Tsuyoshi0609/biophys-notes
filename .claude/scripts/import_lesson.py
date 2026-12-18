@@ -122,13 +122,13 @@ def add_to_book(part: str, page: str, after: str | None) -> None:
 
 
 def plan_sections(text: str) -> list[dict]:
-    """構成案の「節」の欄: ### 題 と「- 目標: …」「- 結果: …」「- 主張: …」「- 確かめの問い: … → …」。"""
+    """構成案の「節」の欄: ### 題 と「- 目標: …」「- 結果: …」「- 主張: …」「- 読む人の問い: …」「- 柱の式: …」「- 境目: …」「- 確かめの問い: … → …」。"""
     out = []
     for line in text.splitlines():
         if line.startswith("### "):
             out.append({"title": line[4:].strip()})
         elif out:
-            m = re.match(r"^-\s*(目標|結果|主張|確かめの問い)[:：]\s*(.*)$", line)
+            m = re.match(r"^-\s*(目標|結果|主張|読む人の問い|柱の式|境目|確かめの問い)[:：]\s*(.*)$", line)
             if m:
                 out[-1][m.group(1)] = m.group(2).strip()
     return out
@@ -148,14 +148,16 @@ def build_page(title: str, sec: dict, slug: str, has_page: bool, video: dict | N
             out += [f"<!-- 構成案の{h}: {ps[h]} -->", ""]
     out += ["## 前提", "", "::: {.prereq}", ":::", "",
             "## このページの文字", "", "<!-- TODO: 新しく使う文字を、文字の表の名前で並べる -->", "",
-            "## 通しの例では", "", "<!-- TODO: U/B/F の 3 状態（examples/ubf.py）か二重井戸で、この話が何になるか -->", ""]
-    if ps.get("通しの例"):
-        out += [f"<!-- 構成案の通しの例: {ps['通しの例']} -->", ""]
-    out += ["## 本文", ""]
+            "## 本文", ""]
+    if ps.get("例"):
+        out += [f"<!-- 構成案の例: {ps['例']}。例は使う所で、初めて会う読む人に紹介する。例を共有していることは本文に書かない"
+                "（.claude/rules/readability.md の 3） -->", ""]
     for s in plan_sections(ps.get("節", "")):
         q, _, a = s.get("確かめの問い", "").partition("→")
         out += [f"### {s['title']}", "", "::: {.goal}", s.get("目標", "<!-- TODO: 節の目標 -->"), ":::", "",
                 f"<!-- TODO: 主張を定義・定理と証明で書く（.claude/rules/math.md）。構成案の主張: {s.get('主張', '')} -->", "",
+                "<!-- TODO: ブロックの間を文で: 読む人の問い・柱の式の読み方と意味と使い道・境目・つながり（.claude/rules/readability.md）。"
+                + "".join(f"構成案の{k}: {s[k]}。" for k in ("読む人の問い", "柱の式", "境目") if s.get(k)) + " -->", "",
                 "::: {.result}", s.get("結果", "<!-- TODO: 節の結果 -->"), ":::", ""]
         out += check_block(q.strip() or "<!-- TODO: 確かめの問い -->", a.strip())
     out += ["<!-- TODO: 下の learn-it の材料を本文の節に書き直して移し、この材料の節は消す（.claude/rules/writing.md） -->", "",

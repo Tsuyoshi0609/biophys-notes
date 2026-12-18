@@ -43,7 +43,7 @@ Chapman–Kolmogorov から決まる。
 - 主張: 仮定 `markov`「マルコフ性」
 - 確かめの問い: 2 ステップの確率は？ → 行列の 2 乗の成分。
 
-## 通しの例
+## 例
 
 U/B/F で 2 ステップの行列を計算する。
 
@@ -102,6 +102,7 @@ class PlansTest(unittest.TestCase):
         self.assertIn("(11/12, 1/12, 0)", text)              # U/B/F の値は examples/ubf.py から
         self.assertNotIn("サイト", text)                      # 立ち位置・確認の記録は渡さない
         self.assertNotIn("利用者の言葉", text)
+        self.assertNotIn("通しの例", text)                    # 例を共有していることは書き手の都合。learn-it の文に出させない
 
     def test_status_follows_series(self):
         code, out = self.run_script("plans.py", "status")
@@ -128,6 +129,8 @@ class PlansTest(unittest.TestCase):
         self.assertIn("行列の 2 乗の成分。", page)
         for h in ("## 導入", "## 関連する話題", "## まとめ", "## 演習", "::: {.used-in}"):
             self.assertIn(h, page)
+        self.assertNotIn("通しの例", page)                    # 雛形に書き手の帳簿の節を作らない
+        self.assertIn("U/B/F で 2 ステップの行列を計算する。", page)  # 構成案の例はコメントとして残る
 
 
 if __name__ == "__main__":
