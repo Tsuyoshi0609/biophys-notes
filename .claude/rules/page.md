@@ -21,6 +21,7 @@
 
 - ファイル名は内容の英単語（`canonical-ensemble.qmd`）。**番号を付けない**。順番は `_quarto.yml` の `book.chapters` にだけ書く
 - 新しい部は `<部>/index.qmd` を作り、`book.chapters` に `- part: <部>/index.qmd` で足し、navbar にも足す
+- **ページがまだ無い部は、`- part:` でなく `- <部>/index.qmd` と書く。** Quarto は中身の無い部を左の目次でリンクにしないので、読む人が開けない。入口のページは「準備中。」と出る。最初のページを足すときに `- part: <部>/index.qmd` と `chapters:` に直す
 - `_` で始まるファイル・フォルダは Quarto が読まない（`docs/lessons/`・`_table.md` など）
 - ページを足したら目次に足す。足し忘れは `check.py` の `toc` が拾う
 

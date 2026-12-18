@@ -33,19 +33,15 @@ book:
     collapse-level: 1
   navbar:
     background: light
+  # ページの無い部は part: にせず - <部>/index.qmd と書く（Quarto は中身の無い部を、左の目次でリンクにしない）。
+  # 最初のページを足すと import_lesson.py が part: に直す（.claude/rules/page.md）
   chapters:
     - index.qmd
     - notation/index.qmd
-    - part: statmech/index.qmd
-      chapters:
-        - statmech/double-well.qmd
-        - statmech/phase-space.qmd
-        - statmech/detailed-balance.qmd
-    - part: quantum/index.qmd
-    - part: math/index.qmd
-      chapters:
-        - math/vectors-matrices.qmd
-    - part: advanced/index.qmd
+    - statmech/index.qmd
+    - quantum/index.qmd
+    - math/index.qmd
+    - advanced/index.qmd
     - logic/index.qmd
 
 format:

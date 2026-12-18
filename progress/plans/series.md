@@ -14,7 +14,7 @@
 | 3 | `joint-distribution` | statmech | 時刻 0 と時刻 τ の同時分布（流れ）は何を表し、2 つの周辺分布をつなぐ「結合」としてどう読めるか |
 | 4 | `eigenvectors` | math | 左右の固有ベクトルとスペクトル分解は、行列の冪を何に分けるか |
 | 5 | `perron-frobenius` | statmech | どんな連鎖なら定常分布がただ 1 つあり、どの初期分布からもそこへ収束するか |
-| 6 | `detailed-balance` | statmech | 定常と詳細つり合いはどう違い、詳細つり合いがあると固有値が実数になるのはなぜか（今のページを作り直す） |
+| 6 | `detailed-balance` | statmech | 定常と詳細つり合いはどう違い、詳細つり合いがあると固有値が実数になるのはなぜか |
 | 7 | `spectrum-timescales` | statmech | 固有値から緩和の時間尺度をどう読み、遅いモードは物理的に何か |
 | 8 | `committor` | statmech | コミッター・初到達時間・速度定数・横断回数は、どの線形方程式で決まり、互いにどう関係するか |
 

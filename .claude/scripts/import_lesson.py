@@ -8,7 +8,8 @@
     書き直しの要る所には <!-- TODO: … --> を残す（残ったままでは公開できない。check.py の todo）
   - 触れるページ（index.html）と、そこから読む手元のファイルを <部>/media/<名前>/ に写して iframe で埋める
   - 動画（<名前>.mp4・.srt・.png）を <部>/media/ に写す。字幕は .vtt に直す。20 MB を超えたら ffmpeg で縮める
-  - _quarto.yml の book.chapters の、その部の中（--after のページの次、無ければ末尾）に足す
+  - _quarto.yml の book.chapters の、その部の中（--after のページの次、無ければ末尾）に足す。
+    部にページがまだ無く - <部>/index.qmd と書いてあれば、- part: <部>/index.qmd に直してから足す
 既にページがあれば何も書かずに止まる。標準出力の最後の行は JSON（page・media・todo）。
 """
 from __future__ import annotations
@@ -101,7 +102,11 @@ def add_to_book(part: str, page: str, after: str | None) -> None:
     lines = p.read_text(encoding="utf-8").split("\n")
     head = next((i for i, l in enumerate(lines) if l.strip() == f"- part: {part}/index.qmd"), None)
     if head is None:
-        raise Stop(f"_quarto.yml の book.chapters に - part: {part}/index.qmd が無い（先に部を作る）")
+        # ページの無い部は - <部>/index.qmd と書いてある（.claude/rules/page.md）。最初のページを足すときに部の形に直す
+        head = next((i for i, l in enumerate(lines) if l.strip() == f"- {part}/index.qmd"), None)
+        if head is None:
+            raise Stop(f"_quarto.yml の book.chapters に {part}/index.qmd が無い（先に部を作る）")
+        lines[head] = lines[head].replace(f"- {part}/index.qmd", f"- part: {part}/index.qmd")
     indent = len(lines[head]) - len(lines[head].lstrip())
     end = head + 1
     while end < len(lines) and lines[end].strip() and len(lines[end]) - len(lines[end].lstrip()) > indent:
