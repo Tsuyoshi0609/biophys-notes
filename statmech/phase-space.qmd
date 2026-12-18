@@ -3,8 +3,7 @@ title: "位相空間・流れ・エネルギー面"
 draft: true
 ---
 
-[二重井戸のページ](double-well.qmd) の @eq-hamiltonian で $\Ham$ が一定の線が、位相空間 $(x, p)$ のエネルギー面になる。
-ポテンシャルは同じページの @eq-double-well である。
+@def-hamiltonian-1d の $\Ham$ が一定の線が、位相空間 $(x, p)$ のエネルギー面になる。
 
 ```{mermaid}
 flowchart LR
