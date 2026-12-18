@@ -38,6 +38,7 @@ book:
       chapters:
         - statmech/double-well.qmd
         - statmech/phase-space.qmd
+        - statmech/detailed-balance.qmd
     - part: quantum/index.qmd
     - part: math/index.qmd
     - part: advanced/index.qmd
