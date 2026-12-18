@@ -376,6 +376,18 @@ title: "three"
         self.assertEqual(self.run_script("notation_build.py").returncode, 0)
         self.assertEqual(self.check()[0], 0)
 
+    def test_notation_grows_with_pages(self):
+        self.assertIn("[one](../a/one.qmd)", (self.tmp / "notation/_table.md").read_text(encoding="utf-8"))  # 初めて使うページ
+        self.write("notation/notation.toml", TOML + '\n[[symbol]]\nname = "temp"\ntex = \'T\'\nmeaning = "温度"\ndomain = "m"\n')
+        self.run_script("notation_build.py")
+        out = self.check()[1]
+        self.assertIn("\\temp（温度）はどのページも使っていない", out)
+        self.write("a/two.qmd", TWO_OK + "\n$\\temp$ を使う。\n")
+        self.assertIn("[notation] notation/_table.md", self.check()[1])     # 初めて使うページが変わった
+        self.run_script("notation_build.py")
+        self.assertEqual(self.check()[0], 0)
+        self.assertIn("[two](../a/two.qmd)", (self.tmp / "notation/_table.md").read_text(encoding="utf-8"))
+
     def test_bad_notation(self):
         self.write("notation/notation.toml", TOML + '\n[[symbol]]\nname = "mu"\ntex = \'U\'\nmeaning = "x"\ndomain = "m"\n')
         out = self.check()[1]

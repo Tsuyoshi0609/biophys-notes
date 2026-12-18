@@ -3,7 +3,8 @@
     .venv/bin/python .claude/scripts/check.py
 
 確かめること（決まりは .claude/rules/）:
-  notation   notation.toml が正しく、_macros.html・_macros.tex・notation/_table.md が最新
+  notation   notation.toml が正しく、_macros.html・_macros.tex・notation/_table.md が最新。どのページも使っていない文字が無い
+             （表には、ページが使う文字だけを置く。.claude/rules/notation.md）
   raw        表にある量を、マクロでなく文字そのもので書いた（\\mathcal{H} → \\Ham）
   macro      表のマクロの書き違い（\\ham → \\Ham）
   toc        ページと目次（_quarto.yml・_quarto-private.yml の book.chapters）がずれている
@@ -80,6 +81,11 @@ def check_notation() -> list:
         return []
     for b in notation_build.stale():
         report("notation", b, "古い。.venv/bin/python .claude/scripts/notation_build.py を打つ")
+    for name, where in notation_build.uses(symbols).items():
+        if not where:
+            meaning = next(s["meaning"] for s in symbols if s["name"] == name)
+            report("notation", "notation/notation.toml",
+                   f"\\{name}（{meaning}）はどのページも使っていない。使うページを書くときに足す（.claude/rules/notation.md）")
     return symbols
 
 

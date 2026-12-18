@@ -1,75 +1,19 @@
 <!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
 
-## 力学
-
-| 文字 | 書き方 | 意味 | 補足 |
-|:-:|---|---|---|
-| $\conf$ | `\conf` | 原子核の配置（全原子の位置をまとめたもの） | 量子力学（ボルン–オッペンハイマー近似）でも同じ文字にする |
-| $\mom$ | `\mom` | 運動量（全原子分） |  |
-| $\Ham$ | `\Ham` | ハミルトニアン（古典） |  |
-| $\Lag$ | `\Lag` | ラグランジアン |  |
-| $\pot$ | `\pot` | ポテンシャルエネルギー |  |
-
-## 統計力学
-
-| 文字 | 書き方 | 意味 | 補足 |
-|:-:|---|---|---|
-| $\kB$ | `\kB` | ボルツマン定数 |  |
-| $\partfn$ | `\partfn` | 分配関数 |  |
-| $\nstates$ | `\nstates` | 状態数（ミクロカノニカル） |  |
-| $\entropy$ | `\entropy` | エントロピー |  |
-| $\Eint$ | `\Eint` | 内部エネルギー |  |
-| $\Fhelm$ | `\Fhelm` | ヘルムホルツ自由エネルギー |  |
-| $\Ggibbs$ | `\Ggibbs` | ギブズ自由エネルギー |  |
-| $\chempot$ | `\chempot` | 化学ポテンシャル |  |
-| $\phdens$ | `\phdens` | 位相空間の確率密度 | 量子の密度演算子と意図して同じ文字にする |
-| $\rc$ | `\rc` | 反応座標 |  |
-| $\contacts$ | `\contacts` | 天然コンタクトの割合（折りたたみの反応座標） |  |
-| $\avg{A}$ | `\avg{A}` | 平均 |  |
-
 ## 確率過程
 
-| 文字 | 書き方 | 意味 | 補足 |
-|:-:|---|---|---|
-| $\fric$ | `\fric` | 摩擦係数 |  |
-| $\diffc$ | `\diffc` | 拡散係数 |  |
-| $\Pmat$ | `\Pmat` | 遷移行列 |  |
-| $\Jmat$ | `\Jmat` | 同時分布の行列（流れの行列） |  |
-| $\statdist$ | `\statdist` | 定常分布 |  |
-| $\lagt$ | `\lagt` | ラグ時間 |  |
-| $\commit$ | `\commit` | 前向きのコミッター |  |
-| $\kon$ | `\kon` | 結合（会合）の速度定数 |  |
-| $\koff$ | `\koff` | 解離の速度定数 |  |
-| $\pathmeas$ | `\pathmeas` | 経路測度 |  |
-| $\nsteps$ | `\nsteps` | 経路の段数 |  |
-| $\tilt$ | `\tilt` | 傾斜の強さ（未定乗数） |  |
-| $\ncross$ | `\ncross` | 横断回数（経路の観測量） |  |
-| $\doobh$ | `\doobh` | Doob 変換の関数（傾斜作用素の右の主固有関数） | プランク定数は常に \hbar で書く |
-| $\eigmax$ | `\eigmax` | 傾斜作用素の主固有値 |  |
-| $\Keff$ | `\Keff` | 実効標本数 |  |
-
-## 量子力学
-
-| 文字 | 書き方 | 意味 | 補足 |
-|:-:|---|---|---|
-| $\Hop$ | `\Hop` | ハミルトニアン演算子 |  |
-| $\densop$ | `\densop` | 密度演算子 |  |
-| $\epos$ | `\epos` | 電子の座標 |  |
-| $\edens$ | `\edens` | 電子密度 |  |
-| $\Exc$ | `\Exc` | 交換相関エネルギー |  |
+| 文字 | 書き方 | 意味 | 初めて使うページ | 補足 |
+|:-:|---|---|---|---|
+| $\Pmat$ | `\Pmat` | 遷移行列 | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
 
 ## 数学
 
-| 文字 | 書き方 | 意味 | 補足 |
-|:-:|---|---|---|
-| $\Var$ | `\Var` | 分散 |  |
-| $\dd$ | `\dd` | 微分の d |  |
-| $\Expect$ | `\Expect` | 期待値 |  |
-| $\KL{p}{q}$ | `\KL{p}{q}` | KL ダイバージェンス |  |
-| $\Reals$ | `\Reals` | 実数の全体 |  |
-| $\onevec$ | `\onevec` | 成分が全部 1 の列ベクトル |  |
-| $\indvec$ | `\indvec` | 指示ベクトル（ある状態だけ 1、ほかは 0） |  |
-| $\bra{p}$ | `\bra{p}` | ブラ（行ベクトル） |  |
-| $\ket{f}$ | `\ket{f}` | ケット（列ベクトル） |  |
-| $\braket{p}{f}$ | `\braket{p}{f}` | ブラとケットの積（行と列の積） |  |
-| $\sandwich{p}{A}{f}$ | `\sandwich{p}{A}{f}` | 行列を挟んだブラケット |  |
+| 文字 | 書き方 | 意味 | 初めて使うページ | 補足 |
+|:-:|---|---|---|---|
+| $\Expect$ | `\Expect` | 期待値 | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\onevec$ | `\onevec` | 成分が全部 1 の列ベクトル | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\indvec$ | `\indvec` | 指示ベクトル（ある状態だけ 1、ほかは 0） | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\bra{p}$ | `\bra{p}` | ブラ（行ベクトル） | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\ket{f}$ | `\ket{f}` | ケット（列ベクトル） | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\braket{p}{f}$ | `\braket{p}{f}` | ブラとケットの積（行と列の積） | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |
+| $\sandwich{p}{A}{f}$ | `\sandwich{p}{A}{f}` | 行列を挟んだブラケット | [ベクトル・行列・確率ベクトル](../math/vectors-matrices.qmd) |  |

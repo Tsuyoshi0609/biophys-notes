@@ -6,17 +6,23 @@
 作るもの（手で直さない）:
     _macros.html        サイトの MathJax のマクロ（_quarto.yml の include-in-header）
     _macros.tex         PDF・スライドの LaTeX のマクロ
-    notation/_table.md  文字の表のページ（notation/index.qmd が include する）
+    notation/_table.md  文字の表のページ（notation/index.qmd が include する）。文字ごとに、初めて使う公開のページを添える
+
+表には、ページが使う文字だけを置く（ページを書きながら足していく。.claude/rules/notation.md）。
+どのページも使っていない文字は check.py の notation が拾う。ページを足す・消す・並べ替えると「初めて使うページ」が変わるので、
+check.py が _table.md を古いと言ったら、これを打ち直す。
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import notation  # noqa: E402
+import pages  # noqa: E402
 
 ROOT = notation.ROOT
 HEADER = "notation_build.py が notation/notation.toml から作る。手で直さない"
@@ -45,16 +51,37 @@ def cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
-def build_table(domains: dict, symbols: list[dict]) -> str:
+def uses(symbols: list[dict]) -> dict[str, list[str]]:
+    """文字ごとに、それを使うページ（ROOT からの相対パス。公開の目次の順、そのあと目次に無いページ）。
+    コードのセルの中も数える（セルが返す式にもマクロが入る）。"""
+    found = {pages.rel(p): p for p in pages.walk()}
+    order = [r for r in pages.chapters("_quarto.yml") if r in found]
+    order += sorted(r for r in found if r not in order)
+    pats = {s["name"]: re.compile(r"\\" + s["name"] + r"(?![A-Za-z])") for s in symbols}
+    out = {s["name"]: [] for s in symbols}
+    for r in order:
+        body = pages.strip_front_matter(found[r].read_text(encoding="utf-8"))
+        for name, pat in pats.items():
+            if pat.search(body):
+                out[name].append(r)
+    return out
+
+
+def build_table(domains: dict, symbols: list[dict], used: dict[str, list[str]]) -> str:
     out = [f"<!-- {HEADER} -->", ""]
+    public = set(pages.chapters("_quarto.yml"))
+    if not symbols:
+        out += ["まだ文字はありません。ページを書くときに、そのページで初めて使う文字を足していきます。", ""]
     for key, label in domains.items():
         rows = [s for s in symbols if s["domain"] == key]
         if not rows:
             continue
-        out += [f"## {label}", "", "| 文字 | 書き方 | 意味 | 補足 |", "|:-:|---|---|---|"]
+        out += [f"## {label}", "", "| 文字 | 書き方 | 意味 | 初めて使うページ | 補足 |", "|:-:|---|---|---|---|"]
         for s in rows:
             call = notation.example_call(s)
-            out.append(f"| ${call}$ | `{call}` | {cell(s['meaning'])} | {cell(s['note'])} |")
+            first = next((r for r in used.get(s["name"], []) if r in public), None)   # 非公開のページは指さない
+            link = f"[{cell(pages.title_of(pages.ROOT / first))}](../{first})" if first else ""
+            out.append(f"| ${call}$ | `{call}` | {cell(s['meaning'])} | {link} | {cell(s['note'])} |")
         out.append("")
     return "\n".join(out)
 
@@ -64,7 +91,7 @@ def outputs() -> dict[Path, str]:
     return {
         ROOT / "_macros.html": build_html(symbols),
         ROOT / "_macros.tex": build_tex(symbols),
-        ROOT / "notation" / "_table.md": build_table(domains, symbols),
+        ROOT / "notation" / "_table.md": build_table(domains, symbols, uses(symbols)),
     }
 
 

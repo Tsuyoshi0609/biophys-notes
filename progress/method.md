@@ -11,7 +11,8 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## 文字
 
 **文字の正本は `notation/notation.toml` の 1 つだけである。** `.claude/scripts/notation_build.py` が、そこから MathJax のマクロ（`_macros.html`）・TeX のマクロ（`_macros.tex`）・サイトの文字の表（`notation/_table.md`）を作る。
-ページは文字そのものでなくマクロで書くので、表の 1 行を直して作り直せば、全ページの文字が付け替わる。決まりは `.claude/rules/notation.md`。
+ページは文字そのものでなくマクロで書くので、表の 1 行を直して作り直せば、全ページの文字が付け替わる。
+**表には、ページが使う文字だけを置き、ページを書きながら足していく。** 文字の表のページには、文字ごとに初めて使う公開のページが出る。どのページも使っていない文字は `check.py` が拾う。決まりは `.claude/rules/notation.md`。
 
 ## 論理グラフ
 

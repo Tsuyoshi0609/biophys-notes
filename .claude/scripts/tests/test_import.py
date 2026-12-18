@@ -49,7 +49,7 @@ class ImportTest(unittest.TestCase):
         shutil.copytree(SCRIPTS, self.site / ".claude" / "scripts", ignore=shutil.ignore_patterns("tests", "__pycache__"))
         for path, text in {"_quarto.yml": QUARTO + "    - b/index.qmd\n", "notation/notation.toml": TOML,
                            "index.qmd": "# top\n", "notation/index.qmd": "# 文字\n",
-                           "a/index.qmd": "# a\n\n- [one](one.qmd)\n", "a/one.qmd": "---\ntitle: one\ndraft: true\n---\n", "a/two.qmd": "---\ntitle: two\ndraft: true\n---\n",
+                           "a/index.qmd": "# a\n\n- [one](one.qmd)\n", "a/one.qmd": "---\ntitle: one\ndraft: true\n---\n\n$\\Ham = \\pot$\n", "a/two.qmd": "---\ntitle: two\ndraft: true\n---\n",
                            "b/index.qmd": "# b\n"}.items():
             p = self.site / path
             p.parent.mkdir(parents=True, exist_ok=True)
