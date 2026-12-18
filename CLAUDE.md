@@ -39,7 +39,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
 3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
 4. `progress/plans/series.md` と、いま作っているページの構成案
-5. ページを書く・直すときだけ: `structure.md`・`page.md`・`writing.md`・`readability.md`・`media.md`・`math.md`・`notation.md`・`style.md`
+5. ページを書く・直すときだけ: `readability.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`notation.md`・`style.md`
 6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
 7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
 
@@ -58,12 +58,12 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [policy.md](.claude/rules/policy.md) | `progress/policy/` の 2 文書の役割。変えるのは人。変えたら 並び → 構成案 → ページ の順に見直す |
 | [method.md](.claude/rules/method.md) | サイトの仕組みは `progress/method.md` に書く。仕組みを変えるのは人が決めてから |
 | [git-workflow.md](.claude/rules/git-workflow.md) | `main` に直接、確認せずにコミットする。**push は頼まれたときだけ（push は公開になる）。** 公開しないもの、非公開（caliber）の置き場所 |
-| [structure.md](.claude/rules/structure.md) | ページの構成: 固定する骨組みと自由にするもの、良い構成の判断基準。構成案に書くこと（目的・完成像・条件） |
-| [page.md](.claude/rules/page.md) | ページの雛形・ファイル名・目次・番号・下書き |
-| [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・演習・図 |
-| [readability.md](.claude/rules/readability.md) | ページの読みやすさ: 問いが先・式の読み方と意味と使い道・境目・書き手の帳簿を本文に出さない・文を足す前に図か表 |
+| [structure.md](.claude/rules/structure.md) | ページの構成: 動かせない線（主張は節の終わりの `.claims`・数はセル・文字はマクロ・TODO を残さない）と自由にするもの。構成案に書くこと（目的・完成像・条件） |
+| [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
+| [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
+| [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** 問いが先・役割の対比 → 呼び名 → 記号・具体が先・図は足場・証明と形式は畳む・否定でなく視点の切り替え・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
 | [media.md](.claude/rules/media.md) | 図・表・動画をいつ使うかの判断基準、置き場所と大きさ |
-| [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方、導出を辿れること、論理グラフ |
+| [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方（節の終わりの `.claims` に畳む）、導出を辿れること、論理グラフ |
 | [notation.md](.claude/rules/notation.md) | 文字はマクロで書く。正本は `notation/notation.toml` の 1 つだけ。足す・変えるのは人が決めてから |
 | [style.md](.claude/rules/style.md) | 色と見た目（青はリンクだけ・緑は目印だけ・ライブラリの既定の色もテーマの役から） |
 

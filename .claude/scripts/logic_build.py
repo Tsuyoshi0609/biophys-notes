@@ -10,8 +10,7 @@
 PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫なら 1」の N 次元のベクトルにし、中心化して
 第 1・第 2 主成分に射影する（共分散行列の固有ベクトルを冪乗法で求める。符号は最大の成分が正になる向きに決める）。
 前提と帰結を多く共有する主張ほど近くに置かれる。
-  pages    ページ → {title, url, prereq, used_in}
-           prereq は、このページの主張が依る主張のあるページ（前提）、used_in は逆向き（このページを使うページ）
+  pages    ページ → {title, url, private}
 
 非公開のページ（_quarto-private.yml の目次）は、QUARTO_PROFILE に private があるときだけ入れる。
 公開の render（GitHub Actions を含む）では、非公開のページの名前もグラフに入らない。
@@ -123,18 +122,8 @@ def build(include_private: bool) -> dict:
                       "private": n["page"] in private})
     page_info = {}
     for p in listed:
-        page_info[p] = {"title": pages.title_of(pages.ROOT / p), "url": p[:-4] + ".html",
-                        "prereq": set(), "used_in": set(), "private": p in private}
-    for n in nodes:
-        for d in n["deps"]:
-            dp = graph["nodes"][d]["page"]
-            if dp != n["page"]:
-                page_info[n["page"]]["prereq"].add(dp)
-                page_info[dp]["used_in"].add(n["page"])
+        page_info[p] = {"title": pages.title_of(pages.ROOT / p), "url": p[:-4] + ".html", "private": p in private}
     order = {p: i for i, p in enumerate(listed)}
-    for info in page_info.values():
-        info["prereq"] = sorted(info["prereq"], key=order.get)
-        info["used_in"] = sorted(info["used_in"], key=order.get)
     nodes.sort(key=lambda n: (order[n["page"]], n["id"]))
     fields = []
     for p in listed:

@@ -15,6 +15,7 @@
 - 文章が長くなる・抽象的になるなら、図か表への置き換えを第一に考える。長い地の文を足して補うのは、置き換えられないと分かってから
 - 入れる前に問う: これを削ると、読む人の理解は遅くなるか、誤解は増えるか。ほとんど変わらないなら入れない
 - 入れた図・表は本文で読ませる。何を見ればよいかを 1〜2 文で言う。置くだけにしない
+- **図は足場で、締めではない。** 全体の絵は、それを要する説明より前か最中に置く。読み終えた後のまとめにだけ置かない（`readability.md`）
 
 決まらないときは、小さく作ってみて、文章だけの版と読み比べる。どちらが早く分かるかは、並べれば分かる。
 
@@ -23,7 +24,7 @@
 | もの | 置き場所 | 決まり |
 |---|---|---|
 | 動画 | `<部>/media/<ページ名>.mp4`（字幕 `.vtt`・表紙 `.png` も同じ名前で） | 1 本 20 MB まで（`check.py` の `media`）。超えたら `ffmpeg -crf 28` などで縮める。ページには `{{< video media/<ページ名>.mp4 >}}` |
-| 触れるページ（learn-it の `index.html`） | `<部>/media/<ページ名>/index.html` | ページに `<iframe src="media/<ページ名>/index.html" loading="lazy">` で埋める。`_quarto.yml` の `project.resources` に `"*/media/**"` があるので、そのまま公開される |
+| 触れるページ（learn-it の `index.html`） | `<部>/media/<ページ名>/index.html` | 操作の部品は、説明の流れの中の、その部品を使う位置に `<iframe src="media/<ページ名>/index.html" data-anchor="<部品の id>" loading="lazy" class="lesson-frame">` で埋める（`import_lesson.py` が置く）。`src` に `#<部品の id>` を付けない（ブラウザが読む人のページごと部品の位置へ動かす。`_theme/frames.html` が iframe の中だけを動かす）。`_quarto.yml` の `project.resources` に `"*/media/**"` があるので、そのまま公開される |
 | 画像 | セルで描く（`_freeze/` に入る）。描けないものだけ `<部>/media/` に置く | 1 枚 2 MB まで |
 
 - ファイル 1 つ 50 MB まで（GitHub の上限 100 MB より手前で止める）

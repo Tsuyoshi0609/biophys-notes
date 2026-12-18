@@ -5,8 +5,11 @@
 --   1. 別のページの主張への参照（@thm-x など）を「『ページ名』の定理「名前」」のリンクにする
 --      （番号はページの中だけで振るので、番号ではどのページの主張か分からないため）
 --   2. 補題・定理・命題・系の末尾に「依る仮定」（推移的に集めた仮定）を足す。.cited なら出典を足す
---   3. ::: {.prereq} ::: に前提のページ、::: {.used-in} ::: にこのページを使うページを入れる
---   4. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
+--   3. 主旋律から外すものを折りたたむ（読みたい人だけが開く。.claude/rules/readability.md・math.md）:
+--      :::: {.claims} → 「この節の定義と定理」、::: {.fold title="…"} → その題、証明（.proof）→ 「証明」。
+--      折りたたみの中を指すリンクで来たら開く（_theme/folds.html）
+--   4. ::: {.part-pages} ::: に、部の入口から同じフォルダのページを目次の順に並べる
+--   5. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
 
 local graph = nil
 local here = nil
@@ -52,6 +55,19 @@ local function page_list(list)
     table.insert(items, pandoc.Plain({pandoc.Link(pandoc.Inlines(page_title(p)), href(p))}))
   end
   return pandoc.BulletList(items)
+end
+
+local function esc(s)
+  return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- 中身を <details> で包む。HTML でないときは包まない
+local function folded(summary, class, blocks)
+  if not quarto.doc.is_format("html") then return blocks end
+  local out = {pandoc.RawBlock("html", '<details class="' .. class .. '"><summary>' .. esc(summary) .. "</summary>")}
+  for _, b in ipairs(blocks) do table.insert(out, b) end
+  table.insert(out, pandoc.RawBlock("html", "</details>"))
+  return out
 end
 
 local function graph_html(height)
@@ -235,12 +251,10 @@ return {
           return node_inlines(n, true)
         end,
         Div = function(el)
-          if el.classes:includes("prereq") then
-            local info = graph.pages[here]
-            return pandoc.Div({page_list(info and info.prereq)}, el.attr)
-          elseif el.classes:includes("used-in") then
-            local info = graph.pages[here]
-            return pandoc.Div({page_list(info and info.used_in)}, el.attr)
+          if el.classes:includes("claims") then
+            return folded("この節の定義と定理", "claims", {el})
+          elseif el.classes:includes("fold") then
+            return folded(el.attributes["title"] or "詳しく", "fold", {el})
           elseif el.classes:includes("part-pages") then
             -- 部の入口: 同じフォルダのページを目次（_quarto.yml）の順に並べる。ページを足しても入口を直さずに済む
             local dir = here:match("^(.*)/[^/]*$") or ""
@@ -265,6 +279,13 @@ return {
       local n = nodes_by_id[el.identifier]
       if not n or n.page ~= here then return nil end
       for _, b in ipairs(statement_extra(n)) do el.div.content:insert(b) end
+      return el
+    end,
+    -- 証明は、読みたい人だけが開く
+    Proof = function(el)
+      if not quarto.doc.is_format("html") then return nil end
+      el.div.content:insert(1, pandoc.RawBlock("html", '<details class="proof-fold"><summary>証明</summary>'))
+      el.div.content:insert(pandoc.RawBlock("html", "</details>"))
       return el
     end,
   },

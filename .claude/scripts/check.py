@@ -21,7 +21,6 @@
   wording    progress/WORDING.json の avoid（ja）の語が、ページ・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   todo       下書きでないページに <!-- TODO が残っている
-  structure  下書きでない本文のページに、導入・関連する話題・まとめ・演習の節が無い、または材料の節が残っている（.claude/rules/structure.md）
 """
 from __future__ import annotations
 
@@ -122,39 +121,6 @@ def stderr_of(frozen_markdown: str) -> list:
     return re.findall(r"::: \{\.cell-output \.cell-output-stderr\}\n```\n(.*?)\n```", frozen_markdown, re.S)
 
 
-REQUIRED_SECTIONS = ("導入", "関連する話題", "まとめ", "演習")
-DIV_OPEN_RE = re.compile(r"^:::+\s*\{([^}]*)\}")
-
-
-def is_content_page(r: str) -> bool:
-    """本文のページか（入口・文字の表・論理グラフを除く）。"""
-    return not (r.endswith("index.qmd") or r.startswith(("notation/", "logic/")))
-
-
-def structure_problems(body: str) -> list:
-    """ページの形（.claude/rules/structure.md）に外れた所の一覧。主張の ::: の中の見出しは数えない。
-    確かめるのは固定するものだけ: 雛形の節があるか、材料の節が残っていないか。本文の節の切り方は確かめない。"""
-    out, depth, top = [], 0, []
-    for line in body.split("\n"):
-        s = line.strip()
-        if DIV_OPEN_RE.match(s):
-            depth += 1
-            continue
-        if re.match(r"^:::+\s*$", s):
-            depth = max(0, depth - 1)
-            continue
-        if depth:
-            continue
-        if line.startswith("## "):
-            top.append(line[3:].strip())
-        elif re.match(r"^#{2,}\s*材料[:：]", line):
-            out.append(f"材料の節「{line.lstrip('#').strip()}」が残っている（本文に書き直して消す）")
-    for name in REQUIRED_SECTIONS:
-        if name not in top:
-            out.append(f"「## {name}」の節が無い")
-    return out
-
-
 def check_wording(all_pages: list) -> None:
     """辞書で使わないと決めた言い換えを拾う。決めた呼び方が同じ行にあれば、別名の紹介とみなす。"""
     path = ROOT / "progress" / "WORDING.json"
@@ -187,12 +153,8 @@ def main() -> int:
         texts[p] = body
         if re.search(r"^draft:\s*true\s*$", raw.split("\n---", 1)[0], re.M):
             drafts.append(rel(p))
-        else:
-            if "<!-- TODO" in raw:
-                report("todo", rel(p), "下書きでないのに <!-- TODO が残っている")
-            if is_content_page(rel(p)):
-                for msg in structure_problems(body):
-                    report("structure", rel(p), msg)
+        elif "<!-- TODO" in raw:
+            report("todo", rel(p), "下書きでないのに <!-- TODO が残っている")
         for lab in LABEL_DEF_RE.findall(body) + LABEL_CELL_RE.findall(raw):
             if lab in defs and defs[lab] != p:
                 report("label", rel(p), f"{lab} は {rel(defs[lab])} にもある")

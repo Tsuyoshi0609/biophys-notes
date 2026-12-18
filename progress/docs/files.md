@@ -14,7 +14,7 @@
 | `examples/` | 例に使う系の値（`ubf.py`） |
 | `media/` | トップで使う画像 |
 | `_quarto.yml` | 目次（ページの順）と、組み立ての設定 |
-| `_theme/` | 色と見た目 |
+| `_theme/` | 色と見た目。`folds.html` は、畳みの中を指すリンクで来たときに開くスクリプト。`frames.html` は、埋めた触れるページを部品（`data-anchor`）の位置まで動かすスクリプト |
 | `_filters/` | 論理グラフを本文に入れるフィルタ |
 | `_macros.html`・`_macros.tex` | 文字の表から作ったマクロ（手で直さない） |
 | `_freeze/` | Python のセルの結果（コミットする） |

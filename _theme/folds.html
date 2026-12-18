@@ -1,0 +1,18 @@
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>

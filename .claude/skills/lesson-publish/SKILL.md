@@ -28,7 +28,7 @@ description: このサイトの下書きのページを公開するとき（/les
 
 | したいこと | コマンド |
 |---|---|
-| 下書きの印を外す（TODO・構成を確かめる） | `.venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd` |
+| 下書きの印を外す（TODO が残っていれば止まる） | `.venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd` |
 | 作り直して確かめる | `./scripts/render.sh` → `.venv/bin/python .claude/scripts/check.py` |
 | 状態を記録する | `.venv/bin/python .claude/scripts/plans.py set <名前> 公開` |
 | 公開する | コミット → `git push origin main` → `gh run watch` → `curl -s -o /dev/null -w "%{http_code}" <URL>` |

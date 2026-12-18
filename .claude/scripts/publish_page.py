@@ -3,9 +3,9 @@
     .venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd
 
 すること:
-  - <!-- TODO が残っていれば、何も変えずに止まる
-  - 構成の決まり（.claude/rules/structure.md。check.py の structure）に外れていれば、何も変えずに止まる
+  - <!-- TODO が残っていれば、何も変えずに止まる（材料を直し終えていない印。.claude/scripts/import_lesson.py が置く）
   - 頭の draft: true を消す
+  ほかの決まり（主張の置き場所・セルの警告など）は check.py が確かめる。公開の前に 0 件にする
   （部の入口の一覧は ::: {.part-pages} が目次から自動で作るので、ここでは触らない）
 標準出力の最後の行は JSON。
 """
@@ -32,15 +32,6 @@ def main() -> int:
     if todos:
         print(json.dumps({"status": 1, "error": f"TODO が残っている（行 {todos}）"}, ensure_ascii=False))
         return 1
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import check
-    import pages
-    if check.is_content_page(str(page.relative_to(ROOT))):
-        body, _ = pages.masked(pages.strip_front_matter(text))
-        bad = check.structure_problems(body)
-        if bad:
-            print(json.dumps({"status": 1, "error": "構成の決まりに外れている: " + " / ".join(bad)}, ensure_ascii=False))
-            return 1
     m = re.match(r"---\n(.*?)\n---\n", text, re.S)
     if not m:
         print(json.dumps({"status": 1, "error": "頭（--- … ---）が無い"}, ensure_ascii=False))

@@ -1,0 +1,18 @@
+<script>
+// 触れるページの部品を、読む人の画面を動かさずに見せる。
+// iframe の src に #部品 を付けると、ブラウザは外のページごとその部品の位置へ動かし、読む人はページを開いた途端に下へ飛ばされる。
+// そこで src には # を付けず、data-anchor の部品の位置まで iframe の中だけを動かす（同じ源のページなので中を読める）
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const go = () => {
+      try {
+        const w = frame.contentWindow;
+        const el = w.document.getElementById(frame.dataset.anchor);
+        if (el) w.scrollTo(0, el.getBoundingClientRect().top + w.scrollY);
+      } catch (e) { /* 別の源のページは動かせない */ }
+    };
+    // 中のページは読み込みの後も式や部品を描いて高さが変わるので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { go(); setTimeout(go, 600); setTimeout(go, 2000); });
+  });
+});
+</script>

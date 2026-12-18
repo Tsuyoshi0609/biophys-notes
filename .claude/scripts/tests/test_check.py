@@ -50,6 +50,7 @@ title: "one"
 draft: true
 ---
 
+:::: {.claims}
 ::: {#def-h}
 ## ハミルトニアン
 
@@ -57,6 +58,7 @@ $$
 \\Ham = p^2/2 + \\pot(x)
 $$ {#eq-h}
 :::
+::::
 """
 
 TWO_OK = """---
@@ -99,17 +101,20 @@ class CheckTest(unittest.TestCase):
 
     def test_law_and_examples(self):
         self.write("a/two.qmd", TWO_OK + """
+:::: {.claims}
 ::: {#law-newton}
 力は運動量の時間微分に等しい。
 
 ニュートンの運動方程式
 :::
+::::
 
 ::: {#exm-ball}
 ## 落ちる球
 @law-newton を使う。
 :::
 
+:::: {.claims}
 ::: {#thm-ok}
 ## 法則から
 主張。
@@ -118,6 +123,7 @@ class CheckTest(unittest.TestCase):
 ::: {.proof}
 @law-newton と @def-h から。
 :::
+::::
 """)
         code, out = self.check()
         self.assertEqual(code, 0, out)
@@ -138,6 +144,7 @@ class CheckTest(unittest.TestCase):
 ## 落ちる球
 :::
 
+:::: {.claims}
 ::: {#thm-bad}
 ## 例に依る
 :::
@@ -145,16 +152,19 @@ class CheckTest(unittest.TestCase):
 ::: {.proof}
 @exm-ball から。
 :::
+::::
 """)
         self.assertIn("thm-bad が具体例 @exm-ball に依っている", self.check()[1])
 
     def test_concrete_system_must_be_an_example(self):
         self.write("a/two.qmd", TWO_OK + """
+:::: {.claims}
 ::: {#def-well}
 ## 二重井戸ポテンシャル
 
 二重井戸ポテンシャルと呼ぶ。
 :::
+::::
 
 ::: {#exm-well-ok}
 ## 二重井戸ポテンシャル
@@ -189,56 +199,30 @@ flowchart LR
         # 1 行に 1 件。ラベル（{#def-h}）・見出し・式の番号は色ではない
         self.assertNotIn("one.qmd", "\n".join(lines))
 
-    def test_structure_of_reviewed_pages(self):
-        page = """---
-title: "three"
+    def test_claims_stay_out_of_the_reading_flow(self):
+        # 主張は節の終わりの .claims にまとめる。読む流れの中に置いたら拾う。本文の節の切り方・節の名前は確かめない
+        inside = """---
+title: "two"
 ---
 
-## 導入
+### 好きな節
 
-問い。
+本文で説明する。
 
-### 節 A
-
-::: {.goal}
-目標。
-:::
-
+:::: {.claims}
 ::: {#def-a}
 ## A
 
 本文。
 :::
-
-::: {.result}
-結果。
-:::
-
-::: {.check}
-問い。
-:::
-
-### 節 B
-
-::: {.goal}
-目標。
-:::
-
-## 関連する話題
-
-## まとめ
-
-## 演習
+::::
 """
-        self.write("a/two.qmd", page)
+        self.write("a/two.qmd", inside)
         out = self.check()[1]
-        self.assertNotIn("[structure]", out)                    # 本文の節の切り方・部品の有無は確かめない
-        self.write("a/two.qmd", page.replace("### 節 B", "### 材料: 要点"))
-        self.assertIn("材料の節「材料: 要点」が残っている", self.check()[1])
-        self.write("a/two.qmd", page.replace("## まとめ\n", ""))
-        self.assertIn("「## まとめ」の節が無い", self.check()[1])
-        self.write("a/two.qmd", page.replace('title: "three"', 'title: "three"\ndraft: true'))
-        self.assertNotIn("[structure]", self.check()[1])        # 下書きは確かめない
+        self.assertNotIn("def-a", out)
+        self.assertNotIn("[structure]", out)
+        self.write("a/two.qmd", inside.replace(":::: {.claims}\n", "").replace(":::\n::::\n", ":::\n"))
+        self.assertIn("def-a が読む流れの中にある", self.check()[1])
 
     def test_look_settings_belong_to_the_theme(self):
         # 図の字体・rc をページで決めると、機械ごとに違う警告がページに出る。見た目はテーマ（theme_build.py）だけで決める
@@ -291,25 +275,34 @@ ax.set_title("t", fontname="X")
 
     def test_logic_rules(self):
         self.write("a/two.qmd", TWO_OK + """
+:::: {.claims}
 ::: {#thm-a}
 ## 根拠なし
 主張。
 :::
+::::
 
+:::: {.claims}
 ::: {#thm-b}
 ## 証明なし
 @def-h による。
 :::
+::::
 
+:::: {.claims}
 ::: {#lem-c .cited}
 ## 出典なし
 :::
+::::
 
+:::: {.claims}
 ::: {#def-d}
 ## 定理に依る定義
 @thm-e を使う。
 :::
+::::
 
+:::: {.claims}
 ::: {#thm-e}
 ## 輪 1
 :::
@@ -317,7 +310,9 @@ ax.set_title("t", fontname="X")
 ::: {.proof}
 @thm-f から。
 :::
+::::
 
+:::: {.claims}
 ::: {#thm-f}
 ## 輪 2
 :::
@@ -325,6 +320,7 @@ ax.set_title("t", fontname="X")
 ::: {.proof}
 @thm-e から。
 :::
+::::
 """)
         out = self.check()[1]
         self.assertIn("thm-b に証明", out)
@@ -335,12 +331,15 @@ ax.set_title("t", fontname="X")
 
     def test_logic_ok(self):
         self.write("a/two.qmd", TWO_OK + """
+:::: {.claims}
 ::: {#asm-m}
 次の状態は今の状態だけで決まる。
 
 マルコフ性
 :::
+::::
 
+:::: {.claims}
 ::: {#thm-g}
 ## 良い定理
 主張。
@@ -349,10 +348,13 @@ ax.set_title("t", fontname="X")
 ::: {.proof}
 @def-h と @asm-m から。
 :::
+::::
 
+:::: {.claims}
 ::: {#thm-p .cited source="Seneta 2006, Thm 1.1"}
 ## 引用
 :::
+::::
 """)
         code, out = self.check()
         self.assertEqual(code, 0, out)
@@ -360,7 +362,7 @@ ax.set_title("t", fontname="X")
     def test_private_pages(self):
         self.write("_quarto-private.yml", "book:\n  chapters:\n    - part: p/index.qmd\n      chapters:\n        - p/s.qmd\n")
         self.write("p/index.qmd", "# p\n")
-        self.write("p/s.qmd", "---\ntitle: s\ndraft: true\n---\n\n::: {#thm-s}\n## 秘密\n:::\n\n::: {.proof}\n@def-h から。\n:::\n")
+        self.write("p/s.qmd", "---\ntitle: s\ndraft: true\n---\n\n:::: {.claims}\n::: {#thm-s}\n## 秘密\n:::\n\n::: {.proof}\n@def-h から。\n:::\n::::\n")
         self.write(".claude/private-words.txt", "秘密\n")
         code, out = self.check()
         self.assertEqual(code, 0, out)

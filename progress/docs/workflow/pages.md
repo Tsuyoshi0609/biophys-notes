@@ -17,7 +17,8 @@
 .venv/bin/python .claude/scripts/plans.py set <名前> 下書き
 ```
 
-`status`・`set`・`brief`・`import_lesson.py` は、古い形の構成案で動かして確かめた。`brief` は、目的・完成像・条件の形に直してからはテストでだけ動かしている（実際のページでは未確認）。
+`status`・`set`・`brief` は、古い形の構成案で動かして確かめた。`brief` は、目的・完成像・条件の形に直してからはテストでだけ動かしている（実際のページでは未確認）。
+`import_lesson.py` は、`docs/lessons/2026-12-19-vectors-matrices/` の触れるページで動かして確かめた。出力の JSON の `figures`・`widgets`・`numbers` が、直す所の数である。
 
 ## 出力
 

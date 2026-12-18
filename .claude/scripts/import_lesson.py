@@ -1,63 +1,234 @@
-"""learn-it の題のフォルダを、下書きのページにする。
+"""learn-it の題のフォルダを、下書きのページの出発点にする。
 
-    .venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part statmech [--slug <名前>] [--after <ページ名>]
+    .venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part statmech [--slug <名前>] [--after <ページ名>] [--plan <構成案>]
 
-すること（決まりは .claude/rules/page.md・media.md）:
-  - core.md の 6 つの節を、ページの雛形（.claude/rules/page.md）に流し込んで <部>/<名前>.qmd を書く（draft: true）。
-    --plan（構成案）があれば、題と、目的・完成像・条件・立ち位置をコメントとして添える（本文の節は先に決めない）
-    書き直しの要る所には <!-- TODO: … --> を残す（残ったままでは公開できない。check.py の todo）
-  - 触れるページ（index.html）と、そこから読む手元のファイルを <部>/media/<名前>/ に写して iframe で埋める
+すること（決まりは .claude/rules/page.md・readability.md・media.md）:
+  - learn-it の説明を、筋と順を崩さずに <部>/<名前>.qmd（draft: true）の本文にする。雛形の節に振り分けない。
+    触れるページ（index.html）があれば、その本文（<main>）を pandoc で markdown にする。無ければ core.md をそのまま置く
+      見出しの順・段落・式（$…$・$$…$$）・表・画像はそのまま残す
+      操作の部品（ボタン・入力のある、id の付いた塊）は、触れるページを埋める iframe にし、data-anchor でその部品を指す
+      （src に #部品 を付けると、ブラウザが読む人のページごとその位置へ動かす。_theme/frames.html が iframe の中だけを動かす）
+      スクリプトが式を描く所（data-tex）は式にし、スクリプトが入れる数（[[名前]]）は印と <!-- TODO --> にする（数はセルで計算して入れる）
+      スクリプトが中身を入れる所（行の無い表・中身の空な id の付いた要素）は <!-- TODO --> にする
+      図（svg・canvas）は、何の図かを書いた <!-- TODO --> にする（セルで描き直すか、部品として埋めるか、消すかは書き手が決める）
+  - 頭に <!-- TODO --> を 1 つ置く。直し終えて消すまで公開できない（check.py の todo・publish_page.py）。
+    --plan（構成案）があれば、題と、目的・完成像・条件を、書き手のためのコメントとして添える
+  - 触れるページと、そこから読む手元のファイルを <部>/media/<名前>/ に写す
   - 動画（<名前>.mp4・.srt・.png）を <部>/media/ に写す。字幕は .vtt に直す。20 MB を超えたら ffmpeg で縮める
-  - _quarto.yml の book.chapters の、その部の中（--after のページの次、無ければ末尾）に足す。
+  - _quarto.yml の book.chapters の、その部の中（--after のページの次、無ければ末尾）に足す（既にあれば足さない）。
     部にページがまだ無く - <部>/index.qmd と書いてあれば、- part: <部>/index.qmd に直してから足す
-既にページがあれば何も書かずに止まる。標準出力の最後の行は JSON（page・media・todo）。
+既にページがあれば何も書かずに止まる。標準出力の最後の行は JSON（page・media・todo・figures・widgets）。
 """
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import shutil
 import subprocess
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CORE = ["1 文の答え", "要点", "絵", "例", "誤解", "確かめの問い"]
 VIDEO_MAX = 20 * 2**20
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+DROP = {"script", "style", "template", "noscript", "head"}
+CONTROLS = {"input", "button", "select", "textarea"}
+PICTURES = {"svg", "canvas"}
+TOKEN = "ZZQ{}{}ZZ"            # pandoc が手を付けない目印（英字と数字だけ）
+SLOT_RE = re.compile(r"\[\[([^\]]+)\]\]")   # 触れるページのスクリプトが数を入れる所
 
 
 class Stop(Exception):
     pass
 
 
-def sections(text: str) -> tuple[str, dict]:
-    title, out, cur = "", {}, None
-    for line in text.splitlines():
-        if not title and line.startswith("# "):
-            title = line[2:].strip()
-            continue
-        m = re.match(r"^##\s+(.+?)\s*$", line)
-        if m:
-            cur = m.group(1)
-            out[cur] = []
-        elif cur is not None:
-            out[cur].append(line)
-    return title, {k: "\n".join(v).strip() for k, v in out.items()}
+# ---- 触れるページの本文を木にする（標準ライブラリの html.parser だけ） ----
+
+class Node:
+    def __init__(self, tag: str, attrs: dict, parent: "Node | None"):
+        self.tag, self.attrs, self.parent, self.children = tag, attrs, parent, []
+
+    def walk(self):
+        for c in self.children:
+            if isinstance(c, Node):
+                yield c
+                yield from c.walk()
+
+    def find(self, tag: str) -> "Node | None":
+        return next((n for n in self.walk() if n.tag == tag), None)
+
+    def text(self) -> str:
+        return "".join(c if isinstance(c, str) else c.text() for c in self.children)
 
 
-def questions(body: str) -> list[tuple[str, str]]:
-    """「1. 問い」と、その下の「答え: …」の組。"""
-    out = []
-    for block in re.split(r"(?m)^(?=\s*\d+[.)]\s)", body):
-        block = block.strip()
-        if not block:
-            continue
-        q, a = re.split(r"答え[:：]", block, maxsplit=1) if re.search(r"答え[:：]", block) else (block, "")
-        q = re.sub(r"^\d+[.)]\s*", "", q.strip())
-        out.append((q.strip(), a.strip()))
-    return out
+class Tree(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", {}, None)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        n = Node(tag, {k: (v or "") for k, v in attrs}, self.cur)
+        self.cur.children.append(n)
+        if tag not in VOID:
+            self.cur = n
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(Node(tag, {k: (v or "") for k, v in attrs}, self.cur))
+
+    def handle_endtag(self, tag):
+        k = self.cur
+        while k is not self.root and k.tag != tag:
+            k = k.parent
+        if k is not self.root:
+            self.cur = k.parent
+
+    def handle_data(self, data):
+        self.cur.children.append(data)
+
+
+def serialize(n) -> str:
+    if isinstance(n, str):
+        return html.escape(n, quote=False)
+    if n.tag == "#root":
+        return "".join(serialize(c) for c in n.children)
+    attrs = "".join(f' {k}="{html.escape(v)}"' for k, v in n.attrs.items())
+    if n.tag in VOID:
+        return f"<{n.tag}{attrs}>"
+    return f"<{n.tag}{attrs}>" + "".join(serialize(c) for c in n.children) + f"</{n.tag}>"
+
+
+def has(n: Node, tags: set) -> bool:
+    return any(m.tag in tags for m in n.walk())
+
+
+def title_of_widget(n: Node) -> str:
+    h = next((m for m in n.walk() if m.tag in ("h2", "h3", "h4", "summary", "legend")), None)
+    return re.sub(r"\s+", " ", h.text()).strip() if h else n.attrs.get("aria-label", "")
+
+
+class Converter:
+    """触れるページの本文を markdown にする。式・図・部品は目印に置き換え、pandoc の後で戻す。"""
+
+    def __init__(self, slug: str):
+        self.slug, self.math, self.figures, self.widgets, self.slots = slug, [], [], [], []
+
+    def mark(self, kind: str, value) -> str:
+        if kind == "T":                            # TODO の文（式の目印と同じ所に預け、pandoc の後で戻す）
+            self.math.append(("T", value))
+            return TOKEN.format("M", len(self.math) - 1)
+        store = {"M": self.math, "F": self.figures, "W": self.widgets}[kind]
+        store.append(value)
+        return TOKEN.format(kind, len(store) - 1)
+
+    def protect_math(self, text: str) -> str:
+        text = re.sub(r"\$\$(.+?)\$\$", lambda m: self.mark("M", ("$$", m.group(1).strip())), text, flags=re.S)
+        return re.sub(r"(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$", lambda m: self.mark("M", ("$", m.group(1))), text)
+
+    def transform(self, n: Node) -> None:
+        out = []
+        for c in n.children:
+            if isinstance(c, str):
+                out.append(c if n.tag in ("pre", "code") else self.protect_math(c))
+                continue
+            if c.tag in DROP:
+                continue
+            if c.tag == "h1":                      # 題は頭（title:）に入る
+                continue
+            if c.tag == "figure" and has(c, PICTURES) or c.tag in PICTURES:
+                cap = c.find("figcaption") or c.find("title")
+                caption = re.sub(r"\s+", " ", cap.text()).strip() if cap else ""
+                out.append(Node("p", {}, n))
+                out[-1].children.append(self.mark("F", (c.attrs.get("id", ""), caption)))
+                continue
+            if c.attrs.get("id") and has(c, CONTROLS) and not has(c, {"h2"}):
+                out.append(Node("p", {}, n))
+                out[-1].children.append(self.mark("W", (c.attrs["id"], title_of_widget(c))))
+                continue
+            if "data-tex" in c.attrs:              # スクリプトが描く式。スクリプトが入れる数は印にする
+                tex = c.attrs["data-tex"]
+                names = SLOT_RE.findall(tex)
+                self.slots += names
+                tex = SLOT_RE.sub(lambda m: r"\boxed{\mathtt{" + m.group(1).replace("_", r"\_") + "}}", tex)
+                display = c.tag == "div" or "display" in c.attrs.get("class", "")
+                out.append(self.mark("M", ("$$" if display else "$", tex)))
+                if names:
+                    out.append(self.mark("T", f"数 {'・'.join(dict.fromkeys(names))} を、セルで計算して入れる"))
+                continue
+            if c.tag == "table" and not any(m.tag == "tr" and m.parent.tag != "thead" for m in c.walk()):
+                self.transform(c)
+                out += [c, Node("p", {}, n)]
+                out[-1].children.append(self.mark("T", f"表{' #' + c.attrs['id'] if c.attrs.get('id') else ''} の行は、触れるページのスクリプトが入れていた。セルで計算して作る"))
+                continue
+            if (c.attrs.get("id") and c.tag not in VOID and not c.text().strip()
+                    and not has(c, VOID | PICTURES | {"iframe", "video"})):
+                out.append(self.mark("T", f"#{c.attrs['id']} の中身は、触れるページのスクリプトが入れていた。要るならセルで作り、要らなければ消す"))
+                continue
+            if c.tag in ("img", "source", "video") and c.attrs.get("src") and not re.match(r"^[a-z]+:|^/", c.attrs["src"]):
+                c.attrs["src"] = f"media/{self.slug}/{c.attrs['src']}"
+            self.transform(c)
+            out.append(c)
+        n.children = out
+
+    def restore(self, md: str) -> str:
+        def back(m):
+            kind, i = m.group(1), int(m.group(2))
+            if kind == "M":
+                fence, tex = self.math[i]
+                if fence == "T":
+                    return f"<!-- TODO: {tex} -->"
+                return f"$${tex}$$" if fence == "$$" else f"${tex}$"
+            if kind == "F":
+                fid, caption = self.figures[i]
+                where = f"media/{self.slug}/index.html" + (f"#{fid}" if fid else "")
+                return (f"<!-- TODO: 材料の図「{caption or fid or '名前なし'}」（{where}）。図はその説明の足場になる位置に置く。"
+                        "セルで描き直すか、触れるページの部品として埋めるか、要らなければ消す（.claude/rules/media.md） -->")
+            wid, title = self.widgets[i]
+            return ("```{=html}\n" f'<iframe src="media/{self.slug}/index.html" data-anchor="{wid}" loading="lazy" title="{html.escape(title)}"\n'
+                    '        class="lesson-frame"></iframe>\n```')
+        md = re.sub(r"ZZQ([MFW])(\d+)ZZ", back, md)
+        # 表示の式は、前後を空けた段落にする
+        md = re.sub(r"[ \t]*\$\$(.+?)\$\$[ \t]*", lambda m: "\n\n$$\n" + m.group(1).strip() + "\n$$\n\n", md, flags=re.S)
+        return re.sub(r"\n{3,}", "\n\n", md).strip() + "\n"
+
+
+def pandoc() -> list:
+    if shutil.which("pandoc"):
+        return ["pandoc"]
+    if shutil.which("quarto"):
+        return ["quarto", "pandoc"]
+    raise Stop("pandoc が無い（Quarto に入っている。quarto を PATH に入れる）")
+
+
+def html_to_markdown(page_html: str, slug: str) -> tuple[str, str, Converter]:
+    t = Tree()
+    t.feed(page_html)
+    h1 = t.root.find("h1")
+    title = re.sub(r"\s+", " ", h1.text()).strip() if h1 else ""
+    if not title and t.root.find("title"):
+        title = t.root.find("title").text().strip()
+    body = t.root.find("main") or t.root.find("body") or t.root
+    conv = Converter(slug)
+    conv.transform(body)
+    fmt = ("markdown-raw_html-native_divs-native_spans-fenced_divs-bracketed_spans-header_attributes"
+           "-link_attributes-simple_tables-multiline_tables-smart")
+    r = subprocess.run(pandoc() + ["-f", "html", "-t", fmt, "--wrap=none"], input="".join(serialize(c) for c in body.children),
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise Stop(f"pandoc が止まった: {r.stderr.strip()[:300]}")
+    return title, conv.restore(r.stdout), conv
+
+
+def core_to_markdown(text: str) -> tuple[str, str]:
+    """core.md をそのまま本文にする（触れるページが無いとき）。# の題は頭に入れ、節の見出しは ## のまま。"""
+    m = re.search(r"^#\s+(.+?)\s*$", text, re.M)
+    title = m.group(1) if m else ""
+    body = re.sub(r"^#\s+.+\n", "", text, count=1, flags=re.M) if m else text
+    return title, body.strip() + "\n"
 
 
 def srt_to_vtt(srt: str) -> str:
@@ -67,11 +238,11 @@ def srt_to_vtt(srt: str) -> str:
 
 def copy_page(src_dir: Path, dest: Path) -> list[str]:
     """index.html と、そこから相対パスで読む手元のファイルを写す。"""
-    html = (src_dir / "index.html").read_text(encoding="utf-8")
+    page_html = (src_dir / "index.html").read_text(encoding="utf-8")
     dest.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src_dir / "index.html", dest / "index.html")
     copied = ["index.html"]
-    for ref in sorted(set(re.findall(r"""(?:src|href)\s*=\s*["']([^"'#?]+)["']""", html))):
+    for ref in sorted(set(re.findall(r"""(?:src|href)\s*=\s*["']([^"'#?]+)["']""", page_html))):
         if re.match(r"^[a-z]+:|^/|^data:", ref) or ".." in Path(ref).parts:
             continue
         f = src_dir / ref
@@ -100,6 +271,8 @@ def copy_video(src: Path, dest: Path) -> None:
 def add_to_book(part: str, page: str, after: str | None) -> None:
     p = ROOT / "_quarto.yml"
     lines = p.read_text(encoding="utf-8").split("\n")
+    if any(l.strip() == f"- {page}" for l in lines):
+        return
     head = next((i for i, l in enumerate(lines) if l.strip() == f"- part: {part}/index.qmd"), None)
     if head is None:
         # ページの無い部は - <部>/index.qmd と書いてある（.claude/rules/page.md）。最初のページを足すときに部の形に直す
@@ -126,45 +299,22 @@ def add_to_book(part: str, page: str, after: str | None) -> None:
     p.write_text("\n".join(lines), encoding="utf-8")
 
 
-def check_block(q: str, a: str) -> list[str]:
-    return [f"{q}", "", '::: {.callout-tip collapse="true"}', "## 答え", "", a or "<!-- TODO: 答え -->", ":::", ""]
-
-
-def build_page(title: str, sec: dict, slug: str, has_page: bool, video: dict | None, plan: dict | None = None) -> str:
-    """雛形（.claude/rules/page.md）。本文の構成は材料のものを生かす（節を先に決めない。.claude/rules/structure.md）。"""
+def build_page(title: str, body: str, video: dict | None, plan: dict | None, source: str) -> str:
     ps = plan["sections"] if plan else {}
     out = ["---", f'title: "{title}"', "draft: true", "---", "",
-           "## 導入", "", "<!-- TODO: 読む人が自分のこととして持てる問い・全体の絵・結論の向き（.claude/rules/structure.md） -->", ""]
-    for h in ("目的", "完成像", "条件", "立ち位置"):
+           f"<!-- TODO: 下は learn-it の説明（{source}）をそのまま写したもの。筋と順を保ったまま、このサイトのページに直す。"
+           "直し方の判断基準は .claude/rules/readability.md、動かせない線は .claude/rules/structure.md。"
+           "後で参照する定義・定理は節の終わりの :::: {.claims} に、数はセルに。直し終えたら、このコメントと下の構成案のコメントを消す -->", ""]
+    for h in ("目的", "完成像", "条件"):
         if ps.get(h):
             out += [f"<!-- 構成案の{h}: {ps[h]} -->", ""]
-    out += ["## 前提", "", "::: {.prereq}", ":::", "",
-            "## このページの文字", "", "<!-- TODO: 新しく使う文字を、文字の表の名前で並べる -->", "",
-            "## 本文", "",
-            "<!-- TODO: 下の材料を本文にする。材料の構成・図・例・誤解を生かし、主張は math.md の形にする。"
-            "「### 材料: …」の見出しは残さない（.claude/rules/readability.md・media.md） -->", "",
-            sec.get("1 文の答え", ""), ""]
-    for h in ("要点", "絵", "例", "誤解"):
-        if sec.get(h):
-            out += [f"### 材料: {h}", "", sec[h], ""]
     if video:
         track = f'\n  <track kind="subtitles" src="{video["vtt"]}" srclang="ja" label="日本語" default>' if video.get("vtt") else ""
         poster = f' poster="{video["png"]}"' if video.get("png") else ""
-        out += ["```{=html}", f'<video controls preload="metadata"{poster} style="width:100%">',
+        out += ["<!-- TODO: 説明の動画。足場になる位置に移すか、要らなければ消す -->", "",
+                "```{=html}", f'<video controls preload="metadata"{poster} style="width:100%">',
                 f'  <source src="{video["mp4"]}" type="video/mp4">{track}', "</video>", "```", ""]
-    if has_page:
-        out += ["```{=html}", f'<iframe src="media/{slug}/index.html" loading="lazy" title="{title}"',
-                '        class="lesson-frame"></iframe>', "```", "",
-                f"[別の窓で開く](media/{slug}/index.html)", ""]
-    out += ["## 関連する話題", "", "<!-- TODO: 関連する話題 2〜4 個 -->", ""]
-    out += ["## まとめ", "", "<!-- TODO: 導入の問いへの答えを、主張を参照して -->", ""]
-    out += ["## 演習", ""]
-    qs = questions(sec.get("確かめの問い", ""))
-    for i, (q, a) in enumerate(qs, 1):
-        out += check_block(f"{i}. {q}", a)
-    if not qs:
-        out += ["<!-- TODO: 演習 2〜4 問（答えは折りたたむ） -->", ""]
-    out += ["## このページを使うページ", "", "::: {.used-in}", ":::", ""]
+    out.append(body)
     return "\n".join(out)
 
 
@@ -178,9 +328,9 @@ def main() -> int:
     a = ap.parse_args()
     try:
         src = Path(a.folder).expanduser().resolve()
-        core = src / "core.md"
-        if not core.is_file():
-            raise Stop(f"{core} が無い（learn-it の題のフォルダを渡す）")
+        has_page, core = (src / "index.html").is_file(), src / "core.md"
+        if not has_page and not core.is_file():
+            raise Stop(f"{src} に index.html も core.md も無い（learn-it の題のフォルダを渡す）")
         slug = a.slug or re.sub(r"^\d{4}-\d{2}-\d{2}-", "", src.name)
         if not SLUG_RE.match(slug):
             raise Stop(f"ページ名 {slug!r} は英小文字・数字・ハイフンにする（--slug）")
@@ -190,13 +340,17 @@ def main() -> int:
         page = part_dir / f"{slug}.qmd"
         if page.exists():
             raise Stop(f"{page.relative_to(ROOT)} が既にある（別の --slug にするか、手で直す）")
-        title, sec = sections(core.read_text(encoding="utf-8"))
-        missing = [h for h in CORE if h not in sec]
-        if missing:
-            raise Stop(f"core.md に節が無い: {', '.join(missing)}")
+
+        figures, widgets, slots = [], [], []
+        if has_page:
+            title, body, conv = html_to_markdown((src / "index.html").read_text(encoding="utf-8"), slug)
+            figures, widgets, slots = conv.figures, conv.widgets, conv.slots
+            source = "触れるページ index.html の本文"
+        else:
+            title, body = core_to_markdown(core.read_text(encoding="utf-8"))
+            source = "core.md"
 
         media, video = [], None
-        has_page = (src / "index.html").is_file()
         if has_page:
             media += [f"{a.part}/media/{slug}/{f}" for f in copy_page(src, part_dir / "media" / slug)]
         mp4 = src / f"{slug}.mp4"
@@ -220,14 +374,16 @@ def main() -> int:
             import plans
             plan = plans.parse(Path(a.plan).expanduser().resolve())
             title = plan["title"] or title
-        text = build_page(title or slug, sec, slug, has_page, video, plan)
+        text = build_page(title or slug, body, video, plan, source)
         add_to_book(a.part, f"{a.part}/{slug}.qmd", a.after)
         page.write_text(text, encoding="utf-8")
     except Stop as e:
         print(json.dumps({"status": 1, "error": str(e)}, ensure_ascii=False))
         return 1
     print(json.dumps({"status": 0, "page": str(page.relative_to(ROOT)), "media": media,
-                      "todo": text.count("<!-- TODO")}, ensure_ascii=False))
+                      "todo": text.count("<!-- TODO"), "figures": len(figures), "widgets": [w[0] for w in widgets],
+                      "numbers": len(slots)},
+                     ensure_ascii=False))
     return 0
 
 

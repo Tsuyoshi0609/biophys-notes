@@ -71,6 +71,16 @@ pre, div.sourceCode { background: $code-bg; border: 1px solid $rule; border-radi
 .theorem-title, .definition-title, .proposition-title, .lemma-title, .corollary-title { font-weight: 700; }
 .logic-assumptions { color: $text-muted; font-size: .9em; }
 
+// ---- 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua）。主旋律の外なので、目立たせない ----
+details.claims, details.fold { margin: 1.2rem 0; padding: .35rem 0; border-top: 1px solid $rule; border-bottom: 1px solid $rule; }
+details.claims > summary, details.fold > summary, details.proof-fold > summary {
+  cursor: pointer; color: $text-muted; font-size: .92em;
+}
+details.claims[open] > summary, details.fold[open] > summary { margin-bottom: .6rem; }
+details.proof-fold { margin: .2rem 0 .8rem; }
+// Quarto は「証明.」の見出しを、畳みの前の段落に置く。畳みの題「証明」と重なるので出さない
+.proof:has(> details.proof-fold) > p:first-child:has(> .proof-title) { display: none; }
+
 // ---- 節の目標・結果・確かめの問い（.claude/rules/structure.md）。色でなく、小さな見出しと線で分ける ----
 .goal, .result, .check { margin: 1rem 0; }
 .goal::before, .result::before, .check::before {

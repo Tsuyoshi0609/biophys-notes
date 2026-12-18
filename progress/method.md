@@ -17,7 +17,9 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## 論理グラフ
 
 **主張（定義・仮定・法則・定理など）の間の参照が、そのまま依存の辺になる。** 作り直すたびに `.claude/scripts/logic_build.py`（`_quarto.yml` の pre-render）が全ページを読んで `_logic/graph.json` を作り、
-`_filters/logic.lua` が、各ページの前提・このページを使うページ・主張が依る仮定を本文に入れる。全体の図は `logic/index.qmd` にある。決まりは `.claude/rules/math.md`。
+`_filters/logic.lua` が、主張に依る仮定を添え、別のページの主張への参照をページ名つきのリンクにする。全体の図は `logic/index.qmd` にある。決まりは `.claude/rules/math.md`。
+ページでは、主張は節の終わりの `:::: {.claims}` にまとめて置かれ、`logic.lua` が証明・途中の式（`.fold`）と一緒に `<details>` に畳む。読む流れには地の文だけが残る。
+`.claims` の外の主張は `check.py` が拾う。畳みの中を指すリンクで来たら、`_theme/folds.html` が開いて見せる。
 
 ## 例の値
 
@@ -31,6 +33,8 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## ページを作る流れ
 
 **1 ページごとに、構成案（`docs/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
+`.claude/scripts/import_lesson.py` は、learn-it の触れるページの本文を、筋と順のまま pandoc で markdown にして下書きにする。雛形の節には振り分けない。
+操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
 スキルは `lesson-plan`・`lesson-draft`・`lesson-publish` の 3 つ（`.claude/skills/`）。
 
 ## 検査

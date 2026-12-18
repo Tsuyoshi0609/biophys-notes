@@ -123,8 +123,8 @@ class PlansTest(unittest.TestCase):
         self.assertIn('title: "遷移行列"', page)
         self.assertIn("構成案の完成像: 読んだ人が、2 ステップ先の確率を手で計算できる。", page)   # コメントとして残る
         self.assertNotIn("{.goal}", page)                    # 本文の節を先に決めない
-        for h in ("## 導入", "## 関連する話題", "## まとめ", "## 演習", "::: {.used-in}"):
-            self.assertIn(h, page)
+        for h in ("## 導入", "## 関連する話題", "## 演習", "::: {.used-in}"):
+            self.assertNotIn(h, page)                        # 雛形の節に振り分けない（材料の筋のまま）
 
 if __name__ == "__main__":
     unittest.main()

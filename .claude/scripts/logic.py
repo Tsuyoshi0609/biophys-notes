@@ -1,6 +1,7 @@
 """主張（定義・仮定・補題・定理・命題・系）と、その間の依存を読む。Python 3.9 以上・標準ライブラリだけ。
 
-ページの書き方（.claude/rules/math.md）:
+ページの書き方（.claude/rules/math.md）: 主張は、それを説明した節の終わりの ::: {.claims} にまとめる（読む流れには置かない）
+    :::: {.claims}
     ::: {#thm-perron-frobenius}
     ## Perron–Frobenius
     主張。
@@ -9,12 +10,14 @@
     ::: {.proof}
     @def-irreducible と @asm-markov から …
     :::
+    ::::
 
 - 主張の id は def・asm・law・lem・thm・prp・cor のどれかで始める。仮定（asm）・法則（law）は最後の段落が名前、ほかは中の「## 」が名前
 - 具体例（exm）は主張ではない。グラフに入れず、主張が具体例に依ることも許さない
 - 補題・定理・命題・系は、すぐ後ろに証明（.proof）を置く。文献の結果をそのまま使うなら、証明の代わりに
   `{#thm-x .cited source="著者 年, 定理 1.1"}` と書く
 - 依存は、主張とその証明の中の参照（@def-…・@thm-…・@eq-…）。式の参照は、その式を含む主張への依存になる
+- .claims の外に置いた主張は problems() が拾う（_filters/logic.lua が .claims と証明を折りたたむ）
 """
 from __future__ import annotations
 
@@ -36,10 +39,12 @@ EQ_DEF_RE = re.compile(r"\{#(eq-[\w-]+)")
 REF_RE = re.compile(r"(?<![\w@])-?@((?:%s|eq|exm)-[\w-]*\w)" % "|".join(KINDS))
 EXM_RE = re.compile(r"#(exm-[\w-]+)")
 SOURCE_RE = re.compile(r'source="([^"]*)"')
+CLAIMS_RE = re.compile(r"(?:^|\s)\.claims(?:\s|$)")   # 主張のまとめの囲み。中の塊は、外側の塊と同じに読む
 
 
 def blocks(text: str) -> list:
-    """一番外側の ::: の塊: {attrs, start, end, body}（行は 0 始まり、end は閉じの行）。"""
+    """一番外側の ::: の塊と、.claims の囲みのすぐ内側の塊: {attrs, start, end, body, in_claims}（行は 0 始まり、end は閉じの行）。
+    始まりの行の順に並べる。"""
     lines = text.split("\n")
     out, stack = [], []
     for i, line in enumerate(lines):
@@ -50,8 +55,10 @@ def blocks(text: str) -> list:
             continue
         if CLOSE_RE.match(s) and stack:
             start, attrs = stack.pop()
-            if not stack:
-                out.append({"attrs": attrs, "start": start, "end": i, "body": "\n".join(lines[start + 1:i])})
+            if all(CLAIMS_RE.search(a) for _, a in stack):
+                out.append({"attrs": attrs, "start": start, "end": i, "body": "\n".join(lines[start + 1:i]),
+                            "in_claims": bool(stack)})
+    out.sort(key=lambda b: b["start"])
     return out
 
 
@@ -91,6 +98,7 @@ def read(page_paths: list) -> dict:
                     proof = bl[k + 1]
             text = b["body"] + ("\n" + proof["body"] if proof else "")
             node = {"id": nid, "kind": kind, "name": name_of(kind, b["body"]), "page": page, "line": b["start"] + 1,
+                    "in_claims": b["in_claims"],
                     "cited": cited, "source": src.group(1) if src else "", "has_proof": proof is not None,
                     "refs": sorted(set(REF_RE.findall(text)) - {nid}),
                     "concrete": sorted({w for w in CONCRETE if w in b["body"]})}
@@ -155,6 +163,9 @@ def problems(graph: dict, private: set) -> list:
     nodes, dep = graph["nodes"], deps(graph)
     for nid, n in sorted(nodes.items()):
         where = (n["page"], n["line"])
+        if not n.get("in_claims"):
+            out.append((*where, f"{nid} が読む流れの中にある。主張は、それを説明した節の終わりの :::: {{.claims}} にまとめる"
+                                "（本文は地の文で説明する。.claude/rules/math.md）"))
         if n["kind"] in NEEDS_PROOF and not n["has_proof"] and not n["cited"]:
             out.append((*where, f"{nid} に証明（すぐ後ろの ::: {{.proof}}）が無い。文献の結果なら .cited と source を付ける"))
         if n.get("concrete"):

@@ -76,12 +76,13 @@ def build_table(domains: dict, symbols: list[dict], used: dict[str, list[str]]) 
         rows = [s for s in symbols if s["domain"] == key]
         if not rows:
             continue
-        out += [f"## {label}", "", "| 文字 | 書き方 | 意味 | 初めて使うページ | 補足 |", "|:-:|---|---|---|---|"]
+        # 読む人のための表。マクロの名前（書き手の都合）は載せない。書き手は notation.toml を見る
+        out += [f"## {label}", "", "| 文字 | 意味 | 初めて使うページ | 補足 |", "|:-:|---|---|---|"]
         for s in rows:
             call = notation.example_call(s)
             first = next((r for r in used.get(s["name"], []) if r in public), None)   # 非公開のページは指さない
             link = f"[{cell(pages.title_of(pages.ROOT / first))}](../{first})" if first else ""
-            out.append(f"| ${call}$ | `{call}` | {cell(s['meaning'])} | {link} | {cell(s['note'])} |")
+            out.append(f"| ${call}$ | {cell(s['meaning'])} | {link} | {cell(s['note'])} |")
         out.append("")
     return "\n".join(out)
 

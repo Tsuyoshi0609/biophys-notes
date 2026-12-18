@@ -57,6 +57,8 @@ format:
     include-in-header:
       - _macros.html
       - _theme/fonts.html
+      - _theme/folds.html
+      - _theme/frames.html
     html-math-method: mathjax
     code-fold: true
 
