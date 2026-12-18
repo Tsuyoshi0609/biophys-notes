@@ -4,7 +4,7 @@
 
 書くもの: _logic/graph.json（git で追わない。_filters/logic.lua が読む）
   labels   id → {page, node}            参照の行き先（式は、それを含む主張）
-  nodes    主張の一覧                    id・種類・名前・ページ・分野・依る主張・依る仮定（推移的に）・PCA の座標（pca）
+  nodes    主張の一覧                    id・種類・名前・ページ・分野・依る主張・依る仮定（推移的に）・PCA の 3 成分の座標（pca）・Sugiyama 法の層（layer）
   fields   分野の一覧（目次の順）          id（ページの一番上のフォルダ）・名前（そのフォルダの index.qmd の題）
 
 PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫なら 1」の N 次元のベクトルにし、中心化して
@@ -86,8 +86,20 @@ def pca(ids: list, dep: dict) -> dict:
     mean = [sum(X[i][j] for i in range(n)) / n for j in range(n)]
     Xc = [[X[i][j] - mean[j] for j in range(n)] for i in range(n)]
     C = [[sum(Xc[k][i] * Xc[k][j] for k in range(n)) / n for j in range(n)] for i in range(n)]
-    vecs = top_eigvecs(C, 2)
-    return {v: [round(sum(Xc[i][j] * vecs[a][j] for j in range(n)), 6) for a in range(2)] for i, v in enumerate(ids)}
+    vecs = top_eigvecs(C, 3)
+    return {v: [round(sum(Xc[i][j] * vecs[a][j] for j in range(n)), 6) for a in range(3)] for i, v in enumerate(ids)}
+
+
+def layers(ids: list, dep: dict) -> dict:
+    """Sugiyama 法の層の割り当て（最長経路）: 依るものが無い主張を 0 とし、各主張は依る主張の層の最大 + 1。"""
+    memo = {}
+
+    def depth(v):
+        if v not in memo:
+            memo[v] = 0                      # 輪があっても止まる（輪は check.py が落とす）
+            memo[v] = 1 + max((depth(d) for d in dep.get(v, [])), default=-1)
+        return memo[v]
+    return {v: depth(v) for v in ids}
 
 
 def field_of(page: str) -> str:
@@ -101,11 +113,12 @@ def build(include_private: bool) -> dict:
     graph = logic.read([pages.ROOT / p for p in listed])
     dep = logic.deps(graph)
     coords = pca(sorted(graph["nodes"]), dep)
+    layer = layers(sorted(graph["nodes"]), dep)
     nodes = []
     for nid, n in graph["nodes"].items():
         anc = logic.ancestors(dep, nid)
         nodes.append({"id": nid, "kind": n["kind"], "kind_name": logic.KINDS[n["kind"]], "name": n["name"],
-                      "page": n["page"], "field": field_of(n["page"]), "pca": coords[nid], "cited": n["cited"], "source": n["source"], "deps": dep[nid],
+                      "page": n["page"], "field": field_of(n["page"]), "pca": coords[nid], "layer": layer[nid], "cited": n["cited"], "source": n["source"], "deps": dep[nid],
                       "assumptions": sorted(a for a in anc if graph["nodes"][a]["kind"] in ("asm", "law")),
                       "private": n["page"] in private})
     page_info = {}
@@ -131,7 +144,7 @@ def build(include_private: bool) -> dict:
             fields.append({"id": f, "name": pages.title_of(idx) if idx.exists() else f})
     used = {n["field"] for n in nodes}
     fields = [x for x in fields if x["id"] in used]
-    return {"labels": graph["labels"], "nodes": nodes, "pages": page_info, "fields": fields}
+    return {"labels": graph["labels"], "nodes": nodes, "pages": page_info, "order": listed, "fields": fields}
 
 
 def main() -> int:

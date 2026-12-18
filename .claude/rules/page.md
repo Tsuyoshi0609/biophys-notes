@@ -13,7 +13,7 @@
 | 演習 | 答えは `::: {.callout-tip collapse="true"}` で折りたたむ |
 | このページを使うページ | `::: {.used-in}` `:::` だけを置く（自動）。研究（caliber）の話は `::: {.content-visible when-profile="private"}` の中にだけ書く |
 
-部の入口（`<部>/index.qmd`）は、その部のページの一覧と読む順だけを書く。
+部の入口（`<部>/index.qmd`）は `::: {.part-pages}` `:::` だけを置く。その部のページが目次（`_quarto.yml`）の順に自動で入る。手でリンクを並べない（ページを足したときに抜ける）。
 
 ## ファイル名と目次
 
@@ -31,6 +31,6 @@
 
 ## 下書き
 
-- まだ見直していないページは、頭に `draft: true` を書く。目次・検索から外れ、上に「下書き」と出る
+- まだ見直していないページは、頭に `draft: true` を書く。上に「下書き」と出る。目次・リンク・検索には出る（`_quarto.yml` の `website: draft-mode: visible`。`book:` の下に書いても Quarto は読まない）
 - ただし URL を知っていれば開け、GitHub のリポジトリでも読める（book では `draft-mode: gone` が効かない）。見られて困るものは下書きでも置かない（`publish.md`）
 - 見直したら `draft: true` を消す（`/lesson publish`）

@@ -6,7 +6,7 @@
 --      （番号はページの中だけで振るので、番号ではどのページの主張か分からないため）
 --   2. 補題・定理・命題・系の末尾に「依る仮定」（推移的に集めた仮定）を足す。.cited なら出典を足す
 --   3. ::: {.prereq} ::: に前提のページ、::: {.used-in} ::: にこのページを使うページを入れる
---   4. ::: {.logic-graph} ::: に論理グラフ（cytoscape.js）を描く
+--   4. ::: {.logic-graph} ::: に論理グラフ（3d-force-graph・three.js で 3 次元）を描く
 
 local graph = nil
 local here = nil
@@ -55,107 +55,142 @@ local function page_list(list)
 end
 
 local function graph_html(height)
-  -- 点だけで描く（文字を入れない）。色 = 分野、形 = 種類。名前は点に触れたときだけ下の欄に出す
-  local data = {nodes = {}, edges = {}, fields = graph.fields or {}}
+  -- 点だけで描く（文字を入れない）。色 = 分野、形 = 種類。名前は点に触れたときだけ下の欄に出す。3 次元（three.js）
+  local data = {nodes = {}, links = {}, fields = graph.fields or {}}
   for _, n in ipairs(graph.nodes) do
-    table.insert(data.nodes, {data = {id = n.id, kind = n.kind, kind_name = n.kind_name, name = n.name,
+    table.insert(data.nodes, {id = n.id, kind = n.kind, kind_name = n.kind_name, name = n.name,
       field = n.field, page = page_title(n.page), url = prefix() .. graph.pages[n.page].url .. "#" .. n.id,
-      px = n.pca[1], py = n.pca[2]}})
+      pca = n.pca, layer = n.layer})
     for _, d in ipairs(n.deps) do
-      table.insert(data.edges, {data = {id = d .. "->" .. n.id, source = d, target = n.id}})
+      table.insert(data.links, {source = d, target = n.id})
     end
   end
   return [=[
 <div class="logic-toolbar" style="display:flex; gap:.5em; align-items:center; margin:.5em 0">
-  <button type="button" class="btn btn-sm btn-outline-secondary active" data-layout="sugiyama">階層（Sugiyama 法）</button>
-  <button type="button" class="btn btn-sm btn-outline-secondary" data-layout="pca">PCA（2 次元）</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary active" data-layout="sugiyama">階層（Sugiyama 法・3 次元）</button>
+  <button type="button" class="btn btn-sm btn-outline-secondary" data-layout="pca">PCA（3 次元）</button>
+  <span style="font-size:.85em; color:var(--bs-secondary-color)">ドラッグで回す・ホイールで寄る</span>
 </div>
 <div id="logic-legend" style="font-size:.85em; margin-bottom:.4em"></div>
-<div id="logic-cy" style="height:]=] .. (height or "70vh") .. [=[; border:1px solid var(--bs-border-color); border-radius:14px"></div>
+<div id="logic-cy" style="height:]=] .. (height or "70vh") .. [=[; border:1px solid var(--bs-border-color); border-radius:14px; overflow:hidden; position:relative"></div>
 <div id="logic-info" style="min-height:2.5em; margin-top:.5em; font-size:.95em">点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。</div>
-<script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
-<script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
-<script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
-<script>
-(function () {
-  const data = ]=] .. quarto.json.encode(data) .. [=[;
-  // 分野の色。青はリンクだけに使うので入れない（.claude/rules/style.md）。1 番目は差し色の緑
-  const palette = ["#2f8f5b", "#c98a1b", "#b5543c", "#7a5aa6", "#6b7075", "#8a9a3b", "#a0527a"];
-  const fieldColor = {}, fieldName = {};
-  data.fields.forEach((f, i) => { fieldColor[f.id] = palette[i % palette.length]; fieldName[f.id] = f.name; });
-  const kinds = [["def", "定義", "ellipse"], ["asm", "仮定", "triangle"], ["law", "法則", "hexagon"],
-                 ["lem", "補題", "rectangle"], ["prp", "命題", "diamond"], ["thm", "定理", "star"], ["cor", "系", "pentagon"]];
-  const shape = {}; kinds.forEach(([k, , s]) => shape[k] = s);
-  const svgShape = {
-    ellipse: '<circle cx="7" cy="7" r="6"/>', triangle: '<polygon points="7,1 13,13 1,13"/>',
-    hexagon: '<polygon points="4,1 10,1 13,7 10,13 4,13 1,7"/>', rectangle: '<rect x="1.5" y="1.5" width="11" height="11"/>',
-    diamond: '<polygon points="7,0.5 13.5,7 7,13.5 0.5,7"/>',
-    star: '<polygon points="7,0.5 8.8,5 13.5,5.2 9.8,8.2 11.1,13 7,10.3 2.9,13 4.2,8.2 0.5,5.2 5.2,5"/>',
-    pentagon: '<polygon points="7,0.5 13.5,5.3 11,13.5 3,13.5 0.5,5.3"/>'};
-  const icon = (s, fill) => '<svg width="14" height="14" style="vertical-align:-2px" fill="' + fill + '" stroke="#333" stroke-width="0.8">' + svgShape[s] + '</svg>';
-  const usedKinds = new Set(data.nodes.map(n => n.data.kind));
-  document.getElementById("logic-legend").innerHTML =
-    data.fields.map(f => '<span style="margin-right:.8em">' + icon("ellipse", fieldColor[f.id]) + " " + f.name + "</span>").join("") +
-    '<span style="margin:0 .8em; color:#aaa">|</span>' +
-    kinds.filter(([k]) => usedKinds.has(k)).map(([k, name, s]) => '<span style="margin-right:.8em">' + icon(s, "#fff") + " " + name + "</span>").join("");
+<script type="importmap">{"imports": {"three": "https://esm.sh/three@0.181.0"}}</script>
+<script type="module">
+import * as THREE from "three";
+import ForceGraph3D from "https://esm.sh/3d-force-graph@1.81.0?deps=three@0.181.0";
+const data = ]=] .. quarto.json.encode(data) .. [=[;
+// 分野の色。青はリンクだけに使うので入れない（.claude/rules/style.md）。1 番目は差し色の緑
+const palette = ["#2f8f5b", "#c98a1b", "#b5543c", "#7a5aa6", "#6b7075", "#8a9a3b", "#a0527a"];
+const fieldColor = {}, fieldName = {};
+data.fields.forEach((f, i) => { fieldColor[f.id] = palette[i % palette.length]; fieldName[f.id] = f.name; });
+// 種類 → 形。凡例の 2 次元の印と、3 次元の立体を対にする
+const kinds = [["def", "定義", "ellipse"], ["asm", "仮定", "triangle"], ["law", "法則", "hexagon"],
+               ["lem", "補題", "rectangle"], ["prp", "命題", "diamond"], ["thm", "定理", "star"], ["cor", "系", "pentagon"]];
+const R = 5;
+const solid = {
+  def: () => new THREE.SphereGeometry(R, 20, 14),
+  asm: () => new THREE.TetrahedronGeometry(R * 1.35),
+  law: () => new THREE.CylinderGeometry(R, R, R * 1.4, 6),
+  lem: () => new THREE.BoxGeometry(R * 1.5, R * 1.5, R * 1.5),
+  prp: () => new THREE.OctahedronGeometry(R * 1.3),
+  thm: () => {                              // 凡例の ☆ と同じ 5 つの角の星を厚みのある立体にする
+    const sh = new THREE.Shape(), ro = R * 1.6, ri = R * 0.7;
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? ri : ro, t = Math.PI / 2 + i * Math.PI / 5;
+      i ? sh.lineTo(r * Math.cos(t), r * Math.sin(t)) : sh.moveTo(r * Math.cos(t), r * Math.sin(t));
+    }
+    const g = new THREE.ExtrudeGeometry(sh, {depth: R * 0.8, bevelEnabled: false});
+    g.translate(0, 0, -R * 0.4);
+    return g;
+  },
+  cor: () => new THREE.CylinderGeometry(R, R, R * 1.2, 5)};
+const svgShape = {
+  ellipse: '<circle cx="7" cy="7" r="6"/>', triangle: '<polygon points="7,1 13,13 1,13"/>',
+  hexagon: '<polygon points="4,1 10,1 13,7 10,13 4,13 1,7"/>', rectangle: '<rect x="1.5" y="1.5" width="11" height="11"/>',
+  diamond: '<polygon points="7,0.5 13.5,7 7,13.5 0.5,7"/>',
+  star: '<polygon points="7,0.5 8.8,5 13.5,5.2 9.8,8.2 11.1,13 7,10.3 2.9,13 4.2,8.2 0.5,5.2 5.2,5"/>',
+  pentagon: '<polygon points="7,0.5 13.5,5.3 11,13.5 3,13.5 0.5,5.3"/>'};
+const svgOf = {}; kinds.forEach(([k, , s]) => svgOf[k] = s);
+const icon = (s, fill) => '<svg width="14" height="14" style="vertical-align:-2px" fill="' + fill + '" stroke="#333" stroke-width="0.8">' + svgShape[s] + '</svg>';
+const usedKinds = new Set(data.nodes.map(n => n.kind));
+document.getElementById("logic-legend").innerHTML =
+  data.fields.map(f => '<span style="margin-right:.8em">' + icon("ellipse", fieldColor[f.id]) + " " + f.name + "</span>").join("") +
+  '<span style="margin:0 .8em; color:#aaa">|</span>' +
+  kinds.filter(([k]) => usedKinds.has(k)).map(([k, name, s]) => '<span style="margin-right:.8em">' + icon(s, "#fff") + " " + name + "</span>").join("");
 
-  // PCA: 同じ座標に重なった点は、小さな円の上に等間隔に並べる（決まった並べ方）
-  const groups = {};
-  data.nodes.forEach(n => { const key = n.data.px.toFixed(4) + "," + n.data.py.toFixed(4); (groups[key] = groups[key] || []).push(n); });
-  const xs = data.nodes.map(n => n.data.px), ys = data.nodes.map(n => n.data.py);
-  const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-9);
-  const scale = 500 / span, pcaPos = {};
-  Object.values(groups).forEach(g => g.forEach((n, i) => {
-    const r = g.length > 1 ? 14 : 0, t = 2 * Math.PI * i / g.length;
-    pcaPos[n.data.id] = {x: n.data.px * scale + r * Math.cos(t), y: -n.data.py * scale + r * Math.sin(t)};
-  }));
+// 上流・下流（押した点から辺を辿る）
+const up = {}, down = {};
+data.nodes.forEach(n => { up[n.id] = []; down[n.id] = []; });
+data.links.forEach(l => { up[l.target].push(l.source); down[l.source].push(l.target); });
+const reach = (start, adj) => { const seen = new Set(), st = [start]; while (st.length) { const v = st.pop(); for (const u of adj[v]) if (!seen.has(u)) { seen.add(u); st.push(u); } } return seen; };
 
-  const layouts = {
-    // dagre は Sugiyama の枠組み（層の割り当て → 交差を減らす並べ替え → 座標の割り当て）で描く
-    sugiyama: {name: "dagre", rankDir: "TB", ranker: "network-simplex", nodeSep: 18, rankSep: 45, animate: true, animationDuration: 400},
-    pca: {name: "preset", positions: (node) => pcaPos[node.id()], fit: true, padding: 30, animate: true, animationDuration: 400}
-  };
-  const cy = cytoscape({
-    container: document.getElementById("logic-cy"),
-    elements: data.nodes.concat(data.edges),
-    layout: layouts.sugiyama,
-    wheelSensitivity: 0.3,
-    maxZoom: 1.6,
-    style: [
-      {selector: "node", style: {"width": 16, "height": 16, "label": "",
-        "shape": (e) => shape[e.data("kind")] || "ellipse",
-        "background-color": (e) => fieldColor[e.data("field")] || "#999",
-        "border-width": 1, "border-color": "#00000055"}},
-      {selector: "edge", style: {"curve-style": "bezier", "target-arrow-shape": "triangle", "arrow-scale": 0.7,
-        "width": 1, "line-color": "#c8c8c8", "target-arrow-color": "#c8c8c8"}},
-      {selector: ".focus", style: {"width": 24, "height": 24, "border-width": 3, "border-color": "#000"}},
-      {selector: "edge.lit", style: {"line-color": "#666", "target-arrow-color": "#666", "width": 1.6}},
-      {selector: ".faded", style: {"opacity": 0.15}}
-    ]
-  });
-  const info = document.getElementById("logic-info");
-  const describe = (n, withLink) => {
-    const d = n.data();
-    return '<b>' + d.kind_name + "「" + d.name + "」</b>（" + (fieldName[d.field] || d.field) + "・『" + d.page + "』）" +
-      (withLink ? ' — <a href="' + d.url + '">ページを開く</a>' : "");
-  };
-  let selected = null;
-  cy.on("mouseover", "node", (ev) => { if (!selected) info.innerHTML = describe(ev.target, false); });
-  cy.on("tap", "node", (ev) => {
-    const n = ev.target; selected = n;
-    cy.elements().removeClass("focus lit faded");
-    const keep = n.predecessors().union(n.successors()).union(n);
-    cy.elements().not(keep).addClass("faded");
-    keep.edges().addClass("lit"); n.addClass("focus");
-    info.innerHTML = describe(n, true) + "　上流 " + n.predecessors().nodes().length + " 個・下流 " + n.successors().nodes().length + " 個";
-  });
-  cy.on("tap", (ev) => { if (ev.target === cy) { selected = null; cy.elements().removeClass("focus lit faded"); } });
-  document.querySelectorAll(".logic-toolbar button").forEach(btn => btn.addEventListener("click", () => {
-    document.querySelectorAll(".logic-toolbar button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    cy.layout(layouts[btn.dataset.layout]).run();
-  }));
-})();
+// PCA の座標（3 成分）。同じ座標に重なった点は、小さな円の上に等間隔に並べる（決まった並べ方）
+const span = Math.max(...[0, 1, 2].map(a => Math.max(...data.nodes.map(n => n.pca[a])) - Math.min(...data.nodes.map(n => n.pca[a]))), 1e-9);
+const S = 160 / span, groups = {};
+data.nodes.forEach(n => { const k = n.pca.map(x => x.toFixed(4)).join(","); (groups[k] = groups[k] || []).push(n); });
+Object.values(groups).forEach(g => g.forEach((n, i) => {
+  const r = g.length > 1 ? 9 : 0, t = 2 * Math.PI * i / g.length;
+  n.pcaPos = [n.pca[0] * S + r * Math.cos(t), n.pca[1] * S + r * Math.sin(t), n.pca[2] * S];
+}));
+
+const box = document.getElementById("logic-cy");
+const bg = getComputedStyle(document.body).backgroundColor || "#ffffff";
+const mats = {};
+const Graph = new ForceGraph3D(box, {controlType: "orbit"})
+  .width(box.clientWidth).height(box.clientHeight)
+  .backgroundColor(bg)
+  .showNavInfo(false)
+  .graphData({nodes: data.nodes, links: data.links})
+  .nodeId("id")
+  .nodeLabel(() => "")
+  .nodeThreeObject(n => {
+    const m = new THREE.MeshLambertMaterial({color: fieldColor[n.field] || "#999", transparent: true, opacity: 1});
+    mats[n.id] = m;
+    return new THREE.Mesh(solid[n.kind](), m);
+  })
+  .linkColor(() => "#b9b9b9").linkOpacity(0.55).linkWidth(0)
+  .linkDirectionalArrowLength(3.5).linkDirectionalArrowRelPos(1).linkDirectionalArrowColor(() => "#9a9a9a")
+  .dagMode("td").dagLevelDistance(38)
+  .cooldownTicks(200);
+Graph.d3Force("charge").strength(-60);
+Graph.onEngineStop(() => Graph.zoomToFit(400, 30));
+
+const info = document.getElementById("logic-info");
+const describe = (n, withLink) =>
+  '<b>' + n.kind_name + "「" + n.name + "」</b>（" + (fieldName[n.field] || n.field) + "・『" + n.page + "』）" +
+  (withLink ? ' — <a href="' + n.url + '">ページを開く</a>' : "");
+let selected = null;
+const paint = () => {
+  const keep = selected ? new Set([selected.id, ...reach(selected.id, up), ...reach(selected.id, down)]) : null;
+  data.nodes.forEach(n => { if (mats[n.id]) mats[n.id].opacity = !keep || keep.has(n.id) ? 1 : 0.12; });
+  const lit = l => keep && keep.has(l.source.id ?? l.source) && keep.has(l.target.id ?? l.target);
+  Graph.linkColor(l => !keep ? "#b9b9b9" : lit(l) ? "#555555" : "#eeeeee")
+       .linkDirectionalArrowColor(l => !keep ? "#9a9a9a" : lit(l) ? "#555555" : "#eeeeee");
+};
+Graph.onNodeHover(n => { box.style.cursor = n ? "pointer" : "default"; if (!selected && n) info.innerHTML = describe(n, false); });
+Graph.onNodeClick(n => {
+  selected = n; paint();
+  info.innerHTML = describe(n, true) + "　上流 " + reach(n.id, up).size + " 個・下流 " + reach(n.id, down).size + " 個";
+});
+Graph.onBackgroundClick(() => { selected = null; paint(); });
+
+const setLayout = (name) => {
+  if (name === "pca") {
+    Graph.dagMode(null);
+    data.nodes.forEach(n => { [n.fx, n.fy, n.fz] = n.pcaPos; });
+  } else {
+    data.nodes.forEach(n => { n.fx = n.fy = n.fz = undefined; });
+    Graph.dagMode("td");
+  }
+  Graph.d3ReheatSimulation();
+  setTimeout(() => Graph.zoomToFit(500, 30), 700);
+};
+document.querySelectorAll(".logic-toolbar button").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".logic-toolbar button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  setLayout(btn.dataset.layout);
+}));
+new ResizeObserver(() => Graph.width(box.clientWidth).height(box.clientHeight)).observe(box);
 </script>
 ]=]
 end
@@ -198,6 +233,15 @@ return {
           elseif el.classes:includes("used-in") then
             local info = graph.pages[here]
             return pandoc.Div({page_list(info and info.used_in)}, el.attr)
+          elseif el.classes:includes("part-pages") then
+            -- 部の入口: 同じフォルダのページを目次（_quarto.yml）の順に並べる。ページを足しても入口を直さずに済む
+            local dir = here:match("^(.*)/[^/]*$") or ""
+            local list = {}
+            for _, p in ipairs(graph.order or {}) do
+              if p ~= here and (p:match("^(.*)/[^/]*$") or "") == dir then table.insert(list, p) end
+            end
+            if #list == 0 then return pandoc.Div({pandoc.Para(pandoc.Inlines("準備中。"))}, el.attr) end
+            return pandoc.Div({page_list(list)}, el.attr)
           elseif el.classes:includes("logic-graph") then
             return pandoc.RawBlock("html", graph_html(el.attributes["height"]))
           end

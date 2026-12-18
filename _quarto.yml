@@ -12,6 +12,11 @@ project:
 
 lang: ja
 
+# 下書き（draft: true）も目次と本文のリンクに出す（ページの上の「下書き」の印は残る）。
+# Quarto は draft-mode を website: の下からだけ読む（book: の下は無視）。既定（gone）だと公開版で下書きへのリンクが外れ、文字だけになる
+website:
+  draft-mode: visible
+
 book:
   title: "生物物理の基礎ノート"
   site-url: "https://tsuyoshi0609.github.io/biophys-notes/"
