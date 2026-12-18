@@ -67,3 +67,9 @@
 | $\Expect$ | `\Expect` | 期待値 |  |
 | $\KL{p}{q}$ | `\KL{p}{q}` | KL ダイバージェンス |  |
 | $\Reals$ | `\Reals` | 実数の全体 |  |
+| $\onevec$ | `\onevec` | 成分が全部 1 の列ベクトル |  |
+| $\indvec$ | `\indvec` | 指示ベクトル（ある状態だけ 1、ほかは 0） |  |
+| $\bra{p}$ | `\bra{p}` | ブラ（行ベクトル） |  |
+| $\ket{f}$ | `\ket{f}` | ケット（列ベクトル） |  |
+| $\braket{p}{f}$ | `\braket{p}{f}` | ブラとケットの積（行と列の積） |  |
+| $\sandwich{p}{A}{f}$ | `\sandwich{p}{A}{f}` | 行列を挟んだブラケット |  |

@@ -43,6 +43,8 @@ book:
         - statmech/detailed-balance.qmd
     - part: quantum/index.qmd
     - part: math/index.qmd
+      chapters:
+        - math/vectors-matrices.qmd
     - part: advanced/index.qmd
     - logic/index.qmd
 

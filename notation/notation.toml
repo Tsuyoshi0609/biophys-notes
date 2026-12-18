@@ -296,3 +296,47 @@ name = "Reals"
 tex = '\mathbb{R}'
 meaning = "実数の全体"
 domain = "math"
+
+[[symbol]]
+name = "onevec"
+tex = '\mathbf{1}'
+meaning = "成分が全部 1 の列ベクトル"
+domain = "math"
+
+[[symbol]]
+name = "indvec"
+tex = '\mathbf{e}'
+meaning = "指示ベクトル（ある状態だけ 1、ほかは 0）"
+domain = "math"
+
+[[symbol]]
+name = "bra"
+tex = '\langle #1 |'
+args = 1
+example = ['p']
+meaning = "ブラ（行ベクトル）"
+domain = "math"
+
+[[symbol]]
+name = "ket"
+tex = '| #1 \rangle'
+args = 1
+example = ['f']
+meaning = "ケット（列ベクトル）"
+domain = "math"
+
+[[symbol]]
+name = "braket"
+tex = '\langle #1 | #2 \rangle'
+args = 2
+example = ['p', 'f']
+meaning = "ブラとケットの積（行と列の積）"
+domain = "math"
+
+[[symbol]]
+name = "sandwich"
+tex = '\langle #1 | #2 | #3 \rangle'
+args = 3
+example = ['p', 'A', 'f']
+meaning = "行列を挟んだブラケット"
+domain = "math"
