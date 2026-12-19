@@ -34,7 +34,7 @@ description: 承認された構成案（docs/plans/<名前>.md）から、learn-
 
 ## 判断の拠り所
 
-- **説明を作るのは learn-it。** 文脈を持たない別のエージェントに、依頼文（`plans.py brief` の出力）だけを渡して作らせる。
+- **説明を作るのは learn-it。** 文脈を持たない別の claude に、依頼文（`plans.py brief` の出力）だけを渡して作らせる。
   こちらの考えた構成を足さない（`.claude/rules/delegation.md`）。依頼文に足したいことがあるなら、構成案の完成像か条件を直す
 - **ページにするのはこのセッション。材料の筋を守り、直すのは外れた所だけ。** `import_lesson.py` が材料の本文を順のまま写す。そこから、
   `readability.md` の判断基準に外れる所（冒頭の前置き・形式の箱・否定の囲み・帳簿・先の話題・主旋律に混ざった証明・文の見出し・分数で見せた数・
@@ -70,7 +70,7 @@ description: 承認された構成案（docs/plans/<名前>.md）から、learn-
 |---|---|
 | 依頼文を作る | `.venv/bin/python .claude/scripts/plans.py brief <名前>` → `docs/lessons/<名前>.brief.md` |
 | 実際に読ませる | スキル `lesson-review` |
-| 説明を作らせる | Agent（`subagent_type: general-purpose`、裏で。fork にしない）に、「Skill ツールで `research-skills:learn-it` を呼び、下の依頼文の全文を引数にして実行し、題のフォルダの絶対パスと作ったファイルの一覧を返す。質問はしない」と、依頼文の全文だけを渡す |
+| 説明を作らせる（会話とこのサイトの決まりが渡らないように、別の claude で。Agent には会話の写しと決まりが自動で渡る） | リポジトリの外の空のフォルダに `prompt.md` を作る。中身は「Skill ツールで `research-skills:learn-it` を呼び、下の依頼文の全文を引数にして実行し、題のフォルダの絶対パスと作ったファイルの一覧を返す。質問はしない。このサイトの中で開いてよいのは、依頼文が名前を挙げた記号の表と、新しく作る題のフォルダだけ」と、依頼文の全文だけ。そのフォルダの中で `claude -p --output-format stream-json --verbose --add-dir <ルート>/docs/lessons --add-dir <ルート>/notation < prompt.md > run.jsonl` を裏で打つ |
 | 状態を記録する | `.venv/bin/python .claude/scripts/plans.py set <名前> 材料 --material <題のフォルダ>`・`… set <名前> 下書き` |
 | 材料を順のまま写す | `.venv/bin/python .claude/scripts/import_lesson.py <題のフォルダ> --part <部> --plan docs/plans/<名前>.md [--after <ページ>]`。図・スクリプトが入れる数は `<!-- TODO` になる |
 | 1 行 1 文にして、紛れる言葉の候補を出す | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd`（render の後に打つ） |
