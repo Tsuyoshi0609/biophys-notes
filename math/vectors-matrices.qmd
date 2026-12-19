@@ -5,582 +5,592 @@ draft: true
 
 ```{python}
 #| include: false
-import json
+import re
 from fractions import Fraction as Fr
+import matplotlib.pyplot as plt
 from IPython.display import Markdown
+from _theme.roles import R
 from examples.ubf import P, STATES, dec, vecmat
-
-
-def fix(x, digits=2):
-    """桁をそろえた小数の文字。割り切れない値は dec が止める"""
-    dec(x)
-    assert x == round(x, digits)
-    return f"{float(x):.{digits}f}"
-
-
-def role(name, x):
-    return r"\class{m-" + name + "}{" + x + "}"      # 役の色の面（.claude/rules/style.md）
-
-
-def row(v, show=dec):
-    return r"\begin{pmatrix}" + " & ".join(show(x) for x in v) + r"\end{pmatrix}"
-
-
-def col(v, show=dec):
-    return r"\begin{pmatrix}" + r"\\ ".join(show(x) for x in v) + r"\end{pmatrix}"
-
-
-def matvec(A, f):
-    return tuple(sum(a * b for a, b in zip(r, f)) for r in A)
-
-
-def dot(p, f):
-    return sum(a * b for a, b in zip(p, f))
-
-
-def terms(a, b, labels=None):
-    """和の中身を、0 の項も省かずに書く。labels があれば、項ごとに下へ注記を付ける"""
-    out = [rf"{dec(x)}\cdot {dec(y)}" for x, y in zip(a, b)]
-    if labels:
-        out = [rf"\underbrace{{{s}}}_{{\displaystyle\small\text{{{l}}}}}" for s, l in zip(out, labels)]
-    return "+".join(out)
-
-
-def aligned(*lines):
-    return r"\begin{aligned}" + r"\\ ".join(lines) + r"\end{aligned}"
-
-
-def m(s):
-    return Markdown(f"${s}$")
-
-
-def dm(s):
-    return Markdown(f"$${s}$$")
-
 
 n = len(STATES)
 U, B, F = range(n)
-NM = r"\ \mathrm{nm}"
-p = (Fr("0.2"), Fr("0.5"), Fr("0.3"))      # いまの確率（例として決めた値）
-f = (Fr(6), Fr(3), Fr(2))                  # 状態ごとの両端の距離 nm（例として決めた値）
-p1 = vecmat(p, P)                          # 1 ステップ後の確率
-p2 = vecmat(p1, P)                         # 2 ステップ後の確率（次のステップでも移る確率が同じとき）
-Pf = matvec(P, f)                          # いまの状態ごとの、1 ステップ後の期待値
-answer = dot(p1, f)
-sum_j = [p1[j] * f[j] for j in range(n)]   # 確率を先に求める計算で、最後に足す 3 つの数
-sum_i = [p[i] * Pf[i] for i in range(n)]   # 期待値を先に求める計算で、最後に足す 3 つの数
-nine = [[p[i] * P[i][j] * f[j] for j in range(n)] for i in range(n)]
-assert answer == dot(p, Pf) == sum(map(sum, nine)) and sum(p) == sum(p1) == sum(p2) == 1
-assert [sum(r) for r in nine] == sum_i and [sum(c) for c in zip(*nine)] == sum_j
-assert not set(sum_j) & set(sum_i)         # 本文の「どれも違う」
-column = [tuple(r[j] for r in P) for j in range(n)]
 
-now, to = [rf"\text{{いま {s}}}" for s in STATES], [rf"\text{{{s} へ}}" for s in STATES]
-P_tex = (r"\begin{array}{c|ccc|c} & " + " & ".join(to) + r" & \text{行の和}\\ \hline "
-         + r"\\ ".join(rf"{now[i]} & " + " & ".join(dec(x) for x in P[i]) + f" & {dec(sum(P[i]))}" for i in range(n)) + r"\end{array}")
-Pf_tex = (rf"\Pmat f={role('sub', col(Pf))}{NM}\ \begin{{array}}{{l}}"
-          + r"\\ ".join(rf"\leftarrow\ \text{{いま {s} の分子}}" for s in STATES) + r"\end{array}")
-nine_tex = (r"\begin{array}{c|ccc|c} & " + " & ".join(to) + r" & \text{行の和}\\ \hline "
-            + r"\\ ".join(rf"{now[i]} & " + " & ".join(fix(x) for x in nine[i]) + f" & {role('sub', fix(sum_i[i]))}" for i in range(n))
-            + r"\\ \hline \text{列の和} & " + " & ".join(role("sub", fix(x)) for x in sum_j) + f" & {role('accent', fix(answer))}" + r"\end{array}")
-
-# 確かめの問い: いまの確率と観測量を替える
-pq, fq = (Fr("0.4"), Fr("0.2"), Fr("0.4")), (Fr(10), Fr(20), Fr(50))
-pq1, Pfq = vecmat(pq, P), matvec(P, fq)
-assert dot(pq1, fq) == dot(pq, Pfq)
-
-# 条件を 1 つだけ壊した 2 行 2 列の行列（分子の例とは別）
-v = (Fr("0.4"), Fr("0.6"))
-M_sum = ((Fr("0.9"), Fr("0.1")), (Fr("0.3"), Fr("0.9")))     # 負の数は無く、2 行目の和が 1 でない
-M_neg = ((Fr("0.9"), Fr("0.1")), (Fr("1.1"), Fr("-0.1")))    # どの行の和も 1 で、負の数がある
-v_sum, v_neg = vecmat(v, M_sum), vecmat(v, M_neg)
-assert min(map(min, M_sum)) >= 0 and sum(M_sum[0]) == 1 != sum(M_sum[1]) and min(v_sum) >= 0 and sum(v_sum) != 1
-assert all(sum(r) == 1 for r in M_neg) and min(M_neg[1]) < 0 and sum(v_neg) == 1 and min(v_neg) < 0
-assert M_sum[0] == M_neg[0] and sum(M_sum[0]) == 1 and min(M_sum[0]) >= 0
-Mq = ((Fr("1.3"), Fr("-0.3")), (Fr("0.5"), Fr("0.5")))       # 問いの答えの例
-assert all(sum(r) == 1 for r in Mq) and min(Mq[0]) < 0
+# 例のために決めた値（成分は U・B・F の順）。取り違えないように、p0 の U と B は移る確率に無い数、明るさは 1 でない数にしてある
+p0 = (Fr("0.7"), Fr("0.2"), Fr("0.1"))      # はじめの溶液
+r0 = (Fr("0.1"), Fr("0.1"), Fr("0.8"))      # 練習の溶液（F の分子が多い）
+light = (Fr(2), Fr(3), Fr(5))               # 分子 1 つの明るさ（基準の明るさを 1 とした比）
 
 
-def matrix(M, mark=()):
-    cell = lambda i, j: role("accent", dec(M[i][j])) if (i, j) in mark else dec(M[i][j])  # noqa: E731
-    return r"\begin{pmatrix}" + r"\\ ".join(" & ".join(cell(i, j) for j in range(len(M[i]))) for i in range(len(M))) + r"\end{pmatrix}"
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def matvec(A, v):
+    return tuple(dot(row, v) for row in A)
+
+
+p1, r1 = vecmat(p0, P), vecmat(r0, P)
+Pl = matvec(P, light)
+now, nxt = dot(p0, light), dot(p1, light)
+rnow, rnxt = dot(r0, light), dot(r1, light)
+piece = {(i, j): p0[i] * P[i][j] * light[j] for i in range(n) for j in range(n)}
+assert all(sum(v) == 1 for v in (p0, r0, p1, r1, *P))
+assert nxt == dot(p0, Pl) == sum(piece.values()) and rnxt == dot(r0, Pl)
+assert nxt > now and rnxt < rnow and Pl[U] > light[U] and Pl[B] > light[B] and Pl[F] < light[F]
+
+
+def fix(x, k=2):
+    """桁をそろえた小数。k 桁で割り切れないときは dec が止める"""
+    s = dec(x, k)
+    return s if k == 0 or x == 0 else (s if "." in s else s + ".") + "0" * (k - len(s.partition(".")[2]))
+
+
+def row(v, k=1):
+    return r"\begin{pmatrix}" + " & ".join(fix(x, k) for x in v) + r"\end{pmatrix}"
+
+
+def col(v, k=0):
+    return r"\begin{pmatrix}" + r"\\ ".join(fix(x, k) for x in v) + r"\end{pmatrix}"
+
+
+def mat(A, k=1):
+    return r"\begin{pmatrix}" + r"\\ ".join(" & ".join(fix(x, k) for x in r) for r in A) + r"\end{pmatrix}"
+
+
+def terms(a, b):
+    return "+".join(r"%s\cdot %s" % (dec(x), dec(y)) for x, y in zip(a, b))
+
+
+def main(tex):
+    return r"\class{m-main}{%s}" % tex
+
+
+def sub(tex):
+    return r"\class{m-sub}{%s}" % tex
+
+
+def acc(tex):
+    return r"\class{m-accent}{%s}" % tex
+
+
+def m(tex):
+    return Markdown(r"$\mbox{\(" + tex + r"\)}$")      # 行の途中で式を切らない
+
+
+def dm(tex):
+    return Markdown(f"$${tex}$$")
+
+
+def steps(left, *right):
+    """左辺を 1 行めに置き、= を 1 行ずつ続ける（電話の幅に収める）"""
+    return dm(r"\begin{aligned}&" + left + "".join(r"\\[4pt] &=" + x for x in right) + r"\end{aligned}")
+
+
+def column(A, j):
+    return tuple(r[j] for r in A)
+
+
+L = r"\text{明るさ}"
+T = r"^{\mathsf T}"
+P_tex = (r"\begin{array}{r|ccc} & \small\text{次に U} & \small\text{次に B} & \small\text{次に F}\\ \hline "
+         + r"\\ ".join(r"\small\text{いま %s} & %s" % (s, " & ".join(dec(x) for x in P[i])) for i, s in enumerate(STATES)) + r"\end{array}")
+
+
+# 図の部品
+def canvas(w, h):
+    """1 目盛りが 1 インチの、軸の無い図"""
+    fig, ax = plt.subplots(figsize=(w, h))
+    ax.set_position([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    return ax
+
+
+def label(ax, x, y, s, size=12, role="text", **kw):
+    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=8, **kw)
+
+
+def rect(ax, x, y, w, h, face, edge, lw=1.3):
+    ax.add_patch(plt.Rectangle((x, y), w, h, facecolor=R[face], edgecolor=R.line(edge), lw=lw, zorder=5))
+
+
+def arrow(ax, a, b, lw=1.8):
+    ax.annotate("", xy=b, xytext=a, zorder=6, arrowprops=dict(arrowstyle="-|>", shrinkA=0, shrinkB=0, lw=lw, mutation_scale=15, color=R.text))
 ```
 
-タンパク質の分子は、ほどけたり、折りたたまれたりしながら、形を変え続けます。いまどの形でいるかは、確率でしか分かりません。それでも、少し後にこの分子を測ったときの、測定値の期待値は計算できます。
+タンパク質の分子には、ほどけた状態と、折りたたまれた状態があります。その途中に、どちらへも移れる「境界の状態」もあります。
 
-しかも、計算の仕方は 2 通りあります。途中に出る数は違うのに、答えは同じになります。**なぜでしょうか。**
+同じ種類の分子が、たくさん溶けている溶液があります。この分子は光ります。ほどけた分子は暗く、折りたたまれた分子は明るく光ります。境界の状態の分子の明るさは、その間です。
 
-## 1 ステップ後の期待値
+溶液の明るさを測りました。分子は、このあとも、状態から状態へ移っていきます。少し時間がたってから、もう一度、明るさを測ります。
 
-測る量の例として、分子の両端の距離を選びます。分子がほどけていれば長く、折りたたまれていれば短い量です。
-
-分子の形は、3 つの状態に粗く分けます。分子は 1 ステップごとに、別の状態へ移るか、同じ状態に残ります。
-
-- **U**: ほどけた状態
-- **B**: U と F の間の、境界の状態
-- **F**: 折りたたまれた状態
-
-**知りたいのは、いまから 1 ステップ後の、両端の距離の期待値です。** 計算に使う値は、次の図で全部です。どれも、例として決めた値です。
+**溶液は、はじめより明るくなるでしょうか。暗くなるでしょうか。もう一度測る前に、計算で言い当てられるでしょうか。**
 
 ```{python}
-#| label: fig-one-step
+#| label: fig-solution
 #| echo: false
-#| fig-cap: "計算に使う値です。緑の棒は、いまその状態にいる確率です。矢印に添えた数は、1 ステップで、矢印の先の状態へ移る確率です。輪の矢印に添えた数は、同じ状態に残る確率です。水色の棒は、その状態にいる分子の、両端の距離です。U と F の間には矢印が無く、1 ステップで移る確率は 0 です。"
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch
-from _theme.roles import R
-
-
-# 色の役: 確率ベクトル = main（主役）、観測量（距離）= sub（受け止める器）、期待値 = accent（着地）、移る確率・状態・文字 = 文字の役
-def put(ax, x, y, s, size=11, tone="text", **kw):
-    ax.text(x, y, s, size=size, color=R[tone], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), **kw)
-
-
-fig, ax = plt.subplots(figsize=(5.6, 5.4))
-ax.set_aspect("equal")
-ax.axis("off")
-ax.set_xlim(-1.1, 7.5)
-ax.set_ylim(-0.3, 8.0)
-xs, yc, r = [0.6, 3.2, 5.8], 3.35, 0.42
-put(ax, 3.2, 7.75, "いま、その状態にいる確率", 11, weight="bold")
-put(ax, 3.2, 5.1, "1 ステップで移る確率", 11, weight="bold")
-put(ax, 3.2, 1.95, "その状態での両端の距離（nm）", 11, weight="bold")
-for i, x in enumerate(xs):
-    h, g = 2.0 * float(p[i]), 0.19 * float(f[i])
-    ax.add_patch(plt.Rectangle((x - 0.45, 5.95), 0.9, h, facecolor=R.main, edgecolor=R.line("main"), lw=1.3))
-    put(ax, x, 5.95 + h + 0.22, dec(p[i]))
-    ax.add_patch(plt.Rectangle((x - 0.45, 0.05), 0.9, g, facecolor=R.sub, edgecolor=R.line("sub"), lw=1.3))
-    put(ax, x, 0.05 + g + 0.22, dec(f[i]))
-    ax.add_patch(plt.Circle((x, yc), r, facecolor=R.back, edgecolor=R.text, lw=1.4, zorder=3))
-    put(ax, x, yc, STATES[i], 12, weight="bold", zorder=4)
-    ax.add_patch(FancyArrowPatch((x - 0.2, yc + r * 0.9), (x + 0.2, yc + r * 0.9), connectionstyle="arc3,rad=-1.9",
-                                 arrowstyle="-|>", mutation_scale=11, lw=1.3, color=R.text))
-    put(ax, x, yc + 1.12, dec(P[i][i]), 10.5)
-for i, j in ((U, B), (B, F), (B, U), (F, B)):
-    s, dy = (1 if j > i else -1), (0.13 if j > i else -0.13)
-    ax.annotate("", xy=(xs[j] - s * (r + 0.06), yc + dy), xytext=(xs[i] + s * (r + 0.02), yc + dy),
-                arrowprops=dict(arrowstyle="-|>", lw=1.3, color=R.text, shrinkA=0, shrinkB=0, mutation_scale=11))
-    put(ax, (xs[i] + xs[j]) / 2, yc + 2.5 * dy, dec(P[i][j]), 10.5)
+#| fig-cap: "緑の点が分子、まわりの水色が光です。水色が広いほど、明るい分子です。"
+# 色の役: 分子とその割合・確率 = main（動くもの）、明るさ = sub（状態ごとに決まっている前提）、答えの値 = accent
+ax = canvas(7, 3.75)
+X, wide, high = (1.95, 3.95, 5.95), 1.8, 1.22
+for x, s in zip(X, ("ほどけた状態", "境界の状態", "折りたたまれた状態")):
+    label(ax, x, 3.52, s, 12.5, weight="bold")
+for y, s in ((2.62, "はじめ"), (0.8, "少し時間が\nたったあと")):
+    label(ax, 0.5, y, s, 12, weight="bold")
+    for x in X:
+        rect(ax, x - wide / 2, y - high / 2, wide, high, "back", "rule")
+for k, x in enumerate(X):
+    count = int(p0[k] * 20)
+    per = count // 2
+    for c in range(count):
+        cx, cy = x + (c % per - (per - 1) / 2) * (0.24 if per > 3 else 0.4), 2.62 + (0.27 if c < per else -0.27)
+        ax.add_patch(plt.Circle((cx, cy), 0.045 + 0.03 * float(light[k]), facecolor=R.sub, lw=0, zorder=6))
+        ax.add_patch(plt.Circle((cx, cy), 0.05, facecolor=R.line("main"), lw=0, zorder=7))
+    label(ax, x, 0.8, "？", 22)
+arrow(ax, (0.5, 2.3), (0.5, 1.25), 2.2)
 plt.show()
 ```
 
-### 確率ベクトル・観測量・確率行列
+明るい状態へ移る分子も、暗い状態へ移る分子もいるので、眺めただけでは答えが出ません。まず、はじめの溶液の明るさが、何から決まっているかを見ます。
 
-図の値を、行列の積で計算できる形に並べます。並べる順は、いつも U、B、F です。ここで決めるのは、並べ方と、3 つの呼び名だけです。横と縦に分ける理由は、計算を見た後の「行ベクトルと列ベクトル」で説明するので、いまは覚えなくてかまいません。
+## 確率ベクトルと観測量の役
 
-**いまの確率は、横に並べます。** このように、負の数が無く、足すと 1 になる数を横に並べたベクトルを、[**確率ベクトル**]{.term}と呼びます。いまを時刻 $t$ として、$\probvec{t}$ と書きます。
+ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。はじめの溶液では、状態ごとの割合と明るさが、次のとおりだとします。どちらも、例として決めた値です。
 
-`{python} dm(rf"\probvec{{t}}={role('main', row(p))}")`
+```{python}
+#| echo: false
+Markdown("| | U | B | F |\n|:--|:-:|:-:|:-:|\n| その状態にいる分子の割合 | " + " | ".join(dec(x) for x in p0)
+         + " |\n| その状態の分子 1 つの明るさ | " + " | ".join(dec(x) for x in light) + " |\n")
+```
 
-**距離は、縦に並べます。** このように、状態ごとに決まる値を縦に並べたベクトルを、[**観測量**]{.term}と呼び、$f$ と書きます。確率ベクトルと違い、負の数があっても、足して 1 にならなくてもかまいません。
+溶液の明るさは、分子 1 つあたりの明るさの平均に、分子の数を掛けたものとします。分子の数は変わらないとするので、この平均が上がれば明るくなり、下がれば暗くなります。
+はじめの平均は、状態ごとに割合と明るさを掛けて、足した値です。
 
-`{python} dm(rf"f={role('sub', col(f))}{NM}")`
+`{python} dm(terms(p0, light) + "=" + dec(now))`
 
-**移る確率は、行列に並べます。行がいまの状態、列が 1 ステップ後の状態です。**
+時間がたつと変わりえるのは、2 組の数のうち、割合だけです。分子は、状態から状態へ移るからです。一方、分子 1 つの明るさは、その分子がいる状態だけで決まるとします。だから、状態ごとの明るさは変わりません。
 
-`{python} dm(P_tex)`
+役が違うので、形でも区別します。割合は、横に並べた[**行ベクトル**]{.term}に、明るさは、縦に並べた[**列ベクトル**]{.term}にします。どちらを横にするかは約束です。この向きにした理由は、後の「確率を縦に書く本との対応」で見ます。
 
-たとえば B の行は、「いま B にいる分子は、1 ステップ後に `{python} m(dec(P[B][U]))` の確率で U に、`{python} m(dec(P[B][B]))` の確率で B に、`{python} m(dec(P[B][F]))` の確率で F にいる」と読みます。分子は、1 ステップ後に必ずどれか 1 つの状態にいるので、どの行も足すと 1 です。
+- 分子を 1 つ無作為に選ぶと、ある状態にいる確率は、その状態にいる分子の割合と同じです。**状態ごとの確率を横に並べた行ベクトルを、[確率ベクトル]{.term}と呼びます。** 確率なので、どの成分も 0 以上で、和は 1 です。はじめの時刻を 0 として、$\probvec{0}$ と書きます
+- 分子 1 つの明るさのように、分子がいる状態を 1 つ決めると、値が 1 つ決まる量を、[**観測量**]{.term}と呼びます。**観測量は、状態ごとの値を縦に並べた列ベクトルで書きます。** 和が 1 になる決まりはありません
 
-このように、負の数が無く、どの行も足すと 1 になる正方形の行列を、[**確率行列**]{.term}と呼び、$\Pmat$ と書きます。
+成分は、どちらも U、B、F の順です。確率ベクトルを左、観測量を右に置いて掛けると、はじめの平均になります。
 
-### 確率を先に求める計算
+`{python} steps(main(r"\probvec{0}") + r"\," + sub(L), main(row(p0)) + sub(col(light)), dec(now))`
 
-1 つめの計算では、1 ステップ後の確率を求めてから、距離を掛けます。
-
-まず、1 ステップ後に F にいる確率を求めます。いまの状態は、U、B、F のどれか 1 つです。だから、いまの状態で 3 つの場合に分けて、足せます。足すのは、いまその状態にいる確率と、そこから F へ移る確率の積です。
-
-`{python} dm(terms(p, column[F], ["いま U", "いま B", "いま F"]) + "=" + fix(p1[F]))`
-
-1 ステップ後に U にいる確率と、B にいる確率も、同じように求まります。F の列の代わりに、$\Pmat$ の U の列と B の列を使います。3 つの足し算は、$\probvec{t}$ に $\Pmat$ を右から掛ける積に、まとめて書けます。
-
-`{python} dm(aligned(rf"\probvec{{t+1}}&=\probvec{{t}}\,\Pmat", rf"&={role('main', row(p1, fix))}"))`
-
-これが、1 ステップ後の確率ベクトルです。状態ごとの確率に、その状態の値を掛けて足した数が、[**期待値**]{.term}です。だから、1 ステップ後の距離の期待値は、次のとおりです。
-
-`{python} dm(aligned(r"&\probvec{t+1}\,f", "&=" + "+".join(rf"{fix(a)}\cdot {dec(b)}" for a, b in zip(p1, f)), "&=" + "+".join(fix(x) for x in sum_j), rf"&={role('accent', dec(answer))}{NM}"))`
-
-### 期待値を先に求める計算
-
-2 つめの計算では、いまの状態ごとに、1 ステップ後の距離の期待値を先に求めます。
-
-いま B にいる分子だけを考えます。1 ステップ後にどの状態にいるかの確率は、$\Pmat$ の B の行です。この確率に、距離を掛けて足します。
-
-`{python} dm(terms(P[B], f, ["U へ", "B に残る", "F へ"]) + rf"={dec(Pf[B])}{NM}")`
-
-いま U にいる分子には U の行を、いま F にいる分子には F の行を使います。3 つの足し算は、$f$ に $\Pmat$ を左から掛ける積に、まとめて書けます。
-
-`{python} dm(Pf_tex)`
-
-たとえば `{python} m(dec(Pf[B]))` nm は、いま B にいる分子が、1 ステップ後に取る距離の期待値です。B にいるあいだの距離は、`{python} m(dec(f[B]))` nm のままです。
-
-実際には、いまの状態は確率でしか分かりません。そこで、3 つの期待値に、いまその状態にいる確率を掛けて足します。1 ステップ分の移り方は、3 つの期待値にもう入っているので、掛けるのは、いまの確率です。
-
-`{python} dm(aligned(r"&\probvec{t}\,(\Pmat f)", "&=" + terms(p, Pf), "&=" + "+".join(fix(x) for x in sum_i), rf"&={role('accent', dec(answer))}{NM}"))`
-
-どちらの計算でも、1 ステップ後の距離の期待値は `{python} m(dec(answer))` nm です。最後に足した 3 つの数は、2 つの計算でどれも違います。**それでも和が同じになるのは、偶然でしょうか。**
+このように、観測量の値に、その状態にいる確率を掛けて足したものを、観測量の[**期待値**]{.term}と呼びます。
 
 :::: {.claims}
 ::: {#def-probability-vector}
 ## 確率ベクトル
 
-状態を $1,\dots,n$ とします。数を横に並べた行ベクトル $p=(p_1,\dots,p_n)$ が
+状態を $1,\dots,n$ とします。成分がどれも $0$ 以上で、成分の和が $1$ の行ベクトルを、確率ベクトルと呼びます。第 $i$ 成分は、状態 $i$ にいる確率です。
 
-$$
-p_i \ge 0\ \ (i=1,\dots,n),\qquad \sum_{i=1}^{n} p_i = 1
-$$ {#eq-probability-vector}
-
-を満たすとき、$p$ を確率ベクトルと呼びます。$p_i$ は、状態 $i$ にいる確率です。
+時刻 $t$ の状態を確率変数 $\stateat{t}$ で表し、$\probcomp{i}{t}=\Prob(\stateat{t}=i)$ を第 $i$ 成分とする確率ベクトルを $\probvec{t}$ と書きます。
 :::
 
 ::: {#def-observable}
 ## 観測量
 
-状態 $i$ ごとに実数 $f_i$ を 1 つずつ割り当て、縦に並べた列ベクトル $f$ を観測量と呼びます。
-$f_i$ は、状態が $i$ のときの値です。成分の符号にも和にも、決まりはありません。
+状態 $1,\dots,n$ のそれぞれに、実数を 1 つずつ割り当てたものを、観測量と呼びます。状態 $i$ での値を $\text{観測量}(i)$ と書きます。
+観測量は、$\text{観測量}(i)$ を第 $i$ 成分とする列ベクトルで表します。
 :::
 
 ::: {#def-expectation}
-## 期待値
+## 観測量の期待値
 
-確率ベクトル $p$（@def-probability-vector）と観測量 $f$（@def-observable）について、
+時刻 $t$ の確率ベクトル $\probvec{t}$（@def-probability-vector）についての、観測量（@def-observable）の期待値 $\Expect[\text{観測量}(\stateat{t})]$ を、次の式で定めます。
 
 $$
-\Expect_p[f]=pf=\sum_{i=1}^{n} p_i f_i
+\begin{aligned}
+&\Expect[\text{観測量}(\stateat{t})]\\
+&=\sum_{i=1}^{n}\probcomp{i}{t}\,\text{観測量}(i)\\
+&=\probvec{t}\,\text{観測量}
+\end{aligned}
 $$ {#eq-expectation}
-
-を、$p$ についての $f$ の期待値と呼びます。行ベクトルと列ベクトルの積なので、数 1 つです。
-:::
-
-::: {#def-stochastic-matrix}
-## 確率行列
-
-$n\times n$ の行列 $\Pmat$ が
-
-$$
-\Pmat_{ij}\ge 0\ \ (i,j=1,\dots,n),\qquad \sum_{j=1}^{n}\Pmat_{ij}=1\ \ (i=1,\dots,n)
-$$ {#eq-stochastic-matrix}
-
-を満たすとき、$\Pmat$ を確率行列と呼びます。行の添字 $i$ はいまの状態、列の添字 $j$ は 1 ステップ後の状態です。
-$\Pmat_{ij}$ は、いま $i$ にいるときに、1 ステップ後に $j$ にいる確率です。各行は確率ベクトル（@def-probability-vector）です。
 :::
 ::::
 
-## 確率行列の 2 つの読み方
+## 1 ステップ後の確率ベクトル
 
-偶然かどうかを調べるために、まず、2 つの計算を並べて比べます。掛ける 3 つと、その並び順は同じです。違うのは、どの 2 つを先に掛けるかです。次の図の数は、どれも前の節で求めた値です。
+もう一度測るときの期待値を求めます。はじめに測ってから、もう一度測るまでの時間を **1 ステップ**と呼び、もう一度測る時刻を 1 とします。状態ごとの明るさは変わらないので、時刻 1 の確率ベクトル $\probvec{1}$ が分かれば求まります。
+
+$\probvec{1}$ を知るには、分子がどの状態からどの状態へ移るかが要ります。同じ種類の分子について、はじめの状態ごとに、1 ステップ後にどの状態にいるかを、前もって調べてあったとします。その割合を、移る確率とみなして表にしました。これも、例として決めた値です。溶液の分子は十分に多いので、溶液の中でも、この確率のとおりの割合で移るとします。
+
+ステップの始まりの時刻を「いま」、その 1 ステップ後を「次」と書きます。
+
+`{python} dm(P_tex)`
+
+たとえば「いま B」の行は、いま B にいる分子のうち、`{python} dec(P[B][U])` が次に U にいて、`{python} dec(P[B][B])` が B に残り、`{python} dec(P[B][F])` が次に F にいる、と読みます。分子は次に必ずどれかの状態にいるので、どの行も、和は 1 です。
+
+では、次に F にいる分子は、全体のどれだけでしょうか。いまどの状態にいるかで分けて数えます。
+
+```{python}
+#| label: fig-flow
+#| echo: false
+#| fig-cap: "帯の幅は、分子全体のうち、その道を通る分子の割合です。濃い帯が、次に F にいる分子です。"
+# 色の役: 確率の流れ = main（F に着く帯を濃く、ほかを淡く）、着いた値 = accent
+ax = canvas(5.6, 4.5)
+xl, xr, w, scale, gap = 0.95, 4.35, 0.2, 3.3, 0.2
+tops_l, tops_r, y = [], [], 3.9
+for v in p0:
+    tops_l.append(y)
+    y -= float(v) * scale + gap
+y = 3.9
+for v in p1:
+    tops_r.append(y)
+    y -= float(v) * scale + gap
+label(ax, xl, 4.28, "いま", 13, weight="bold")
+label(ax, xr, 4.28, "次", 13, weight="bold")
+out, into = list(tops_l), list(tops_r)
+for i in range(n):
+    for j in range(n):
+        h = float(p0[i] * P[i][j]) * scale
+        if h == 0:
+            continue
+        xs = [xl + w / 2 + (xr - xl - w) * k / 60 for k in range(61)]
+        ease = [(k / 60) ** 2 * (3 - 2 * k / 60) for k in range(61)]
+        top = [out[i] + (into[j] - out[i]) * e for e in ease]
+        ax.fill_between(xs, [t - h for t in top], top, color=R.tint("main", 0.95 if j == F else 0.28), lw=0.8, zorder=4 if j == F else 3)
+        if j == F:
+            k = 14 if i == B else 30
+            label(ax, xs[k], top[k] - h / 2, rf"{dec(p0[i])}·{dec(P[i][j])} = {fix(p0[i] * P[i][j])}", 13)
+        out[i] -= h
+        into[j] -= h
+for i, s in enumerate(STATES):
+    rect(ax, xl - w / 2, tops_l[i] - float(p0[i]) * scale, w, float(p0[i]) * scale, "main_strong", "main")
+    rect(ax, xr - w / 2, tops_r[i] - float(p1[i]) * scale, w, float(p1[i]) * scale, "main_strong", "main")
+    label(ax, xl - 0.25, tops_l[i] - float(p0[i]) * scale / 2, f"{s}  {dec(p0[i])}", 13, ha="right")
+    label(ax, xr + 0.25, tops_r[i] - float(p1[i]) * scale / 2, s, 13, ha="left")
+label(ax, xr + 0.6, tops_r[F] - float(p1[F]) * scale / 2, fix(p1[F]), 13, ha="left", bbox=dict(facecolor=R.accent, lw=0, pad=3))
+plt.show()
+```
+
+いまの状態ごとに、そこにいる確率と、F へ移る確率を掛けて、足しています。U から F へ移る確率は 0 なので、U からの帯はありません。この 0 も書くと、次の式になります。
+
+`{python} dm(terms(p0, column(P, F)) + "=" + fix(p1[F]))`
+
+左の数は $\probvec{0}$ の成分で、右の数は、表の「次に F」の列です。次に U、B にいる確率も、使う列を替えれば求まります。つまり、行ベクトル $\probvec{0}$ に、表の数を並べた行列を、右から掛ける計算です。この行列を $\Pmat$ と書きます。**行がいまの状態、列が次の状態です。**
+
+`{python} steps(main(r"\probvec{0}") + r"\,\Pmat", main(row(p0)) + mat(P), main(row(p1, 2)) + "=" + main(r"\probvec{1}"))`
+
+$\Pmat$ のように、どの成分も 0 以上で、どの行の和も 1 である正方行列を、[**確率行列**]{.term}と呼びます。
+
+積が $\probvec{1}$ になるのは、いまの状態で分子を分けて足したからです。だから、どの時刻 $t$ でも、そこからの 1 ステップに移る確率が $\Pmat$ のとおりなら、同じことが言えます。
+
+**確率ベクトルに、移る確率を並べた確率行列を右から掛けると、1 ステップ後の確率ベクトルになります。**
+
+`{python} dm(main(r"\probvec{t+1}") + "=" + main(r"\probvec{t}") + r"\,\Pmat")`
+
+これで、時刻 1 の期待値が求まります。
+
+`{python} steps(main(r"\probvec{1}") + r"\," + sub(L), main(row(p1, 2)) + sub(col(light)), acc(dec(nxt)))`
+
+はじめは `{python} dec(now)` でした。**溶液は、はじめより明るくなります。**
+
+:::: {.claims}
+::: {#def-stochastic-matrix}
+## 確率行列
+
+成分がどれも $0$ 以上で、各行の和が $1$ の正方行列を、確率行列と呼びます。
+状態の移り方を表すときは、行の番号をいまの状態、列の番号を 1 ステップ後の状態とします。
+:::
+
+::: {#prp-one-step-probability}
+## 1 ステップ後の確率ベクトル
+
+$\probvec{t}$ を時刻 $t$ の確率ベクトル（@def-probability-vector）、$\Pmat$ を確率行列（@def-stochastic-matrix）とします。
+$\probcomp{i}{t}>0$ であるどの状態 $i$ と、どの状態 $j$ についても、$\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)$ とします。このとき、次の式が成り立ちます。
+
+$$
+\probvec{t+1}=\probvec{t}\,\Pmat
+$$ {#eq-one-step-probability}
+:::
+
+::: {.proof}
+時刻 $t+1$ に状態 $j$ にいる場合を、時刻 $t$ の状態 $i$ で分けます。違う $i$ の場合は同時に起きないので、確率を足せます。@def-probability-vector と、条件つき確率の定義から、
+
+$$
+\begin{aligned}
+&\probcomp{j}{t+1}\\
+&=\sum_{i}\Prob(\stateat{t}=i,\ \stateat{t+1}=j)\\
+&=\sum_{i}\probcomp{i}{t}\,\Pmat_{ij}
+\end{aligned}
+$$
+
+です。$\probcomp{i}{t}=0$ の項は、どちらの和でも $0$ です。右辺は、$\probvec{t}\,\Pmat$ の第 $j$ 成分です。
+:::
+::::
+
+## 溶液の明るさが変わる理由
+
+なぜ明るくなるのでしょうか。いまの状態ごとに分子を分けて、それぞれの、次の明るさの平均を調べます。
+
+いま B にいる分子が、次にどの状態にいるかの確率は、表の「いま B」の行です。この行に、行き先での明るさを掛けて足します。
+
+`{python} dm(terms(P[B], light) + "=" + dec(Pl[B]))`
+
+このように、条件に合うもの（ここでは、いま B にいる分子）だけで求めた期待値を、[**条件つき期待値**]{.term}と呼びます。
+いま U、F にいる分子でも、使う行を替えるだけです。だから、明るさの列ベクトルに、$\Pmat$ を左から掛ければ、3 つとも求まります。
+
+`{python} steps(r"\Pmat\," + sub(L), mat(P) + sub(col(light)), sub(col(Pl, 1)))`
+
+分子 1 つの、いまの明るさと比べます。
+
+```{python}
+#| echo: false
+Markdown("| いま | いまの値 | 次の期待値 | 変化 |\n|:-:|:-:|:-:|:-:|\n"
+         + "\n".join(f"| {s} | {fix(light[i], 1)} | {fix(Pl[i], 1)} | {'+' if Pl[i] > light[i] else '−'}{fix(abs(Pl[i] - light[i]), 1)} |" for i, s in enumerate(STATES)) + "\n")
+```
+
+いま U にいる分子は、一部が、U より明るい B へ移るので、平均すると明るくなります。いま F にいる分子は、一部が、F より暗い B へ移るので、平均すると暗くなります。いま B にいる分子は両方へ移りますが、F へ移る分の上がり方のほうが大きいので、明るくなります。
+
+溶液全体の変化は、状態ごとの変化に、その状態にいる確率を掛けて、足した値です。
+
+`{python} dm(terms(p0[:2], (Pl[U] - light[U], Pl[B] - light[B])) + "-" + terms(p0[2:], (light[F] - Pl[F],)) + "=" + dec(nxt - now))`
+
+U と B の上がり分が、F の下がり分より大きいので、溶液は明るくなります。`{python} dec(now)` と `{python} dec(nxt)` の差とも合います。
+
+$\Pmat$ を掛けてできた列ベクトルも、状態ごとに値が 1 つ決まるので、観測量です。B での値が `{python} dec(light[B])` から `{python} dec(Pl[B])` になったのは、B にいる分子の明るさが変わったからではありません。値の意味が、「いま B にいる分子の、**いまの**明るさ」から、「いま B にいる分子の、**次の**明るさの期待値」に替わったからです。
+
+**観測量に、移る確率を並べた確率行列を左から掛けると、1 ステップ後の値の期待値を、いまの状態ごとに並べた観測量になります。** そこからの 1 ステップに移る確率が $\Pmat$ のとおりなら、どの観測量でも、どの時刻でも同じです。
+
+:::: {.claims}
+::: {#def-conditional-expectation}
+## 条件つき期待値
+
+時刻 $t$ の状態が $i$ であるときの、時刻 $t+1$ での観測量（@def-observable）の条件つき期待値を、次の式で定めます。$\Prob(\stateat{t}=i)>0$ とします。
+
+$$
+\begin{aligned}
+&\Expect[\text{観測量}(\stateat{t+1})\mid\stateat{t}=i]\\
+&=\sum_{j}\text{観測量}(j)\\
+&\;\times\Prob(\stateat{t+1}=j\mid\stateat{t}=i)
+\end{aligned}
+$$ {#eq-conditional-expectation}
+:::
+
+::: {#prp-observable-step}
+## 確率行列を掛けた観測量
+
+$\Pmat$ を確率行列（@def-stochastic-matrix）とします。$\Prob(\stateat{t}=i)>0$ である状態 $i$ について、$\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)$ がどの $j$ でも成り立つとします。
+このとき、列ベクトル $\Pmat\,\text{観測量}$ の第 $i$ 成分は、$\Expect[\text{観測量}(\stateat{t+1})\mid\stateat{t}=i]$ です。
+:::
+
+::: {.proof}
+行列と列ベクトルの積の定義から、第 $i$ 成分は $\sum_{j}\Pmat_{ij}\,\text{観測量}(j)$ です。$\Pmat_{ij}$ に条件つき確率を入れると、@eq-conditional-expectation の右辺になります。
+:::
+::::
+
+## 2 通りの計算が一致する理由
+
+いまの状態ごとの期待値が分かったので、その状態にいる確率を掛けて足せば、時刻 1 の期待値も出ます。
+
+`{python} steps(main(r"\probvec{0}") + r"\,(\Pmat\," + sub(L) + ")", main(row(p0)) + sub(col(Pl, 1)), acc(dec(nxt)))`
+
+先に $\probvec{1}$ を求めたときと、同じ値です。違うのは、3 つのうち、どの 2 つを先に掛けるかだけです。
 
 ```{python}
 #| label: fig-two-orders
 #| echo: false
-#| fig-cap: "2 つの計算の違いです。上は、確率ベクトルと確率行列を先に掛けます。下は、確率行列と観測量を先に掛けます。先に掛ける 2 つを、破線で囲みました。緑は確率、水色は距離（nm）、黄は 1 ステップ後の期待値です。"
-fig, axes = plt.subplots(2, 1, figsize=(6.8, 6.5))
+#| fig-cap: "上の 3 つを掛ける、2 つの道です。左の道は、確率ベクトルと確率行列を先に掛けます。右の道は、確率行列と観測量を先に掛けます。"
+# 色の役: 確率ベクトル = main、観測量 = sub、確率行列 = 文字の役の枠、着いた値 = accent
+ax = canvas(5.6, 7.15)
+cw, ch = 0.5, 0.36
 
 
-def cells(ax, x, y, values, name, upright=False, labels=None):
-    """箱の並び。(x, y) は左上の角"""
-    for k, s in enumerate(values):
-        a, b = (x, y - 1 - k) if upright else (x + k, y - 1)
-        ax.add_patch(plt.Rectangle((a, b), 1, 1, facecolor=R[name] if name else R.back, edgecolor=R.line(name) if name else R.text, lw=1.2, zorder=3))
-        put(ax, a + 0.5, b + 0.5, s, 9.5, "on_role" if name else "text", zorder=4)
-        if labels:
-            put(ax, *((a - 0.28, b + 0.5) if upright else (a + 0.5, b + 1.24)), labels[k], 9)
+def grid(x, cy, A, role=None, k=1):
+    """左端 x・中心の高さ cy に、行列 A を升で描き、右端の x を返す"""
+    h = len(A) * ch
+    for i, r in enumerate(A):
+        for j, v in enumerate(r):
+            rect(ax, x + j * cw, cy + h / 2 - (i + 1) * ch, cw, ch, role or "surface", role or "muted", 1.1)
+            label(ax, x + (j + 0.5) * cw, cy + h / 2 - (i + 0.5) * ch, fix(v, k), 13.5)
+    return x + len(A[0]) * cw
 
 
-for which, ax in enumerate(axes):
-    ax.set_aspect("equal")
-    ax.axis("off")
-    ax.set_xlim(0, 17.3)
-    ax.set_ylim(-1.5, 6.35)
-    put(ax, 0.1, 5.95, ["確率を先に求める計算", "期待値を先に求める計算"][which], 11.5, weight="bold", ha="left")
-    put(ax, 1.9, 4.45, "確率ベクトル\n$p(t)$", 9.5)
-    put(ax, 5.8, 4.45, "確率行列\n$\\mathbf{P}$", 9.5)
-    put(ax, 8.9, 4.45, "観測量\n$f$", 9.5)
-    cells(ax, 0.4, 2.3, [dec(x) for x in p], "main")
-    for i in range(n):
-        cells(ax, 4.3, 3.3 - i, [dec(x) for x in P[i]], None)
-    cells(ax, 8.4, 3.3, [dec(x) for x in f], "sub", upright=True)
-    a, b = [(0.15, 7.55), (4.05, 9.65)][which]
-    ax.add_patch(plt.Rectangle((a, 0.05), b - a, 3.5, facecolor=R.back, edgecolor=R.text, lw=1.4, linestyle="--", zorder=0))
-    put(ax, (a + b) / 2, -0.35, "先に掛ける", 9.5)
-    ax.annotate("", xy=(11.3, 1.8), xytext=(9.95, 1.8), arrowprops=dict(arrowstyle="-|>", lw=1.6, color=R.text))
-    if which == 0:
-        cells(ax, 11.7, 2.3, [fix(x) for x in p1], "main", labels=STATES)
-        cells(ax, 15.6, 3.3, [dec(x) for x in f], "sub", upright=True)
-        put(ax, 13.2, 4.45, "1 ステップ後の確率ベクトル\n$p(t+1)$", 9.5)
-        put(ax, 16.1, 3.75, "$f$", 9.5)
-    else:
-        cells(ax, 11.7, 2.3, [dec(x) for x in p], "main")
-        cells(ax, 15.6, 3.3, [dec(x) for x in Pf], "sub", upright=True, labels=STATES)
-        put(ax, 17.1, 4.75, "いまの状態ごとの、1 ステップ後の期待値", 9.5, ha="right")
-        put(ax, 16.1, 3.8, r"$\mathbf{P}f$", 9.5)
-        put(ax, 13.2, 2.75, "$p(t)$", 9.5)
-    put(ax, 14.2, -0.65, f"= {dec(answer)} nm", 11, weight="bold", bbox=dict(boxstyle="round,pad=0.35", facecolor=R.accent, edgecolor=R.line("accent"), lw=1.2))
-fig.subplots_adjust(left=0, right=1, top=1, bottom=0, hspace=0.04)
+def names(x0, cy, across=None, down=None, rows=3):
+    if across:
+        for j, s in enumerate(STATES):
+            label(ax, x0 + (j + 0.5) * cw, cy + across * ch / 2 + 0.13, s, 12, "muted")
+    if down:
+        for i, s in enumerate(STATES):
+            label(ax, down, cy + (1 - i) * ch, s, 12, "muted")
+
+
+vert = lambda v: tuple((x,) for x in v)
+y = 5.75
+a, b, c = 0.35, 2.35, 4.6
+grid(a, y, (p0,), "main")
+names(a, y, across=1)
+grid(b, y, P)
+names(b, y, across=3, down=b - 0.14)
+grid(c, y, vert(light), "sub", 0)
+names(c, y, down=c - 0.14)
+label(ax, a + 1.5 * cw, 6.85, "確率ベクトル\n（いま）", 12.5, weight="bold")
+label(ax, b + 1.5 * cw, 6.85, "確率行列", 12.5, weight="bold")
+label(ax, c + 0.5 * cw, 6.85, "観測量\n（明るさ）", 12.5, weight="bold")
+label(ax, b + 1.5 * cw, 4.88, "行：いまの状態\n列：次の状態", 12, "muted")
+arrow(ax, (1.95, 4.95), (1.5, 4.3))
+arrow(ax, (4.25, 4.95), (4.65, 4.3))
+label(ax, 1.5, 4.8, "左の 2 つを\n先に掛ける", 12.5, ha="right")
+label(ax, 4.62, 4.8, "右の 2 つを\n先に掛ける", 12.5, ha="left")
+rect(ax, 0.02, 1.86, 2.68, 2.4, "back", "rule")
+rect(ax, 2.84, 1.86, 2.74, 2.4, "back", "rule")
+y = 2.5
+a, c = 0.1, 1.98
+grid(a, y, (p1,), "main", 2)
+names(a, y, across=1)
+grid(c, y, vert(light), "sub", 0)
+names(c, y, down=c - 0.14)
+label(ax, a + 1.5 * cw, 3.78, "確率ベクトル\n（1 ステップ\n後へ進む）", 12.5, weight="bold")
+label(ax, c + 0.5 * cw, 3.78, "観測量\n（そのまま）", 12.5)
+a, c = 2.93, 4.82
+grid(a, y, (p0,), "main")
+names(a, y, across=1)
+grid(c, y, vert(Pl), "sub")
+names(c, y, down=c - 0.14)
+label(ax, a + 1.5 * cw, 3.78, "確率ベクトル\n（いまのまま）", 12.5)
+label(ax, c + 0.5 * cw - 0.05, 3.68, "観測量\n（いまの状態\nごとの、次の\n値の期待値）", 12.5, weight="bold")
+arrow(ax, (1.3, 1.8), (2.1, 0.95))
+arrow(ax, (4.2, 1.8), (3.45, 0.95))
+label(ax, 2.78, 0.72, dec(nxt), 17, weight="bold", bbox=dict(facecolor=R.accent, lw=0, pad=6))
+label(ax, 2.78, 0.25, "1 ステップ後の明るさの期待値", 12.5, weight="bold")
 plt.show()
 ```
 
-状態がいくつあっても、確率行列の読み方は次の 2 つです。いまの状態を $i$、1 ステップ後の状態を $j$ と書きます。
+値が一致したのは、この例の数だからでしょうか。どちらの計算も、展開すると、いまの状態と次の状態の組ごとに、下の積を作って足しています。
 
-**確率ベクトルに右から掛けると、1 ステップ後の確率ベクトルになります。** いまの状態 $i$ で場合を分けて、足しているからです。1 ステップ後に $j$ にいる確率は、次のとおりです。
+`{python} dm(main(r"\small\text{いまの確率}") + r"\times\small\text{移る確率}\times" + sub(r"\small\text{次の状態の明るさ}"))`
 
-$$
-\probcomp{j}{t+1}=\sum_i \underbrace{\probcomp{i}{t}}_{\displaystyle\small\begin{gathered}\text{いま }i\text{ に}\\ \text{いる確率}\end{gathered}}\ \underbrace{\Pmat_{ij}}_{\displaystyle\small\begin{gathered}i\text{ から }j\text{ へ}\\ \text{移る確率}\end{gathered}}
-$$
+組は 9 通りで、移る確率が 0 の 2 通りを除くと、積は 7 つです。いま B で、次に F の積を、図では BF と書きます。
 
-**観測量に左から掛けると、いまの状態ごとの、1 ステップ後の期待値になります。** $\Pmat$ の $i$ の行は、いま $i$ にいる分子の、1 ステップ後の確率ベクトルだからです。この期待値も、状態ごとに 1 つずつ決まるので、$\Pmat f$ は新しい観測量です。だから、距離のときと同じように、確率ベクトルと掛けて期待値を求められます。
-
-$$
-(\Pmat f)_i=\sum_j \underbrace{\Pmat_{ij}}_{\displaystyle\small\begin{gathered}i\text{ から }j\text{ へ}\\ \text{移る確率}\end{gathered}}\ \underbrace{f_j}_{\displaystyle\small\begin{gathered}j\text{ での}\\ \text{値}\end{gathered}}
-$$
-
-次の部品で、いまの確率を変えてみてください。移る確率と距離は、前の節の値のままです。
-
-- **動かすもの**: 「いまの確率」の帯の、2 つのつまみを左右に引きます
-- **見る所**: 下の 2 本の棒の長さです。1 本の棒は、その計算で最後に足す 3 つの数を、横につなげたものです
-
-```{=html}
-<div class="widget" id="same-length"><div class="w-title">いまの確率と、1 ステップ後の距離の期待値</div></div>
+```{python}
+#| label: fig-pieces
+#| echo: false
+#| fig-cap: "7 つの積の大きさを、横の長さで表しました。色は、いまの状態を表します。"
+# 色の役: いまの状態の 3 種類 = 種類の色の 3 つめから（main・sub は確率と観測量に使っている）
+ax = canvas(5.6, 3.35)
+x0, unit, hgt, space = 0.12, 1.88, 0.5, 0.18
+ways = (("次の状態でまとめる（左の 2 つを先に掛ける）", 2.3, [[(i, j) for i in range(n)] for j in range(n)], "次に "),
+        ("いまの状態でまとめる（右の 2 つを先に掛ける）", 0.75, [[(i, j) for j in range(n)] for i in range(n)], "いま "))
+for title, y, groups, head in ways:
+    label(ax, x0, y + 0.86, title, 12.5, ha="left", weight="bold")
+    x = x0
+    for g, pairs in enumerate(groups):
+        start = x
+        for i, j in pairs:
+            wid = float(piece[i, j]) * unit
+            if wid:
+                ax.add_patch(plt.Rectangle((x, y), wid, hgt, facecolor=R.data[2 + i], alpha=0.5, lw=0, zorder=4))
+                ax.plot([x + wid, x + wid], [y, y + hgt], color=R.back, lw=1.5, ls="-", zorder=5)
+                small = wid < 0.3
+                label(ax, x + wid / 2, y + (hgt + 0.1 if small else hgt / 2), STATES[i] + STATES[j], 13)
+                x += wid
+        total = sum(piece[q] for q in pairs)
+        ax.plot([start, start, x, x], [y - 0.05, y - 0.11, y - 0.11, y - 0.05], color=R.text, lw=1.1, ls="-")
+        label(ax, (start + x) / 2, y - 0.27, f"{head}{STATES[g]}：{fix(total)}", 12.5)
+        x += space
+plt.show()
 ```
 
-どこへ動かしても、2 本の長さは同じです。区切りの位置は違っても、長さが変わらない理由を、次に見ます。
+左の 2 つを先に掛ける計算は、いまの状態について先に足すので、次の状態が同じ積がまとまります。まとまりの中では明るさが共通なので、足した後で 1 回掛ければ済みます。次に U のまとまりなら、次のとおりです。
 
-## 2 つの計算の一致
+`{python} steps("+".join(r"%s\cdot %s\cdot %s" % (dec(p0[i]), dec(P[i][U]), dec(light[U])) for i in (U, B)), dec(p1[U]) + r"\cdot " + dec(light[U]) + "=" + fix(p1[U] * light[U]))`
 
-::: {.result}
-移る確率や距離を変えても、状態の数を増やしても、2 つの計算の答えは必ず一致します。
+右の 2 つを先に掛ける計算は、次の状態について先に足すので、いまの状態が同じ積がまとまります。こちらは、いまの確率が共通です。
 
-$$
-\underbrace{(\probvec{t}\,\Pmat)}_{\displaystyle\small\begin{gathered}\text{1 ステップ後の}\\ \text{確率}\end{gathered}}\,f\;=\;\probvec{t}\,\underbrace{(\Pmat f)}_{\displaystyle\small\begin{gathered}\text{いまの状態}\\ \text{ごとの期待値}\end{gathered}}
-$$
-:::
+上下の棒は、同じ 7 つの積を並べ替えたものなので、合計はどちらも `{python} dec(nxt)` です。有限個の数の和は、足す順を替えても、共通の数をくくり出しても、変わりません。だから、状態が有限個なら、どの確率ベクトル、確率行列、観測量でも、2 つの計算は一致します。
 
-理由は、例の数で見えます。いまの状態 $i$ と、1 ステップ後の状態 $j$ の組は、全部で 9 通りです。9 通りのそれぞれについて、$\probcomp{i}{t}\,\Pmat_{ij}\,f_j$ を計算します。たとえば、いま U にいて、1 ステップ後も U にいる組の数は、次のとおりです。
+`{python} dm(r"(" + main(r"\probvec{t}") + r"\,\Pmat)\," + sub(L) + "=" + main(r"\probvec{t}") + r"\,(\Pmat\," + sub(L) + ")")`
 
-`{python} dm(rf"\underbrace{{{dec(p[U])}}}_{{\displaystyle\small\text{{いま U}}}}\cdot\underbrace{{{dec(P[U][U])}}}_{{\displaystyle\small\text{{U から U へ}}}}\cdot\underbrace{{{dec(f[U])}}}_{{\displaystyle\small\text{{U での距離}}}}={fix(nine[U][U])}")`
+左右の並びを変えなければ、隣り合うどの 2 つを先に掛けても、積は同じになる。この性質を、行列の積の[**結合法則**]{.term}と呼びます。
 
-9 個を並べると、次の表になります。行はいまの状態、列は 1 ステップ後の状態です。
+**はじめに F の分子が多い溶液でも、明るくなるでしょうか。** 移る確率と、状態ごとの明るさは同じで、はじめの確率だけを、下の値に替えます。はじめの期待値を求めてから、1 ステップ後の期待値を、2 通りに計算してみてください。
 
-`{python} dm(nine_tex)`
+`{python} dm(main(row(r0)))`
 
-- **列の和**は、確率を先に求める計算で、最後に足した 3 つの数です
-- **行の和**は、期待値を先に求める計算で、最後に足した 3 つの数です
+::: {.fold title="答え"}
+はじめの期待値は、次のとおりです。
 
-**どちらの計算も、同じ 9 個の数を足しています。違うのは、列ごとにまとめるか、行ごとにまとめるかだけです。**
+`{python} dm(terms(r0, light) + "=" + fix(rnow))`
 
-状態の数や値が変わっても、同じことが言えます。一般に、行列の積は、並ぶ順を変えなければ、隣り合うどの 2 つを先に掛けても同じ結果になります。この性質を、積の[**結合法則**]{.term}と呼びます。
+左の 2 つを先に掛けると、1 ステップ後の確率ベクトルは `{python} m(main(row(r1, 2)))` です。これに明るさを掛けます。
 
-この一致は、行列の積の決まりだけから出る結果です。だから、$\Pmat$ の代わりに確率行列でない行列を入れても、等式は成り立ちます。ただし、$\probvec{t}\,\Pmat$ が確率ベクトルでなければ、その答えを期待値とは呼べません。
+`{python} dm(terms(r1, light) + "=" + acc(fix(rnxt)))`
 
-答えが必ず一致するので、計算が少なくて済むほうを選べます。
+右の 2 つを先に掛けた積 `{python} m(r"\Pmat\," + L)` には、はじめの確率が入っていません。だから、もう求めた値を、そのまま使えます。
 
-- **いまの確率をいろいろに変えて調べるなら**、$\Pmat f$ を 1 回計算しておきます。あとは、いまの確率ごとに、掛けて足すだけです
-- **測る量をいろいろに変えて調べるなら**、$\probvec{t}\,\Pmat$ を 1 回計算しておきます。あとは、測る量ごとに、掛けて足すだけです
+`{python} dm(terms(r0, Pl) + "=" + acc(fix(rnxt)))`
 
-::: {.check}
-確率行列は、例の $\Pmat$ のままにします。いまの確率と、測る量を、次の値に替えます。測る量は、分子が出す光の強さです（単位は省きます）。
-
-`{python} dm(rf"\probvec{{t}}={row(pq)},\qquad f={col(fq)}")`
-
-1 ステップ後の光の強さの期待値を、2 通りに計算してください。
-
-::: {.callout-tip collapse="true"}
-## 答え
-確率を先に求めると、次のとおりです。
-
-`{python} dm(aligned(rf"\probvec{{t}}\,\Pmat&={row(pq1, fix)}", rf"(\probvec{{t}}\,\Pmat)\,f&=" + "+".join(rf"{fix(a)}\cdot {dec(b)}" for a, b in zip(pq1, fq)), rf"&={role('accent', dec(dot(pq1, fq)))}"))`
-
-期待値を先に求めると、次のとおりです。
-
-`{python} dm(aligned(rf"\Pmat f&={col(Pfq)}", rf"\probvec{{t}}\,(\Pmat f)&={terms(pq, Pfq)}", rf"&={role('accent', dec(dot(pq, Pfq)))}"))`
-
-どちらも、同じ積 $\probvec{t}\,\Pmat f$ です。先に掛ける 2 つが違うだけなので、結合法則から、答えは一致します。
-:::
+2 通りとも同じで、はじめより下がります。この溶液は、暗くなります。F の分子が多いので、F の下がり分が、U と B の上がり分を上回るからです。
 :::
 
 :::: {.claims}
 ::: {#thm-two-orders}
-## 2 通りの順で、同じ期待値になる
+## 期待値は、どちらの積を先に計算しても同じ
 
-$p$ を確率ベクトル、$\Pmat$ を確率行列、$f$ を観測量とします。このとき $p\Pmat$ は確率ベクトル、$\Pmat f$ は観測量で、
+状態の数は有限とします。どの確率ベクトル $\probvec{t}$（@def-probability-vector）、確率行列 $\Pmat$（@def-stochastic-matrix）、観測量（@def-observable）についても、次の式が成り立ちます。
 
 $$
-\Expect_{p\Pmat}[f]=(p\Pmat)f=p(\Pmat f)=\Expect_p[\Pmat f]
+\begin{aligned}
+&(\probvec{t}\,\Pmat)\,\text{観測量}\\
+&=\probvec{t}\,(\Pmat\,\text{観測量})
+\end{aligned}
 $$ {#eq-two-orders}
 
-が成り立ちます。
+さらに、$\probcomp{i}{t}>0$ であるどの $i$ と、どの $j$ についても $\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)$ なら、この値は、1 ステップ後の期待値 $\Expect[\text{観測量}(\stateat{t+1})]$ です。
 :::
 
 ::: {.proof}
-両辺を成分で書くと、同じ二重和を、足す順だけ変えたものになります。
-
-$p\Pmat$ は、@thm-stochastic-iff-preserves から確率ベクトルです。$\Pmat f$ は実数を縦に並べたものなので、@def-observable の観測量です。
-だから両端は、@eq-expectation の期待値として読めます。中ほどの等号は、
+行列の積の定義で、左辺を和に開きます。有限個の数の和なので、足す順を入れ替えられます。
 
 $$
 \begin{aligned}
-(p\Pmat)f&=\sum_{j}\Big(\sum_{i}p_i\Pmat_{ij}\Big)f_j\\
-&=\sum_{i}\sum_{j}p_i\,\Pmat_{ij}\,f_j\\
-&=\sum_{i}p_i\Big(\sum_{j}\Pmat_{ij}f_j\Big)\\
-&=p(\Pmat f)
+&(\probvec{t}\,\Pmat)\,\text{観測量}\\
+&=\sum_{j}\Bigl(\sum_{i}\probcomp{i}{t}\,\Pmat_{ij}\Bigr)\text{観測量}(j)\\
+&=\sum_{i}\probcomp{i}{t}\Bigl(\sum_{j}\Pmat_{ij}\,\text{観測量}(j)\Bigr)\\
+&=\probvec{t}\,(\Pmat\,\text{観測量})
 \end{aligned}
 $$
 
-です。有限個の項の和は、足す順を変えても同じです。
+後半は、@eq-one-step-probability から左辺が $\probvec{t+1}\,\text{観測量}$ になり、時刻 $t+1$ についての @eq-expectation から、これが $\Expect[\text{観測量}(\stateat{t+1})]$ になるためです。
 :::
 ::::
 
-## 確率ベクトルの時間発展
+## 確率を縦に書く本との対応
 
-時刻が進むにつれて確率ベクトルが変わっていくことを、確率ベクトルの[**時間発展**]{.term}と呼びます。$\probvec{t+1}=\probvec{t}\,\Pmat$ は、1 ステップ分の時間発展です。
-
-2 ステップ後の確率ベクトルを求めるには、仮定が 1 つ要ります。**次のステップでも、状態 $i$ にいる分子が状態 $j$ へ移る確率は、同じ $\Pmat_{ij}$ だという仮定です。** これを認めれば、1 ステップ後の確率ベクトルに、$\Pmat$ をもう 1 回、右から掛けるだけで求まります。
-
-`{python} dm(aligned(r"\probvec{t+2}&=\probvec{t+1}\,\Pmat", rf"&={row(p1, fix)}\,\Pmat", rf"&={role('main', row(p2, lambda x: fix(x, 3)))}"))`
-
-この仮定は、次のようなときに、成り立たないことがあります。
-
-- 途中で温度が変わり、折りたたまれやすさが変わる
-- いま同じ状態にいる分子でも、その前にどの状態にいたかで、移りやすさが違う
-
-## 確率行列の判定
-
-ここまでの計算では、移る確率の行列が、正しく与えられていました。測った値やプログラムから自分で作るときは、掛けた結果がいつも確率ベクトルになる行列かを、使う前に確かめます。**どんな行列なら、どの確率ベクトルに掛けても、結果が確率ベクトルになるでしょうか。**
-
-答えは、確率行列です。しかも、確率行列だけです。確率行列の 2 つの条件のどちらが欠けても、結果が確率ベクトルにならないことがあります。
-
-条件を 1 つだけ壊した行列で確かめます。行列も、掛ける確率ベクトル `{python} m(row(v))` も、このために決めた値で、分子の例とは別のものです。
-
-**2 行目の和が `{python} m(dec(sum(M_sum[1])))` の行列**
-
-`{python} dm(rf"{row(v)}{matrix(M_sum, {(1, 0), (1, 1)})}={row(v_sum)}")`
-
-**2 行目に負の数がある行列**
-
-`{python} dm(rf"{row(v)}{matrix(M_neg, {(1, 1)})}={row(v_neg)}")`
-
-掛けた結果は、どちらも確率ベクトルではありません。壊した条件と同じ条件が、結果でも壊れています。
-
-| 掛けた行列 | 結果に負の数が無い | 結果を足すと 1 |
-|---|---|---|
-| 2 行目の和が `{python} m(dec(sum(M_sum[1])))` | ✓ | ✗ 和は `{python} m(dec(sum(v_sum)))` |
-| 2 行目に負の数がある | ✗ `{python} m(dec(min(v_neg)))` がある | ✓ |
-
-ところが、確率ベクトルを 1 つ掛けてみるだけでは、壊れた条件を見落とすことがあります。`{python} m(row((Fr(1), Fr(0))))` を掛けると、どちらの行列でも、1 行目の `{python} m(row(M_sum[0]))` がそのまま出ます。これは確率ベクトルです。
-
-確率ベクトルは無数にあるので、全部を掛けて試すことはできません。それでも、行列の成分を見れば済みます。次のことが言えるからです。
-
-::: {.result}
-正方形の行列 $\mathbf{M}$ について、次の 2 つは、片方が成り立てば、もう片方も必ず成り立ちます。
-
-- $\mathbf{M}$ は確率行列である（どの成分も負でなく、どの行も足すと 1）
-- どの確率ベクトルに $\mathbf{M}$ を右から掛けても、結果は確率ベクトルになる
-:::
-
-これは、確率ベクトルと確率行列の定義だけから出る結果です。理由は、次のとおりです。
-
-- **確率行列なら、結果は確率ベクトルです。** 負でない数を掛けて足すので、負の数は出ません。結果を全部足すと、次のように、行の和でまとめ直せます。どの行の和も 1 なので、掛けた確率ベクトルの和と同じ 1 になります
-
-  $$
-  \sum_j (p\,\mathbf{M})_j=\sum_i p_i \underbrace{\Big(\sum_j \mathbf{M}_{ij}\Big)}_{\displaystyle\small i\text{ の行の和}=1}=\sum_i p_i=1
-  $$
-
-- **結果がいつも確率ベクトルなら、確率行列です。** ある状態の確率だけが 1 の確率ベクトルを掛けると、その状態の行がそのまま結果になります。結果は確率ベクトルなので、その行には負の数が無く、足すと 1 です。どの行も、こうして取り出せます
-
-だから、自分で作った行列は、掛ける前に、成分の符号と行の和を見ます。2 つの条件を満たしていれば、負の「確率」や、足して 1 にならない「確率」は出ません。ただし、移る確率の値そのものが正しいかどうかは、この 2 つの条件では分かりません。
-
-::: {.check}
-どの行も足すと 1 なのに、ある確率ベクトルに掛けると、結果が確率ベクトルにならない行列を作ってください。2 行 2 列で考えます。掛ける確率ベクトルも、1 つ挙げてください。
-
-::: {.callout-tip collapse="true"}
-## 答え
-どの行も足すと 1 なので、壊すのは、もう 1 つの条件です。1 行目に負の数を入れて、1 行目を取り出す確率ベクトルを掛けます。たとえば、次のとおりです。
-
-`{python} dm(rf"{row((Fr(1), Fr(0)))}{matrix(Mq, {(0, 1)})}={row(Mq[0])}")`
-:::
-:::
-
-:::: {.claims}
-::: {#thm-stochastic-iff-preserves}
-## 確率ベクトルを確率ベクトルに写す行列
-
-$n\times n$ の行列 $\mathbf{M}$ について、次の 2 つは同値です。
-
-- **(a)** $\mathbf{M}$ は確率行列（@def-stochastic-matrix）である
-- **(b)** どの確率ベクトル $p$（@def-probability-vector）についても、$p\mathbf{M}$ は確率ベクトルである
-:::
-
-::: {.proof}
-$p\mathbf{M}$ は、$\mathbf{M}$ の行を $p_i$ で混ぜたものです。(a) ⇒ (b) は、混ぜても非負で和が 1 のままなことを確かめます。(b) ⇒ (a) は、1 つの状態だけにいる確率ベクトルを入れて、行を 1 本ずつ取り出します。
-
-**(a) ⇒ (b)**　成分は $(p\mathbf{M})_j=\sum_i p_i\mathbf{M}_{ij}$ です。@eq-probability-vector から $p_i\ge 0$、@eq-stochastic-matrix から $\mathbf{M}_{ij}\ge 0$ なので、
-どの項も非負です。成分の和は
+確率を横に、観測量を縦に書いたのは、1 ステップ後の期待値を、左から右へ、時間の順に読めるからです。
 
 $$
-\begin{aligned}
-\sum_{j}(p\mathbf{M})_j&=\sum_{i}p_i\Big(\sum_{j}\mathbf{M}_{ij}\Big)\\
-&=\sum_i p_i=1
-\end{aligned}
+\underbrace{\class{m-main}{\probvec{0}}}_{\displaystyle\small\text{いまの確率}}\ \ \underbrace{\Pmat}_{\displaystyle\small\text{いまから次へ}}\ \ \underbrace{\class{m-sub}{\text{明るさ}}}_{\displaystyle\small\text{次の状態での値}}
 $$
 
-です。2 つめの等号で @eq-stochastic-matrix の行の和を、3 つめの等号で @eq-probability-vector の和を使いました。
+確率ベクトルを縦に書く教科書を読むときは、式の読み替えが要ります。そこでは、確率に、行列を左から掛けます。冒頭の溶液の 1 ステップ後の確率は、次の計算になります。
 
-**(b) ⇒ (a)**　状態 $i$ の成分だけが 1 でほかが 0 の行ベクトル $\indvec_i$ は、@eq-probability-vector を満たすので確率ベクトルです。
-$\indvec_i\mathbf{M}$ は、$\mathbf{M}$ の第 $i$ 行です。(b) からこの行は確率ベクトルなので、$\mathbf{M}_{ij}\ge 0$ と $\sum_j\mathbf{M}_{ij}=1$ が成り立ちます。
-すべての $i$ で成り立つので、$\mathbf{M}$ は @eq-stochastic-matrix を満たします。
-:::
-::::
+`{python} steps(mat(tuple(zip(*P))) + main(col(p0, 1)), main(col(p1, 2)))`
 
-## 行ベクトルと列ベクトル
+出てくる確率は同じですが、行列は、$\Pmat$ の行と列を入れ替えたものです。積は、左の行と右の列を掛けて足すので、確率を縦に並べたら、掛ける相手の移る確率は、横に並べて左に置くことになるからです。行と列を入れ替えることを、[**転置**]{.term}と呼びます。
 
-確率ベクトルのように、数を横に並べたベクトルを、[**行ベクトル**]{.term}と呼びます。観測量のように、縦に並べたベクトルを、[**列ベクトル**]{.term}と呼びます。
+| | 確率が横 | 確率が縦 |
+|:--|:--|:--|
+| 行列の行 | いまの状態 | 次の状態 |
+| 行列の列 | 次の状態 | いまの状態 |
+| 和が 1 | 各行 | 各列 |
+| 左からの並び | 確率、行列、観測量 | 横にした観測量、行列、確率 |
 
-**確率を横に、観測量を縦に書くのは、$\Pmat$ の行をいまの状態、列を 1 ステップ後の状態と決めたからです。**
+: {tbl-colwidths="[28,36,36]"}
 
-行列の積は、前に書いたものの行と、後に書いたものの列を、順に掛けて足す計算です。
+転置を右肩の $\mathsf T$ で表すと、縦に書いた確率は $\probvec{t}^{\mathsf T}$、掛ける行列は $\Pmat^{\mathsf T}$ です。積を転置すると、行と列の役が入れ替わるので、1 つずつが転置され、左右の並びが逆になります。だから、縦に書く式は、両辺を転置すると、横に書く式に直ります。期待値は 1 つの数なので、転置しても変わりません。
 
-- **1 ステップ後の確率を求めるときは**、いまの確率を、$\Pmat$ の 1 つの列（いまの状態 U、B、F から、ある状態へ移る確率）と掛けて足します。だから、いまの確率は行ベクトルにして、$\probvec{t}\,\Pmat$ と書きます
-- **1 ステップ後の期待値を求めるときは**、$\Pmat$ の 1 つの行（ある状態から、U、B、F へ移る確率）を、距離と掛けて足します。だから、距離は列ベクトルにして、$\Pmat f$ と書きます
+`{python} dm(r"\begin{aligned}&\small\text{縦に書く}\\ &" + main(r"\probvec{1}" + T) + r"=\Pmat" + T + r"\," + main(r"\probvec{0}" + T) + r"\\ &\text{期待値}=" + sub(L + T) + r"\,\Pmat" + T + r"\," + main(r"\probvec{0}" + T) + r"\\[8pt] &\small\text{横に書く}\\ &" + main(r"\probvec{1}") + "=" + main(r"\probvec{0}") + r"\,\Pmat\\ &\text{期待値}=" + main(r"\probvec{0}") + r"\,\Pmat\," + sub(L) + r"\end{aligned}")`
 
-こう書くと、$\probvec{t}\,\Pmat f$ は、左から「いまの確率」「移る確率」「1 ステップ後の値」の順に並びます。時間の進む順と同じです。
+$\Pmat^{\mathsf T}$ を 1 つの文字で書く本も、行がいまの状態の行列に、転置の印を付けて書く本もあります。どちらの本かは、行列の成分の説明で確かめます。
 
-### 確率ベクトルを縦に書く流儀
+## 溶液の明るさの答え
 
-確率ベクトルを、縦に並べて書く教科書もあります。中身は同じで、行と列が入れ替わっているだけです。行と列を入れ替えることを[**転置**]{.term}と呼び、右上に $\mathsf T$ を付けて書きます。
+冒頭の溶液は、明るくなります。もう一度測らなくても、いまの確率、移る確率、状態ごとの明るさの 3 つをこの順に掛ければ、分子 1 つあたりの明るさの期待値が `{python} dec(now)` から `{python} dec(nxt)` へ上がると言い当てられます。
 
-積を転置すると、掛ける順が逆になります。だから、このページの式 $\probvec{t+1}=\probvec{t}\,\Pmat$ は、縦に書く流儀では次の形になります。
-
-$$
-\probvec{t+1}^{\mathsf T}=\Pmat^{\mathsf T}\,\probvec{t}^{\mathsf T}
-$$
-
-縦に書く教科書の確率ベクトルを $q(t)$、行列を $\mathbf{W}$ とすると、$q(t)=\probvec{t}^{\mathsf T}$、$\mathbf{W}=\Pmat^{\mathsf T}$ で、次のように対応します。
-
-| | このページ（横） | 縦に書く教科書 |
-|---|---|---|
-| $i$ から $j$ へ移る確率 | $\Pmat_{ij}$ | $\mathbf{W}_{ji}$ |
-| 足して 1 になる向き | 各行 | 各列 |
-| 1 ステップ後の確率 | $\probvec{t}\,\Pmat$ | $\mathbf{W}\,q(t)$ |
-| 1 ステップ後の期待値 | $\probvec{t}\,\Pmat f$ | $f^{\mathsf T}\,\mathbf{W}\,q(t)$ |
-
-**どちらの流儀の式かは、行列の添字の説明で見分けます。** 足して 1 になる向きだけでは、決められないことがあります。行の和も列の和も 1 の行列があるからです。説明を読んで、いまの状態が列なら、縦に書く流儀です。そのときは、行列とベクトルを転置して、掛ける順を逆にすると、このページの式になります。
-
-## 最初の問いの答え
-
-2 つの計算は、どちらも、いまの状態と 1 ステップ後の状態の組ごとに決まる、同じ数を足していました。1 ステップ後の状態でまとめるか、いまの状態でまとめるかが違うので、途中に出る数は違います。それでも、足す数は同じなので、答えは必ず一致します。
-
-式で書くと、どちらも 1 つの積 $\probvec{t}\,\Pmat f$ です。
-
-- **左の 2 つを先に掛けると**、確率行列は、確率ベクトルを 1 ステップ後へ進めます
-- **右の 2 つを先に掛けると**、確率行列は、いまの状態ごとの、1 ステップ後の期待値を作ります
-
-このページの 2 つの計算は、1 ステップ分です。何ステップも先まで、同じ行列を掛け続けてよいのはどんなときかを、[マルコフ連鎖](../statmech/markov-chains.qmd)で調べます。
-
-```{python}
-#| echo: false
-#| output: asis
-# 触れる部品の値（_theme/widgets.html の Widgets.data が読む）
-data = {"states": list(STATES), "P": [[float(x) for x in r] for r in P], "p": [float(x) for x in p], "f": [float(x) for x in f]}
-print('```{=html}\n<script type="application/json" id="vm-data">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
-      '<script src="media/vectors-matrices/widgets.js"></script>\n```')
-```
+分かっているのは、時刻 0 から時刻 1 の間に移る確率だけです。2 ステップ後を求めるのに、次の 1 ステップにも同じ $\Pmat$ を掛けてよいのは、どんなときでしょうか。その条件は、[マルコフ連鎖](../statmech/markov-chains.qmd)で分かります。

@@ -118,16 +118,6 @@
             }
         },
         {
-            "ja": "指示ベクトル",
-            "yomi": "しじべくとる",
-            "en": "indicator vector",
-            "description": "ある状態の成分だけが 1、ほかが 0 のベクトル",
-            "avoid": {
-                "ja": [],
-                "en": []
-            }
-        },
-        {
             "ja": "期待値",
             "yomi": "きたいち",
             "en": "expectation value",
@@ -142,16 +132,6 @@
             "yomi": "じかんはってん",
             "en": "time evolution",
             "description": "時刻とともに確率ベクトルが変わっていくこと",
-            "avoid": {
-                "ja": [],
-                "en": []
-            }
-        },
-        {
-            "ja": "引き戻し",
-            "yomi": "ひきもどし",
-            "en": "pullback",
-            "description": "観測量に確率行列を左から掛けること",
             "avoid": {
                 "ja": [],
                 "en": []
@@ -282,6 +262,16 @@
             "yomi": "ちゃっぷまんこるもごろふのしき",
             "en": "Chapman–Kolmogorov equation",
             "description": "途中の時刻で区切って遷移確率を足す式",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "条件つき期待値",
+            "yomi": "じょうけんつききたいち",
+            "en": "conditional expectation",
+            "description": "条件に合うものだけで求めた期待値",
             "avoid": {
                 "ja": [],
                 "en": []

@@ -14,5 +14,4 @@
 | 文字 | 意味 | 初めて使うページ | 補足 |
 |:-:|---|---|---|
 | $\Expect$ | 期待値 | [確率行列による時間発展](../math/vectors-matrices.qmd) |  |
-| $\indvec$ | 指示ベクトル（ある状態だけ 1、ほかは 0） | [確率行列による時間発展](../math/vectors-matrices.qmd) |  |
 | $\Prob$ | 確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |

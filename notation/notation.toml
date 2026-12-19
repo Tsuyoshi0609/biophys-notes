@@ -38,12 +38,6 @@ meaning = "期待値"
 domain = "math"
 
 [[symbol]]
-name = "indvec"
-tex = '\mathbf{e}'
-meaning = "指示ベクトル（ある状態だけ 1、ほかは 0）"
-domain = "math"
-
-[[symbol]]
 name = "Prob"
 tex = '\Pr'
 meaning = "確率"

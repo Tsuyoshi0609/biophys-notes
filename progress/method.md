@@ -52,7 +52,7 @@ Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.
 **1 ページごとに、構成案（`docs/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
 `.claude/scripts/import_lesson.py` は、learn-it の触れるページの本文を、筋と順のまま pandoc で markdown にして下書きにする。雛形の節には振り分けない。
 操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
-部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・境目を引いて長さを比べる帯・✓ と ✗ の一覧・ボタン）で
+部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・✓ と ✗ の一覧・ボタン）で
 `<部>/media/<ページ名>/widgets.js` に作り直し、値はセルが `<script type="application/json">` に書いて渡す。
 スキルは `lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-publish` の 4 つ（`.claude/skills/`）。
 
