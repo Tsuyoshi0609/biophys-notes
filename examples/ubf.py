@@ -96,3 +96,10 @@ def dec(x, digits: int = 4) -> str:
             body = n[:-d] + "." + n[-d:] if d else n
             return ("-" if y < 0 else "") + body
     raise ValueError(f"{x} は小数点以下 {digits} 桁の小数で書けない。見せる数が短い小数になるように、例の値を選び直す")
+
+
+def approx(x, digits: int = 2) -> str:
+    """有理数で閉じない値（例の値から指数・平方根などで出た値）を、小数点以下 digits 桁に丸めた文字。桁はそろえる（末尾の 0 も残す）。
+    有理数で閉じる値には dec を使う（割り切れないことを見逃さないため）。丸めた数どうしの大小・比が、丸める前と食い違わない桁を選ぶ。"""
+    s = f"{float(x):.{digits}f}"
+    return "0" + s[2:] if s.startswith("-0") and float(s) == 0 else s

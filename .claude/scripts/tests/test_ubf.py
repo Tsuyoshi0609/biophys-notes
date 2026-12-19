@@ -44,6 +44,9 @@ class UBFTest(unittest.TestCase):
         self.assertEqual(ubf.dec(Fr(-1, 5)), "-0.2")
         with self.assertRaises(ValueError):
             ubf.dec(Fr(1, 3))
+        # 有理数で閉じない値は、桁を決めて丸める（桁はそろえる）
+        import math
+        self.assertEqual([ubf.approx(math.exp(-1)), ubf.approx(0.5), ubf.approx(-0.001)], ["0.37", "0.50", "0.00"])
 
     def test_power_keeps_stationary(self):
         P5 = ubf.matpow(ubf.P, 5)
