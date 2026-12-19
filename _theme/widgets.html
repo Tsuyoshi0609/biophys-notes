@@ -54,7 +54,8 @@ window.Widgets = (() => {
   const chart = (host, o) => {
     const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
     let groups = o.groups;
-    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const bottom = 22, inner = (o.height || 150) - 16 - bottom;
+    let H, top;                        // 組の見出しがあるときは、棒の上の数と重ならないように、上を 1 行ぶん空ける
     const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
     const lo = o.min ?? 0, hi = o.max ?? 1;
     const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
@@ -62,6 +63,8 @@ window.Widgets = (() => {
     const draw = () => {
       svg.replaceChildren();
       slots = [];
+      top = groups.some((g) => g.label) ? 29 : 16;
+      H = top + inner + bottom;
       if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
       let x = left;
       const spans = [];

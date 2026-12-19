@@ -57,7 +57,7 @@
   // ---- 確率ベクトルと観測量を、どの時刻で掛けても期待値は同じ ----
   const two = document.getElementById("two-orders");
   if (two) {
-    let units = [TOTAL, 0, 0];
+    let units = [0, TOTAL, 0];     // 最初の問い（全部 U）では期待値が小さく、棒の高さを見比べにくい
     let f = [0, 0, 1];
     let k = 2;
     const row = W.html("div", { class: "w-row" }, two);
