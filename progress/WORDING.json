@@ -89,9 +89,6 @@
             },
             "except": [
                 "連鎖"
-            ],
-            "later": [
-                "math/vectors-matrices.qmd"
             ]
         }
     ]
