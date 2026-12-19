@@ -439,6 +439,19 @@ ax.set_title("t", fontname="X")
         self.assertIn("[wording] a/two.qmd:", out)
         self.assertIn("[wording] docs/plans/x.md:3", out)
 
+    def test_wording_except_and_later(self):
+        term = {"ja": "分子", "en": "molecule", "description": "", "avoid": {"ja": ["鎖"], "en": []}, "except": ["連鎖"], "later": ["a/one.qmd"]}
+        self.write("progress/WORDING.json", json.dumps({"format": "", "terms": [term]}, ensure_ascii=False))
+        self.write("a/one.qmd", ONE + "\n鎖を見る。\n")          # まだ直していないページ
+        self.write("a/two.qmd", TWO_OK + "\n連鎖を見る。\n")      # 別の用語
+        self.assertEqual(self.check()[0], 0)
+        self.write("a/two.qmd", TWO_OK + "\n連鎖の鎖を見る。\n")
+        self.write("a/media/two/widgets.js", "// 部品\nconst label = '鎖の数';\n")
+        out = self.check()[1]
+        self.assertIn("[wording] a/two.qmd:", out)
+        self.assertIn("[wording] a/media/two/widgets.js:2", out)
+        self.assertNotIn("[wording] a/one.qmd", out)
+
     def test_undefined_and_duplicate_label(self):
         self.write("a/two.qmd", TWO_OK + "\n@eq-none\n\n$$x$$ {#eq-h}\n")
         out = self.check()[1]

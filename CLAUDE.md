@@ -53,7 +53,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [rule-writing.md](.claude/rules/rule-writing.md) | ルールの作り方。根本の原因から一般の法則にする。具体例を入れない。判断を仕組みにせず判断基準を書く |
 | [layout.md](.claude/rules/layout.md) | **何をどこに置くか、足す・消すときにどの文書を直すか。** パスはルートからの相対で、`progress/` を省かない |
 | [docs.md](.claude/rules/docs.md) | 文書ごとの役割。**後で誰かが使うものだけを載せ、直しの経緯はコミットのメッセージに。**`docs/` の報告とメモ、`progress/docs/` の書き方。`progress.md` は書き換え、`decisions.md` は章ごとにまとめ直す。md は 1 ファイル 250 行以内 |
-| [wording.md](.claude/rules/wording.md) | **言葉の選び方と文の書き方。** 短さより、意味が 1 つに決まること。関係や性質を言う文は、比べるもの・変えるもの・固定するものまで書く。分野の用語を使い、自分で作った短い言い換えを使わない。揺れのある言葉は `progress/WORDING.json` |
+| [wording.md](.claude/rules/wording.md) | **言葉の選び方と文の書き方。** 短さより、意味が 1 つに決まること。関係や性質を言う文は、比べるもの・変えるもの・固定するものまで、文を分けて書く。**2 つの意味に読める言葉が無いかを、書く・直すたびに確かめる。** 分野の用語を使い、自分で作った短い言い換えを使わない。揺れのある言葉は `progress/WORDING.json` |
 | [readable.md](.claude/rules/readable.md) | **人が読む md と会話をわかりやすく書く。** 主張と根拠を 1 つずつ。見出しに番号・ラベル・日付を付けない |
 | [policy.md](.claude/rules/policy.md) | `progress/policy/` の 2 文書の役割。変えるのは人。変えたら 並び → 構成案 → ページ の順に見直す |
 | [method.md](.claude/rules/method.md) | サイトの仕組みは `progress/method.md` に書く。仕組みを変えるのは人が決めてから |
@@ -61,9 +61,9 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [structure.md](.claude/rules/structure.md) | ページの構成: 動かせない線（主張は節の終わりの `.claims`・数はセル・文字はマクロ・TODO を残さない）と自由にするもの。構成案に書くこと（目的・完成像・条件） |
 | [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
 | [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
-| [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** 問いが先・入口のページは読む人の疑問と行き先から・役割の対比 → 呼び名 → 記号・具体が先・数は大きさが見える小数・境目の例は条件だけを壊す・地の文は因果を運ぶ所だけ・図は足場・証明と形式は畳む・否定でなく視点の切り替え・見出しは索引のラベル・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
+| [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** どの文も、それより前の文だけで分かるように・1 文に新しいことは 1 つ・問いが先・入口のページは読む人の疑問と行き先から・役割の対比 → 呼び名 → 記号・具体が先・数は大きさが見える小数・境目の例は条件だけを壊す・地の文は因果を運ぶ所だけ・図は足場・証明と形式は畳む・否定でなく視点の切り替え・見出しは索引のラベル・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
 | [media.md](.claude/rules/media.md) | **表現の形（文・表・箇条・式・図・動画）を、情報の中の関係と読む人のすることで選ぶ判断基準**、触れる部品の判断基準（何に気づくか・量の絵を動かす・結果を絵で）、置き場所と大きさ |
-| [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方（節の終わりの `.claims` に畳む）、導出を辿れること、論理グラフ |
+| [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方（節の終わりの `.claims` に畳む）、**概念の立ち位置（動機・仮定か結果か・芯の式）を本文で示すこと、数・表・図も含めて結果より前に出どころを見せること**、論理グラフ |
 | [notation.md](.claude/rules/notation.md) | 文字はマクロで書く。正本は `notation/notation.toml` の 1 つだけ。足す・変えるのは人が決めてから |
 | [style.md](.claude/rules/style.md) | 色と見た目（色の役のプリセット・図の色は要素の働きで選ぶ・淡い色は面に、濃い色は線に・白黒にしない・青い文字はリンクだけ・ライブラリの既定の色もテーマの役から） |
 
@@ -77,6 +77,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
 | コマンド | `./scripts/render.sh`・`./scripts/render.sh preview` | サイトを作り直す（`_freeze/` を更新）・書きながら見る |
 | コマンド | `.venv/bin/python .claude/scripts/check.py` | 決まりを確かめる |
+| コマンド | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` | 1 文ずつ読む読み手のためのファイルを作り、2 つの意味に読めるかを見る言葉と、出どころを見る数を並べる |
 | コマンド | `.venv/bin/python .claude/scripts/plans.py status` | どのページが何を待っているか |
 
 ほかのコマンドと、成功の確かめ方は [progress/docs/workflow.md](progress/docs/workflow.md)。

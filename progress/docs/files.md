@@ -21,7 +21,7 @@
 | `_freeze/` | Python のセルの結果（コミットする） |
 | `scripts/` | 作り直す・見る入口（`scripts/README.md`） |
 | `requirements.txt` | Python の依存 |
-| `.github/workflows/`・`.githooks/` | 公開の Actions と、コミット前の検査 |
+| `.github/workflows/`・`.githooks/` | 公開の Actions と、コミット前・push 前の検査 |
 
 ## 構成案と材料（`docs/`。構成案のほかは git に載らない）
 
@@ -53,5 +53,6 @@
 | `CLAUDE.md` | Claude の入口 |
 | `.claude/rules/` | 決まり |
 | `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-publish`・`show-md`・`show-pdf`） |
-| `.claude/scripts/` | 検査・文字の表・論理グラフ・構成案・取り込みのスクリプトと、そのテスト |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・構成案・取り込み・読み手のためのスクリプトと、そのテスト |
+| `.claude/reader.json` | 1 文ずつ読む読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
 | `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作） |

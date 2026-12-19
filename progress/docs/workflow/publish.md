@@ -4,7 +4,7 @@
 
 ## 前提
 
-ページを人が見直した。`check.py` が 0 件で、`_freeze/` が今のページと合っている。
+ページを人が見直した。`check.py` が 0 件で、`_freeze/` が今のページと合っている。文章を変えたページは、1 文ずつ読む読み手に読ませ、`reader.py done` で記録してある（無いと、push の前の検査が止める）。
 
 ## 実行
 
@@ -14,6 +14,7 @@
 .venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd    # 下書きの印を外す（TODO・構成を確かめる）
 ./scripts/render.sh && .venv/bin/python .claude/scripts/check.py
 .venv/bin/python .claude/scripts/plans.py set <名前> 公開
+.venv/bin/python .claude/scripts/reader.py gate                     # 読ませた記録があるか
 git push origin main                                                # 頼まれたときだけ
 gh run watch
 curl -s -o /dev/null -w "%{http_code}" https://tsuyoshi0609.github.io/biophys-notes/<部>/<名前>.html

@@ -18,7 +18,7 @@
   look       ページのセルに、図の見た目の設定（字体・matplotlib の rc）を書いた。見た目はテーマ（theme_build.py）で決める
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
-  wording    progress/WORDING.json の avoid（ja）の語が、ページ・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
+  wording    progress/WORDING.json の avoid（ja）の語が、ページ・ページの部品（media/ の js）・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   todo       下書きでないページに <!-- TODO が残っている
   heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
@@ -168,14 +168,18 @@ def check_wording(all_pages: list) -> None:
     if not path.exists():
         return
     terms = json.loads(path.read_text(encoding="utf-8")).get("terms", [])
-    files = list(all_pages) + sorted((ROOT / "progress").rglob("*.md")) + sorted((ROOT / "docs" / "plans").glob("*.md"))
+    files = list(all_pages) + sorted(q for p in {q.parent for q in all_pages} for q in p.glob("media/*/*.js"))
+    files += sorted((ROOT / "progress").rglob("*.md")) + sorted((ROOT / "docs" / "plans").glob("*.md"))
     for p in files:
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             for t in terms:
-                if t["ja"] in line:
+                if t["ja"] in line or rel(p) in t.get("later", []):
                     continue
+                rest = line
+                for other in t.get("except", []):
+                    rest = rest.replace(other, "")
                 for w in t.get("avoid", {}).get("ja", []):
-                    if w in line:
+                    if w in rest:
                         report("wording", f"{rel(p)}:{i}", f"{w!r} は {t['ja']!r} と書く（progress/WORDING.json）")
 
 

@@ -15,6 +15,7 @@
 ./scripts/render.sh preview --profile private                   # 非公開のページも入れて見る（未確認）
 .venv/bin/python .claude/scripts/notation_build.py              # notation.toml を直したあと、文字の表を作り直す
 .venv/bin/python .claude/scripts/check.py                       # 決まりを確かめる
+.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd   # 1 行 1 文にして、2 つの意味に読めるかを見る言葉を並べる
 .venv/bin/python -m unittest discover -s .claude/scripts/tests  # スクリプトのテスト
 ```
 
