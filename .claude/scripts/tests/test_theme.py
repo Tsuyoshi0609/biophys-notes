@@ -45,11 +45,11 @@ class ThemeTest(unittest.TestCase):
             r = subprocess.run([sys.executable, "-c", code], cwd=tmp, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             used = {c.lower().lstrip("#") for c in r.stdout.split()}
-            roles = {light[k].lower().lstrip("#") for k in ("$body-color", "$text-muted", "$main", "$sub", "$data-3", "$data-4", "$data-5")}
+            roles = {light[k].lower().lstrip("#") for k in ("$body-color", "$text-muted", "$main-strong", "$sub-strong", "$data-3", "$data-4", "$data-5")}
             self.assertTrue(used <= roles, used - roles)
             self.assertNotIn(light["$link"].lower().lstrip("#"), used)
-            # 図は白黒にしない: 色を言わない系列が、主色から順に種類の色で描かれる
-            self.assertEqual(r.stdout.split()[0].lower().lstrip("#"), light["$main"].lower().lstrip("#"))
+            # 図は白黒にしない: 色を言わない系列が、メインの線の色から順に種類の色で描かれる
+            self.assertEqual(r.stdout.split()[0].lower().lstrip("#"), light["$main-strong"].lower().lstrip("#"))
         finally:
             shutil.rmtree(tmp)
 
@@ -75,9 +75,20 @@ class ThemeTest(unittest.TestCase):
 class PaletteTest(unittest.TestCase):
     """色の役（.claude/rules/style.md の「色の役」）が、両方の地で揃い、互いに見分けられること。"""
 
-    ROLES = ("$body-bg", "$body-color", "$text-muted", "$surface", "$rule", "$link", "$main", "$main-soft", "$sub", "$accent",
-             "$data-3", "$data-4", "$data-5")
-    DATA = ("$main", "$sub", "$data-3", "$data-4", "$data-5")
+    ROLES = ("$body-bg", "$body-color", "$text-muted", "$surface", "$rule", "$link", "$main", "$main-strong", "$main-soft",
+             "$sub", "$sub-strong", "$accent", "$accent-strong", "$on-role", "$data-3", "$data-4", "$data-5")
+    FILLS = ("$main", "$sub", "$accent")                      # 面に使う役の色
+    LINES = ("$main-strong", "$sub-strong", "$accent-strong", "$data-3", "$data-4", "$data-5")   # 線・輪郭・種類の色
+
+    @staticmethod
+    def contrast(a, b):
+        def lum(h):
+            h = h.lstrip("#")
+            c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            c = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c]
+            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+        hi, lo = sorted((lum(a), lum(b)), reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
 
     @staticmethod
     def lab(h):
@@ -96,15 +107,34 @@ class PaletteTest(unittest.TestCase):
             self.assertEqual([k for k in self.ROLES if k not in v], [], name)
 
     def test_data_colors_and_link_are_distinguishable(self):
-        # 同じ色は同じ意味: 種類の色どうし、種類の色とリンクの色が、見て取り違えない距離（Lab の ΔE 12 以上）にある
+        # 同じ色は同じ意味: 役の面の色どうし、線の色どうしとリンクの色が、見て取り違えない距離（Lab の ΔE 12 以上）にある
         import math
         for name in ("light.scss", "dark.scss"):
             v = scss_vars(REPO / "_theme" / name)
-            keys = self.DATA + ("$accent", "$link")
-            for i, a in enumerate(keys):
-                for b in keys[i + 1:]:
-                    d = math.dist(self.lab(v[a]), self.lab(v[b]))
-                    self.assertGreaterEqual(d, 12, f"{name}: {a} と {b} が近い（ΔE {d:.1f}）")
+            for keys in (self.FILLS, self.LINES + ("$link",)):
+                for i, a in enumerate(keys):
+                    for b in keys[i + 1:]:
+                        d = math.dist(self.lab(v[a]), self.lab(v[b]))
+                        self.assertGreaterEqual(d, 12, f"{name}: {a} と {b} が近い（ΔE {d:.1f}）")
+
+    def test_fill_and_its_line_color_are_distinguishable(self):
+        # 縁取りと濃淡（w-shade）は、役の色と濃い版の差で見せる。どちらの地でも見分けられること
+        import math
+        for name in ("light.scss", "dark.scss"):
+            v = scss_vars(REPO / "_theme" / name)
+            for k in self.FILLS:
+                d = math.dist(self.lab(v[k]), self.lab(v[k + "-strong"]))
+                self.assertGreaterEqual(d, 12, f"{name}: {k} と濃い版が近い（ΔE {d:.1f}）")
+
+    def test_lines_marks_and_text_stand_out_from_their_ground(self):
+        # 淡い役の色は面にだけ使う。線・輪郭は地に対して明るさの比 3 以上、リンクの文字と、役の面の上の文字は 4.5 以上
+        for name in ("light.scss", "dark.scss"):
+            v = scss_vars(REPO / "_theme" / name)
+            for k in self.LINES:
+                self.assertGreaterEqual(self.contrast(v[k], v["$body-bg"]), 3, f"{name}: {k} の線が地に埋もれる")
+            self.assertGreaterEqual(self.contrast(v["$link"], v["$body-bg"]), 4.5, f"{name}: リンクの文字が読みにくい")
+            for k in self.FILLS:
+                self.assertGreaterEqual(self.contrast(v["$on-role"], v[k]), 4.5, f"{name}: {k} の上の文字が読みにくい")
 
     def test_roles_module_reads_the_theme(self):
         sys.path.insert(0, str(REPO))
@@ -114,7 +144,8 @@ class PaletteTest(unittest.TestCase):
             sys.path.pop(0)
         light = scss_vars(REPO / "_theme" / "light.scss")
         self.assertEqual(R.main, light["$main"].lower())
-        self.assertEqual(R.data[:2], [light["$main"].lower(), light["$sub"].lower()])
+        self.assertEqual(R.data[:2], [light["$main-strong"].lower(), light["$sub-strong"].lower()])
+        self.assertEqual([R.line("main"), R.line("text")], [light["$main-strong"].lower(), light["$body-color"].lower()])
 
 
 if __name__ == "__main__":

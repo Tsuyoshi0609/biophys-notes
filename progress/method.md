@@ -28,9 +28,11 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 
 ## 見た目
 
-**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** 色は役（背景・文字・補足・面・線・リンク・主色・サブ・アクセント・種類の色）のプリセットで、
+**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** 色は役（背景・文字・補足・面・線・リンク・メイン・サブ・アクセント・種類の色）のプリセットで、
+メイン・サブ・アクセントは面に塗る淡い色と、線と輪郭に使う同じ色相の濃い色（`-strong`）の組である（淡い色の線は白い地に溶ける）。
 CSS は `_theme/common.scss` が役から Bootstrap の変数・CSS の変数（`--c-main` など）・部品のクラス（`r-main` など）を作り、
-Python の図は `_theme/roles.py` の `R` で役を名前で引く。色を言わない系列の既定と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
+Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.main`、線は `R.line("main")`）。
+式の中の印は `\class{m-accent}{…}` で、`common.scss` がその部分の下に役の色の面を敷く。色を言わない系列の既定と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
 字体は日本語の字体を `font.sans-serif` に並べ、機械に入っている最初のものが使われる。ページのセルは見た目を設定しない（`check.py` の `look`）。決まりは `.claude/rules/style.md`。
 
 ## ページを作る流れ

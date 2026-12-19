@@ -19,7 +19,7 @@ $sidebar-hl: $link;
 $toc-color: $link;
 $footer-bg: $body-bg;
 $callout-color-note: $text-muted;      // 既定の青を使わない
-$callout-color-tip: $main;
+$callout-color-tip: $main-strong;
 $callout-color-important: #b5543c;
 $callout-color-warning: #c98a1b;
 $callout-color-caution: #c98a1b;
@@ -48,8 +48,12 @@ a, a:visited { color: $link; }
 .sidebar-item .active, .sidebar nav[role="doc-toc"] ul > li > a.active {
   color: $link; font-weight: 600;
 }
-.sidebar-item-container .active { box-shadow: inset 3px 0 0 $main; padding-left: .5em; } // 今いるページの印
+.sidebar-item-container .active { box-shadow: inset 3px 0 0 $main-strong; padding-left: .5em; } // 今いるページの印
 .quarto-title-meta, .breadcrumb, .breadcrumb a { color: $text-muted; }
+
+// ---- 狭い画面 ----
+main img { max-width: 100%; height: auto; }                                  // 図は本文の幅に収める（セルの図には幅が書かれている）
+mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }   // 長い式は、式の中だけを横に動かす
 
 // ---- コード ----
 code:not(pre code) { background: $code-bg; color: $body-color; padding: .1em .35em; border-radius: 4px; }
@@ -99,8 +103,8 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .navbar { border-bottom: 1px solid $rule; box-shadow: none; }
 .navbar-title { font-weight: 700; letter-spacing: -0.01em; }
 
-// ---- 目印（主色） ----
-.accent { color: $main; }   // トップの 1 語（目印なので主色）
+// ---- 目印（メイン） ----
+.accent { color: $main-strong; }   // トップの 1 語（目印なのでメイン。文字なので濃い版）
 
 // ---- トップページ ----
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; margin: 1rem 0 2.5rem; }
@@ -125,8 +129,9 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 // ---- 色の役を、図と触れる部品に渡す（.claude/rules/style.md の「色の役」）。部品は値でなく役の名前で色を引く ----
 :root {
   --c-back: #{$body-bg}; --c-text: #{$body-color}; --c-muted: #{$text-muted}; --c-surface: #{$surface}; --c-rule: #{$rule};
-  --c-main: #{$main}; --c-sub: #{$sub}; --c-accent: #{$accent};
-  --c-data-1: #{$main}; --c-data-2: #{$sub}; --c-data-3: #{$data-3}; --c-data-4: #{$data-4}; --c-data-5: #{$data-5};
+  --c-main: #{$main}; --c-sub: #{$sub}; --c-accent: #{$accent}; --c-on-role: #{$on-role};
+  --c-main-strong: #{$main-strong}; --c-sub-strong: #{$sub-strong}; --c-accent-strong: #{$accent-strong};
+  --c-data-1: #{$main-strong}; --c-data-2: #{$sub-strong}; --c-data-3: #{$data-3}; --c-data-4: #{$data-4}; --c-data-5: #{$data-5};
 }
 
 // ---- 触れる部品（_theme/widgets.html が描く。.claude/rules/media.md の「触れる部品」） ----
@@ -141,14 +146,18 @@ details.proof-fold { margin: .2rem 0 .8rem; }
   font: inherit; font-size: .88em; padding: .2rem .7rem; border: 1px solid $rule; border-radius: 999px;
   background: $body-bg; color: $body-color; cursor: pointer;
 }
-.widget button.w-btn[aria-pressed="true"] { border-color: $main; box-shadow: inset 0 0 0 1px $main; font-weight: 600; }
+.widget button.w-btn[aria-pressed="true"] { border-color: $main-strong; box-shadow: inset 0 0 0 1px $main-strong; background: $main-soft; font-weight: 600; }
 .widget .w-status { list-style: none; padding: 0; margin: .6rem 0 0; font-size: .92em; }
 .widget .w-status li { margin: .1rem 0; }
-.widget .w-ok::before { content: "✓"; color: $main; font-weight: 800; margin-right: .45em; }
-.widget .w-ng::before { content: "✗"; color: $accent; font-weight: 800; margin-right: .45em; }
+.widget .w-ok::before, .widget .w-ng::before {   // 記号は役の色の丸の上に、役の上の文字の色で（淡い色の記号は白い地で読めない）
+  display: inline-block; width: 1.25em; height: 1.25em; line-height: 1.25em; text-align: center; border-radius: 50%;
+  color: $on-role; font-weight: 800; font-size: .9em; margin-right: .5em;
+}
+.widget .w-ok::before { content: "✓"; background: $main; }
+.widget .w-ng::before { content: "✗"; background: $accent; box-shadow: 0 0 0 1px $accent-strong; }
 .widget table.w-matrix { font-size: .85em; margin: 0; width: auto; }
 .widget table.w-matrix td, .widget table.w-matrix th { padding: .1rem .5rem; text-align: center; }
-.widget table.w-matrix .w-bad { color: $accent; font-weight: 700; }
+.widget table.w-matrix .w-bad { background: $accent; color: $on-role; font-weight: 700; }
 .widget svg { overflow: visible; touch-action: none; user-select: none; }
 .widget svg text { fill: $body-color; font-size: 11px; }
 .widget svg .w-muted { fill: $text-muted; }
@@ -157,9 +166,19 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .widget svg .w-grab { cursor: ns-resize; }
 .widget svg .w-hit { fill: transparent; }
 .widget svg .w-handle { stroke: $body-bg; stroke-width: 2; }
-.widget svg .r-main { fill: $main; } .widget svg .r-sub { fill: $sub; } .widget svg .r-accent { fill: $accent; }
+// 棒は役の色で塗り、濃い版で縁取る。濃淡（w-shade）は 1 = 濃い版・2 = 役の色・3 = 役の色を薄く
+.widget svg .r-main { fill: $main; stroke: $main-strong; } .widget svg .r-sub { fill: $sub; stroke: $sub-strong; }
+.widget svg .r-accent { fill: $accent; stroke: $accent-strong; }
+.widget svg .r-main, .widget svg .r-sub, .widget svg .r-accent { stroke-width: 1; }
 .widget svg .r-data-3 { fill: $data-3; } .widget svg .r-data-4 { fill: $data-4; } .widget svg .r-data-5 { fill: $data-5; }
-.widget svg .w-shade-1 { fill-opacity: 1; } .widget svg .w-shade-2 { fill-opacity: .62; } .widget svg .w-shade-3 { fill-opacity: .32; }
+.widget svg .r-main.w-shade-1 { fill: $main-strong; } .widget svg .r-sub.w-shade-1 { fill: $sub-strong; } .widget svg .r-accent.w-shade-1 { fill: $accent-strong; }
+.widget svg .w-shade-3 { fill-opacity: .35; }
 .widget .w-key { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin: 0 .25em 0 .6em; vertical-align: -.05em; }
-.widget .w-key.r-main { background: $main; } .widget .w-key.r-sub { background: $sub; } .widget .w-key.r-accent { background: $accent; }
-.widget .w-key.w-shade-2 { opacity: .62; } .widget .w-key.w-shade-3 { opacity: .32; }
+.widget .w-key.r-main { background: $main; box-shadow: inset 0 0 0 1px $main-strong; } .widget .w-key.r-sub { background: $sub; box-shadow: inset 0 0 0 1px $sub-strong; }
+.widget .w-key.r-accent { background: $accent; box-shadow: inset 0 0 0 1px $accent-strong; }
+.widget .w-key.r-main.w-shade-1 { background: $main-strong; } .widget .w-key.r-sub.w-shade-1 { background: $sub-strong; }
+.widget .w-key.w-shade-3 { opacity: .45; }
+
+// ---- 式の中の役の印（\class{m-main}{…} など。.claude/rules/style.md の「図の中の色の使い分け」）。文字は文字の色のまま、役は下の面で示す ----
+mjx-container .m-main, mjx-container .m-sub, mjx-container .m-accent { color: $on-role; border-radius: 3px; padding: 0 .12em; }
+mjx-container .m-main { background: $main; } mjx-container .m-sub { background: $sub; } mjx-container .m-accent { background: $accent; }

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LIGHT = ROOT / "_theme" / "light.scss"
 OUT = ROOT / "matplotlibrc"
 ROLES = ("$body-bg", "$body-color", "$text-muted", "$rule")
-DATA = ("$main", "$sub", "$data-3", "$data-4", "$data-5")   # 種類の色の順（_theme/roles.py の R.data と同じ）
+DATA = ("$main-strong", "$sub-strong", "$data-3", "$data-4", "$data-5")   # 種類の色の順（線に使える濃さ。_theme/roles.py の R.data と同じ）
 LINES = ("-", "--", ":", "-.", "(0, (5, 1))")
 # 図の字体。日本語の字を持つ字体を、よく入っている順に並べ、最後に matplotlib の既定を置く。
 # font.sans-serif の並びは、入っていない字体を黙って飛ばす（font.family に並べると、無い字体ごとに警告がセルの出力に出る）。
