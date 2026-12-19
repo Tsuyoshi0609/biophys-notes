@@ -1,8 +1,9 @@
 {
-    "format": "terms の 1 項目が 1 語。ja・en が使う言葉、description が 30 文字以内の説明、avoid が使わない言い換え（ja・en）。except は avoid の語を含むが使ってよい別の用語、later はまだ直していないファイル（直したら消す）。呼び方に揺れのある専門の言葉（訳語が複数ある・分野で呼び名が違う）と、短い言い換えが起きやすい専門の言葉を、ここで 1 つの呼び方に決める。ここにある言葉は、ページ・人が読む md・会話・別の LLM への依頼文のどれでも、決めた呼び方で書く（.claude/rules/wording.md）。言葉の意味の定義はページの定義（def-）にあり、ここには書かない。足す・変えるのは人が決めたとき。検査は check.py の wording（avoid の ja を、ページ・progress/ の md・docs/plans/ の構成案から部分一致で拾う。同じ行に決めた呼び方があれば拾わない）",
+    "format": "terms の 1 項目が 1 語。ja・en が使う言葉、description が 30 文字以内の説明、avoid が使わない言い換え（ja・en）。except は avoid の語を含むが使ってよい別の用語、later はまだ直していないファイル（直したら消す）。yomi（ひらがな）のある語は、サイトの索引（terms/index.qmd）に載る専門用語で、本文で意味を定義した所に印 [**用語**]{.term} を付けると、en が括弧で添えられる（.claude/rules/writing.md の「専門用語に英語を添える」）。ここに置くのは、索引に載る専門用語と、呼び方に揺れのある言葉（訳語が複数ある・分野で呼び名が違う・短い言い換えが起きやすい）。ここにある言葉は、ページ・人が読む md・会話・別の LLM への依頼文のどれでも、決めた呼び方で書く（.claude/rules/wording.md）。言葉の意味の定義はページにあり、ここには書かない。呼び方（ja と avoid）を変えるのは人が決めたとき。ページで新しく定義した用語の ja・yomi・en は、下書きを作る人が足して報告する。検査は check.py の wording（avoid の ja を、ページ・progress/ の md・docs/plans/ の構成案から部分一致で拾う。同じ行に決めた呼び方があれば拾わない）と term（索引に載る語の印）",
     "terms": [
         {
             "ja": "確率ベクトル",
+            "yomi": "かくりつべくとる",
             "en": "probability vector",
             "description": "成分が非負で和が 1 の行ベクトル",
             "avoid": {
@@ -14,6 +15,7 @@
         },
         {
             "ja": "観測量",
+            "yomi": "かんそくりょう",
             "en": "observable",
             "description": "状態ごとの値を並べた列ベクトル",
             "avoid": {
@@ -26,6 +28,7 @@
         },
         {
             "ja": "確率行列",
+            "yomi": "かくりつぎょうれつ",
             "en": "stochastic matrix",
             "description": "成分が非負で各行の和が 1 の正方行列",
             "avoid": {
@@ -40,6 +43,7 @@
         },
         {
             "ja": "遷移行列",
+            "yomi": "せんいぎょうれつ",
             "en": "transition matrix",
             "description": "マルコフ連鎖の 1 ステップの遷移確率の行列",
             "avoid": {
@@ -52,6 +56,7 @@
         },
         {
             "ja": "定常分布",
+            "yomi": "ていじょうぶんぷ",
             "en": "stationary distribution",
             "description": "遷移行列を掛けても変わらない確率ベクトル",
             "avoid": {
@@ -65,6 +70,7 @@
         },
         {
             "ja": "詳細つり合い",
+            "yomi": "しょうさいつりあい",
             "en": "detailed balance",
             "description": "どの 2 状態の間でも、流れが両向きで等しいこと",
             "avoid": {
@@ -90,6 +96,196 @@
             "except": [
                 "連鎖"
             ]
+        },
+        {
+            "ja": "行ベクトル",
+            "yomi": "ぎょうべくとる",
+            "en": "row vector",
+            "description": "成分を横に並べたベクトル",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "列ベクトル",
+            "yomi": "れつべくとる",
+            "en": "column vector",
+            "description": "成分を縦に並べたベクトル",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "指示ベクトル",
+            "yomi": "しじべくとる",
+            "en": "indicator vector",
+            "description": "ある状態の成分だけが 1、ほかが 0 のベクトル",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "期待値",
+            "yomi": "きたいち",
+            "en": "expectation value",
+            "description": "確率で重みを付けた、値の平均",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "時間発展",
+            "yomi": "じかんはってん",
+            "en": "time evolution",
+            "description": "時刻とともに確率ベクトルが変わっていくこと",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "引き戻し",
+            "yomi": "ひきもどし",
+            "en": "pullback",
+            "description": "観測量に確率行列を左から掛けること",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "結合法則",
+            "yomi": "けつごうほうそく",
+            "en": "associativity",
+            "description": "積は、どの隣り合う 2 つを先に掛けても同じこと",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "転置",
+            "yomi": "てんち",
+            "en": "transpose",
+            "description": "行列の行と列を入れ替えること",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "経路",
+            "yomi": "けいろ",
+            "en": "path",
+            "description": "通った状態を時刻の順に並べたもの",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "条件つき確率",
+            "yomi": "じょうけんつきかくりつ",
+            "en": "conditional probability",
+            "description": "ある出来事が起きたものだけで見た確率",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "マルコフ性",
+            "yomi": "まるこふせい",
+            "en": "Markov property",
+            "description": "いまが同じなら、過去が違っても次の確率が同じ",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "独立",
+            "yomi": "どくりつ",
+            "en": "independence",
+            "description": "一方が違っても、もう一方の確率が同じこと",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "条件つき独立",
+            "yomi": "じょうけんつきどくりつ",
+            "en": "conditional independence",
+            "description": "ある条件に合うものだけで比べたときの独立",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "遷移確率",
+            "yomi": "せんいかくりつ",
+            "en": "transition probability",
+            "description": "1 ステップで状態 i から状態 j へ移る確率",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "時間的な一様性",
+            "yomi": "じかんてきないちようせい",
+            "en": "time homogeneity",
+            "description": "遷移確率が、どの時刻でも同じこと",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "マルコフ連鎖",
+            "yomi": "まるこふれんさ",
+            "en": "Markov chain",
+            "description": "マルコフ性と時間的な一様性を満たす過程",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "初期分布",
+            "yomi": "しょきぶんぷ",
+            "en": "initial distribution",
+            "description": "時刻 0 の確率ベクトル",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "k ステップの遷移確率",
+            "yomi": "けーすてっぷのせんいかくりつ",
+            "en": "k-step transition probability",
+            "description": "k ステップで状態 i から状態 j へ移る確率",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "チャップマン–コルモゴロフの式",
+            "yomi": "ちゃっぷまんこるもごろふのしき",
+            "en": "Chapman–Kolmogorov equation",
+            "description": "途中の時刻で区切って遷移確率を足す式",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
         }
     ]
 }

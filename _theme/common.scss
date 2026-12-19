@@ -135,6 +135,34 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .contents .contents-empty { margin: 0; padding: .3rem .8rem; font-size: .92rem; }
 @media (max-width: 600px) { .contents-part { grid-template-columns: 1fr; } .contents .contents-pages a, .contents .contents-empty { padding-left: 0; } }
 .home #title-block-header { display: none; }
+
+// ---- 索引（terms/index.qmd。_filters/logic.lua が並べる）と、索引から来た用語 ----
+.terms-bar { display: flex; flex-wrap: wrap; gap: .7rem 1rem; align-items: center; margin: 1.4rem 0 .6rem; }
+.terms-lang { display: inline-flex; border: 1px solid $rule; border-radius: 999px; padding: 2px; background: $surface; }
+.terms-lang button { font: inherit; font-size: .92em; min-height: 2.4rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: transparent; color: $body-color; cursor: pointer; }
+.terms-lang button[aria-pressed="true"] { background: $main-soft; box-shadow: inset 0 0 0 1px $main-strong; font-weight: 600; }
+#terms-search {
+  flex: 1 1 14rem; min-height: 2.6rem; padding: 0 1rem; font: inherit; font-size: 1rem; border: 1px solid $rule; border-radius: 999px; background: $body-bg; color: $body-color;
+}
+.terms-lang button:focus-visible, #terms-search:focus-visible { outline: 2px solid $main-strong; outline-offset: 1px; }
+.terms-cols { margin: 1rem 0 .4rem 3.2rem; font-size: .88em; color: $text-muted; }
+.terms section { display: grid; grid-template-columns: 3.2rem 1fr; align-items: baseline; border-top: 1px solid $rule; padding: .7rem 0; }
+.terms section[hidden], .terms li[hidden] { display: none; }
+#quarto-content .terms h2.terms-head { font-size: 1.05rem; line-height: 1.6; margin: 0; padding: .3rem 0; color: $text-muted; }
+.terms h2.terms-head::before { content: none; }
+.terms ul { list-style: none; margin: 0; padding: 0; }
+.terms-cols, .terms li { display: grid; grid-template-columns: 1.4fr 1.25fr 1fr; gap: 0 1rem; }
+.terms li { padding: .3rem 0; line-height: 1.6; }
+.terms .terms-page { font-size: .9em; }
+.terms .terms-page a { color: $text-muted; }
+@media (max-width: 700px) {
+  .terms-cols { display: none; }
+  .terms li { grid-template-columns: 1fr; padding: .45rem 0; }
+  .terms .terms-page::before { content: "ページ: "; color: $text-muted; }
+}
+.term { scroll-margin-top: 8.5rem; }                       // 電話では、上の帯が 2 段になる
+.term:target { background: $main-soft; border-radius: 4px; box-shadow: 0 0 0 .2em $main-soft; }
+
 // 取り込んだ触れるページの枠（import_lesson.py が書く）
 .lesson-frame { width: 100%; height: 80vh; border: 1px solid $rule; border-radius: 6px; }
 

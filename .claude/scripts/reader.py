@@ -2,7 +2,8 @@
 
     .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd [--out <ファイル>]
         本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、出どころを見る数の候補を出す。
-        セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない
+        セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない。
+        呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
     .venv/bin/python .claude/scripts/reader.py done <部>/<名前>.qmd
         読み手が挙げた所を直し、今の文章を読ませ終えたことを .claude/reader.json に記録する
     .venv/bin/python .claude/scripts/reader.py gate [--base origin/main]
@@ -22,11 +23,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pages  # noqa: E402
+import terms  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / ".claude" / "reader.json"
 NUMBER = re.compile(r"(?<![\d.])(?:\d+\.\d+|\d{2,})(?![\d.])")
 ANSWER = re.compile(r"=\s*&?\s*(?:\\class\{[^}]*\}\{)?((?:\\left)?\([^()]*\)|[\d.]+(?![\d.]))(?!\s*\\cdot)")
-HIDDEN = re.compile(r"\{[^}]*(\.claims|\.fold|\.proof|\.callout)[^}]*\}")
 RUN = re.compile(r"[一-龥々]+|[ァ-ヶー]+")
 ALONE = re.compile(r"(?:[一-龥々]+|[ァ-ヶー]+)(?=[はがをにでともへの、。」）・ ]|$)")   # 送り仮名の付く語幹（動詞・形容詞）を除く
 
@@ -70,7 +74,7 @@ def lines(text: str) -> list:
         text = text[text.find("\n---", 4) + 4:]
     else:
         out = []
-    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = terms.expand(re.sub(r"<!--.*?-->", "", text, flags=re.S))
     text = re.sub(r"^\$\$(.*?)\$\$[^\n]*$", lambda m: "（式）" + " ".join(m.group(1).split()), text, flags=re.S | re.M)
     fence, hidden, buf = None, [], []
 
@@ -93,7 +97,7 @@ def lines(text: str) -> list:
         if s.startswith(":::"):
             flush()
             if s.strip(":").strip():
-                shut = bool(HIDDEN.search(s))
+                shut = bool(pages.HIDDEN_RE.search(s))
                 name = re.search(r'title="([^"]*)"', s)
                 if shut and not any(hidden):
                     out.append("（畳まれている）" + (name.group(1) if name else "答え" if "callout" in s else "定義と証明"))
@@ -222,6 +226,9 @@ def main(argv=None) -> int:
     print("2 つの意味に読めないかを見る言葉（回数、これを含む別の用語）:")
     for w, k, inside in words(text):
         print(f"  {w}（{k}）: {'、'.join(inside)}")
+    print("呼び名を決めているのに、用語の印が無い言葉（行）。分野の用語なら、辞書（progress/WORDING.json）に足して印を付ける（.claude/rules/writing.md）:")
+    for i, w in terms.unmarked(text):
+        print(f"  {w}（{i}）")
     print("答えとして出す式より前に現れる数（行、その文）。決めた値か、計算した値か、出どころを読む人に見せたかを見る:")
     for v, i, s in numbers(text):
         print(f"  {v}（{i}）: {s[:70]}")

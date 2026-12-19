@@ -49,6 +49,7 @@ book:
     - advanced/index.qmd
     - part: "その他"
       chapters:
+        - terms/index.qmd
         - notation/index.qmd
         - logic/index.qmd
         - about.qmd

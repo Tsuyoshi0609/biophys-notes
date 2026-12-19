@@ -82,7 +82,8 @@ class Gate(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / ".claude" / "scripts").mkdir(parents=True)
-        shutil.copy(REPO / ".claude" / "scripts" / "reader.py", self.root / ".claude" / "scripts")
+        for name in ("reader.py", "pages.py", "terms.py"):
+            shutil.copy(REPO / ".claude" / "scripts" / name, self.root / ".claude" / "scripts")
         (self.root / "a.qmd").write_text(PAGE, encoding="utf-8")
         self.git("init", "-q", "-b", "main")
         self.git("add", ".")

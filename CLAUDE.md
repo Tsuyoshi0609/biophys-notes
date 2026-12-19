@@ -1,6 +1,6 @@
 # CLAUDE.md — biophys-notes
 
-**ここは、統計力学・量子力学・数学・発展を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
+**ここは、統計力学・熱力学・量子力学・数学・発展を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
 サイト（Quarto の book）のページ・テーマ・例のコードはルートに置き、`progress/` がそれを導き、記録する。`progress/` は、目的と扱う範囲（`progress/policy/`）・
 サイトの仕組み（`progress/method.md`）・ページの並び（`progress/plans/series.md`）・いまの状態と案内（`progress/docs/`）を持つ。
 ページごとの構成案は `docs/plans/`、会話でできた報告は `docs/reports/`、人のメモは `docs/notes/`、経過ファイル（learn-it の材料と依頼文）は `docs/lessons/` に置く。
@@ -25,7 +25,7 @@ docs/plans/<名前>.md              1 ページの目的・完成像・条件（
 
 progress/method.md           サイトの仕組み（文字・論理グラフ・例の値・見た目・検査・非公開の版）
 notation/notation.toml       使う文字の正本。すべてのページが従う
-progress/WORDING.json        呼び方に揺れのある言葉の、決めた呼び方
+progress/WORDING.json        言葉の辞書（決めた呼び方と、索引に載る専門用語の英語・よみ）
 progress/docs/files.md       ディレクトリとファイルの説明
 progress/docs/workflow.md    作業の実行方法とコマンド（細部は progress/docs/workflow/）
 progress/docs/progress.md    いまの状態。区切りごとに書き換え、古い情報は捨てる
@@ -59,8 +59,8 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [method.md](.claude/rules/method.md) | サイトの仕組みは `progress/method.md` に書く。仕組みを変えるのは人が決めてから |
 | [git-workflow.md](.claude/rules/git-workflow.md) | `main` に直接、確認せずにコミットする。**push は頼まれたときだけ（push は公開になる）。** 公開しないもの、非公開（caliber）の置き場所 |
 | [structure.md](.claude/rules/structure.md) | ページの構成: 動かせない線（主張は節の終わりの `.claims`・数はセル・文字はマクロ・TODO を残さない）と自由にするもの。構成案に書くこと（目的・完成像・条件） |
-| [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
-| [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
+| [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次（題の部と「その他」）・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
+| [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。**専門用語は、本文で意味を定義した所に印を付けて英語を添える（索引に載る）。** learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
 | [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** どの文も、それより前の文だけで分かるように・1 文に新しいことは 1 つ・問いが先・入口のページは読む人の疑問と行き先から・役割の対比 → 呼び名 → 記号・具体が先・数は大きさが見える小数・境目の例は条件だけを壊す・地の文は因果を運ぶ所だけ・図は足場・証明と形式は畳む・否定でなく視点の切り替え・見出しは索引のラベル・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
 | [media.md](.claude/rules/media.md) | **表現の形（文・表・箇条・式・図・動画）を、情報の中の関係と読む人のすることで選ぶ判断基準**、触れる部品の判断基準（何に気づくか・量の絵を動かす・結果を絵で）、置き場所と大きさ |
 | [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方（節の終わりの `.claims` に畳む）、**概念の立ち位置（動機・仮定か結果か・芯の式）を本文で示すこと、数・表・図も含めて結果より前に出どころを見せること**、論理グラフ |
@@ -77,7 +77,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
 | コマンド | `./scripts/render.sh`・`./scripts/render.sh preview` | サイトを作り直す（`_freeze/` を更新）・書きながら見る |
 | コマンド | `.venv/bin/python .claude/scripts/check.py` | 決まりを確かめる |
-| コマンド | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` | 1 文ずつ読む読み手のためのファイルを作り、2 つの意味に読めるかを見る言葉と、出どころを見る数を並べる |
+| コマンド | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` | 1 文ずつ読む読み手のためのファイルを作り、2 つの意味に読めるかを見る言葉と、印の無い用語の候補と、出どころを見る数を並べる |
 | コマンド | `.venv/bin/python .claude/scripts/plans.py status` | どのページが何を待っているか |
 
 ほかのコマンドと、成功の確かめ方は [progress/docs/workflow.md](progress/docs/workflow.md)。

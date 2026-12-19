@@ -20,6 +20,9 @@
   private    .claude/private-words.txt（git で追わない）の語が公開のページにある
   wording    progress/WORDING.json の avoid（ja）の語が、ページ・ページの部品（media/ の js）・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
+  term       用語の印（[**用語**]{.term}。英語を添え、索引の行き先にする）が、辞書に無い・見出しか畳みの中にある・1 ページに 2 つある。
+             辞書の用語を主張に置いたページ・使っているページに、本文の文章で意味を定義した印が無い（.claude/rules/writing.md の「専門用語に英語を添える」）。
+             辞書に無い用語と、印の場所が定義の文かどうかは拾えない（前者の候補は reader.py lines が並べる）
   todo       下書きでないページに <!-- TODO が残っている
   heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
              見出しは目次で拾い読みする索引のラベル（.claude/rules/readability.md の「見出しは索引のラベル」）。
@@ -41,6 +44,7 @@ import logic  # noqa: E402
 import notation  # noqa: E402
 import notation_build  # noqa: E402
 import pages  # noqa: E402
+import terms  # noqa: E402
 
 ROOT = pages.ROOT
 rel = pages.rel
@@ -263,6 +267,9 @@ def main() -> int:
     graph = logic.read(all_pages)
     for page, line, msg in logic.problems(graph, private):
         report("logic", f"{page}:{line}", msg)
+    public = {rel(p): p.read_text(encoding="utf-8") for p in all_pages if rel(p) not in private}
+    for where, msg in terms.problems(public, list(graph["nodes"].values())):
+        report("term", where, msg)
 
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [d for d in dirnames if d not in pages.SKIP_DIRS and d != "_logic"]

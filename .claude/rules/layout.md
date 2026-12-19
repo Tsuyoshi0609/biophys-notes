@@ -6,8 +6,8 @@
 
 | 場所 | 置くもの | git |
 |---|---|---|
-| `<部>/`（`statmech/`・`quantum/`・`math/`・`advanced/`） | サイトのページ（`page.md`）。`<部>/media/` に動画・触れるページ・描けない画像（`media.md`） | 載せる |
-| `notation/`・`logic/` | 文字の正本と表のページ、論理グラフのページ | 載せる |
+| `<部>/`（`statmech/`・`thermo/`・`quantum/`・`math/`・`advanced/`） | サイトのページ（`page.md`）。`<部>/media/` に動画・触れるページ・描けない画像（`media.md`） | 載せる |
+| `terms/`・`notation/`・`logic/` | 索引のページ、文字の正本と表のページ、論理グラフのページ | 載せる |
 | `examples/` | 例に使う系の値。ページの数はここから計算する | 載せる |
 | `_theme/`・`_filters/`・`_quarto.yml` | 見た目と組み立て | 載せる |
 | `scripts/` | 作り直す・見る入口 | 載せる |
@@ -37,6 +37,7 @@ git に載るものは、同じコミットに入れる。
 | サイトの仕組み（文字・論理グラフ・例・検査・非公開の版）を変えた | `progress/method.md` |
 | 環境の作り方を変えた・サイトの説明が古くなった | `README.md` |
 | 文字を足した・変えた | `notation/notation.toml`（変えたなら、図のセルも。`notation.md`） |
+| ページで新しい専門用語を定義した | `progress/WORDING.json`（`yomi` と `en`。`writing.md` の「専門用語に英語を添える」） |
 | 言葉の呼び方を決めた・変えた | `progress/WORDING.json`（変えたなら、使っているページと文書もすべて。`wording.md`） |
 | 決まり・スキルを足した・変えた・消した | `CLAUDE.md` の表 |
 

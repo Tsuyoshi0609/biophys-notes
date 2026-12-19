@@ -10,7 +10,8 @@
 --      折りたたみの中を指すリンクで来たら開く（_theme/folds.html）
 --   4. ::: {.part-pages} ::: に、部の入口から同じフォルダのページを目次の順に並べる
 --   5. ::: {.site-contents} ::: に、部ごとの全ページの目次を並べる（トップページ）
---   6. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
+--   6. 用語の印（[**用語**]{.term}）に英語を添えて索引の行き先にし、::: {.term-index} ::: に索引を並べる（terms.py。.claude/rules/writing.md）
+--   7. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
 
 local graph = nil
 local here = nil
@@ -83,6 +84,66 @@ local function contents_html()
   end
   table.insert(out, "</nav>")
   return table.concat(out, "\n")
+end
+
+-- 索引: 用語ごとに、もう一方の言葉と、意味を定義したページ。日本語（五十音順）と英語（アルファベット順）の 2 つを並べ、ボタンで切り替える
+local function term_index_html()
+  local function list(lang, groups)
+    local other = lang == "ja" and "en" or "ja"
+    local out = {'<div class="terms-list" data-lang="' .. lang .. '"' .. (lang == "en" and " hidden" or "") .. ">",
+      '<div class="terms-cols"><span>用語</span><span>' .. (lang == "ja" and "英語" or "日本語") .. "</span><span>説明のあるページ</span></div>"}
+    for _, g in ipairs(groups) do
+      table.insert(out, '<section><h2 class="terms-head no-anchor">' .. esc(g.head) .. "</h2><ul>")
+      for _, t in ipairs(g.terms) do
+        local pages = {}
+        for _, p in ipairs(t.pages) do table.insert(pages, '<a href="' .. href(p, t.id) .. '">' .. esc(page_title(p)) .. "</a>") end
+        table.insert(out, '<li data-key="' .. esc(t.ja .. "|" .. t.yomi .. "|" .. t.en) .. '"><a class="terms-name" lang="' .. lang .. '" href="' .. href(t.pages[1], t.id) .. '">'
+          .. esc(t[lang]) .. '</a><span lang="' .. other .. '">' .. esc(t[other]) .. '</span><span class="terms-page">' .. table.concat(pages, "、") .. "</span></li>")
+      end
+      table.insert(out, "</ul></section>")
+    end
+    table.insert(out, "</div>")
+    return table.concat(out, "\n")
+  end
+  return [=[
+<div class="terms" id="terms">
+<div class="terms-bar">
+<div class="terms-lang" role="group" aria-label="索引の言葉">
+<button type="button" data-lang="ja" aria-pressed="true">日本語</button><button type="button" data-lang="en" aria-pressed="false">English</button>
+</div>
+<input type="search" id="terms-search" placeholder="この索引の中を探す" aria-label="この索引の中を探す（日本語・ひらがな・英語）" autocomplete="off">
+</div>
+]=] .. list("ja", graph.terms.ja) .. "\n" .. list("en", graph.terms.en) .. [=[
+
+<p class="terms-none" hidden>当てはまる用語は、ありません。</p>
+</div>
+<script>
+(() => {
+  const box = document.getElementById("terms"), search = document.getElementById("terms-search"), none = box.querySelector(".terms-none");
+  const buttons = [...box.querySelectorAll(".terms-lang button")], lists = [...box.querySelectorAll(".terms-list")];
+  // 大文字と小文字、カタカナとひらがな、空白と棒の違いを無くして比べる
+  const plain = (s) => s.normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s\u2010-\u2015\-・]/g, "");
+  const find = () => {
+    const q = plain(search.value);
+    lists.forEach((list) => {
+      list.querySelectorAll("li").forEach((li) => { li.hidden = !plain(li.dataset.key).includes(q); });
+      list.querySelectorAll("section").forEach((s) => { s.hidden = !s.querySelector("li:not([hidden])"); });
+    });
+    none.hidden = !!lists[0].querySelector("li:not([hidden])");
+  };
+  const show = (lang) => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    lists.forEach((list) => { list.hidden = list.dataset.lang !== lang; });
+  };
+  // 選んだ言葉は、用語のページから戻ってきたときも保つ（保存できないブラウザでは、日本語から始まる）
+  const keep = (lang) => { try { if (lang) localStorage.setItem("terms-lang", lang); return localStorage.getItem("terms-lang"); } catch (e) { return null; } };
+  buttons.forEach((b) => b.addEventListener("click", () => { show(b.dataset.lang); keep(b.dataset.lang); }));
+  search.addEventListener("input", find);
+  if (keep() === "en") show("en");
+  find();
+})();
+</script>
+]=]
 end
 
 -- 中身を <details> で包む。HTML でないときは包まない
@@ -274,6 +335,14 @@ return {
           if not n or n.id ~= el.citations[1].id then return nil end
           return node_inlines(n, true)
         end,
+        Span = function(el)
+          -- 用語の印: 「用語（English）」にして、索引から来られるように id を付ける
+          if not el.classes:includes("term") then return nil end
+          local t = graph.terms.names[el.attributes["name"] or pandoc.utils.stringify(el)]
+          if not t then return nil end
+          return {pandoc.Span(el.content, pandoc.Attr(t.id, {"term"})), pandoc.Str("（"),
+                  pandoc.Span(pandoc.Inlines(t.en), pandoc.Attr("", {}, {lang = "en"})), pandoc.Str("）")}
+        end,
         Div = function(el)
           if el.classes:includes("claims") then
             claims_seen = claims_seen + 1
@@ -293,6 +362,8 @@ return {
             return pandoc.Div({page_list(list)}, el.attr)
           elseif el.classes:includes("site-contents") then
             return pandoc.RawBlock("html", contents_html())
+          elseif el.classes:includes("term-index") then
+            return pandoc.RawBlock("html", term_index_html())
           elseif el.classes:includes("logic-graph") then
             return pandoc.RawBlock("html", graph_html(el.attributes["height"]))
           end

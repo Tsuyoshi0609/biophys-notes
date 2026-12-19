@@ -12,6 +12,7 @@ PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫�
 前提と帰結を多く共有する主張ほど近くに置かれる。
   pages    ページ → {title, url, private}
   parts    部の一覧（目次の順）            入口のページ・その部のページ（トップの目次 ::: {.site-contents} が使う）
+  terms    専門用語の索引（terms.py）      英語と行き先の id・五十音順とアルファベット順の並び（::: {.term-index} と用語の印が使う）
 
 非公開のページ（_quarto-private.yml の目次）は、QUARTO_PROFILE に private があるときだけ入れる。
 公開の render（GitHub Actions を含む）では、非公開のページの名前もグラフに入らない。
@@ -27,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import logic  # noqa: E402
 import pages  # noqa: E402
+import terms  # noqa: E402
 
 OUT = pages.ROOT / "_logic" / "graph.json"
 
@@ -148,7 +150,7 @@ def build(include_private: bool) -> dict:
     used = {n["field"] for n in nodes}
     fields = [x for x in fields if x["id"] in used]
     return {"labels": graph["labels"], "nodes": nodes, "pages": page_info, "order": listed, "fields": fields,
-            "parts": parts_of(listed)}
+            "parts": parts_of(listed), "terms": terms.index(listed)}
 
 
 def main() -> int:

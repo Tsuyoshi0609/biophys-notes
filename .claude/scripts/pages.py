@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKIP_DIRS = {"_site", "_site-private", "_freeze", ".quarto", ".venv", ".git", "node_modules", "docs", "progress"}
 FENCE_RE = re.compile(r"^(```+|~~~+)(.*)$")
 CHAPTER_RE = re.compile(r"(?:-|part:)\s+([\w./-]+\.qmd)")
+HIDDEN_RE = re.compile(r"\{[^}]*\.(?:claims|fold|proof|callout)[^}]*\}")   # 畳まれて出る囲み
 
 
 def rel(p: Path) -> str:
@@ -75,6 +76,22 @@ def masked(text: str) -> tuple:
         else:
             out.append(re.sub(r"`[^`\n]*`", lambda mm: " " * len(mm.group(0)), line))
     return "\n".join(out), cell
+
+
+def flow(text: str) -> str:
+    """読む流れに出る文章。コード・見出し・畳まれて出るもの（.claims・.fold・.proof・答え）を空行にする（行の番号は保つ）。"""
+    out, hidden = [], []
+    for line in masked(strip_front_matter(text))[0].split("\n"):
+        s = line.strip()
+        if s.startswith(":::"):
+            if s.strip(":").strip():
+                hidden.append(bool(HIDDEN_RE.search(s)))
+            elif hidden:
+                hidden.pop()
+            out.append("")
+        else:
+            out.append("" if any(hidden) or re.match(r"#{1,6}\s", s) else line)
+    return "\n".join(out)
 
 
 def title_of(path: Path) -> str:
