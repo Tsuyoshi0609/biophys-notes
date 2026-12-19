@@ -27,7 +27,8 @@ book:
   search:
     location: navbar
     type: overlay
-  # 部とページは左の目次にだけ出す。部は畳んでおき、今いる部だけが開く
+  # 部とページは左の目次にだけ出す。部は畳んでおき、今いる部だけが開く。
+  # 並びは、題の部（統計力学・熱力学・量子力学・数学・発展）と、道具と案内をまとめた「その他」の 6 つだけ（.claude/rules/page.md）
   sidebar:
     style: docked
     collapse-level: 1
@@ -37,17 +38,20 @@ book:
   # 最初のページを足すと import_lesson.py が part: に直す（.claude/rules/page.md）
   chapters:
     - index.qmd
-    - notation/index.qmd
     - part: statmech/index.qmd
       chapters:
         - statmech/markov-chains.qmd
+    - thermo/index.qmd
     - quantum/index.qmd
     - part: math/index.qmd
       chapters:
         - math/vectors-matrices.qmd
     - advanced/index.qmd
-    - logic/index.qmd
-    - about.qmd
+    - part: "その他"
+      chapters:
+        - notation/index.qmd
+        - logic/index.qmd
+        - about.qmd
 
 format:
   html:
