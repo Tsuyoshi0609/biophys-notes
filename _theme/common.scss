@@ -51,6 +51,9 @@ a, a:visited { color: $link; }
 .sidebar-item-container .active { box-shadow: inset 3px 0 0 $main-strong; padding-left: .5em; } // 今いるページの印
 .quarto-title-meta, .breadcrumb, .breadcrumb a { color: $text-muted; }
 
+// ---- 表 ----
+.table > tbody > tr > td { vertical-align: middle; }   // 数式のセルは文字のセルより行が高い。同じ行の文字と数を同じ高さに見せる
+
 // ---- 狭い画面 ----
 main img { max-width: 100%; height: auto; }                                  // 図は本文の幅に収める（セルの図には幅が書かれている）
 mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }   // 長い式は、式の中だけを横に動かす
