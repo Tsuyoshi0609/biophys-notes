@@ -38,7 +38,9 @@ book:
   chapters:
     - index.qmd
     - notation/index.qmd
-    - statmech/index.qmd
+    - part: statmech/index.qmd
+      chapters:
+        - statmech/markov-chains.qmd
     - quantum/index.qmd
     - part: math/index.qmd
       chapters:

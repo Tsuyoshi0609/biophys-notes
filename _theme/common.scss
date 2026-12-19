@@ -171,7 +171,17 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .widget svg .w-target { stroke: $body-color; stroke-width: 1.5; stroke-dasharray: 5 3; }
 .widget svg .w-grab { cursor: ns-resize; }
 .widget svg .w-hit { fill: transparent; }
+.widget svg.w-fit { max-width: 100%; height: auto; }                        // 狭い画面では、絵ごと縮める
+.widget svg .w-node { fill: $body-bg; stroke: $rule; stroke-width: 1.4; }   // 経路の格子の点（選んだ点は役の色）
+.widget svg text.w-on { fill: $on-role; font-weight: 600; }
+.widget svg .w-halo { paint-order: stroke; stroke: $surface; stroke-width: 4px; }
+.widget svg .w-gridline { stroke: $rule; stroke-width: 1; }
 .widget svg .w-handle { stroke: $body-bg; stroke-width: 2; }
+// 線・矢印は濃い版で描く（淡い色の線は地に溶ける）。アクセントの矢印と w-dash は、色だけで分けないように破線にする
+.widget svg .w-line.r-main, .widget svg .w-line.r-accent { fill: none; stroke-width: 2.6; }
+.widget svg .w-arrow.r-main, .widget svg .w-arrow.r-accent { stroke-width: 2.6; }
+.widget svg .w-arrow.r-accent, .widget svg .w-dash { stroke-dasharray: 6 4; }
+.widget svg .w-arrowhead.r-main { fill: $main-strong; } .widget svg .w-arrowhead.r-accent { fill: $accent-strong; }
 // 棒は役の色で塗り、濃い版で縁取る。濃淡（w-shade）は 1 = 濃い版・2 = 役の色・3 = 役の色を薄く
 .widget svg .r-main { fill: $main; stroke: $main-strong; } .widget svg .r-sub { fill: $sub; stroke: $sub-strong; }
 .widget svg .r-accent { fill: $accent; stroke: $accent-strong; }

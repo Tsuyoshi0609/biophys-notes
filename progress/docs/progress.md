@@ -5,7 +5,7 @@
 
 ## いま何をしているか
 
-- **段 1 の最初のページ `math/vectors-matrices.qmd`（題「確率行列による時間発展」）を公開した。** 段 1 の次のページ `markov-chains` は、人が構成案（`docs/plans/markov-chains.md`）を承認し、learn-it で説明を作っている。
+- **段 1 の最初のページ `math/vectors-matrices.qmd`（題「確率行列による時間発展」）を公開した。** 段 1 の次のページ `markov-chains` （`statmech/markov-chains.qmd`）は、learn-it の説明から下書きにした。人が読んで、公開するかを決める。
 
 ## 直近の結果
 
@@ -23,7 +23,7 @@
 
 上から順に進める。
 
-- **`markov-chains` の説明を下書きのページにする**（`lesson-draft`）。構成案の条件にある文字は、ページで使うときに `notation/notation.toml` に足す。
+- **人が `markov-chains` の下書きを読む。** 直しがあれば直し、公開すると決まったら `lesson-publish`。
 - **呼び方の候補（経路・時間的な一様性）を `progress/WORDING.json` に足すかを、人に決めてもらう。**
 - **人に決めてもらうことがある。**
   - `\Pmat` の表の意味（いまは「遷移行列」だが、このページは確率行列に使う）。

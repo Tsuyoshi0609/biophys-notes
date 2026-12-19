@@ -1,10 +1,10 @@
 # マルコフ連鎖
 
 > 名前: markov-chains
-> 状態: 承認
+> 状態: 下書き
 > 部: statmech
 > 段: 1
-> 材料: なし
+> 材料: docs/lessons/2026-12-19-markov-chains
 
 ## 目的
 

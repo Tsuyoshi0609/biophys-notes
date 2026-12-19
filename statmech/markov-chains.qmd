@@ -1,0 +1,803 @@
+---
+title: "マルコフ連鎖"
+draft: true
+---
+
+```{python}
+#| include: false
+import json
+import re
+from fractions import Fraction as Fr
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from matplotlib.patches import Arc
+from _theme.roles import R
+from examples.ubf import P, STATES, dec, matmul, matpow, vecmat
+
+n = len(STATES)
+U, B, F = range(n)
+
+# 1 つ前の状態にも依る過程: B の行だけを、1 つ前の状態ごとに替える（Q[h] は、1 つ前が h の鎖の行）。
+# start から始めると、履歴の割合 share で混ぜた行が P の B の行に戻るように選んである
+Q = ((Fr("0.5"), Fr("0.3"), Fr("0.2")), P[B], (Fr("0.15"), Fr("0.3"), Fr("0.55")))
+start = (Fr("0.375"), Fr("0.125"), Fr("0.5"))
+into_B = tuple(start[h] * P[h][B] for h in range(n))             # 1 つ前が h で、今 B にいる確率
+share = tuple(x / sum(into_B) for x in into_B)
+assert all(sum(r) == 1 for r in Q) and vecmat(start, P) == start and sum(into_B) == start[B]
+assert tuple(sum(share[h] * Q[h][j] for h in range(n)) for j in range(n)) == P[B]
+
+# B を 1 つ前の状態で分けた 5 状態（U, B_U, B_B, B_F, F）の遷移行列
+P5 = ((P[U][U], P[U][B], Fr(0), Fr(0), P[U][F]),
+      *((Q[h][U], Fr(0), Q[h][B], Fr(0), Q[h][F]) for h in range(n)),
+      (P[F][U], Fr(0), Fr(0), P[F][B], P[F][F]))
+
+
+def path_prob(path):
+    """始まりの状態を決めたときの、経路の確率"""
+    out = Fr(1)
+    for a, b in zip(path, path[1:]):
+        out *= P[STATES.index(a)][STATES.index(b)]
+    return out
+
+
+def arrow_counts(i0, T):
+    """1 ステップごとの掛け算の数。経路を 1 本ずつ追う場合と、行列の積の場合（確率 0 の矢印は数えない）"""
+    c = [int(i == i0) for i in range(n)]
+    each, matrix = [], []
+    for _ in range(T):
+        matrix.append(sum(P[i][j] > 0 for i in range(n) if c[i] for j in range(n)))
+        c = [sum(c[i] for i in range(n) if P[i][j] > 0) for j in range(n)]
+        each.append(sum(c))
+    return each, matrix
+
+
+# 本文の式の [[名前]] に入れる数。全部、上の値からの計算
+P2, P3 = matpow(P, 2), matpow(P, 3)
+N = {}
+for i, a in enumerate(STATES):
+    for j, b in enumerate(STATES):
+        N[a + b], N["two" + a + b] = P[i][j], P2[i][j]
+    N["start" + a], N["share" + a], N["into" + a] = start[i], share[i], into_B[i]
+    N["QU" + a], N["QF" + a] = Q[U][i], Q[F][i]
+for s in ("UBF", "UUBF", "UBBF", "UBFF", "FFBU", "FBBU", "FBUU"):
+    N[s] = path_prob(s)
+N["sumUF"], N["sumFU"] = P3[U][F], P3[F][U]
+assert N["UBF"] == N["twoUF"]
+assert N["sumUF"] == N["UUBF"] + N["UBBF"] + N["UBFF"] and N["sumFU"] == N["FFBU"] + N["FBBU"] + N["FBUU"]
+N["memory"] = matmul(P5, P5)[0][4]
+assert N["memory"] == P[U][B] * Q[U][F]
+each10, matrix10 = arrow_counts(U, 10)
+N["paths10"], N["arrows10"] = Fr(each10[-1]), Fr(matrix10[-1])
+
+
+def fill(tex):
+    return re.sub(r"\[\[(\w+)\]\]", lambda k: dec(N[k.group(1)]), tex)
+
+
+def m(tex):
+    return Markdown(f"${fill(tex)}$")
+
+
+def dm(tex):
+    return Markdown(f"$${fill(tex)}$$")
+
+
+# 図の部品（経路の図で共通に使う）
+def arrow(ax, a, b, role, r1, r2, lw=1.5, ls="-", z=2):
+    L = ((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5
+    u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L)
+    ax.annotate("", xy=(b[0] - u[0] * r2, b[1] - u[1] * r2), xytext=(a[0] + u[0] * r1, a[1] + u[1] * r1), zorder=z,
+                arrowprops=dict(arrowstyle="-|>", shrinkA=0, shrinkB=0, lw=lw, mutation_scale=8 + 2.2 * lw, color=R.line(role), linestyle=ls))
+
+
+def node(ax, x, y, name, r, face="back", edge="text", level=0.0, size=10):
+    ax.add_patch(plt.Circle((x, y), r, facecolor=R[face], lw=0, zorder=5))
+    if level:
+        fillup = ax.add_patch(plt.Rectangle((x - r, y - r), 2 * r, 2 * r * level, facecolor=R.main, lw=0, zorder=6))
+        fillup.set_clip_path(plt.Circle((x, y), r, transform=ax.transData))
+    ax.add_patch(Arc((x, y), 2 * r, 2 * r, edgecolor=R[edge], lw=1.2, zorder=7))
+    label(ax, x, y, name, size)
+
+
+def label(ax, x, y, s, size=10, role="text", **kw):
+    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=8, **kw)
+
+
+def canvas(w, h):
+    """1 目盛りが 1 インチの、軸の無い図"""
+    fig, ax = plt.subplots(figsize=(w, h))
+    ax.set_position([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    return ax
+
+
+# 長い式
+P_tex = (r"\Pmat=\begin{array}{c|ccc} & \mathrm U & \mathrm B & \mathrm F\\ \hline \mathrm U & [[UU]] & [[UB]] & [[UF]]\\ "
+         r"\mathrm B & [[BU]] & [[BB]] & [[BF]]\\ \mathrm F & [[FU]] & [[FB]] & [[FF]]\end{array}")
+chain_tex = (r"\begin{aligned}&\Prob(\stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F)\\[4pt] "
+             r"&=\underbrace{\Prob(\stateat{0}=\mathrm U)}_{\displaystyle 1}\ "
+             r"\underbrace{\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)}_{\displaystyle [[UB]]}\ "
+             r"\underbrace{\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B)}_{\displaystyle\small\text{U から B に来た鎖が、F へ移る確率}}\end{aligned}")
+markov_tex = (r"\begin{aligned}"
+              r"\small\text{U から来た鎖}&:\quad \Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B)=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)=[[BF]]\\[4pt] "
+              r"\small\text{F から来た鎖}&:\quad \Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm F,\ \stateat{1}=\mathrm B)=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)=[[BF]]\end{aligned}")
+homogeneous_tex = (r"\Prob(\stateat{1}=\mathrm F\mid \stateat{0}=\mathrm B)=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)"
+                   r"=\Prob(\stateat{3}=\mathrm F\mid \stateat{2}=\mathrm B)=\cdots=[[BF]]")
+sumUF_tex = (r"\begin{aligned}\mathrm{U\to U\to B\to F}&:\quad [[UU]]\cdot[[UB]]\cdot[[BF]]=[[UUBF]]\\ "
+             r"\mathrm{U\to B\to B\to F}&:\quad [[UB]]\cdot[[BB]]\cdot[[BF]]=[[UBBF]]\\ "
+             r"\mathrm{U\to B\to F\to F}&:\quad [[UB]]\cdot[[BF]]\cdot[[FF]]=[[UBFF]]\\ \text{和}&:\quad \class{m-accent}{[[sumUF]]}\end{aligned}")
+group_tex = (r"\begin{aligned}&[[UU]]\cdot[[UB]]\cdot[[BF]]+[[UB]]\cdot[[BB]]\cdot[[BF]]+[[UB]]\cdot[[BF]]\cdot[[FF]]\\[4pt] "
+             r"&=\underbrace{([[UU]]\cdot[[UB]]+[[UB]]\cdot[[BB]])}_{\displaystyle \probcomp{\mathrm B}{2}=[[twoUB]]}\cdot[[BF]]"
+             r"+\underbrace{([[UB]]\cdot[[BF]])}_{\displaystyle \probcomp{\mathrm F}{2}=[[twoUF]]}\cdot[[FF]]=\class{m-accent}{[[sumUF]]}\end{aligned}")
+sumFU_tex = (r"\begin{aligned}\mathrm{F\to F\to B\to U}&:\quad [[FF]]\cdot[[FB]]\cdot[[BU]]=[[FFBU]]\\ "
+             r"\mathrm{F\to B\to B\to U}&:\quad [[FB]]\cdot[[BB]]\cdot[[BU]]=[[FBBU]]\\ "
+             r"\mathrm{F\to B\to U\to U}&:\quad [[FB]]\cdot[[BU]]\cdot[[UU]]=[[FBUU]]\\ \text{和}&:\quad [[sumFU]]\end{aligned}")
+cut_tex = (r"\begin{array}{lccccccl} & \small\text{途中が U} & & \small\text{途中が B} & & \small\text{途中が F} & \\[2pt] "
+           r"\small\text{時刻 2 で括る} & [[twoUU]]\cdot[[UF]] &+& [[twoUB]]\cdot[[BF]] &+& [[twoUF]]\cdot[[FF]] &=[[sumUF]]\\[4pt] "
+           r"\small\text{時刻 1 で括る} & [[UU]]\cdot[[twoUF]] &+& [[UB]]\cdot[[twoBF]] &+& [[UF]]\cdot[[twoFF]] &=[[sumUF]]\end{array}")
+mix_tex = (r"[[shareU]]\,([[QUU]],\,[[QUB]],\,[[QUF]])+[[shareB]]\,([[BU]],\,[[BB]],\,[[BF]])+[[shareF]]\,([[QFU]],\,[[QFB]],\,[[QFF]])"
+           r"=([[BU]],\,[[BB]],\,[[BF]])")
+compare_tex = (r"\begin{aligned}\small\text{マルコフ連鎖}&:\quad [[UB]]\cdot[[BF]]=[[UBF]]\\ "
+               r"\small\text{1 つ前の状態にも依る過程}&:\quad [[UB]]\cdot\class{m-accent}{[[QUF]]}=\class{m-accent}{[[memory]]}\end{aligned}")
+split_tex = (r"\begin{array}{l|ccccc} & \mathrm U & \mathrm B_{\mathrm U} & \mathrm B_{\mathrm B} & \mathrm B_{\mathrm F} & \mathrm F\\ \hline "
+             r"\mathrm U & [[UU]] & [[UB]] & 0 & 0 & 0\\ "
+             r"\mathrm B_{\mathrm U}\ \small\text{（U から来た B）} & [[QUU]] & 0 & [[QUB]] & 0 & \class{m-accent}{[[QUF]]}\\ "
+             r"\mathrm B_{\mathrm B}\ \small\text{（B から来た B）} & [[BU]] & 0 & [[BB]] & 0 & [[BF]]\\ "
+             r"\mathrm B_{\mathrm F}\ \small\text{（F から来た B）} & [[QFU]] & 0 & [[QFB]] & 0 & \class{m-accent}{[[QFF]]}\\ "
+             r"\mathrm F & 0 & 0 & 0 & [[FB]] & [[FF]]\end{array}")
+```
+
+タンパク質の鎖が、ほどけた状態と折りたたまれた状態の間を行き来しています。
+
+いま、2 つの状態の境界に、鎖が 2 本います。1 本は、ほどけた状態から来たばかりです。もう 1 本は、折りたたまれた状態から来たばかりです。
+
+**この 2 本が次に折りたたまれる確率は、同じでしょうか。**
+
+[確率行列](../math/vectors-matrices.qmd)を繰り返し掛けて先の確率を求めるとき、私たちは「同じ」と答えています。
+行列には「境界」の行が 1 つしかありません。だから、どこから来た鎖にも、いつ来た鎖にも、同じ行を使います。
+
+```{python}
+#| label: fig-two-chains
+#| echo: false
+#| fig-cap: "今、境界の状態 B にいる 2 本の鎖です。水色は、今より前にいた状態（履歴）です。緑は、次の状態へ移る確率です。確率行列を使うと、どちらの鎖にも同じ 3 つの数を当てはめます。"
+# 色の役: 次へ移る確率 = main（主役）、今より前の状態 = sub（前提）、状態の丸と文字 = 文字の役
+ax = canvas(8, 2.9)
+X, Y, r = (1.2, 4.0, 6.8), (2.1, 1.35, 0.6), 0.2
+for x, s in zip(X, ("1 つ前", "今", "次")):
+    label(ax, x, 2.72, s, 11, weight="bold")
+for i, s in ((U, "1 本めの鎖"), (F, "2 本めの鎖")):
+    arrow(ax, (X[0], Y[i]), (X[1], Y[B]), "sub", r + 0.03, r + 0.05, lw=2.2)
+    node(ax, X[0], Y[i], STATES[i], r, face="sub")
+    label(ax, X[0] - 0.32, Y[i], s, 9, "muted", ha="right")
+for j in range(n):
+    arrow(ax, (X[1], Y[B]), (X[2], Y[j]), "main", r + 0.03, r + 0.05, lw=1 + 5 * float(P[B][j]))
+    at = 0.56
+    label(ax, X[1] + at * (X[2] - X[1]), Y[B] + at * (Y[j] - Y[B]) + 0.17, dec(P[B][j]), 10, weight="bold")
+    node(ax, X[2], Y[j], STATES[j], r)
+node(ax, X[1], Y[B], "B", r)
+plt.show()
+```
+
+では、同じ行列を繰り返し掛けてよいのは、系が何を満たすときでしょうか。
+1 本の鎖がたどる道筋に確率を与えると、答えが見えてきます。
+
+## 経路
+
+1 本の鎖を時刻ごとに追うと、状態の並びができます。この並びを**経路**と呼びます。
+ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書くと、たとえば U → B → F が経路の 1 つです。
+
+1 ステップの移り方は、次の確率行列です。行が今の状態、列が 1 ステップ後の状態です。
+
+`{python} dm(P_tex)`
+
+U と F の間の成分は、どちらの向きも 0 です。U と F の間を移る鎖は、必ず B を通ります。
+
+全部の鎖が U から始まるとします。2 ステップ後に F にいるのは、経路 U → B → F をたどった鎖だけです。
+行列を 2 回掛けた答えは、次の数です。
+
+`{python} dm(r"[[UB]]\cdot[[BF]]=[[UBF]]")`
+
+同じ確率を、今度は条件つき確率の定義だけから書いてみます。時刻 $t$ の状態を $\stateat{t}$ と書きます。
+
+`{python} dm(chain_tex)`
+
+この式は、どんな過程でも成り立ちます。最後の因子には、「U から来た」という条件が付いています。
+ところが、行列の B の行には、どこから来たかの区別がありません。ここに `{python} m("[[BF]]")` を入れるには、系についての仮定が要ります。
+
+:::: {.claims}
+::: {#def-path}
+## 経路
+
+状態を $1,\dots,n$ とし、時刻を $0,1,2,\dots$ とします。時刻 $t$ の状態を、確率変数 $\stateat{t}$ で表します。
+
+時刻 $0$ から $k$ までの状態の並び $i_0\to i_1\to\cdots\to i_k$ を、長さ $k$ の経路と呼びます。
+その経路の確率は $\Prob(\stateat{0}=i_0,\ \stateat{1}=i_1,\ \dots,\ \stateat{k}=i_k)$ です。
+:::
+::::
+
+## マルコフ性
+
+1 つめの仮定は、履歴についてのものです。**今の状態が分かっていれば、それより前の状態は、次の状態の確率を変えません。**
+この仮定を**マルコフ性**と呼びます。境界の 2 本の鎖に当てはめると、次のとおりです。
+
+`{python} dm(markov_tex)`
+
+条件から、今より前の状態 $\stateat{0}$ が落ちます。冒頭の 2 本が次に折りたたまれる確率は、この仮定の下で同じです。
+
+それでも、過去は未来に効いています。時刻 0 の状態ごとに、時刻 2 に F にいる確率を並べます。
+
+| 時刻 0 の状態 | 時刻 1 の状態を知らないとき | 時刻 1 に B と分かったとき |
+|:-:|:-:|:-:|
+| U | `{python} m("[[twoUF]]")` | `{python} m("[[BF]]")` |
+| B | `{python} m("[[twoBF]]")` | `{python} m("[[BF]]")` |
+| F | `{python} m("[[twoFF]]")` | `{python} m("[[BF]]")` |
+
+左の列は、行ごとに大きく違います。F から始めた鎖は、2 ステップ後も F にいやすいのです。過去と未来が独立なら、この列がそろいます。
+
+マルコフ性がそろえるのは、右の列です。過去は、今の状態を変えることで未来に効きます。だから今の状態が分かると、過去から付け足すことが無くなります。
+この関係を、今の状態を与えたときの**条件つき独立**と呼びます。
+
+::: {.check}
+ある過程を観測しました。時刻 2 に F にいる割合は、時刻 0 に U にいた鎖と F にいた鎖とで違いました。
+この過程はマルコフ性を満たさない、と言えるでしょうか。
+
+::: {.callout-tip collapse="true"}
+## 答え
+この観測だけでは決まりません。上の表の左の列のとおり、マルコフ性を満たす過程でも、この 2 つの割合は違います。
+
+確かめるには、時刻 1 の状態が同じ鎖だけを集めます。その中で、時刻 0 の状態ごとに次の行き先の割合を比べます。割合が違えば、マルコフ性を満たしません。
+:::
+:::
+
+:::: {.claims}
+::: {#asm-markov-property}
+どの時刻 $t\ge 0$ と、どの状態 $i_0,\dots,i_t,j$ についても、$\Prob(\stateat{0}=i_0,\dots,\stateat{t}=i_t)>0$ なら次の式が成り立つとします（@def-path）。
+
+$$
+\Prob(\stateat{t+1}=j\mid \stateat{0}=i_0,\ \dots,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
+$$ {#eq-markov-property}
+
+マルコフ性
+:::
+::::
+
+## 時間的な一様性
+
+2 つめの仮定は、時刻についてのものです。
+今 $i$ にいる鎖が次に $j$ にいる確率 $\Prob(\stateat{t+1}=j\mid \stateat{t}=i)$ を、**遷移確率**と呼びます。マルコフ性があっても、遷移確率は時刻ごとに違っていてかまいません。
+
+たとえば、実験の途中で温度を上げると、B から F へ移る確率は時刻とともに変わります。その系では、時刻ごとに別の行列を掛けることになります。
+
+同じ行列を掛け続けるには、**遷移確率が時刻に依らない**ことが要ります。この仮定を**時間的な一様性**と呼びます。
+
+`{python} dm(homogeneous_tex)`
+
+2 つの仮定は、別々の区別を要らなくします。
+
+| 仮定 | 要らなくなる区別 | 仮定が無いときに要るもの |
+|---|---|---|
+| マルコフ性 | どこから来たか | 履歴ごとの確率 |
+| 時間的な一様性 | 今がどの時刻か | 時刻ごとの行列 |
+
+両方を満たす過程を**マルコフ連鎖**と呼びます。その遷移確率を並べた確率行列 $\Pmat$ が**遷移行列**です。
+行列に「どこから来たか」と「今がどの時刻か」の欄が無くてよい理由は、この 2 つの仮定です。
+
+:::: {.claims}
+::: {#asm-time-homogeneity}
+どの状態 $i,j$ についても、遷移確率 $\Prob(\stateat{t+1}=j\mid \stateat{t}=i)$ は、$\Prob(\stateat{t}=i)>0$ であるすべての時刻 $t$ で同じ値だとします（@def-path）。
+
+時間的な一様性
+:::
+
+::: {#def-markov-chain}
+## マルコフ連鎖
+
+有限個の状態 $1,\dots,n$ をとる過程 $\stateat{0},\stateat{1},\stateat{2},\dots$ が、@asm-markov-property と @asm-time-homogeneity の両方を満たすとき、この過程をマルコフ連鎖と呼びます。
+:::
+
+::: {#def-transition-matrix}
+## 遷移行列
+
+マルコフ連鎖（@def-markov-chain）の遷移確率を、今の状態 $i$ を行、次の状態 $j$ を列にして並べた $n\times n$ の行列 $\Pmat$ を、遷移行列と呼びます。
+
+$$
+\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+$$ {#eq-transition-matrix}
+
+右辺は、@asm-time-homogeneity から $t$ に依りません。
+どの時刻にも確率 0 でしか現れない状態 $i$ の行は、条件つき確率からは決まりません。その行には、成分が非負で和が 1 の行を 1 つ選んで置きます。どれを選んでも、経路の確率は変わりません。
+:::
+
+::: {#prp-transition-matrix-stochastic}
+## 遷移行列は確率行列
+
+遷移行列 $\Pmat$（@def-transition-matrix）は、確率行列（@def-stochastic-matrix）です。
+:::
+
+::: {.proof}
+行ごとに、条件つき確率が非負で、行き先について足すと 1 になることを確かめます。
+
+$\Prob(\stateat{t}=i)>0$ となる時刻 $t$ を取ります。@eq-transition-matrix から $\Pmat_{ij}$ は条件つき確率なので、非負です。
+時刻 $t+1$ の状態は $1,\dots,n$ のどれか 1 つなので、$\sum_j\Prob(\stateat{t+1}=j\mid \stateat{t}=i)=1$ です。
+そのような時刻が無い行は、@def-transition-matrix で、非負と和 1 を満たすように選んであります。だから、@def-stochastic-matrix の 2 つの条件を満たします。
+:::
+::::
+
+## 経路の確率
+
+2 つの仮定がそろうと、経路の確率は、始まりの確率に遷移行列の成分を矢印ごとに 1 つ掛けた積になります。
+
+時刻 $t$ の確率ベクトルを $\probvec{t}$、その成分を $\probcomp{i}{t}=\Prob(\stateat{t}=i)$ と書きます。時刻 0 の $\probvec{0}$ を**初期分布**と呼びます。
+経路 U → B → F の確率を、1 行ずつ書き換えます。
+
+$$
+\begin{aligned}
+&\Prob(\stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F)\\[6pt]
+&=\probcomp{\mathrm U}{0}\,\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\,\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B) &&\small\text{条件つき確率の定義}\\[6pt]
+&=\probcomp{\mathrm U}{0}\,\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\,\class{m-accent}{\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)} &&\small\text{マルコフ性}\\[6pt]
+&=\probcomp{\mathrm U}{0}\ \class{m-accent}{\Pmat_{\mathrm{UB}}\ \Pmat_{\mathrm{BF}}} &&\small\text{時間的な一様性}
+\end{aligned}
+$$
+
+黄が、仮定で変わった所です。
+
+- **マルコフ性**: 最後の因子の条件から、$\stateat{0}=\mathrm U$ が落ちます
+- **時間的な一様性**: 時刻 0 → 1 の遷移確率と時刻 1 → 2 の遷移確率を、同じ行列 $\Pmat$ から読みます
+
+経路が長くなっても、同じ書き換えを矢印ごとに繰り返すだけです。経路 $i_0\to i_1\to\cdots\to i_k$ の確率は、次の積になります。
+
+$$
+\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{k}=i_k)=\underbrace{\probcomp{i_0}{0}}_{\displaystyle\small\text{始まりの確率}}\quad\underbrace{\Pmat_{i_0i_1}\,\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}i_k}}_{\displaystyle\small\text{矢印ごとに遷移確率を 1 つ}}
+$$
+
+下の部品では、U から始まる経路を作れます。時刻 1・2・3 の緑の点を上下に引いてください。
+見る所は、矢印を 1 本通るたびに、下の緑の棒が何倍に縮むかです。
+
+```{=html}
+<div class="widget" id="path-prob"><div class="w-title">経路と、その確率</div></div>
+```
+
+:::: {.claims}
+::: {#def-initial-distribution}
+## 時刻 t の確率ベクトルと初期分布
+
+$\probcomp{i}{t}=\Prob(\stateat{t}=i)$ を成分とする確率ベクトル（@def-probability-vector）$\probvec{t}$ を、時刻 $t$ の確率ベクトルと呼びます。$\stateat{t}$ は、時刻 $t$ の状態（@def-path）です。
+時刻 0 の $\probvec{0}$ を、初期分布と呼びます。
+:::
+
+::: {#thm-path-probability}
+## 経路の確率
+
+初期分布（@def-initial-distribution）が $\probvec{0}$、遷移行列（@def-transition-matrix）が $\Pmat$ のマルコフ連鎖では、どの経路 $i_0\to i_1\to\cdots\to i_k$ についても次の式が成り立ちます。
+
+$$
+\Prob(\stateat{0}=i_0,\ \stateat{1}=i_1,\ \dots,\ \stateat{k}=i_k)=\probcomp{i_0}{0}\prod_{t=0}^{k-1}\Pmat_{i_ti_{t+1}}
+$$ {#eq-path-probability}
+:::
+
+::: {.proof}
+経路を 1 ステップ延ばすと因子が 1 つ増えることを、$k$ についての帰納法で示します。
+
+$k=0$ では、@def-initial-distribution から、両辺とも $\Prob(\stateat{0}=i_0)=\probcomp{i_0}{0}$ です。
+
+長さ $k$ で成り立つとします。$\stateat{0}=i_0,\dots,\stateat{k}=i_k$ という出来事を $A$ とします。
+
+$\Prob(A)=0$ のとき、延ばした経路の確率も 0 です。右辺も、帰納法の仮定から 0 です。
+
+$\Prob(A)>0$ のとき、次のように書き換えます。
+
+$$
+\begin{aligned}
+&\Prob(A,\ \stateat{k+1}=i_{k+1})\\
+&=\Prob(A)\ \Prob(\stateat{k+1}=i_{k+1}\mid A)&&\small\text{条件つき確率の定義}\\
+&=\Prob(A)\ \Prob(\stateat{k+1}=i_{k+1}\mid \stateat{k}=i_k)&&\small\text{マルコフ性}\\
+&=\Prob(A)\ \Pmat_{i_ki_{k+1}}&&\small\text{時間的な一様性と、遷移行列の定義}
+\end{aligned}
+$$
+
+2 つめの等号で @asm-markov-property を、3 つめの等号で @asm-time-homogeneity と @eq-transition-matrix を使いました。
+$\Prob(A)$ に帰納法の仮定を入れると、長さ $k+1$ の式になります。
+:::
+::::
+
+## 遷移行列の冪
+
+ある状態にいる確率は、その状態に着くすべての経路の確率の和です。1 本の鎖がたどる経路は 1 つだけなので、別々の経路の確率は足せます。
+
+全部の鎖が U から始まるとき、3 ステップ後に F にいる確率を求めます。確率が 0 でない経路は 3 本です。
+
+`{python} dm(sumUF_tex)`
+
+図の上は、経路を 1 本ずつ追う計算です。下は、行列を掛ける計算です。
+
+```{python}
+#| label: fig-paths
+#| echo: false
+#| fig-cap: "全部の鎖が U から始まります。矢印 1 本が、掛け算 1 回です。上は、履歴の違う経路を別々に追います（水色）。緑は F に着く経路で、その確率の和が黄です。下は、同じ時刻に同じ状態に着いた経路を、その場で足し合わせます。丸の中の緑の高さと数が、その状態にいる確率です。矢印の太さは、移っていく確率です。"
+# 色の役: F に着く経路と、状態にいる確率 = main（主役）、別々に追うだけの経路 = sub、F にいる確率 = accent（着地）
+T = 3
+each, matrix = arrow_counts(U, T + 1)
+ax = canvas(8, 6.7)
+x = [0.3 + 1.85 * t for t in range(T + 1)]
+leaf, top = 0.235, 5.85
+landing = dict(boxstyle="round,pad=0.3", facecolor=R.accent, edgecolor=R.line("accent"), lw=1)
+
+# 上: 経路の木
+label(ax, 0.1, 6.5, "経路を 1 本ずつ掛けて、最後に足す", 11, weight="bold", ha="left")
+for t in range(T + 1):
+    label(ax, x[t], 6.18, f"時刻 {t}", 9, "muted")
+rows = iter(range(each[T - 1]))
+
+
+def tree(path):
+    kids = [tree(path + (j,)) for j in range(n) if P[path[-1]][j] > 0] if len(path) <= T else []
+    y = sum(k["y"] for k in kids) / len(kids) if kids else top - leaf * next(rows)
+    return {"path": path, "kids": kids, "y": y, "hot": any(k["hot"] for k in kids) if kids else path[-1] == F}
+
+
+def walk(v):
+    yield v
+    for k in v["kids"]:
+        yield from walk(k)
+
+
+every = list(walk(tree((U,))))
+for v in every:
+    t = len(v["path"]) - 1
+    for k in v["kids"]:
+        hot = k["hot"]
+        arrow(ax, (x[t], v["y"]), (x[t + 1], k["y"]), "main" if hot else "sub", 0.12, 0.13, lw=2.2 if hot else 1, z=3 if hot else 2)
+    goal = t == T and v["hot"]
+    node(ax, x[t], v["y"], STATES[v["path"][-1]], 0.1, face="main" if goal else "back", size=8)
+goals = [v for v in every if len(v["path"]) == T + 1 and v["hot"]]
+probs = [path_prob([STATES[i] for i in v["path"]]) for v in goals]
+middle = sum(v["y"] for v in goals) / len(goals)
+for v, q in zip(goals, probs):
+    label(ax, x[T] + 0.18, v["y"], dec(q), 10, weight="bold", ha="left")
+    ax.plot([x[T] + 0.68, 7.2], [v["y"], middle], color=R.line("accent"), lw=1.3, ls="-")
+label(ax, 7.5, middle + 0.3, "和", 10, weight="bold")
+label(ax, 7.5, middle, dec(sum(probs)), 11, weight="bold", bbox=landing)
+for t in range(T):
+    label(ax, (x[t] + x[t + 1]) / 2, 2.95, ("矢印 " if t == 0 else "") + f"{each[t]} 本", 10, weight="bold")
+label(ax, 7.9, 2.95, f"次は {each[T]} 本", 10, weight="bold", ha="right")
+
+# 下: 同じ状態に着いた経路を足し合わせる
+label(ax, 0.1, 2.5, "着いた状態ごとに足してから、次へ掛ける（行列の積）", 11, weight="bold", ha="left")
+ys, r = (1.95, 1.25, 0.55), 0.19
+dist = [matpow(P, t)[U] for t in range(T + 1)]
+for t in range(T):
+    for i in range(n):
+        for j in range(n):
+            w = dist[t][i] * P[i][j]
+            if w:
+                arrow(ax, (x[t], ys[i]), (x[t + 1], ys[j]), "main", r + 0.02, r + 0.04, lw=0.9 + 4 * float(w))
+for t in range(T + 1):
+    for i in range(n):
+        q = dist[t][i]
+        node(ax, x[t], ys[i], STATES[i], r, level=float(q), edge="text" if q else "rule")
+        if q and t < T:
+            label(ax, x[t], ys[i] + 0.29, dec(q), 10, weight="bold")
+        elif q and i != F:
+            label(ax, x[t] + 0.28, ys[i], dec(q), 10, weight="bold", ha="left")
+ax.plot([x[T] + r + 0.04, 7.2], [ys[F], ys[F]], color=R.line("accent"), lw=1.3, ls="-")
+label(ax, 7.5, ys[F], dec(dist[T][F]), 11, weight="bold", bbox=landing)
+for t in range(T):
+    label(ax, (x[t] + x[t + 1]) / 2, 0.12, ("矢印 " if t == 0 else "") + f"{matrix[t]} 本", 10, weight="bold")
+label(ax, 7.9, 0.12, f"次も {matrix[T]} 本", 10, weight="bold", ha="right")
+assert sum(probs) == dist[T][F]
+plt.show()
+```
+
+2 つの計算が一致するのは、同じ和を、途中の状態ごとに括っただけだからです。
+
+`{python} dm(group_tex)`
+
+1 つめの括弧には、時刻 2 に B に着いた経路が 2 本入っています。
+この 2 本に同じ `{python} m("[[BF]]")` を掛けてよいのは、マルコフ性があるからです。B への来方が違っても、次の確率は変わりません。
+
+括る効果は、ステップ数とともに大きくなります。
+
+```{python}
+#| label: fig-count
+#| echo: false
+#| fig-cap: "U から始めたときの、1 ステップごとの掛け算の数です（確率 0 の矢印は数えません）。水色は経路を 1 本ずつ追う計算、緑は行列の積です。"
+# 色の役: 行列の積 = main（主役）、経路を 1 本ずつ追う計算 = sub
+each6, matrix6 = arrow_counts(U, 6)
+fig, ax = plt.subplots(figsize=(8, 2.8))
+ks = range(1, 7)
+for shift, values, role, name in ((-0.19, each6, "sub", "経路を 1 本ずつ追う"), (0.19, matrix6, "main", "行列の積")):
+    ax.bar([k + shift for k in ks], values, 0.36, facecolor=R[role], edgecolor=R.line(role), label=name)
+    for k, v in zip(ks, values):
+        label(ax, k + shift, v + max(each6) * 0.045, str(v), 10)
+ax.set_xticks(list(ks), [f"{k} ステップ目" for k in ks])
+ax.set_yticks([])
+ax.set_ylim(0, max(each6) * 1.14)
+ax.tick_params(length=0)
+for side in ("top", "right", "left"):
+    ax.spines[side].set_visible(False)
+ax.legend(frameon=False, loc="upper left")
+plt.show()
+```
+
+10 ステップ目では、経路は `{python} m("[[paths10]]")` 本になります。確率ベクトルに $\Pmat$ を掛ける計算なら、10 ステップ目も掛け算は `{python} m("[[arrows10]]")` 回です。
+
+状態が $n$ 個なら、1 つの状態から始まる長さ $k$ の経路は、多ければ $n^k$ 本あります。確率ベクトルに $\Pmat$ を 1 回掛ける計算は、多くても $n^2$ 回の掛け算で済みます。
+
+同じ括り方は、どの状態から始めても使えます。$i$ から $j$ への $k$ ステップの遷移確率は、途中の状態 $i_1,\dots,i_{k-1}$ のすべての選び方についての和です。
+
+$$
+\Prob(\stateat{t+k}=j\mid \stateat{t}=i)=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}=(\Pmat^k)_{ij}
+$$
+
+右の等号は、行列の積の定義そのものです。初期分布から進めるときは、始まりの状態についても足します。
+
+$$
+\probvec{k}=\probvec{0}\,\Pmat^k
+$$
+
+左の $\probvec{0}$ を取り替えても、右の $\Pmat^k$ は同じです。だから $\Pmat^k$ を 1 回求めておけば、どの初期分布についても $k$ ステップ後の確率ベクトルが出ます。
+
+::: {.check}
+今度は、全部の鎖が F から始まります。3 ステップ後に U にいる確率を、経路の確率の和と、行列の積の 2 通りで求めてください。
+
+::: {.callout-tip collapse="true"}
+## 答え
+確率が 0 でない経路は 3 本です。
+
+`{python} dm(sumFU_tex)`
+
+行列の積では、2 ステップ後の確率ベクトルを先に求めます。
+
+`{python} dm(r"\probvec{2}=([[twoFU]],\ [[twoFB]],\ [[twoFF]]),\qquad \probcomp{\mathrm U}{3}=[[twoFU]]\cdot[[UU]]+[[twoFB]]\cdot[[BU]]=[[sumFU]]")`
+
+経路 F → F → B → U と F → B → B → U を、時刻 2 の B で先に足し合わせたので、同じ数になります。
+:::
+:::
+
+:::: {.claims}
+::: {#thm-k-step-transition}
+## k ステップの遷移確率
+
+マルコフ連鎖（@def-markov-chain）で $\Prob(\stateat{t}=i)>0$ とします。どの $k\ge 1$ と状態 $j$ についても、次の式が成り立ちます。値は $t$ に依りません。
+
+$$
+\Prob(\stateat{t+k}=j\mid \stateat{t}=i)=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}=(\Pmat^k)_{ij}
+$$ {#eq-k-step-transition}
+:::
+
+::: {.proof}
+経路の確率の積を、時刻 $t$ より前の部分と後の部分に分けます。
+
+@thm-path-probability を、時刻 $t$ に $i$ を通る経路 $h_0\to\cdots\to h_{t-1}\to i\to i_1\to\cdots\to i_{k-1}\to j$ に使います。
+時刻 $t$ より前の状態 $h_0,\dots,h_{t-1}$ について足すと、次の式になります。
+
+$$
+\begin{aligned}
+&\Prob(\stateat{t}=i,\ \stateat{t+1}=i_1,\ \dots,\ \stateat{t+k}=j)\\
+&=\Big(\sum_{h_0,\dots,h_{t-1}}\probcomp{h_0}{0}\,\Pmat_{h_0h_1}\cdots\Pmat_{h_{t-1}i}\Big)\,\Pmat_{ii_1}\cdots\Pmat_{i_{k-1}j}\\
+&=\Prob(\stateat{t}=i)\ \Pmat_{ii_1}\cdots\Pmat_{i_{k-1}j}
+\end{aligned}
+$$
+
+2 つめの等号では、@thm-path-probability を長さ $t$ の経路に使いました。括弧の中は、時刻 $t$ に $i$ に着くすべての経路の確率の和です（$t=0$ では $\probcomp{i}{0}$ です）。
+
+両辺を $\Prob(\stateat{t}=i)$ で割り、$i_1,\dots,i_{k-1}$ について足すと、@eq-k-step-transition の 1 つめの等号が出ます。2 つめの等号は、行列の積の定義を $k-1$ 回使ったものです。
+:::
+
+::: {#thm-time-evolution}
+## 確率ベクトルの時間発展
+
+マルコフ連鎖（@def-markov-chain）の時刻 $k\ge 0$ の確率ベクトルは、初期分布（@def-initial-distribution）に遷移行列を右から $k$ 回掛けたものです。$\Pmat^0$ は単位行列とします。
+
+$$
+\probvec{k}=\probvec{0}\,\Pmat^k
+$$ {#eq-time-evolution}
+:::
+
+::: {.proof}
+時刻 $k$ に $j$ に着くすべての経路の確率を足し、途中の状態についての和を行列の積にまとめます。
+
+$k=0$ では、両辺とも $\probvec{0}$ です。$k\ge1$ では、$\probcomp{j}{k}$ は時刻 $k$ に $j$ に着くすべての経路の確率の和なので、@thm-path-probability から次のように書けます。
+
+$$
+\probcomp{j}{k}=\sum_{i_0}\probcomp{i_0}{0}\sum_{i_1,\dots,i_{k-1}}\Pmat_{i_0i_1}\cdots\Pmat_{i_{k-1}j}=\sum_{i_0}\probcomp{i_0}{0}\,(\Pmat^k)_{i_0j}=\big(\probvec{0}\,\Pmat^k\big)_j
+$$
+
+2 つめと 3 つめの等号は、行列の積の定義です。
+:::
+::::
+
+## チャップマン–コルモゴロフの式
+
+経路の和は、途中のどの時刻で括っても同じです。U から F への 3 ステップを、時刻 2 で括る場合と、時刻 1 で括る場合を並べます。
+
+`{python} dm(cut_tex)`
+
+どちらの行も、途中の状態ごとに「そこまで行く確率」と「そこから先へ行く確率」を掛けて、足しています。一般には、次の**チャップマン–コルモゴロフの式**になります。
+
+$$
+(\Pmat^{k+m})_{ij}=\sum_{l}\ \underbrace{(\Pmat^k)_{il}}_{\displaystyle\small i\text{ から }k\text{ ステップで }l\text{ へ}}\quad\underbrace{(\Pmat^m)_{lj}}_{\displaystyle\small l\text{ から }m\text{ ステップで }j\text{ へ}}
+$$
+
+前半と後半を掛けるだけで済むのは、途中で $l$ にいると分かれば、$l$ までの履歴が後半に効かないからです。
+だから、長い時間の遷移確率を、短い時間の遷移確率から組み立てられます。
+
+:::: {.claims}
+::: {#thm-chapman-kolmogorov}
+## チャップマン–コルモゴロフの式
+
+マルコフ連鎖の遷移行列 $\Pmat$（@def-transition-matrix）と、どの $k,m\ge 1$、どの状態 $i,j$ についても、次の式が成り立ちます。
+
+$$
+(\Pmat^{k+m})_{ij}=\sum_{l=1}^{n}(\Pmat^k)_{il}\,(\Pmat^m)_{lj}
+$$ {#eq-chapman-kolmogorov}
+
+$\Prob(\stateat{t}=i)>0$ のとき、左辺は $\Prob(\stateat{t+k+m}=j\mid \stateat{t}=i)$、右辺の $(\Pmat^k)_{il}$ は $\Prob(\stateat{t+k}=l\mid \stateat{t}=i)$ です。
+この値が正の $l$ では、$(\Pmat^m)_{lj}$ は $\Prob(\stateat{t+k+m}=j\mid \stateat{t+k}=l)$ です。
+:::
+
+::: {.proof}
+@eq-k-step-transition の和を、時刻 $t+k$ の状態 $l$ で括ります。
+
+$$
+(\Pmat^{k+m})_{ij}=\sum_{l}\Big(\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\cdots\Pmat_{i_{k-1}l}\Big)\Big(\sum_{j_1,\dots,j_{m-1}}\Pmat_{lj_1}\cdots\Pmat_{j_{m-1}j}\Big)=\sum_l(\Pmat^k)_{il}(\Pmat^m)_{lj}
+$$
+
+有限個の項の和なので、足す順を変えられます。
+$(\Pmat^k)_{il}>0$ なら $\Prob(\stateat{t+k}=l)\ge\Prob(\stateat{t}=i)\,(\Pmat^k)_{il}>0$ なので、後半も @thm-k-step-transition で条件つき確率として読めます。
+:::
+::::
+
+## マルコフ性を満たさない過程
+
+マルコフ性が無いと、1 ステップの遷移確率が同じでも、2 ステップ後の確率が変わります。
+
+同じ 3 状態で、B にいる鎖だけが 1 つ前の状態を覚えていて、来た側へ戻りやすい過程を作ります。ここでは **1 つ前の状態にも依る過程**と呼びます。
+
+```{python}
+#| label: fig-memory
+#| echo: false
+#| fig-cap: "1 つ前の状態にも依る過程で、B にいる鎖の、次の行き先の確率です。1 つ前の状態ごとに分けてあります。点線は、マルコフ連鎖の B の行です。黄は F へ移る確率のうち、点線からずれるものです。"
+# 色の役: 次へ移る確率 = main、マルコフ連鎖からずれる F への確率 = accent（差分）
+fig, axes = plt.subplots(1, n, figsize=(8, 2.6), sharey=True)
+for h, ax in enumerate(axes):
+    for j in range(n):
+        q = float(Q[h][j])
+        role = "accent" if j == F and Q[h][j] != P[B][j] else "main"
+        ax.bar(j, q, 0.84, facecolor=R[role], edgecolor=R.line(role))
+        ax.plot([j - 0.47, j + 0.47], [float(P[B][j])] * 2, color=R.text, lw=1.5, linestyle=(0, (3, 2)))
+        label(ax, j, max(q, float(P[B][j]) if abs(q - float(P[B][j])) < 0.06 else q) + 0.035, dec(Q[h][j]), 10, weight="bold")
+    ax.set_title(f"{STATES[h]} から来た鎖", size=11, weight="bold")
+    ax.set_xticks(range(n), STATES)
+    ax.set_xlabel("次の状態" if h == 1 else "")
+    ax.set_yticks([])
+    ax.set_ylim(0, 0.66)
+    ax.tick_params(length=0)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+plt.show()
+```
+
+ほかの決まりは、マルコフ連鎖と同じです。
+
+- U と F の行は、$\Pmat$ のままです
+- B にいる鎖の規則は、どの時刻でも同じです
+- 時刻 0 に B にいる鎖は、1 つ前の状態が無いので、$\Pmat$ の B の行で移ります
+
+B にいる鎖の履歴の割合が時刻とともに変わらないように、初期分布を `{python} m(r"\probvec{0}=([[startU]],\ [[startB]],\ [[startF]])")` に選びます。
+このとき時刻 1 から先は、B にいる鎖の 1 つ前の状態が、どの時刻でも U・B・F の順に `{python} m("[[shareU]]")`・`{python} m("[[shareB]]")`・`{python} m("[[shareF]]")` の割合です。3 つの行をこの割合で混ぜます。
+
+`{python} dm(mix_tex)`
+
+混ぜた結果は、$\Pmat$ の B の行と同じです。だから、1 ステップの遷移確率は、どの時刻でも $\Pmat$ と一致します。時間的な一様性も成り立っています。
+
+ところが、2 ステップ後の確率は違います。今 U にいる鎖が、2 ステップ後に F にいる確率を比べます。
+
+`{python} dm(compare_tex)`
+
+U を出て B に着いた鎖は、全部が「U から来た鎖」です。だから、混ぜた `{python} m("[[BF]]")` でなく、U から来た鎖の `{python} m("[[QUF]]")` が効きます。
+1 ステップの遷移確率が全部同じでも、2 ステップの遷移確率は $\Pmat^2$ の成分になりません。
+
+::: {.fold title="B にいる鎖の履歴の割合が、どの時刻でも同じになる理由"}
+時刻 $t$ に U・B・F にいる確率が `{python} m(r"([[startU]],\ [[startB]],\ [[startF]])")` で、B の行を混ぜた結果が $\Pmat$ の B の行だとします。時刻 0 では、どちらも成り立っています。
+
+時刻 $t+1$ に B にいる確率を、1 つ前の状態で分けます。
+
+`{python} dm(r"\underbrace{[[startU]]\cdot[[UB]]}_{\displaystyle\small\text{U から }[[intoU]]}+\underbrace{[[startB]]\cdot[[BB]]}_{\displaystyle\small\text{B から }[[intoB]]}+\underbrace{[[startF]]\cdot[[FB]]}_{\displaystyle\small\text{F から }[[intoF]]}=[[startB]]")`
+
+割合は `{python} m("[[shareU]]")`・`{python} m("[[shareB]]")`・`{python} m("[[shareF]]")` です。だから、時刻 $t+1$ でも、混ぜた行は $\Pmat$ の B の行です。
+
+時刻 $t+1$ に U と F にいる確率も、元と同じ値になります。
+
+`{python} dm(r"[[startU]]\cdot[[UU]]+[[startB]]\cdot[[BU]]=[[startU]],\qquad [[startB]]\cdot[[BF]]+[[startF]]\cdot[[FF]]=[[startF]]")`
+
+同じ議論を次の時刻に繰り返せるので、どの時刻でも成り立ちます。
+:::
+
+一方で、確率ベクトルを 1 ステップずつ進める計算は、この過程でもできます。
+全部の鎖が U から始まるなら、時刻 1 に B にいる鎖は、全部が U から来ています。その時刻の条件つき確率を求め直して `{python} m("[[QUF]]")` を使えば、正しい `{python} m(r"\probcomp{\mathrm F}{2}=[[memory]]")` が出ます。
+使っているのは、どんな過程でも成り立つ全確率の公式だけです。
+
+$$
+\probcomp{j}{t+1}=\sum_i \probcomp{i}{t}\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+$$
+
+マルコフ性が支えているのは、その先です。
+
+| 計算 | マルコフ連鎖 | 1 つ前の状態にも依る過程 |
+|-------------------------|:-------:|:--------------:|
+| 時刻ごとに求めた条件つき確率で、確率ベクトルを進める | ✓ | ✓ |
+| 経路の確率を、遷移確率の積で書く | ✓ | ✗ |
+| 1 つの行列を、どの初期分布にも、どの時刻にも使う | ✓ | ✗ |
+
+表の最後の行を、下の部品で確かめます。緑の棒を上下に引いて、初期分布を変えてください。
+見る所は、B にいる鎖が次に F へ移る確率の線が、初期分布で動くかどうかです。B にいる鎖が無い時刻には、点がありません。
+
+```{=html}
+<div class="widget" id="start-dist"><div class="w-title">初期分布と、B から F への 1 ステップの条件つき確率</div></div>
+```
+
+マルコフ連鎖の線は、どの初期分布でも動きません。1 つ前の状態にも依る過程では、B にいる鎖の履歴の割合が変わるたびに線が動きます。
+規則が時刻に依らなくても、1 つの行列では表せないのです。
+
+## 状態の分け方
+
+マルコフ性を満たすかどうかは、状態の分け方で変わります。
+さきほどの過程では、次の確率の違う鎖が、B という 1 つの状態に混ざっていました。そこで B を、1 つ前の状態で 3 つに分けます。
+
+`{python} dm(split_tex)`
+
+時刻 0 に B にいる鎖は、行の同じ $\mathrm B_{\mathrm B}$ に数えます。すると、どの行も今の状態だけで決まります。分けた後の 5 つの状態では、マルコフ性が成り立ちます。
+
+この 5 状態の遷移行列を 2 乗すると、U から F への成分は `{python} m(r"[[UB]]\cdot[[QUF]]=[[memory]]")` です。さきほどの正しい値が、行列の冪で出ました。
+次の確率を変えている履歴を状態に加えると、行列を繰り返し掛ける計算が戻ってきます。
+
+自分の系でも、問いは 1 つです。**今の状態の名前だけを聞いて、次の状態の確率を答えられるでしょうか。**
+答える前に聞き返したくなったことが、状態に足りないものです。
+
+::: {.check}
+U・B・F の 3 状態で、次の規則を考えます。マルコフ性を満たすのはどれでしょうか。満たさないものには、状態に何を加えればよいでしょうか。
+
+1. B にいる鎖は、どこから来たかに関係なく、決まった確率で F へ移る
+2. B に 2 ステップ続けていた鎖は、次に必ず B を出る
+3. 一度でも F に着いたことのある鎖は、U から B へ移りやすい
+4. どの鎖も、時刻 100 を過ぎると U から B へ移りやすくなる
+
+::: {.callout-tip collapse="true"}
+## 答え
+
+| 規則 | マルコフ性 | 状態に加えるもの |
+|---|:-:|---|
+| 1. どこから来ても同じ | ✓ | 無し |
+| 2. B に 2 ステップ続けたら出る | ✗ | B に何ステップ続けているか |
+| 3. F に着いたことがあると移りやすい | ✗ | F に着いたことがあるか |
+| 4. 時刻 100 を過ぎると移りやすい | ✓ | 無し |
+
+3 では、1 つ前の状態を加えるだけでは足りません。F に着いたのが、ずっと前のこともあるからです。
+
+4 で次の確率を変えるのは、履歴でなく時刻です。マルコフ性は満たし、時間的な一様性を満たしません。
+:::
+:::
+
+## 最初の問いの答え
+
+境界にいる 2 本の鎖が次に折りたたまれる確率は、マルコフ性を満たす分け方なら同じです。1 つ前の状態にも依る過程では、`{python} m("[[QUF]]")` と `{python} m("[[QFF]]")` に分かれました。
+
+同じ行列を繰り返し掛けてよいのは、系に 2 つのことを仮定しているからです。
+
+- **マルコフ性**: 今の状態が分かれば、どこから来たかを聞かなくてよい
+- **時間的な一様性**: 今がどの時刻かを聞かなくてよい
+
+2 つがそろえば、初期分布と遷移行列だけで、どの経路の確率も、何ステップ後の確率ベクトルも求まります。
+
+```{python}
+#| echo: false
+#| output: asis
+# 触れる部品の値（_theme/widgets.html の Widgets.data が読む）。例の値はセルから渡す
+table = lambda M: [[float(x) for x in r] for r in M]
+data = {"states": list(STATES), "P": table(P), "Q": table(Q), "start": [float(x) for x in start], "path": [U, B, F, F]}
+print('```{=html}\n<script type="application/json" id="mc-data">' + json.dumps(data, ensure_ascii=False) + "</script>\n"
+      '<script src="media/markov-chains/widgets.js"></script>\n```')
+```

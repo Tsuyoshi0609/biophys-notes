@@ -42,3 +42,34 @@ name = "indvec"
 tex = '\mathbf{e}'
 meaning = "指示ベクトル（ある状態だけ 1、ほかは 0）"
 domain = "math"
+
+[[symbol]]
+name = "Prob"
+tex = '\Pr'
+meaning = "確率"
+domain = "math"
+
+[[symbol]]
+name = "stateat"
+tex = 'X_{#1}'
+args = 1
+meaning = "時刻 t の状態（確率変数）"
+domain = "stochastic"
+example = ["t"]
+
+[[symbol]]
+name = "probvec"
+tex = 'p(#1)'
+args = 1
+meaning = "時刻 t の確率ベクトル"
+domain = "stochastic"
+note = "p(0) は初期分布"
+example = ["t"]
+
+[[symbol]]
+name = "probcomp"
+tex = 'p_{#1}(#2)'
+args = 2
+meaning = "時刻 t に状態 i にいる確率"
+domain = "stochastic"
+example = ["i", "t"]
