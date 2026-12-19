@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-0d768e7b1bca95727bed655b39e7a56c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-a1384b2ba464a46a39e19aaeeed38a31.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-0d768e7b1bca95727bed655b39e7a56c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-326d49cf3f5f15e75ef1331201b30a1d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-09105484eb82d391c88c60c9e6f5cf36.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-326d49cf3f5f15e75ef1331201b30a1d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -85,7 +85,20 @@ window.MathJax = window.MathJax || {};
 window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     "Pmat": "\\mathbf{P}",
     "Expect": "\\mathbb{E}",
-    "indvec": "\\mathbf{e}"
+    "indvec": "\\mathbf{e}",
+    "Prob": "\\Pr",
+    "stateat": [
+        "X_{#1}",
+        1
+    ],
+    "probvec": [
+        "p(#1)",
+        1
+    ],
+    "probcomp": [
+        "p_{#1}(#2)",
+        2
+    ]
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -150,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
 // - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
 // - 数の表示は小数（fmt）。分数にしない
+// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
 window.Widgets = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent = null, text = null) => {
@@ -196,18 +210,19 @@ window.Widgets = (() => {
   };
 
   // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
-  // o: {min, max, height, unit（棒 1 本の幅）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  // o: {min, max, height, unit（棒 1 本の幅）, groupGap（組の間。既定 18）, fit（狭い画面で縮める）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
   const chart = (host, o) => {
-    const svg = el("svg", {}, host);
+    const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
     let groups = o.groups;
     const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
-    const unit = o.unit || 30, gap = 6, ggap = 18, left = 4;
+    const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
     const lo = o.min ?? 0, hi = o.max ?? 1;
     const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
     let slots = [];
     const draw = () => {
       svg.replaceChildren();
       slots = [];
+      if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
       let x = left;
       const spans = [];
       groups.forEach((g, gi) => {
@@ -272,6 +287,107 @@ window.Widgets = (() => {
     return { set(g) { groups = g; draw(); } };
   };
 
+  // 経路の格子。横に時刻、縦に状態を並べ、時刻ごとの点を上下に引いて経路を変える（矢印キーでも動く）。
+  // o: {states, sel（時刻ごとの状態の番号）, fixed（動かさない時刻）, weight(i, j)（矢印の遷移確率。0 なら破線のアクセント）, unit, groupGap（chart と同じ値なら、棒と縦にそろう）, on(sel)}
+  const lattice = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const S = o.states, sel = o.sel.slice(), T = sel.length - 1, fixed = o.fixed || [];
+    const r = 14, x0 = 4 + o.unit / 2, dx = o.unit + o.groupGap, top = 36, dy = 50;
+    const W = 2 * x0 + T * dx, H = top + (S.length - 1) * dy + r + 6;
+    const X = (t) => x0 + t * dx, Y = (i) => top + i * dy;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const arrow = (a, b, cls) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const p = [a[0] + ux * (r + 2), a[1] + uy * (r + 2)], q = [b[0] - ux * (r + 3), b[1] - uy * (r + 3)], h = 9;
+      el("line", { x1: p[0], y1: p[1], x2: q[0] - ux * h, y2: q[1] - uy * h, class: "w-arrow " + cls }, svg);
+      el("path", { d: `M${q[0]} ${q[1]} L${q[0] - ux * h - uy * 5} ${q[1] - uy * h + ux * 5} L${q[0] - ux * h + uy * 5} ${q[1] - uy * h - ux * 5} Z`, class: "w-arrowhead " + cls }, svg);
+    };
+    const draw = () => {
+      const held = svg.contains(document.activeElement) ? document.activeElement.dataset.t : null;
+      svg.replaceChildren();
+      for (let t = 0; t <= T; t++) {
+        el("text", { x: X(t), y: 11, "text-anchor": "middle", class: "w-muted" }, svg, "時刻 " + t);
+        S.forEach((s, i) => {
+          el("circle", { cx: X(t), cy: Y(i), r, class: i === sel[t] ? "w-node r-main" : "w-node" }, svg);
+          el("text", { x: X(t), y: Y(i) + 4, "text-anchor": "middle", class: i === sel[t] ? "w-on" : "w-muted" }, svg, s);
+        });
+      }
+      for (let t = 0; t < T; t++) {
+        const w = o.weight(sel[t], sel[t + 1]), a = [X(t), Y(sel[t])], b = [X(t + 1), Y(sel[t + 1])];
+        arrow(a, b, w > 0 ? "r-main" : "r-accent");
+        el("text", { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 8, "text-anchor": "middle", class: "w-halo" }, svg, "× " + fmt(w));
+      }
+      for (let t = 0; t <= T; t++) {
+        if (fixed.includes(t)) continue;
+        const hit = el("circle", { cx: X(t), cy: Y(sel[t]), r: r + 8, class: "w-hit w-grab", tabindex: 0, role: "slider", "data-t": t,
+          "aria-label": "時刻 " + t + " の状態", "aria-valuemin": 1, "aria-valuemax": S.length, "aria-valuenow": sel[t] + 1, "aria-valuetext": S[sel[t]] }, svg);
+        hit.addEventListener("keydown", (ev) => {
+          const d = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+          if (d) { ev.preventDefault(); move(t, sel[t] + d); }
+        });
+        if (held === String(t)) hit.focus();
+      }
+    };
+    const move = (t, i) => {
+      i = Math.max(0, Math.min(S.length - 1, i));
+      if (i === sel[t]) return;
+      sel[t] = i;
+      draw();
+      o.on(sel);
+    };
+    let active = null;
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * W, ((ev.clientY - b.top) / b.height) * H]; };
+    const row = (y) => Math.round((y - top) / dy);
+    svg.addEventListener("pointerdown", (ev) => {
+      const [x, y] = at(ev), t = Math.round((x - x0) / dx);
+      if (t < 0 || t > T || fixed.includes(t) || Math.abs(X(t) - x) > r + 10) return;
+      active = t;
+      svg.setPointerCapture(ev.pointerId);
+      move(t, row(y));
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", (ev) => { if (active !== null) move(active, row(at(ev)[1])); });
+    const stop = () => { active = null; };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+    draw();
+    return { set(s) { sel.splice(0, sel.length, ...s); draw(); } };
+  };
+
+  // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  const lines = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const mark = (x, y, s) => (s.square
+      ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
+      : el("circle", { cx: x, cy: y, r: 4.5, class: s.cls }, svg));
+    return {
+      set(series) {
+        svg.replaceChildren();
+        const top = 12 + 17 * series.length;
+        const X = (t) => left + 6 + (t * (W - left - right - 6)) / o.T, Y = (v) => H - bottom - (v / o.max) * (H - bottom - top);
+        series.forEach((s, k) => { mark(8, 8 + 17 * k, s); el("text", { x: 18, y: 12 + 17 * k }, svg, s.name); });
+        for (const v of o.ticks) {
+          el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
+          el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
+        }
+        for (let t = 0; t <= o.T; t++) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, "時刻");
+        for (const s of series) {
+          const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
+          el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
+          for (const [v, t] of pts) mark(X(t), Y(v), s);
+        }
+      },
+    };
+  };
+
   // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
   const status = (host) => {
     const ul = html("ul", { class: "w-status" }, host);
@@ -294,6 +410,13 @@ window.Widgets = (() => {
     return box;
   };
 
+  // 決まった値に戻すボタンの列（選んだ印を残さない）。items: [[文字, 押したときの関数]]
+  const presets = (host, items) => {
+    const box = html("div", { class: "w-buttons" }, host);
+    for (const [name, on] of items) html("button", { type: "button", class: "w-btn" }, box, name).addEventListener("click", on);
+    return box;
+  };
+
   const panel = (host, title) => {
     const p = html("div", { class: "w-panel" }, host);
     if (title) html("div", { class: "w-panel-title" }, p, title);
@@ -303,7 +426,7 @@ window.Widgets = (() => {
   // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
   const data = (id) => JSON.parse(document.getElementById(id).textContent);
 
-  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, status, choice, panel, data };
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, status, choice, presets, panel, data };
 })();
 </script>
 
@@ -526,11 +649,22 @@ window.Widgets = (() => {
  <span class="menu-text">文字の表</span></a>
   </div>
 </li>
-        <li class="sidebar-item">
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 統計力学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../statmech/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">統計力学</span></a>
+  <a href="../statmech/markov-chains.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">マルコフ連鎖</span></a>
   </div>
 </li>
+      </ul>
+  </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
@@ -539,12 +673,12 @@ window.Widgets = (() => {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <a href="../math/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-1-label">数学</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 数学">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false" aria-label="セクションを切り替え: 数学">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
@@ -622,7 +756,7 @@ window.Widgets = (() => {
 <script type="module">
 import * as THREE from "three";
 import ForceGraph3D from "https://esm.sh/3d-force-graph@1.81.0?deps=three@0.181.0";
-const data = {"fields":[{"id":"math","name":"数学"}],"links":[{"source":"def-observable","target":"def-expectation"},{"source":"def-probability-vector","target":"def-expectation"},{"source":"def-probability-vector","target":"def-stochastic-matrix"},{"source":"def-probability-vector","target":"thm-stochastic-iff-preserves"},{"source":"def-stochastic-matrix","target":"thm-stochastic-iff-preserves"},{"source":"def-expectation","target":"thm-two-orders"},{"source":"def-observable","target":"thm-two-orders"},{"source":"thm-stochastic-iff-preserves","target":"thm-two-orders"}],"nodes":[{"field":"math","id":"def-expectation","kind":"def","kind_name":"定義","layer":1,"name":"期待値","page":"確率行列による時間発展","pca":[1.009515,0],"url":"../math/vectors-matrices.html#def-expectation"},{"field":"math","id":"def-observable","kind":"def","kind_name":"定義","layer":0,"name":"観測量","page":"確率行列による時間発展","pca":[1.292963,-0.353553],"url":"../math/vectors-matrices.html#def-observable"},{"field":"math","id":"def-probability-vector","kind":"def","kind_name":"定義","layer":0,"name":"確率ベクトル","page":"確率行列による時間発展","pca":[-0.504757,0.353553],"url":"../math/vectors-matrices.html#def-probability-vector"},{"field":"math","id":"def-stochastic-matrix","kind":"def","kind_name":"定義","layer":1,"name":"確率行列","page":"確率行列による時間発展","pca":[-0.89886,-0.353553],"url":"../math/vectors-matrices.html#def-stochastic-matrix"},{"field":"math","id":"thm-stochastic-iff-preserves","kind":"thm","kind_name":"定理","layer":2,"name":"確率ベクトルを確率ベクトルに写す行列","page":"確率行列による時間発展","pca":[-0.89886,-0.353553],"url":"../math/vectors-matrices.html#thm-stochastic-iff-preserves"},{"field":"math","id":"thm-two-orders","kind":"thm","kind_name":"定理","layer":3,"name":"2 通りの順で、同じ期待値になる","page":"確率行列による時間発展","pca":[-0,0.707107],"url":"../math/vectors-matrices.html#thm-two-orders"}]};
+const data = {"fields":[{"id":"statmech","name":"統計力学"},{"id":"math","name":"数学"}],"links":[{"source":"def-path","target":"asm-markov-property"},{"source":"def-path","target":"asm-time-homogeneity"},{"source":"def-path","target":"def-initial-distribution"},{"source":"def-probability-vector","target":"def-initial-distribution"},{"source":"asm-markov-property","target":"def-markov-chain"},{"source":"asm-time-homogeneity","target":"def-markov-chain"},{"source":"asm-time-homogeneity","target":"def-transition-matrix"},{"source":"def-markov-chain","target":"def-transition-matrix"},{"source":"def-stochastic-matrix","target":"prp-transition-matrix-stochastic"},{"source":"def-transition-matrix","target":"prp-transition-matrix-stochastic"},{"source":"def-transition-matrix","target":"thm-chapman-kolmogorov"},{"source":"thm-k-step-transition","target":"thm-chapman-kolmogorov"},{"source":"def-markov-chain","target":"thm-k-step-transition"},{"source":"thm-path-probability","target":"thm-k-step-transition"},{"source":"asm-markov-property","target":"thm-path-probability"},{"source":"asm-time-homogeneity","target":"thm-path-probability"},{"source":"def-initial-distribution","target":"thm-path-probability"},{"source":"def-transition-matrix","target":"thm-path-probability"},{"source":"def-initial-distribution","target":"thm-time-evolution"},{"source":"def-markov-chain","target":"thm-time-evolution"},{"source":"thm-path-probability","target":"thm-time-evolution"},{"source":"def-observable","target":"def-expectation"},{"source":"def-probability-vector","target":"def-expectation"},{"source":"def-probability-vector","target":"def-stochastic-matrix"},{"source":"def-probability-vector","target":"thm-stochastic-iff-preserves"},{"source":"def-stochastic-matrix","target":"thm-stochastic-iff-preserves"},{"source":"def-expectation","target":"thm-two-orders"},{"source":"def-observable","target":"thm-two-orders"},{"source":"thm-stochastic-iff-preserves","target":"thm-two-orders"}],"nodes":[{"field":"statmech","id":"asm-markov-property","kind":"asm","kind_name":"仮定","layer":1,"name":"マルコフ性","page":"マルコフ連鎖","pca":[1.145308,0.52034],"url":"../statmech/markov-chains.html#asm-markov-property"},{"field":"statmech","id":"asm-time-homogeneity","kind":"asm","kind_name":"仮定","layer":1,"name":"時間的な一様性","page":"マルコフ連鎖","pca":[1.145308,0.52034],"url":"../statmech/markov-chains.html#asm-time-homogeneity"},{"field":"statmech","id":"def-initial-distribution","kind":"def","kind_name":"定義","layer":1,"name":"時刻 t の確率ベクトルと初期分布","page":"マルコフ連鎖","pca":[0.156881,0.877804],"url":"../statmech/markov-chains.html#def-initial-distribution"},{"field":"statmech","id":"def-markov-chain","kind":"def","kind_name":"定義","layer":2,"name":"マルコフ連鎖","page":"マルコフ連鎖","pca":[1.420316,0.226467],"url":"../statmech/markov-chains.html#def-markov-chain"},{"field":"statmech","id":"def-path","kind":"def","kind_name":"定義","layer":0,"name":"経路","page":"マルコフ連鎖","pca":[1.560815,0.304885],"url":"../statmech/markov-chains.html#def-path"},{"field":"statmech","id":"def-transition-matrix","kind":"def","kind_name":"定義","layer":3,"name":"遷移行列","page":"マルコフ連鎖","pca":[1.420316,0.226467],"url":"../statmech/markov-chains.html#def-transition-matrix"},{"field":"statmech","id":"prp-transition-matrix-stochastic","kind":"prp","kind_name":"命題","layer":4,"name":"遷移行列は確率行列","page":"マルコフ連鎖","pca":[0.059217,-1.410946],"url":"../statmech/markov-chains.html#prp-transition-matrix-stochastic"},{"field":"statmech","id":"thm-chapman-kolmogorov","kind":"thm","kind_name":"定理","layer":6,"name":"チャップマン–コルモゴロフの式","page":"マルコフ連鎖","pca":[1.098579,-0.57432],"url":"../statmech/markov-chains.html#thm-chapman-kolmogorov"},{"field":"statmech","id":"thm-k-step-transition","kind":"thm","kind_name":"定理","layer":5,"name":"k ステップの遷移確率","page":"マルコフ連鎖","pca":[1.098579,-0.57432],"url":"../statmech/markov-chains.html#thm-k-step-transition"},{"field":"statmech","id":"thm-path-probability","kind":"thm","kind_name":"定理","layer":4,"name":"経路の確率","page":"マルコフ連鎖","pca":[1.320396,-0.168892],"url":"../statmech/markov-chains.html#thm-path-probability"},{"field":"statmech","id":"thm-time-evolution","kind":"thm","kind_name":"定理","layer":5,"name":"確率ベクトルの時間発展","page":"マルコフ連鎖","pca":[0.799279,-0.924192],"url":"../statmech/markov-chains.html#thm-time-evolution"},{"field":"math","id":"def-expectation","kind":"def","kind_name":"定義","layer":1,"name":"期待値","page":"確率行列による時間発展","pca":[-2.00702,-0.309738],"url":"../math/vectors-matrices.html#def-expectation"},{"field":"math","id":"def-observable","kind":"def","kind_name":"定義","layer":0,"name":"観測量","page":"確率行列による時間発展","pca":[-1.873474,-0.099463],"url":"../math/vectors-matrices.html#def-observable"},{"field":"math","id":"def-probability-vector","kind":"def","kind_name":"定義","layer":0,"name":"確率ベクトル","page":"確率行列による時間発展","pca":[-0.965057,1.692663],"url":"../math/vectors-matrices.html#def-probability-vector"},{"field":"math","id":"def-stochastic-matrix","kind":"def","kind_name":"定義","layer":1,"name":"確率行列","page":"確率行列による時間発展","pca":[-1.930045,0.048904],"url":"../math/vectors-matrices.html#def-stochastic-matrix"},{"field":"math","id":"thm-stochastic-iff-preserves","kind":"thm","kind_name":"定理","layer":2,"name":"確率ベクトルを確率ベクトルに写す行列","page":"確率行列による時間発展","pca":[-2.036918,-0.214599],"url":"../math/vectors-matrices.html#thm-stochastic-iff-preserves"},{"field":"math","id":"thm-two-orders","kind":"thm","kind_name":"定理","layer":3,"name":"2 通りの順で、同じ期待値になる","page":"確率行列による時間発展","pca":[-2.41248,-0.141398],"url":"../math/vectors-matrices.html#thm-two-orders"}]};
 // 分野の色。青はリンクだけに使うので入れない（.claude/rules/style.md）。1 番目は差し色の緑
 const palette = ["#2f8f5b", "#c98a1b", "#b5543c", "#7a5aa6", "#6b7075", "#8a9a3b", "#a0527a"];
 const fieldColor = {}, fieldName = {};
