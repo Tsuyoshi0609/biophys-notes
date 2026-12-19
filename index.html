@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-62578f1ac09af506b607f317548c9622.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-75c916ecd7079005f9d1022e328a3b33.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-dbf2b19cc05792e939d85f5f7d87dab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-75c916ecd7079005f9d1022e328a3b33.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -83,7 +83,6 @@ window.MathJax = window.MathJax || {};
 window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     "Pmat": "\\mathbf{P}",
     "Expect": "\\mathbb{E}",
-    "indvec": "\\mathbf{e}",
     "Prob": "\\Pr",
     "stateat": [
         "X_{#1}",
@@ -212,7 +211,8 @@ window.Widgets = (() => {
   const chart = (host, o) => {
     const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
     let groups = o.groups;
-    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const bottom = 22, inner = (o.height || 150) - 16 - bottom;
+    let H, top;                        // 組の見出しがあるときは、棒の上の数と重ならないように、上を 1 行ぶん空ける
     const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
     const lo = o.min ?? 0, hi = o.max ?? 1;
     const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
@@ -220,6 +220,8 @@ window.Widgets = (() => {
     const draw = () => {
       svg.replaceChildren();
       slots = [];
+      top = groups.some((g) => g.label) ? 29 : 16;
+      H = top + inner + bottom;
       if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
       let x = left;
       const spans = [];
