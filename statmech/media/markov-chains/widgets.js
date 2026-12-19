@@ -46,7 +46,7 @@
     };
     const box = W.html("div", { class: "w-row" }, start);
     const left = W.panel(box, "初期分布（棒を上下に引く）");
-    const right = W.panel(box, "B にいる鎖が、次に F へ移る確率");
+    const right = W.panel(box, "B にいる鎖が、次の時刻に F にいる確率");
     const chart = W.chart(left, {
       groups: [], min: 0, max: 1, unit: 34, digits: 3,
       drag: (gi, ii, v) => { units = W.setShare(units, ii, v * TOTAL, TOTAL); update(); },
@@ -54,7 +54,7 @@
     const graph = W.lines(right, { max: 0.6, ticks: [0, 0.2, 0.4, 0.6], T, width: 400, height: 210 });
     const st = W.status(start);
     const set = (p) => () => { units = p.map((x) => Math.round(x * TOTAL)); update(); };
-    W.presets(start, [["全部 U から", set([1, 0, 0])], ["全部 F から", set([0, 0, 1])], ["上の例の初期分布", set(D.start)]]);
+    W.presets(start, [["時刻 0 に全部 U", set([1, 0, 0])], ["時刻 0 に全部 F", set([0, 0, 1])], ["本文の例の初期分布", set(D.start)]]);
     const update = () => {
       const p0 = units.map((u) => u / TOTAL);
       chart.set([{ items: p0.map((v, i) => ({ label: S[i], v, cls: "r-main" })) }]);
@@ -67,8 +67,8 @@
       const seen = memory.filter((x) => x !== null), low = W.fmt(Math.min(...seen), 3), high = W.fmt(Math.max(...seen), 3);
       const range = low === high ? low : low + "〜" + high;      // 線が重なって見えるときも、ずれが読めるように
       st.set([
-        { ok: same(plain), text: "マルコフ連鎖: どの時刻でも、同じ B の行を使える" },
-        { ok: same(memory), text: "1 つ前の状態にも依る過程: " + (same(memory) ? "この初期分布なら、どの時刻でも同じ B の行を使える" : "確率は " + range + " で、マルコフ連鎖の " + W.fmt(P[B][F]) + " からずれる") },
+        { ok: same(plain), text: "マルコフ連鎖: どの時刻でも " + W.fmt(P[B][F]) },
+        { ok: same(memory), text: "1 つ前の状態にも依る過程: " + (same(memory) ? "この初期分布では、どの時刻でも " + W.fmt(P[B][F]) + " で、マルコフ連鎖と等しい" : range + " で、" + W.fmt(P[B][F]) + " でない時刻がある") },
       ]);
     };
     update();
