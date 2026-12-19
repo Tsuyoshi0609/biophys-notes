@@ -13,7 +13,6 @@
   if (keep) {
     let m = 0;
     let units = [16, 3, 1];
-    W.html("div", { class: "w-hint" }, keep, "左の棒を上下に引いて、入れる確率ベクトルを変えます。表を選び替えて、右の棒が 0 より下に沈むか、合計が 1 からはみ出すかを見てください。");
     W.choice(keep, D.tables.map((t) => t.name), (i) => { m = i; update(); });
     const row = W.html("div", { class: "w-row" }, keep);
     const inP = W.panel(row, "入れる確率ベクトル");
@@ -25,7 +24,7 @@
       drag: (gi, ii, v) => { units = W.setShare(units, ii, v * TOTAL, TOTAL); update(); },
     });
     const table = W.html("table", { class: "w-matrix" }, tab);
-    const outChart = W.chart(outP, { groups: [], min: -0.3, max: 1.4, unit: 30, target: 1, targetGroup: 1 });
+    const outChart = W.chart(outP, { groups: [], min: -0.3, max: 1.4, unit: 34, target: 1, targetGroup: 1, digits: 3 });
     const key = W.html("div", { class: "w-hint" }, outP);
     S.forEach((s, i) => {
       W.html("span", { class: "w-key r-main " + SHADE[i] }, key);
@@ -67,7 +66,6 @@
     let units = [TOTAL, 0, 0];
     let f = [0, 0, 1];
     let k = 2;
-    W.html("div", { class: "w-hint" }, two, "上の 2 つの棒を引いて、確率ベクトルと観測量を変えます。下の 3 段は、確率ベクトルを先へ進め、観測量を今へ引き戻し、時刻 t で出会わせたものです。");
     const row = W.html("div", { class: "w-row" }, two);
     const pP = W.panel(row, "確率ベクトル p（今）");
     const fP = W.panel(row, "観測量 f（k ステップ後の点）");
