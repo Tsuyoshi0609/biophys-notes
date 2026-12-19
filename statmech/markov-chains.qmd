@@ -16,7 +16,7 @@ from examples.ubf import P, STATES, dec, matmul, matpow, vecmat
 n = len(STATES)
 U, B, F = range(n)
 
-# 1 つ前の状態にも依る過程: B の行だけを、1 つ前の状態ごとに替える（Q[h] は、1 つ前が h の鎖の行）。
+# 直前へ戻りやすい分子: B の行だけを、1 ステップ前の状態ごとに替える（Q[h] は、1 ステップ前が h の分子の行）。
 # start から始めると、履歴の割合 share で平均した行が P の B の行に戻るように選んである
 Q = ((Fr("0.5"), Fr("0.3"), Fr("0.2")), P[B], (Fr("0.15"), Fr("0.3"), Fr("0.55")))
 start = (Fr("0.375"), Fr("0.125"), Fr("0.5"))
@@ -40,7 +40,7 @@ def path_prob(path):
 
 
 def arrow_counts(i0, T):
-    """1 ステップごとの掛け算の数。経路を 1 本ずつ追う場合と、行列の積の場合（確率 0 の矢印は数えない）"""
+    """1 ステップごとの掛け算の数。経路を 1 つずつ計算する場合と、先に足す場合（確率 0 の矢印は数えない）"""
     c = [int(i == i0) for i in range(n)]
     each, matrix = [], []
     for _ in range(T):
@@ -58,7 +58,6 @@ for i, a in enumerate(STATES):
         N[a + b], N["two" + a + b] = P[i][j], P2[i][j]
     N["start" + a], N["share" + a], N["into" + a] = start[i], share[i], into_B[i]
     N["QU" + a], N["QF" + a] = Q[U][i], Q[F][i]
-    N["tenths" + a] = 10 * share[i]                                # 割合を「割」で読む
 for s in ("UBF", "UUBF", "UBBF", "UBFF", "FFBU", "FBBU", "FBUU"):
     N[s] = path_prob(s)
 N["sumUF"], N["sumFU"] = P3[U][F], P3[F][U]
@@ -66,8 +65,18 @@ assert N["UBF"] == N["twoUF"]
 assert N["sumUF"] == N["UUBF"] + N["UBBF"] + N["UBFF"] and N["sumFU"] == N["FFBU"] + N["FBBU"] + N["FBUU"]
 N["memory"] = matmul(P5, P5)[0][4]
 assert N["memory"] == P[U][B] * Q[U][F]
-each10, matrix10 = arrow_counts(U, 10)
-N["paths10"], N["arrows10"] = Fr(each10[-1]), Fr(matrix10[-1])
+# 直前へ戻りやすい分子を全部 U から始めたとき、時刻 2 に B にいる分子の、1 ステップ前の状態の割合と、F へ移る確率
+late = (P[U][U] * P[U][B], P[U][B] * Q[U][B])
+N["lateIntoU"], N["lateIntoB"], N["lateSum"] = *late, sum(late)
+N["lateU"], N["lateB"] = (x / sum(late) for x in late)
+N["lateBF"] = N["lateU"] * Q[U][F] + N["lateB"] * Q[B][F]
+N["latePath"], N["latePathBad"] = P[U][B] * Q[U][B] * Q[B][F], P[U][B] * Q[U][B] * N["lateBF"]
+each6, matrix6 = arrow_counts(U, 6)
+assert each6[:3] == [2, 5, 12]
+N["each4"], N["each5"], N["each6"], N["arrows6"] = *map(Fr, each6[3:]), Fr(matrix6[-1])
+# 時刻 3 に各状態にいる経路の数
+N["c3U"], N["c3B"], N["c3F"] = map(Fr, matpow([[int(x > 0) for x in row] for row in P], 3)[U])
+assert 2 * N["c3U"] + 3 * N["c3B"] + 2 * N["c3F"] == N["each4"]
 
 
 def fill(tex):
@@ -114,115 +123,144 @@ def canvas(w, h):
 
 
 # 長い式
-P_tex = (r"\Pmat=\begin{array}{c|ccc} & \mathrm U & \mathrm B & \mathrm F\\ \hline \mathrm U & [[UU]] & [[UB]] & [[UF]]\\ "
-         r"\mathrm B & [[BU]] & [[BB]] & [[BF]]\\ \mathrm F & [[FU]] & [[FB]] & [[FF]]\end{array}")
-chain_tex = (r"\begin{aligned}&\Prob(\stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F)\\[4pt] "
-             r"&=\underbrace{\Prob(\stateat{0}=\mathrm U)}_{\displaystyle 1}\ "
-             r"\underbrace{\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)}_{\displaystyle [[UB]]}\ "
-             r"\underbrace{\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B)}_{\displaystyle\small\text{履歴が U の鎖が、B から F へ移る確率}}\end{aligned}")
+P_tex = (r"\begin{array}{r|ccc} & \small\text{次に U} & \small\text{次に B} & \small\text{次に F}\\ \hline \small\text{いま U} & [[UU]] & [[UB]] & [[UF]]\\ "
+         r"\small\text{いま B} & [[BU]] & [[BB]] & [[BF]]\\ \small\text{いま F} & [[FU]] & [[FB]] & [[FF]]\end{array}")
+chain_tex = (r"\begin{aligned}&\Prob(\stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U)\\[4pt] "
+             r"&=\underbrace{\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)}_{\displaystyle\small\text{U から B へ移る確率}}\\[4pt] "
+             r"&\ \times\underbrace{\Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm U},\ \stateat{1}=\mathrm B)}_{\displaystyle\small\text{U から B に来た分子が、F へ移る確率}}\end{aligned}")
 fixed_tex = (r"\begin{aligned}"
-             + r"\\[4pt] ".join(r"\Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm %s},\ \stateat{1}=\mathrm B)&=[[BF]]" % a for a in STATES) + r"\end{aligned}")
-# 時刻 0 の状態ごとに、時刻 2 に F にいる確率を、時刻 1 の状態で分ける
-free_tex = (r"\begin{array}{lccccccl} & \small\text{時刻 1 に U} & & \small\text{時刻 1 に B} & & \small\text{時刻 1 に F} & \\[2pt] "
-            + r"\\[6pt] ".join(r"\small\text{時刻 0 に %s} & " % a + r" &+& ".join(r"\class{m-sub}{[[%s%s]]}\cdot\class{m-main}{[[%sF]]}" % (a, b, b) for b in STATES) + r" &=[[two%sF]]" % a for a in STATES)
-            + r"\end{array}")
-homogeneous_tex = (r"\Prob(\stateat{1}=\mathrm F\mid \stateat{0}=\mathrm B)=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)"
-                   r"=\Prob(\stateat{3}=\mathrm F\mid \stateat{2}=\mathrm B)=\cdots=[[BF]]")
-sumUF_tex = (r"\begin{aligned}\mathrm{U\to U\to B\to F}&:\quad [[UU]]\cdot[[UB]]\cdot[[BF]]=[[UUBF]]\\ "
-             r"\mathrm{U\to B\to B\to F}&:\quad [[UB]]\cdot[[BB]]\cdot[[BF]]=[[UBBF]]\\ "
-             r"\mathrm{U\to B\to F\to F}&:\quad [[UB]]\cdot[[BF]]\cdot[[FF]]=[[UBFF]]\\ \text{和}&:\quad \class{m-accent}{[[sumUF]]}\end{aligned}")
-group_tex = (r"\begin{aligned}&[[UU]]\cdot[[UB]]\cdot[[BF]]+[[UB]]\cdot[[BB]]\cdot[[BF]]+[[UB]]\cdot[[BF]]\cdot[[FF]]\\[4pt] "
-             r"&=\underbrace{([[UU]]\cdot[[UB]]+[[UB]]\cdot[[BB]])}_{\displaystyle\begin{gathered}\probcomp{\mathrm B}{2}\\ =[[twoUB]]\end{gathered}}\cdot[[BF]]"
-             r"+\underbrace{([[UB]]\cdot[[BF]])}_{\displaystyle\begin{gathered}\probcomp{\mathrm F}{2}\\ =[[twoUF]]\end{gathered}}\cdot[[FF]]=\class{m-accent}{[[sumUF]]}\end{aligned}")
+             + r"\\[4pt] ".join(r"\Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm %s},\stateat{1}=\mathrm B)&=[[BF]]" % a for a in STATES) + r"\end{aligned}")
+# 2 ステップで F へ移る確率を、時刻 1 の状態で分ける
+step2 = lambda a, b: r"\class{m-sub}{[[%s%s]]}\cdot\class{m-main}{[[%sF]]}" % (a, b, b)
+fromF_tex = r"\begin{aligned}&" + "+".join(r"\underbrace{%s}_{\displaystyle\small\text{時刻 1 に %s}}" % (step2("F", b), b) for b in STATES) + r"\\ &=[[twoFF]]\end{aligned}"
+fromUB_tex = (r"\begin{aligned}" + r"\\[4pt] ".join(r"&\small\text{時刻 0 に %s}\\ &\ " % a + "+".join(step2(a, b) for b in STATES) + r"\\ &\ =[[two%sF]]" % a for a in "UB") + r"\end{aligned}")
+homogeneous_tex = (r"\begin{aligned}&\Prob(\stateat{1}=\mathrm F\mid \stateat{0}=\mathrm B)\\ &=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)\\ &"
+                   r"=\Prob(\stateat{3}=\mathrm F\mid \stateat{2}=\mathrm B)=\cdots=[[BF]]\end{aligned}")
+sumUF_tex = (r"\begin{aligned}&\mathrm{U\to U\to B\to F}\\ &\quad [[UU]]\cdot[[UB]]\cdot[[BF]]=[[UUBF]]\\ "
+             r"&\mathrm{U\to B\to B\to F}\\ &\quad [[UB]]\cdot[[BB]]\cdot[[BF]]=[[UBBF]]\\ "
+             r"&\mathrm{U\to B\to F\to F}\\ &\quad [[UB]]\cdot[[BF]]\cdot[[FF]]=[[UBFF]]\\ &\small\text{3 つの和}\\ &\quad [[UUBF]]+[[UBBF]]+[[UBFF]]=\class{m-accent}{[[sumUF]]}\end{aligned}")
+group_tex = (r"\begin{aligned}&[[UU]]\cdot[[UB]]\cdot[[BF]]+[[UB]]\cdot[[BB]]\cdot[[BF]]\\ &\quad+[[UB]]\cdot[[BF]]\cdot[[FF]]\\[4pt] "
+             r"&=\underbrace{([[UU]]\cdot[[UB]]+[[UB]]\cdot[[BB]])}_{\displaystyle\begin{gathered}\probcomp{\mathrm B}{2}\\ =[[twoUB]]\end{gathered}}\cdot[[BF]]\\ &\quad"
+             r"+\underbrace{([[UB]]\cdot[[BF]])}_{\displaystyle\begin{gathered}\probcomp{\mathrm F}{2}\\ =[[twoUF]]\end{gathered}}\cdot[[FF]]\\ &=\class{m-accent}{[[sumUF]]}\end{aligned}")
 sumFU_tex = (r"\begin{aligned}\mathrm{F\to F\to B\to U}&:\quad [[FF]]\cdot[[FB]]\cdot[[BU]]=[[FFBU]]\\ "
              r"\mathrm{F\to B\to B\to U}&:\quad [[FB]]\cdot[[BB]]\cdot[[BU]]=[[FBBU]]\\ "
              r"\mathrm{F\to B\to U\to U}&:\quad [[FB]]\cdot[[BU]]\cdot[[UU]]=[[FBUU]]\\ \text{和}&:\quad [[sumFU]]\end{aligned}")
-cut_tex = (r"\begin{array}{lccccccl} & \small\text{途中の状態が U} & & \small\text{途中の状態が B} & & \small\text{途中の状態が F} & \\[2pt] "
-           r"\small\text{途中の時刻が 2} & [[twoUU]]\cdot[[UF]] &+& [[twoUB]]\cdot[[BF]] &+& [[twoUF]]\cdot[[FF]] &=[[sumUF]]\\[4pt] "
-           r"\small\text{途中の時刻が 1} & [[UU]]\cdot[[twoUF]] &+& [[UB]]\cdot[[twoBF]] &+& [[UF]]\cdot[[twoFF]] &=[[sumUF]]\end{array}")
+cut = lambda t, first, second: (r"\begin{aligned}&" + "+".join(r"\underbrace{[[%s%s]]\cdot[[%s%s]]}_{\displaystyle\small\text{時刻 %d に %s}}" % (first, s, second % s, "F", t, s) for s in STATES) + r"\\ &=[[sumUF]]\end{aligned}")
+cut2_tex, cut1_tex = cut(2, "twoU", "%s"), cut(1, "U", "two%s")
+into_tex = r"\begin{aligned}&" + "+".join(r"\underbrace{[[start%s]]\cdot[[%sB]]}_{\displaystyle\small\begin{gathered}\text{%s}\\ [[into%s]]\end{gathered}}" % (s, s, t, s) for s, t in (("U", "U から来た"), ("B", "B に残った"), ("F", "F から来た"))) + r"\\ &=[[startB]]\end{aligned}"
+into0_tex = re.sub(r"\\text\{([UBF]) [^}]*\}", r"\\text{時刻 0 に \1}", into_tex)
+mixF_tex = (r"\begin{aligned}&\underbrace{[[shareU]]\cdot[[QUF]]}_{\displaystyle\small\text{時刻 0 に U}}+\underbrace{[[shareB]]\cdot[[BF]]}_{\displaystyle\small\text{時刻 0 に B}}"
+            r"+\underbrace{[[shareF]]\cdot[[QFF]]}_{\displaystyle\small\text{時刻 0 に F}}\\ &=[[BF]]\end{aligned}")
+mixUB_tex = (r"\begin{aligned}" + r"\\ ".join(r"&\small\text{%s}\\ &\ [[shareU]]\cdot[[QU%s]]+[[shareB]]\cdot[[B%s]]+[[shareF]]\cdot[[QF%s]]=[[B%s]]" % (t, s, s, s, s)
+                                              for s, t in (("U", "U へ移る"), ("B", "B に残る"))) + r"\end{aligned}")
+late_tex = (r"\begin{aligned}&\small\text{時刻 1 に U}\\ &\quad [[UU]]\cdot[[UB]]=[[lateIntoU]]\\ &\quad [[lateIntoU]]\div[[lateSum]]=[[lateU]]\\ "
+            r"&\small\text{時刻 1 も B}\\ &\quad [[UB]]\cdot[[QUB]]=[[lateIntoB]]\\ &\quad [[lateIntoB]]\div[[lateSum]]=[[lateB]]\end{aligned}")
+pathlate_tex = (r"\begin{aligned}\small\text{正しい計算}&:\ [[UB]]\cdot[[QUB]]\cdot\class{m-accent}{[[BF]]}=\class{m-accent}{[[latePath]]}\\ "
+                r"\small\text{遷移確率の積}&:\ [[UB]]\cdot[[QUB]]\cdot[[lateBF]]=[[latePathBad]]\end{aligned}")
 mix_tex = (r"[[shareU]]\,([[QUU]],\,[[QUB]],\,[[QUF]])+[[shareB]]\,([[BU]],\,[[BB]],\,[[BF]])+[[shareF]]\,([[QFU]],\,[[QFB]],\,[[QFF]])"
            r"=([[BU]],\,[[BB]],\,[[BF]])")
-compare_tex = (r"\begin{aligned}\small\text{マルコフ連鎖}&:\quad [[UB]]\cdot[[BF]]=[[UBF]]\\ "
-               r"\small\text{1 つ前の状態にも依る過程}&:\quad [[UB]]\cdot\class{m-accent}{[[QUF]]}=\class{m-accent}{[[memory]]}\end{aligned}")
+compare_tex = (r"\begin{aligned}\small\text{正しい計算}&:\quad [[UB]]\cdot\class{m-accent}{[[QUF]]}=\class{m-accent}{[[memory]]}\\ "
+               r"\small\text{過去を調べない計算}&:\quad [[UB]]\cdot[[BF]]=[[UBF]]\end{aligned}")
 split_tex = (r"\begin{array}{l|ccccc} & \mathrm U & \mathrm B_{\mathrm U} & \mathrm B_{\mathrm B} & \mathrm B_{\mathrm F} & \mathrm F\\ \hline "
              r"\mathrm U & [[UU]] & [[UB]] & 0 & 0 & 0\\ "
-             r"\mathrm B_{\mathrm U}\ \small\text{（1 つ前が U）} & [[QUU]] & 0 & [[QUB]] & 0 & \class{m-accent}{[[QUF]]}\\ "
-             r"\mathrm B_{\mathrm B}\ \small\text{（1 つ前が B）} & [[BU]] & 0 & [[BB]] & 0 & [[BF]]\\ "
-             r"\mathrm B_{\mathrm F}\ \small\text{（1 つ前が F）} & [[QFU]] & 0 & [[QFB]] & 0 & \class{m-accent}{[[QFF]]}\\ "
+             r"\mathrm B_{\mathrm U} & [[QUU]] & 0 & [[QUB]] & 0 & \class{m-accent}{[[QUF]]}\\ "
+             r"\mathrm B_{\mathrm B} & [[BU]] & 0 & [[BB]] & 0 & [[BF]]\\ "
+             r"\mathrm B_{\mathrm F} & [[QFU]] & 0 & [[QFB]] & 0 & \class{m-accent}{[[QFF]]}\\ "
              r"\mathrm F & 0 & 0 & 0 & [[FB]] & [[FF]]\end{array}")
 ```
 
-タンパク質の鎖が、ほどけた状態と折りたたまれた状態の間を行き来しています。
+タンパク質の分子は、ほどけた状態と、折りたたまれた状態の間を行き来しています。
+その途中に、どちらへも移れる「境界の状態」があります。
 
-いま、2 つの状態の境界に、鎖が 2 本います。1 本は、1 ステップ前にほどけた状態にいました。もう 1 本は、1 ステップ前に折りたたまれた状態にいました。
+一定の時間ごとに、分子がどの状態にいるかを調べます。この 1 回分の時間を「1 ステップ」と呼びます。
 
-**1 ステップ後に折りたたまれた状態にいる確率は、この 2 本の鎖で等しいでしょうか。**
+いま、2 つの分子が、どちらも境界の状態にいます。1 ステップ前を調べると、片方はほどけた状態、もう片方は折りたたまれた状態でした。
 
-[確率行列](../math/vectors-matrices.qmd)を、どの状態から始めた鎖にも繰り返し掛けて先の確率を求めるとき、私たちは「等しい」と仮定しています。
-確率行列には、境界の状態から移る確率の行が 1 つしかありません。だから、1 ステップ前にどの状態にいた鎖にも、どの時刻に境界にいる鎖にも、その 1 つの行の確率を使います。
+**1 ステップ後に折りたたまれている確率は、この 2 つの分子で同じでしょうか。**
 
 ```{python}
-#| label: fig-two-chains
+#| label: fig-two-molecules
 #| echo: false
-#| fig-cap: "U はほどけた状態、F は折りたたまれた状態、B はその境界の状態です。2 本の鎖は、時刻 0 には別々の状態にいて、時刻 1 にはどちらも B にいます。水色は、時刻 0 の状態です。緑は、時刻 1 の B から、時刻 2 の U、B、F へ移る確率です。確率行列を使う計算では、この 3 つの確率を、2 本の鎖に同じ値で使います。"
-# 色の役: 次へ移る確率 = main（主役）、今より前の状態 = sub（前提）、状態の丸と文字 = 文字の役
-ax = canvas(8, 2.9)
-X, Y, r = (1.2, 4.0, 6.8), (2.1, 1.35, 0.6), 0.2
-for x, s in zip(X, ("時刻 0（1 ステップ前）", "時刻 1（今）", "時刻 2（1 ステップ後）")):
-    label(ax, x, 2.72, s, 11, weight="bold")
-for i, s in ((U, "1 本めの鎖"), (F, "2 本めの鎖")):
-    arrow(ax, (X[0], Y[i]), (X[1], Y[B]), "sub", r + 0.03, r + 0.05, lw=2.2)
-    node(ax, X[0], Y[i], STATES[i], r, face="sub")
-    label(ax, X[0] - 0.32, Y[i], s, 9, "muted", ha="right")
-for j in range(n):
-    arrow(ax, (X[1], Y[B]), (X[2], Y[j]), "main", r + 0.03, r + 0.05, lw=1 + 5 * float(P[B][j]))
-    at = 0.56
-    label(ax, X[1] + at * (X[2] - X[1]), Y[B] + at * (Y[j] - Y[B]) + 0.17, dec(P[B][j]), 10, weight="bold")
-    node(ax, X[2], Y[j], STATES[j], r)
-node(ax, X[1], Y[B], "B", r)
+#| fig-cap: "2 つの分子は、いまの状態が同じで、1 ステップ前の状態（水色）が違います。知りたいのは、緑の矢印が表す確率です。"
+# 色の役: 知りたい確率 = main（主役）、1 ステップ前の状態 = sub（前提）、ほかの箱と文字 = 文字の役
+ax = canvas(8, 2.75)
+X, wide, high = (1.75, 4.2, 6.85), 1.78, 0.5
+for x, s in zip(X, ("1 ステップ前", "いま", "1 ステップ後")):
+    label(ax, x, 2.5, s, 13, weight="bold")
+for y, who, before in ((1.65, "分子 1", "ほどけた状態"), (0.6, "分子 2", "折りたたまれた状態")):
+    label(ax, 0.4, y, who, 13, weight="bold")
+    for x, s, face in zip(X, (before, "境界の状態", "折りたたまれた状態"), ("sub", "back", "back")):
+        ax.add_patch(plt.Rectangle((x - wide / 2, y - high / 2), wide, high, facecolor=R[face], edgecolor=R.line("sub") if face == "sub" else R.text, lw=1.3, zorder=5))
+        label(ax, x, y, s, 12)
+    arrow(ax, (X[0], y), (X[1], y), "sub", wide / 2 + 0.04, wide / 2 + 0.05, lw=2)
+    arrow(ax, (X[1], y), (X[2], y), "main", wide / 2 + 0.04, wide / 2 + 0.05, lw=3.2)
+    label(ax, (X[1] + X[2]) / 2, y + 0.24, "確率は？", 12, weight="bold")
 plt.show()
 ```
 
-では、時刻 0 にどの状態から始めても、同じ確率行列を繰り返し掛けて、どの時刻の確率も正しく求められるのは、系が何を満たすときでしょうか。
-確率行列が与える確率と、1 本の鎖がたどる状態の並びの確率を比べると、要る仮定が分かります。
+折りたたまれた状態から来た分子のほうが、元へ戻りやすいかもしれません。
+その場合は、確率を求めるたびに、分子の過去を調べる必要があります。
+
+もし、過去がどう違っても確率が同じなら、過去を調べる必要はありません。そのときは、いまの状態だけから、1 ステップ後の確率が決まります。それをもとに、2 ステップ後、3 ステップ後の確率も順に計算できます。
+このように、いまの状態だけから先の確率を計算できる動き方を、**マルコフ連鎖**と呼びます。
+
+ところが、過去によって確率が変わる分子で、過去を調べずに計算すると、答えを間違えることがあります。
+あとで、そのような分子を 1 つ作ります。その分子が、ほどけた状態から始めて 2 ステップ後に折りたたまれている確率は、正しくは `{python} m("[[memory]]")` です。過去を調べない計算では、`{python} m("[[UBF]]")` になります。
+
+このページでは、過去を調べずに計算してよいのはどんなときかを、確率についての条件として書きます。
+条件が分かれば、自分の調べたい分子にこの計算を使ってよいかを、データで確かめられます。
 
 ## 経路
 
-1 本の鎖がいる状態を、時刻 0 から時刻の順に並べたものを、**経路**と呼びます。
-ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。時刻 0 に U、時刻 1 に B、時刻 2 に F にいる鎖の経路は、U → B → F です。
+分子が通った状態を、時刻の順に並べたものを、**経路**と呼びます。この節では、1 つの経路の確率を例に、過去を調べない計算が、どこで過去を省いているかを見ます。
 
-時刻 $t$ の状態を $\stateat{t}$ と書きます。$\stateat{t}$ の値は鎖ごとに違い、確率で決まります。時刻ごとの状態を並べた $\stateat{0},\stateat{1},\stateat{2},\dots$ を、その系の**確率過程**（略して過程）と呼びます。
+ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。
+同じ種類の分子をたくさん用意して、1 ステップの間に、どの状態へ移るかを測ったとします。
 
-1 ステップの移り変わりを言うときは、次の 3 つの呼び名を使います。例では、@fig-two-chains のとおり $t=1$ とします。
-
-- **今の状態**: 時刻 $t$ の状態 $\stateat{t}$
-- **履歴**: 時刻 $t$ より前の状態 $\stateat{0},\dots,\stateat{t-1}$
-- **次の状態**: 時刻 $t+1$ の状態 $\stateat{t+1}$
-
-今の状態ごとに、次の状態の確率を並べた確率行列は、次のとおりです。行が今の状態、列が次の状態です。
+いま B にいる分子を、過去を調べずに、全部まとめて数えました。1 ステップ後に、`{python} m("[[BU]]")` の割合で U へ移り、`{python} m("[[BB]]")` の割合で B に残り、`{python} m("[[BF]]")` の割合で F へ移っていました。
+いま U にいる分子と、いま F にいる分子についても、同じように測りました。測った割合を、確率とみなして表にまとめたものが、次の[確率行列](../math/vectors-matrices.qmd)です。
 
 `{python} dm(P_tex)`
 
-U から F へ移る確率も、F から U へ移る確率も 0 です。だから、U と F の間を移る鎖は、途中で必ず B を通ります。
+U から F へ、1 ステップで移る確率は 0 です。U から F へ行く分子は、途中で必ず B を通ります。
 
-全部の鎖が、時刻 0 に U にいるとします。時刻 2 に F にいる鎖の経路は、U → B → F だけです。
-確率行列を 2 回掛けて求めると、時刻 2 に F にいる確率は、U から B へ移る確率と、B から F へ移る確率の積です。
+では、U から始めた分子が、2 ステップ後に F にいる確率はいくつでしょうか。
+この分子は、まず U から B へ移り、次に B から F へ移ります。だから、2 つの確率を掛けます。
 
 `{python} dm(r"[[UB]]\cdot[[BF]]=[[UBF]]")`
 
-同じ経路の確率を、今度は確率行列を使わず、条件つき確率の定義だけで書きます。
+この計算は、正しいでしょうか。冒頭で、`{python} m("[[UBF]]")` が間違いになる分子があると言いました。正しくなる分子もあります。その違いがどこから来るかを見ます。
+掛けた `{python} m("[[BF]]")` は、B にいる分子を全部まとめて測った値です。その中には、U から来た分子も、B に残っていた分子も、F から来た分子も混ざっています。ところが、ここで要るのは、U から B へ来た分子だけの確率です。U から来た分子だけで測ると、`{python} m("[[BF]]")` とは違うかもしれません。
+
+どこで過去を省いたかが見えるように、この計算を式で書きます。そのための書き方を 3 つ決めます。
+
+- 分子を調べ始めた時刻を 0 とし、1 ステップごとに時刻 1、2、3 と数えます。時刻 $t$ の状態を $\stateat{t}$ と書きます
+- 経路は、状態を矢印でつないで書きます。時刻 0 に U、時刻 1 に B、時刻 2 に F にいた分子の経路は、U → B → F です。2 つの時刻で続けて U にいたら、U → U → B のように、U を 2 回書きます
+- 条件つき確率は、縦棒で書きます。縦棒の右側に、どの分子だけを見るかを書きます。たとえば $\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)$ は、時刻 0 に U にいた分子だけを見たとき、時刻 1 に B にいる確率です
+
+2 つの出来事が両方とも起きる確率は、次の積です。1 つめの出来事の確率に、1 つめが起きた分子だけを見たときの、2 つめの出来事の確率を掛けます。これは、条件つき確率の定義です。
+
+$$
+\begin{aligned}
+&\Prob(\text{1 つめ},\ \text{2 つめ})\\
+&=\Prob(\text{1 つめ})\ \Prob(\text{2 つめ}\mid \text{1 つめ})
+\end{aligned}
+$$
+
+これを、時刻 0 に U にいた分子の中で使います。1 つめの出来事は「時刻 1 に B にいる」、2 つめの出来事は「時刻 2 に F にいる」です。
 
 `{python} dm(chain_tex)`
 
-このように 3 つの因子の積に分けることは、どんな過程でもできます。3 つめの因子は、今の状態が B で、履歴が U である鎖だけについての確率です。
-一方、確率行列の `{python} m("[[BF]]")` は、今の状態が B である鎖に、履歴を区別せずに使う確率です。
-3 つめの因子に `{python} m("[[BF]]")` を入れてよいのは、履歴が U の鎖だけについて求めた確率も `{python} m("[[BF]]")` である過程だけです。
+2 つめの確率は、「時刻 0 に U にいた」という過去を区別しています（水色）。
+さきほどの計算は、ここに、過去を区別せずに測った `{python} m("[[BF]]")` を入れました。
+**過去を区別して測っても `{python} m("[[BF]]")` になる分子なら、さきほどの計算は正しい答えを出します。**
 
 :::: {.claims}
 ::: {#def-path}
 ## 経路
 
 状態を $1,\dots,n$ とし、時刻を $0,1,2,\dots$ とします。時刻 $t$ の状態を、確率変数 $\stateat{t}$ で表します。
+時刻ごとの状態 $\stateat{0},\stateat{1},\stateat{2},\dots$ の全体を、確率過程（略して過程）と呼びます。
 
 時刻 $0$ から $k$ までの状態の並び $i_0\to i_1\to\cdots\to i_k$ を、長さ $k$ の経路と呼びます。
 その経路の確率は $\Prob(\stateat{0}=i_0,\ \stateat{1}=i_1,\ \dots,\ \stateat{k}=i_k)$ です。
@@ -231,19 +269,44 @@ U から F へ移る確率も、F から U へ移る確率も 0 です。だか�
 
 ## マルコフ性
 
-1 つめの仮定は、履歴についてのものです。**今の時刻と今の状態を固定すると、履歴をどう変えても、次の状態の確率は変わりません。**
-どの時刻を今としても、今の状態をどれに固定しても、これが成り立つとき、この性質を**マルコフ性**と呼びます。
+過去を区別しても確率が同じかどうかは、分子を過去の状態で分けて比べると分かります。
 
-@fig-two-chains の鎖の過程が、マルコフ性を満たすとします。時刻 1 の状態を B に固定し、時刻 0 の状態だけを U、B、F と変えて（水色）、時刻 2 に F にいる確率を比べます。
+時刻 1 に B にいる分子を、たくさん集めます。
+それを、時刻 0 に U にいた組、B にいた組、F にいた組の 3 つに分けます。どの組も同じ種類の分子で、違うのは、時刻 0 にいた状態だけです。
+そして、時刻 2 に F にいる確率を、組ごとに求めます。
+
+はじめの表は、組を分けずに測った値です。だから、組ごとの確率がいくつかは、表からは分かりません。
+例として、3 つの確率が、どれも表の `{python} m("[[BF]]")` と同じになる種類の分子を考えます。
 
 `{python} dm(fixed_tex)`
 
-3 つの確率は等しくなります。履歴を区別しない確率は、この 3 つの平均です。重みは、時刻 1 に B にいる鎖のうち、時刻 0 に U、B、F にいた鎖の割合です。3 つが等しいので、割合がいくつでも、平均は同じ値です。
+水色は、組ごとに違う、過去の状態です。この種類の分子では、B から F へ移る確率を知るのに、時刻 0 の状態を調べる必要がありません。
+この種類の分子を、**基準の分子**と呼ぶことにします。基準の分子は、性質を決めて作る例です。はじめに測った分子が、この種類だとは限りません。基準の分子が満たす性質は、この後も 1 つずつ足していきます。あとで、過去によって確率が変わる分子を作り、基準の分子と見比べます。
 
-`{python} dm(r"\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)=[[BF]]")`
+冒頭の 2 つの分子も、いまの状態がどちらも B で、過去の状態だけが違います。だから、どちらも基準の分子なら、1 ステップ後に折りたたまれている確率は同じです。
 
-だから、時刻 1 の状態が B に決まっていれば、条件から時刻 0 の状態を除いても、確率は変わりません。経路 U → B → F の 3 つめの因子に、確率行列の `{python} m("[[BF]]")` を入れられます。
-冒頭の 2 本の鎖が、時刻 2 に F にいる確率も等しくなります。時刻 1 の状態がどちらも B で、時刻 0 の状態だけが違うからです。
+いまは、B から F へ移る確率だけを、1 つの時刻で比べました。どの経路の確率も、過去を調べずに計算するには、どの時刻でも、どの状態からどの状態へ移る確率でも、過去による違いが無いことが要ります。
+**同じ時刻に同じ状態にいる分子なら、過去の状態が違っても、次の状態の確率は同じ。** この性質を**マルコフ性**と呼びます。
+ここで言う過去の状態は、1 ステップ前の状態だけではありません。いまより前にいた状態の、全部です。
+
+いまの時刻を $t$、いまの状態を $i$、次の状態を $j$ とします。過去の状態を、時刻 0 から順に $i_0,\dots,i_{t-1}$ とします。マルコフ性は、次の式で書けます。
+
+$$
+\begin{aligned}
+&\Prob(\stateat{t+1}=j\mid{}\\
+&\quad\underbrace{\stateat{0}=i_0,\dots,\stateat{t-1}=i_{t-1}}_{\displaystyle\small\text{過去}},\ \underbrace{\stateat{t}=i}_{\displaystyle\small\text{いま}})\\[4pt]
+&=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+\end{aligned}
+$$
+
+等号の前は、過去を区別して求めた確率です。等号の後は、過去を区別せずに、いまの状態が $i$ の分子を全部まとめて求めた確率です。
+まとめて求めた確率は、過去で分けた組の確率を、組の大きさに応じて平均した値です。どの組でも確率が同じなら、平均もその値になります。つまり、この等号は、「過去の状態が違っても、確率は同じ」を式で書いたものです。
+
+この式が、どの時刻でも、起こりうるどんな過去でも、どの状態 $i$、$j$ でも成り立つことが、マルコフ性です。
+
+過去の状態が違っても確率が同じだということは、条件つき確率の定義からは出てきません。だから、マルコフ性は、分子の動き方について置く、**1 つめの仮定**です。成り立つかどうかは、分子の種類によって違います。基準の分子は、マルコフ性を満たすように決めた例です。
+
+このページでマルコフ連鎖と呼ぶのは、マルコフ性に加えて、もう 1 つの仮定も満たす動き方です。その仮定は、マルコフ性の意味をもう少し見た後で置きます。
 
 :::: {.claims}
 ::: {#asm-markov-property}
@@ -259,69 +322,194 @@ $$ {#eq-markov-property}
 
 ## 条件つき独立
 
-マルコフ性を満たす過程でも、時刻 1 の状態を固定しなければ、時刻 0 の状態によって、時刻 2 の状態の確率が変わることがあります。
+マルコフ性を満たす分子では、いまの状態が分かれば、過去を調べる必要がありません。では、過去の状態と、次の状態は、無関係なのでしょうか。
 
-@fig-two-chains の鎖で、時刻 0 には、U、B、F のどの状態にも鎖がいるとします。時刻 0 の状態を U、B、F と変えて、時刻 2 に F にいる確率を比べます。
+いまを時刻 1 とすると、過去は時刻 0、次は時刻 2 です。時刻 0 に折りたたまれていた分子は、時刻 2 にも、折りたたまれていることが多そうです。だから、無関係とは思えません。
+では、時刻 2 に折りたたまれている割合が、時刻 0 の状態によって違っていたら、マルコフ性を満たさないと判定してよいのでしょうか。**マルコフ性をデータで確かめるとき、どの分子どうしを比べればよいか**を、この節で決めます。
 
-| 時刻 0 の状態 | 時刻 1 の状態を固定しない | 時刻 1 の状態を B に固定 |
+この節では、新しい仮定を足さずに、マルコフ性を別の言い方で見直します。過去の状態と次の状態の関係を、基準の分子で計算します。そのあと、式で確かめます。
+
+まず、時刻 0 の状態ごとに、時刻 2 に F にいる確率を求めて比べます。時刻 1 にどこにいた分子も、全部含めて比べます。
+
+はじめに、時刻 0 に F にいた分子について計算します。
+この分子は、時刻 1 には U、B、F のどこかにいます。そこで、時刻 1 にどこにいたかの 3 通りについて、確率を計算して足します。
+1 通りごとに、時刻 0 から 1 へ移る確率（水色）と、時刻 1 から 2 へ移る確率（緑）を掛けます。最後に、3 つの積を足します。
+掛ける確率は、どれも、はじめに測った表の値です。この計算例では、時刻 0 から 1 へ移るときも、時刻 1 から 2 へ移るときも、同じ表の値だと決めておきます。これは、数を出すための約束です。この節の終わりにまとめる性質は、この約束が無くても成り立ちます。
+
+`{python} dm(fromF_tex)`
+
+たとえば、時刻 1 に B にいる場合は、F から B へ移る確率 `{python} m("[[FB]]")` と、B から F へ移る確率 `{python} m("[[BF]]")` を掛けています。
+時刻 0 に F にいた分子にも、同じ `{python} m("[[BF]]")` を使えるのは、マルコフ性があるからです。時刻 0 にどこにいた分子でも、B から F へ移る確率は同じです。
+
+時刻 0 に U にいた分子と、時刻 0 に B にいた分子についても、同じように計算します。左から順に、時刻 1 に U、B、F にいる場合です。
+
+`{python} dm(fromUB_tex)`
+
+時刻 2 に F にいる確率は、時刻 0 の状態によって違います。時刻 0 の状態が違うと、時刻 1 にどこにいるかの確率（水色）が変わります。そして、時刻 1 にどこにいるかで、次に F へ移る確率（緑）が違うからです。
+
+次に、時刻 1 に B にいた分子だけを集めて、時刻 0 の状態ごとに比べます。時刻 2 に F にいる確率は、B から F へ移る確率そのものです。マルコフ性があるので、時刻 0 の状態が違っても `{python} m("[[BF]]")` です。
+
+時刻 2 に F にいる確率を、表に並べます。
+
+| 時刻 0 の状態 | 全部の分子 | 時刻 1 に B にいた分子だけ |
 |:-:|:-:|:-:|
 | U | `{python} m("[[twoUF]]")` | `{python} m("[[BF]]")` |
 | B | `{python} m("[[twoBF]]")` | `{python} m("[[BF]]")` |
 | F | `{python} m("[[twoFF]]")` | `{python} m("[[BF]]")` |
 
-時刻 0 の状態と時刻 2 の状態が**独立**なら、時刻 1 の状態を固定しないときの 3 つの確率は、等しくなるはずです。違うので、独立ではありません。
+全部の分子で比べると、時刻 2 に F にいる確率は、時刻 0 の状態によって違います。時刻 1 に B にいた分子だけで比べると、違いは消えます。
 
-ところが、時刻 1 の状態を U、B、F のどれか 1 つに固定すると、時刻 0 の状態を変えても、時刻 2 の状態の確率は変わりません。これを、時刻 1 の状態を与えたときの、時刻 0 の状態と時刻 2 の状態の**条件つき独立**と呼びます。
-マルコフ性は、今の状態を与えたときの、履歴と次の状態の条件つき独立です。
+時刻 0 の状態が違っても、時刻 2 の状態の確率が同じとき、時刻 0 の状態と時刻 2 の状態は**独立**だと言います。
+基準の分子では、全部の分子で比べると、独立ではありません。時刻 1 の状態が同じ分子だけで比べると、独立です。計算したのは、時刻 2 に F にいる確率だけです。時刻 1 に B にいた分子だけで比べれば、時刻 2 に U にいる確率も、B にいる確率も、時刻 0 の状態によって違いません。マルコフ性があるからです。時刻 1 に U にいた分子だけで比べても、F にいた分子だけで比べても、同じ理由で、独立です。
+このように、ある条件に合うものだけで比べたときに成り立つ独立を、**条件つき独立**と呼びます。
 
-時刻 1 の状態を固定しないと確率が変わる理由は、その確率を時刻 1 の状態で分けると分かります。
+### マルコフ性との関係
 
-`{python} dm(free_tex)`
+基準の分子で見た条件つき独立は、マルコフ性があれば、どの種類の分子でも成り立ちます。それを式で示します。
 
-3 つの積は、どれも「時刻 1 にその状態にいる確率（水色）」と「その状態から、時刻 2 に F へ移る確率（緑）」の積です。
+時刻 1 に状態 $i$ にいる分子だけを見ます。その中で、時刻 0 に状態 $h$ にいて、時刻 2 に状態 $j$ にいる確率を、書き換えます。黄は、書き換えた所です。
 
-緑の確率は、時刻 1 の状態を固定した確率なので、マルコフ性から、時刻 0 の状態を変えても変わりません。変わるのは、水色の確率です。時刻 1 に F にいる確率は、時刻 0 に F にいた鎖では `{python} m("[[FF]]")` ですが、U にいた鎖では `{python} m("[[UF]]")` です。
+$$
+\begin{aligned}
+&\Prob(\stateat{0}=h,\ \stateat{2}=j\mid \stateat{1}=i)\\[6pt]
+&\qquad\small\text{条件つき確率の定義から}\\
+&=\Prob(\stateat{0}=h\mid \stateat{1}=i)\\
+&\quad\times\Prob(\stateat{2}=j\mid \stateat{0}=h,\,\stateat{1}=i)\\[6pt]
+&\qquad\small\text{マルコフ性から}\\
+&=\Prob(\stateat{0}=h\mid \stateat{1}=i)\\
+&\quad\times\class{m-accent}{\Prob(\stateat{2}=j\mid \stateat{1}=i)}
+\end{aligned}
+$$
 
-つまり、時刻 0 の状態は、時刻 1 にどの状態にいるかの確率を変え、その結果としてだけ、時刻 2 の状態の確率を変えます。
+最後の式は、時刻 0 の状態の確率と、時刻 2 の状態の確率の積です。黄の確率には、時刻 0 の状態 $h$ が出てきません。つまり、時刻 0 の状態が違っても、時刻 2 の状態の確率は同じです。
+教科書では、両方とも起きる確率が、このようにそれぞれの確率の積になることを、独立の定義にします。
+
+逆に、この積の式から、マルコフ性の式も出ます。積の式が成り立つとします。「条件つき確率の定義から」の式は、いつも成り立ちます。どちらの式にも、$\Prob(\stateat{0}=h\mid \stateat{1}=i)$ が掛かっています。この確率が 0 でなければ、両方をこれで割って、$\Prob(\stateat{2}=j\mid \stateat{0}=h,\,\stateat{1}=i)=\Prob(\stateat{2}=j\mid \stateat{1}=i)$ が出ます。これは、マルコフ性の式です。
+
+いまの時刻が 1 でなくても、同じ計算ができます。そのときは、時刻 0 の状態の代わりに、過去の状態の並び全体を使います。
+
+::: {.result}
+**マルコフ性と、次の条件つき独立は、同じ性質です。** 一方が成り立てば、もう一方も成り立ちます。条件つき独立は、マルコフ性に足す仮定ではなく、マルコフ性の言い換えです。
+
+$$
+\begin{aligned}
+&\Prob(\text{過去},\ \text{次}\mid \text{いま})\\
+&=\Prob(\text{過去}\mid \text{いま})\ \Prob(\text{次}\mid \text{いま})
+\end{aligned}
+$$
+
+マルコフ性から言えるのは、同じ時刻に同じ状態にいる分子だけで比べたときの独立です。全部の分子で比べたときの独立は、出てきません。
+:::
+
+これで、この節の問いに答えられます。マルコフ性をデータで確かめるときは、**同じ時刻に同じ状態にいる分子どうし**を比べます。だから、過去の状態と次の状態だけでなく、いまの状態も記録します。
 
 ::: {.check}
-ある過程で、時刻 0 と時刻 2 の状態だけを観測しました。時刻 0 に U にいた鎖と、時刻 0 に F にいた鎖とで、時刻 2 に F にいる割合を比べると、2 つの割合は違いました。
-この過程はマルコフ性を満たさない、と言えるでしょうか。
+同じ種類の分子をたくさん用意して、時刻 0 と時刻 2 の状態だけを記録しました。
+時刻 2 に F にいた割合は、時刻 0 に U にいた分子と、F にいた分子とで違いました。
+この種類の分子はマルコフ性を満たさない、と言えるでしょうか。
 
 ::: {.callout-tip collapse="true"}
 ## 答え
-この観測だけでは決まりません。比べた 2 つの割合は、時刻 1 の状態を固定していないからです。マルコフ性を満たす過程でも、時刻 1 の状態を固定しなければ、この 2 つの割合は違うことがあります。上の例では `{python} m("[[twoUF]]")` と `{python} m("[[twoFF]]")` でした。
+この記録だけでは決まりません。マルコフ性を満たす基準の分子でも、この 2 つの割合は `{python} m("[[twoUF]]")` と `{python} m("[[twoFF]]")` で違いました。
 
-確かめるには、多くの鎖で時刻 1 の状態も観測し、時刻 1 に同じ状態にいた鎖だけを集めます。集めた鎖を時刻 0 の状態で分け、時刻 2 の状態の割合を比べます。鎖の本数が限られているためのばらつきを超えて、この割合が時刻 0 の状態によって違えば、マルコフ性を満たしません。
+確かめるには、時刻 1 の状態も記録します。時刻 1 の状態が同じ分子だけを集め、時刻 0 の状態で分けて、時刻 2 に F にいた割合を比べます。
+十分に多くの分子で比べても割合が違えば、マルコフ性を満たしません。
 :::
 :::
+
+:::: {.claims}
+::: {#def-past-next-independence}
+## 過去と次の状態の条件つき独立
+
+どの時刻 $t\ge 1$ と、どの状態 $i_0,\dots,i_t,j$ についても、$\Prob(\stateat{t}=i_t)>0$ なら次の式が成り立つとき、いまの状態を与えたときに、過去の状態と次の状態は条件つき独立である、と言います（@def-path）。
+
+$$
+\begin{aligned}
+&\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{t-1}=i_{t-1},\ \stateat{t+1}=j\mid \stateat{t}=i_t)\\
+&=\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{t-1}=i_{t-1}\mid \stateat{t}=i_t)\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
+\end{aligned}
+$$ {#eq-past-next-independence}
+:::
+
+::: {#prp-markov-conditional-independence}
+## マルコフ性と条件つき独立は同値
+
+次の 2 つは同値です（@def-path）。
+
+1. どの時刻 $t\ge 0$ と、どの状態 $i_0,\dots,i_t,j$ についても、$\Prob(\stateat{0}=i_0,\dots,\stateat{t}=i_t)>0$ なら、次の式が成り立つ。この式を仮定として置いたものが、マルコフ性です
+
+$$
+\Prob(\stateat{t+1}=j\mid \stateat{0}=i_0,\ \dots,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
+$$
+
+2. いまの状態を与えたときに、過去の状態と次の状態は条件つき独立である（@def-past-next-independence）
+:::
+
+::: {.proof}
+過去と次の状態が同時に起きる確率を、過去の確率と、過去を区別した次の状態の確率の積に直して、2 つの式を比べます。
+
+時刻 $t\ge 1$ で $\Prob(\stateat{t}=i_t)>0$ とし、$\stateat{0}=i_0,\dots,\stateat{t-1}=i_{t-1}$ という出来事を $A$ とします。
+
+$\Prob(A,\ \stateat{t}=i_t)=0$ のとき、@eq-past-next-independence は両辺とも 0 で成り立ちます。1 は、この場合には何も求めません。
+
+$\Prob(A,\ \stateat{t}=i_t)>0$ のとき、条件つき確率の定義から次のように書けます。
+
+$$
+\Prob(A,\ \stateat{t+1}=j\mid \stateat{t}=i_t)=\Prob(A\mid \stateat{t}=i_t)\ \Prob(\stateat{t+1}=j\mid A,\ \stateat{t}=i_t)
+$$
+
+$\Prob(A\mid \stateat{t}=i_t)>0$ なので、@eq-past-next-independence が成り立つことと、$\Prob(\stateat{t+1}=j\mid A,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)$ が成り立つことは同じです。
+この式は、1 の式です。$t=0$ では過去が無く、1 の式は両辺が同じなので、いつも成り立ちます。
+:::
+::::
 
 ## 時間的な一様性
 
-2 つめの仮定は、時刻についてのものです。
-時刻 $t$ に状態 $i$ にいる鎖が、時刻 $t+1$ に状態 $j$ にいる確率を、$i$ から $j$ への**遷移確率**と呼びます。履歴は区別せず、時刻 $t$ に $i$ にいる鎖全体について求めます。
+ここまでの計算では、どのステップでも、同じ表の値を使いました。そうしてよいかは、マルコフ性だけでは決まりません。B から F へ移る確率は、どの時刻に測っても同じでしょうか。
+時刻によって変わるなら、1 ステップ進むたびに、別の確率を使う必要があります。
+
+時刻 $t$ に状態 $i$ にいる分子が、時刻 $t+1$ に状態 $j$ にいる確率を、$i$ から $j$ への**遷移確率**と呼びます。過去を調べずに、時刻 $t$ に $i$ にいる分子を全部まとめて求めた確率です。
 
 $$
 \Prob(\stateat{t+1}=j\mid \stateat{t}=i)
 $$
 
-今の状態 $i$ と次の状態 $j$ を固定し、時刻 $t$ だけを変えて、遷移確率を比べます。**どの $i$、$j$ でも、時刻 $t$ を変えても遷移確率が変わらない**とき、この性質を**時間的な一様性**と呼びます。
-例では、B から F への遷移確率は、どの時刻でも `{python} m("[[BF]]")` です。
+基準の分子では、B から F への遷移確率は、どの時刻でも `{python} m("[[BF]]")` だとします。
 
 `{python} dm(homogeneous_tex)`
 
-実験の途中で温度を上げ、それで遷移確率が変わる系は、時間的な一様性を満たしません。同じ B から F への遷移でも、温度を上げる前の時刻と、上げた後の時刻とで、遷移確率の値が違います。
-それでも、マルコフ性は満たすことがあります。今の時刻と今の状態を固定したときに、履歴を変えても次の状態の確率が変わらなければよいからです。この場合は、時刻ごとに別の確率行列を用意して、順に掛けます。
+ほかの遷移確率も、時刻によって変わらないとします。この性質を**時間的な一様性**と呼びます。
 
-2 つの仮定は、固定するもの、変えるもの、比べる確率が、どれも違います。
+時間的な一様性は、マルコフ性からは出てきません。分子の動き方について置く、**2 つめの仮定**です。
+たとえば、実験の途中で温度を上げるとします。温度によって折りたたまれやすさが変われば、B から F への遷移確率は、温度を上げる前と後で違います。だから、この実験の分子は、時間的な一様性を満たしません。
+それでも、どの時刻でも、そのとき同じ状態にいる分子どうしに、過去による違いが無ければ、マルコフ性は満たします。
 
-| 仮定 | 固定するもの | 変えるもの | 変わらない確率 |
-|-------|-------|-----|--------------|
-| マルコフ性 | 今の時刻と状態 | 履歴 | 履歴ごとに求めた、次の状態の確率 |
-| 時間的な一様性 | 今の状態 | 今の時刻 | 履歴を区別しない、次の状態の確率（遷移確率） |
+マルコフ性と時間的な一様性は、どちらも「次の状態の確率が同じ」と言っています。違うのは、どんな分子どうしを比べるかです。
 
-両方を満たす過程を、**マルコフ連鎖**と呼びます。マルコフ連鎖では、次の状態の確率が、今の状態だけで決まります。履歴にも、今の時刻にも依りません。
-だから、今の状態を行、次の状態を列にした 1 つの確率行列 $\Pmat$ に、すべての遷移確率を書けます。この $\Pmat$ を**遷移行列**と呼びます。
+| 性質 | 比べる分子で同じもの | 比べる分子で違うもの |
+|---|---|---|
+| マルコフ性 | いまの状態と、いまの時刻 | 過去の状態 |
+| 時間的な一様性 | いまの状態 | いまの時刻 |
+
+2 つの性質を両方とも満たす動き方が、マルコフ連鎖です。基準の分子は、2 つの性質を両方とも満たすと決めます。
+
+2 つの性質は、時刻 0 に分子をどの状態に置くかを決めてから、確かめる性質です。基準の分子は、時刻 0 にどう置いても、2 つの性質を満たし、遷移確率は同じ、はじめの表の値だとします。時刻 0 の置き方によって、B から F への遷移確率が変わる分子も、あとで出てきます。
+
+
+冒頭で「いまの状態だけから先の確率を計算できる」と言ったのは、過去も、いまの時刻も、調べなくてよいということです。
+
+マルコフ連鎖では、すべての遷移確率を 1 つの確率行列に並べて、どのステップの計算にも使えます。
+この確率行列を**遷移行列**と呼び、$\Pmat$ と書きます。基準の分子の遷移行列は、はじめの表と同じ値です。
+U から B への遷移確率 `{python} m("[[UB]]")` は、$\Pmat_{\mathrm{UB}}$ と書きます。
+
+$$
+\begin{gathered}
+\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)\\
+\small\text{（どの時刻 }t\text{ でも同じ値）}
+\end{gathered}
+$$
+
+仮定は、マルコフ性と時間的な一様性の 2 つで終わりです。次の節からは、新しい仮定を置かずに、**この 2 つから何が計算できるか**を見ます。
 
 :::: {.claims}
 ::: {#asm-time-homogeneity}
@@ -366,33 +554,42 @@ $\Prob(\stateat{t}=i)>0$ となる時刻 $t$ を取ります。@eq-transition-ma
 
 ## 経路の確率
 
-マルコフ連鎖では、経路の確率は、時刻 0 の状態の確率に、経路の矢印 1 本ごとの遷移確率を掛けた積です。
+分子がどの経路をたどりやすいかは、経路ごとの確率を比べると分かります。マルコフ連鎖では、どんな経路の確率も、掛け算だけで求まります。これが、2 つの仮定から出る、1 つめの結果です。
 
-時刻 $t$ の確率ベクトルを $\probvec{t}$ と書きます。成分 $\probcomp{i}{t}=\Prob(\stateat{t}=i)$ は、時刻 $t$ に状態 $i$ にいる確率です。時刻 0 の確率ベクトル $\probvec{0}$ を、**初期分布**と呼びます。
-経路 U → B → F の確率を、条件つき確率の定義から始めて、仮定を 1 つずつ使って書き換えます。
+時刻 $t$ に U、B、F にいる確率を横に並べた確率ベクトルを、$\probvec{t}$ と書きます。そのうち、U にいる確率は $\probcomp{\mathrm U}{t}$ です。
+時刻 0 の確率ベクトル $\probvec{0}$ を、**初期分布**と呼びます。
+
+経路 U → B → F の確率を、まず、過去を省かずに書きます。次に、マルコフ性と時間的な一様性を 1 つずつ使って、遷移行列の成分に書き換えます。黄は、書き換えた所です。
 
 $$
 \begin{aligned}
 &\Prob(\stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F)\\[6pt]
-&=\probcomp{\mathrm U}{0}\,\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\,\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B) &&\small\text{条件つき確率の定義}\\[6pt]
-&=\probcomp{\mathrm U}{0}\,\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\,\class{m-accent}{\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)} &&\small\text{マルコフ性}\\[6pt]
-&=\probcomp{\mathrm U}{0}\ \class{m-accent}{\Pmat_{\mathrm{UB}}\ \Pmat_{\mathrm{BF}}} &&\small\text{時間的な一様性}
+&\qquad\small\text{条件つき確率の定義から}\\
+&=\probcomp{\mathrm U}{0}\ \Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\\
+&\quad\times\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B)\\[6pt]
+&\qquad\small\text{マルコフ性から}\\
+&=\probcomp{\mathrm U}{0}\ \Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\\
+&\quad\times\class{m-accent}{\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)}\\[6pt]
+&\qquad\small\text{時間的な一様性から}\\
+&=\probcomp{\mathrm U}{0}\ \class{m-accent}{\Pmat_{\mathrm{UB}}\ \Pmat_{\mathrm{BF}}}
 \end{aligned}
 $$
 
-黄は、その行の右に書いた仮定で書き換えた所です。
+- **マルコフ性**を使うと、「時刻 0 に U にいた」という過去を、縦棒の右側から消せます。過去で分けても分けなくても、確率の値が同じだからです
+- **時間的な一様性**を使うと、時刻 0 から 1 へ移る確率も、時刻 1 から 2 へ移る確率も、同じ遷移行列 $\Pmat$ の成分で書けます
 
-- **マルコフ性**: 時刻 1 の状態が B に固定されているので、条件から時刻 0 の状態 $\stateat{0}=\mathrm U$ を除いても、時刻 2 に F にいる確率は変わりません
-- **時間的な一様性**: 時刻 0 から 1 への遷移確率と、時刻 1 から 2 への遷移確率を、時刻を区別しない 1 つの遷移行列 $\Pmat$ の成分で書けます
-
-経路が長くなっても、矢印 1 本ごとに、同じ 2 つの書き換えをします。長さ $k$ の経路 $i_0\to i_1\to\cdots\to i_k$ の確率は、次の積です。
+経路が長くなっても、1 ステップごとに同じ書き換えをします。
+時刻 0 の状態の確率に、1 ステップごとの遷移確率を順に掛けると、経路の確率になります。時刻 0 の状態を $i_0$、時刻 1 の状態を $i_1$、時刻 $k$ の状態を $i_k$ と書くと、次の式です。
 
 $$
-\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{k}=i_k)=\underbrace{\probcomp{i_0}{0}}_{\displaystyle\small\text{時刻 0 の状態の確率}}\quad\underbrace{\Pmat_{i_0i_1}\,\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}i_k}}_{\displaystyle\small\text{矢印ごとに遷移確率を 1 つ}}
+\begin{aligned}
+&\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{k}=i_k)\\
+&=\underbrace{\probcomp{i_0}{0}}_{\displaystyle\small\begin{gathered}\text{時刻 0 の}\\ \text{状態の確率}\end{gathered}}\ \underbrace{\Pmat_{i_0i_1}\,\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}i_k}}_{\displaystyle\small\text{1 ステップごとの遷移確率}}
+\end{aligned}
 $$
 
-下の部品では、時刻 0 に U にいる鎖の経路を作れます。時刻 1、2、3 の緑の点を上下に引くと、その時刻の状態が変わります。
-緑の棒は、時刻 0 からその時刻までの経路の確率です。見る所は、矢印を 1 本進むごとに、棒の高さに、矢印に書いた遷移確率が掛かることです。
+下の部品で、経路を変えてみてください。時刻 0 には、必ず U にいるとします（時刻 0 の状態の確率は 1 です）。時刻 1、2、3 の緑の点を上下に引くと、経路が変わります。
+緑の棒は、その時刻までの経路の確率です。1 ステップ進むごとに、矢印に書いた遷移確率が掛かり、棒の高さが変わります。
 
 ```{=html}
 <div class="widget" id="path-prob"><div class="w-title">経路と、その確率</div></div>
@@ -443,21 +640,20 @@ $\Prob(A)$ に帰納法の仮定を入れると、長さ $k+1$ の式になり�
 
 ## 遷移行列の冪
 
-時刻 $k$ に状態 $j$ にいる確率は、時刻 $k$ に状態 $j$ に着く、すべての経路の確率の和です。1 本の鎖が時刻 $k$ までにたどる経路は 1 つだけなので、別々の経路の確率を足せます。
+経路の確率を足すと、何ステップも先の確率が求まります。これが、2 つの仮定から出る、2 つめの結果です。
 
-全部の鎖が、時刻 0 に U にいるとします。時刻 3 に F にいる確率を求めます。確率が 0 でない経路は、次の 3 本です。
+例として、時刻 0 に U にいる分子が、時刻 3 に F にいる確率を求めます。
+時刻 3 に F にいる経路のうち、確率が 0 でないものは、次の 3 つです。1 つの分子がたどる経路は 1 つだけなので、3 つの確率を足せます。
 
 `{python} dm(sumUF_tex)`
 
-この確率を、2 つの手順で計算できます。
-
-- **経路ごとに計算する手順**（次の図の上）: 経路を 1 本ずつ、時刻 3 まで掛けます。F に着いた経路の確率を、最後に足します
-- **行列の積の手順**（次の図の下）: 時刻が 1 つ進むたびに、同じ状態に着いた経路の確率を先に足します。その和に、次の遷移確率を掛けます
+3 ステップなら、経路を 1 つずつ計算できます。ところが、ステップ数が増えると、経路の数は急に増えます。
+そこで、時刻が 1 つ進むたびに、同じ状態にいる経路の確率を足して、1 つの数にまとめます。次の遷移確率は、その後で掛けます。次の図で、2 つの方法を見比べてください。どちらも、F だけでなく、U、B、F にいる確率を全部求める場合を描いています。
 
 ```{python}
 #| label: fig-paths
 #| echo: false
-#| fig-cap: "矢印 1 本が、掛け算 1 回です。上の緑は、時刻 3 に F に着く経路です。下では、丸の中の緑の高さと、丸のそばの数が、その時刻にその状態にいる確率を表し、矢印の太さが、全部の鎖のうち、その矢印を通る鎖の割合を表します。黄は、時刻 3 に F にいる確率です。"
+#| fig-cap: "矢印 1 本が、掛け算 1 回です。時刻 0 に U にいる確率 1 に、最初の遷移確率を掛ける分も数えます。右端の「4 ステップ目」は、もう 1 ステップ進めるときの矢印の数です。上の緑は、時刻 3 に F にいる経路です。下の丸の中の緑の高さと、丸のそばの数は、その時刻にその状態にいる確率です。1 つ前の時刻の確率に、矢印の遷移確率を掛けて、足した値です。下の矢印は、その矢印を通る分子が多いほど太く描いています。黄は、時刻 3 に F にいる確率です。"
 # 色の役: F に着く経路と、状態にいる確率 = main（主役）、別々に追うだけの経路 = sub、F にいる確率 = accent（着地）
 T = 3
 each, matrix = arrow_counts(U, T + 1)
@@ -467,7 +663,7 @@ leaf, top = 0.235, 5.85
 landing = dict(boxstyle="round,pad=0.3", facecolor=R.accent, edgecolor=R.line("accent"), lw=1)
 
 # 上: 経路の木
-label(ax, 0.1, 6.5, "経路ごとに計算する手順: 時刻 3 まで掛けてから、最後に足す", 11, weight="bold", ha="left")
+label(ax, 0.1, 6.5, "経路を 1 つずつ計算する方法", 11, weight="bold", ha="left")
 for t in range(T + 1):
     label(ax, x[t], 6.18, f"時刻 {t}", 9, "muted")
 rows = iter(range(each[T - 1]))
@@ -505,7 +701,7 @@ for t in range(T):
 label(ax, 7.9, 2.95, f"{T + 1} ステップ目は {each[T]} 本", 10, weight="bold", ha="right")
 
 # 下: 同じ状態に着いた経路を足し合わせる
-label(ax, 0.1, 2.5, "行列の積の手順: 同じ状態に着いた経路を足してから、次の遷移確率を掛ける", 11, weight="bold", ha="left")
+label(ax, 0.1, 2.5, "同じ状態にいる経路を、先に足す方法", 11, weight="bold", ha="left")
 ys, r = (1.95, 1.25, 0.55), 0.19
 dist = [matpow(P, t)[U] for t in range(T + 1)]
 for t in range(T):
@@ -531,24 +727,23 @@ assert sum(probs) == dist[T][F]
 plt.show()
 ```
 
-2 つの手順の答えが等しいのは、同じ 3 つの積の和を、時刻 2 の状態ごとにまとめ直しただけだからです。
+先に足してよい理由を、時刻 2 に B にいる経路で見ます。
+時刻 2 に B にいる経路は、U → U → B と U → B → B の 2 つです。マルコフ性があるので、どちらの経路をたどった分子も、次に F へ移る確率は同じ `{python} m("[[BF]]")` です。
+だから、2 つの経路の確率を足してから、`{python} m("[[BF]]")` を 1 回だけ掛けられます。
 
 `{python} dm(group_tex)`
 
-1 つめの括弧の中は、時刻 2 に B に着く 2 本の経路、U → U → B と U → B → B の確率の和です。
-この 2 本に共通の `{python} m("[[BF]]")` を掛けられるのは、マルコフ性があるからです。時刻 2 の状態を B に固定すれば、時刻 2 までの経路を変えても、時刻 3 に F にいる確率は `{python} m("[[BF]]")` のままです。
-
-違うのは、掛け算の数です。経路ごとに計算する手順では、1 ステップ進めるのに要る掛け算の数が、ステップを重ねるごとに増えます。行列の積の手順では、3 ステップ目から先は増えません。
+2 つの方法は、答えが同じで、掛け算の回数が違います。
 
 ```{python}
 #| label: fig-count
 #| echo: false
-#| fig-cap: "全部の鎖が時刻 0 に U にいるとき、1 ステップ進めるのに要る掛け算の数です（確率が 0 の遷移は数えません）。水色は経路ごとに計算する手順、緑は行列の積の手順です。"
-# 色の役: 行列の積 = main（主役）、経路を 1 本ずつ追う計算 = sub
+#| fig-cap: "1 ステップ進めるのに要る、掛け算の回数です。時刻 0 に U にいる分子について、次の時刻に U、B、F にいる確率を全部求めるときの回数です。確率が 0 の移り方は数えていません。"
+# 色の役: 先に足す方法 = main（主役）、経路を 1 つずつ計算する方法 = sub
 each6, matrix6 = arrow_counts(U, 6)
 fig, ax = plt.subplots(figsize=(8, 2.8))
 ks = range(1, 7)
-for shift, values, role, name in ((-0.19, each6, "sub", "経路ごとに計算する手順"), (0.19, matrix6, "main", "行列の積の手順")):
+for shift, values, role, name in ((-0.19, each6, "sub", "経路を 1 つずつ計算する方法"), (0.19, matrix6, "main", "先に足す方法")):
     ax.bar([k + shift for k in ks], values, 0.36, facecolor=R[role], edgecolor=R.line(role), label=name)
     for k, v in zip(ks, values):
         label(ax, k + shift, v + max(each6) * 0.045, str(v), 10)
@@ -562,45 +757,61 @@ ax.legend(frameon=False, loc="upper left")
 plt.show()
 ```
 
-10 ステップ目に要る掛け算は、経路ごとに計算する手順では `{python} m("[[paths10]]")` 回、行列の積の手順では `{python} m("[[arrows10]]")` 回です。
+経路を 1 つずつ計算する方法では、1 つの経路を 1 ステップ延ばすたびに、掛け算が 1 回要ります。
+U か F にいる経路は 2 通りに、B にいる経路は 3 通りに延びます。時刻 2 には、U、B、U、B、F にいる 5 つの経路があるので、3 ステップ目の掛け算は、$2+3+2+3+2=12$ 回です。
+時刻 3 には、U にいる経路が `{python} m("[[c3U]]")` つ、B にいる経路が `{python} m("[[c3B]]")` つ、F にいる経路が `{python} m("[[c3F]]")` つあります。だから、4 ステップ目は `{python} m(r"2\cdot[[c3U]]+3\cdot[[c3B]]+2\cdot[[c3F]]=[[each4]]")` 回です。
+同じように数えると、5 ステップ目は `{python} m("[[each5]]")` 回、6 ステップ目は `{python} m("[[each6]]")` 回です。
 
-状態が $n$ 個で、全部の鎖が時刻 0 に同じ 1 つの状態にいるとします。$k$ ステップ目に要る掛け算は、最も多い場合で、経路ごとに計算する手順では $n^k$ 回、行列の積の手順では $n^2$ 回です。$n^2$ は、$k$ を増やしても増えません。
+先に足す方法では、@fig-paths の下側に描いた矢印 1 本につき、掛け算が 1 回要ります。矢印の数は、遷移行列の 0 でない成分の数 `{python} m("[[arrows6]]")` を超えません。だから、何ステップ目でも、掛け算は `{python} m("[[arrows6]]")` 回までです。
 
-同じまとめ直しは、始めの状態と終わりの状態が何であってもできます。時刻 $t$ に状態 $i$ にいる鎖が、時刻 $t+k$ に状態 $j$ にいる確率を、**$k$ ステップの遷移確率**と呼びます。
-この確率は、途中の時刻の状態 $i_1,\dots,i_{k-1}$ の選び方すべてについて、経路に沿った遷移確率の積を足した和です。
+先に足す方法を、式で書きます。時刻 $t$ に状態 $i$ にいる確率に、$i$ から $j$ への遷移確率を掛けて、すべての $i$ について足します。
 
 $$
-\Prob(\stateat{t+k}=j\mid \stateat{t}=i)=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}=(\Pmat^k)_{ij}
+\probcomp{j}{t+1}=\sum_i\probcomp{i}{t}\,\Pmat_{ij}
 $$
 
-2 つめの等号は、行列の積の定義です。
-
-鎖が時刻 0 にいる状態が 1 つに決まっていないときは、時刻 0 の状態ごとに初期分布の成分を掛け、時刻 0 の状態についても足します。
+右辺は、確率ベクトル $\probvec{t}$ に、右から遷移行列 $\Pmat$ を掛けたときの、$j$ 番目の成分です。だから、先に足す方法は、確率ベクトルに、右から遷移行列を掛ける計算と同じです。
+初期分布 $\probvec{0}$ に、右から $\Pmat$ を 1 回掛けると、1 ステップ後の確率ベクトルになります。2 回掛けると、2 ステップ後の確率ベクトルになります。
+$k$ 回掛けると、$k$ ステップ後の確率ベクトル $\probvec{k}$ になります。
 
 $$
 \probvec{k}=\probvec{0}\,\Pmat^k
 $$
 
-ここで、初期分布を変えることを考えます。変えるのは、時刻 0 の状態の確率だけです。今の状態と履歴を固定したときの、次の状態の確率は変えません。
+$\Pmat$ を $k$ 回掛けた行列 $\Pmat^k$ の成分にも、意味があります。
+$(\Pmat^k)_{ij}$ は、状態 $i$ にいる分子が、$k$ ステップ後に状態 $j$ にいる確率です。この確率を、**$k$ ステップの遷移確率**と呼びます。
+2 ステップで、U から F へ移る場合を見ます。行列の掛け算の決まりから、次のようになります。
 
-どの初期分布でもマルコフ連鎖になる過程では、初期分布を変えても、遷移確率は変わりません。初期分布を変えると、今の状態が同じ鎖の中で、履歴ごとの割合は変わります。しかし、次の状態の確率は、マルコフ性から、どの履歴の鎖でも等しいので、割合が変わっても同じ値です。
-だから、$\Pmat^k$ も、初期分布を変えても変わりません。
-$\Pmat^k$ を 1 回求めておけば、どの初期分布 $\probvec{0}$ でも、それに $\Pmat^k$ を掛けて、時刻 $k$ の確率ベクトルを求められます。
+$$
+\begin{aligned}
+&(\Pmat^2)_{\mathrm{UF}}\\
+&=\underbrace{\Pmat_{\mathrm{UU}}\Pmat_{\mathrm{UF}}}_{\displaystyle\small\mathrm{U\to U\to F}}+\underbrace{\Pmat_{\mathrm{UB}}\Pmat_{\mathrm{BF}}}_{\displaystyle\small\mathrm{U\to B\to F}}\\
+&\quad+\underbrace{\Pmat_{\mathrm{UF}}\Pmat_{\mathrm{FF}}}_{\displaystyle\small\mathrm{U\to F\to F}}
+\end{aligned}
+$$
+
+U で始まり F で終わる 2 ステップの経路ごとに、遷移確率の積を作り、全部足しています。
+$k$ ステップでも同じです。$i$ で始まり $j$ で終わる $k$ ステップの経路ごとに、遷移確率の積を作り、全部足します。途中の時刻の状態を $i_1,\dots,i_{k-1}$ と書くと、次の式です。
+
+$$
+(\Pmat^k)_{ij}=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}
+$$
+
+基準の分子は、どの状態から始めても、遷移行列が同じです。だから、$\Pmat^k$ を一度計算しておけば、初期分布を替えても、同じ $\Pmat^k$ を掛けるだけで、$k$ ステップ後の確率が求まります。
 
 ::: {.check}
-今度は、全部の鎖が時刻 0 に F にいるとします。時刻 3 に U にいる確率を、経路ごとに計算する手順と、行列の積の手順の 2 通りで求めてください。
+今度は、時刻 0 に F にいる分子が、時刻 3 に U にいる確率を求めます。
+経路を 1 つずつ計算する方法と、先に足す方法の 2 通りで計算してください。
 
 ::: {.callout-tip collapse="true"}
 ## 答え
-確率が 0 でない経路は 3 本です。
+経路を 1 つずつ計算します。時刻 3 に U に着く経路は、3 つです。
 
 `{python} dm(sumFU_tex)`
 
-行列の積の手順では、時刻 2 の確率ベクトルを先に求めます。
+先に足す方法では、まず時刻 2 の確率ベクトルを求めます。時刻 1 の確率ベクトルは、遷移行列の F の行です。これに遷移行列をもう 1 回掛けます。次に、U へ移る確率を掛けて足します。
 
-`{python} dm(r"\probvec{2}=([[twoFU]],\ [[twoFB]],\ [[twoFF]]),\qquad \probcomp{\mathrm U}{3}=[[twoFU]]\cdot[[UU]]+[[twoFB]]\cdot[[BU]]=[[sumFU]]")`
-
-経路 F → F → B → U と F → B → B → U は、どちらも時刻 2 に B に着きます。行列の積の手順は、この 2 本の時刻 2 までの確率を先に足してから、B から U への遷移確率を掛けます。足す順が違うだけなので、答えは等しくなります。
+`{python} dm(r"\begin{aligned}\probvec{2}&=([[FU]],\ [[FB]],\ [[FF]])\,\Pmat=([[twoFU]],\ [[twoFB]],\ [[twoFF]])\\ \probcomp{\mathrm U}{3}&=[[twoFU]]\cdot[[UU]]+[[twoFB]]\cdot[[BU]]=[[sumFU]]\end{aligned}")`
 :::
 :::
 
@@ -659,29 +870,41 @@ $$
 
 ## チャップマン–コルモゴロフの式
 
-長いステップ数の遷移確率は、途中の時刻を 1 つ選び、その時刻の状態で経路を分けて足せば求まります。途中の時刻をどこに選んでも、和は等しくなります。
+ある種類の分子について、2 時間後にどの状態にいるかの確率と、3 時間後にどの状態にいるかの確率を、始めの状態ごとに、全部測りました。1 時間後の確率は、測っていません。
+このとき、5 時間後にどの状態にいるかの確率を、計算で求められるでしょうか。1 ステップを 1 時間とします。前の節の方法は、1 ステップの遷移行列から始めるので、ここでは使えません。
 
-時刻 0 に U にいる鎖が、時刻 3 に F にいる確率を、途中の時刻を 2 に選んだ場合と、1 に選んだ場合とで計算します。
+答えを言うと、基準の分子のように、時刻 0 にどう置いても、同じ遷移行列のマルコフ連鎖になる分子なら、測った 2 つから求められます。長い時間の後の確率は、途中の時刻で区切ると、前半の確率と後半の確率から計算できるからです。これが、2 つの仮定から出る、3 つめの結果です。
 
-`{python} dm(cut_tex)`
+基準の分子で、区切る計算を見ます。
 
-3 つの項は、どれも「時刻 0 の U から途中の状態へ移る確率」と「途中の状態から時刻 3 の F へ移る確率」の積です。途中の時刻を 2 から 1 に変えると、項の値は変わりますが、和はどちらも `{python} m("[[sumUF]]")` です。
+時刻 0 に U にいる分子が、時刻 3 に F にいる確率を、時刻 2 で区切って求めます。
+まず、時刻 2 に U、B、F にいる確率を求めます。時刻 0 に U にいる分子の、時刻 1 の確率は、遷移行列の U の行に並んでいます。これに、遷移行列をもう 1 回掛けます。
 
-始めの時刻を $t$、途中の時刻を $t+k$、終わりの時刻を $t+k+m$ とした一般の式を、**チャップマン–コルモゴロフの式**と呼びます。
+`{python} dm(r"([[UU]],\ [[UB]],\ [[UF]])\,\Pmat=([[twoUU]],\ [[twoUB]],\ [[twoUF]])")`
+
+たとえば、時刻 2 に U にいる確率は、`{python} m(r"[[UU]]\cdot[[UU]]+[[UB]]\cdot[[BU]]=[[twoUU]]")` です。
+
+次に、時刻 2 の状態で、3 つの場合に分けます。場合ごとに、時刻 2 にその状態にいる確率と、そこから F へ移る確率を掛けます。最後に、3 つを足します。
+
+`{python} dm(cut2_tex)`
+
+時刻 1 で区切っても、答えは同じです。この場合は、時刻 1 に U、B、F にいる確率と、そこから 2 ステップで F へ移る確率を掛けます。
+2 ステップで F へ移る確率 `{python} m("[[twoUF]]")`、`{python} m("[[twoBF]]")`、`{python} m("[[twoFF]]")` は、[条件つき独立](#条件つき独立)の節で、時刻 0 から 2 について計算した値です。時間的な一様性があるので、時刻 1 から 3 にも使えます。
+
+`{python} dm(cut1_tex)`
+
+$k$ ステップと、その後の $m$ ステップに区切ると、次の式になります。この式を、**チャップマン–コルモゴロフの式**と呼びます。
 
 $$
-\Prob(\stateat{t+k+m}=j\mid \stateat{t}=i)=\sum_{l}\ \underbrace{\Prob(\stateat{t+k}=l\mid \stateat{t}=i)}_{\displaystyle\small i\text{ から }k\text{ ステップで }l\text{ へ}}\ \underbrace{\Prob(\stateat{t+k+m}=j\mid \stateat{t+k}=l)}_{\displaystyle\small l\text{ から }m\text{ ステップで }j\text{ へ}}
+(\Pmat^{k+m})_{ij}=\sum_{l}\ \underbrace{(\Pmat^k)_{il}}_{\displaystyle\small\begin{gathered}i\to l\\ k\text{ ステップ}\end{gathered}}\ \ \underbrace{(\Pmat^m)_{lj}}_{\displaystyle\small\begin{gathered}l\to j\\ m\text{ ステップ}\end{gathered}}
 $$
 
-経路を時刻 $t+k$ の状態で分けただけなら、2 つめの確率の条件には、時刻 $t$ の状態 $i$ も付いているはずです。それを除けるのは、マルコフ性があるからです。時刻 $t+k$ の状態を $l$ に固定すれば、時刻 $t$ の状態を変えても、その先の状態の確率は変わりません。
+$l$ は、区切った時刻にいる状態です。$l$ ごとに、前半の確率と後半の確率を掛けて、足しています。
 
-$k$ ステップの遷移確率は $\Pmat^k$ の成分なので、同じ式を遷移行列の冪でも書けます。
+後半の確率には、始めの状態 $i$ が出てきません。区切った時刻に $l$ にいる分子なら、その前にどこにいても、その先の確率は同じだからです。ここでも、マルコフ性を使っています。
 
-$$
-(\Pmat^{k+m})_{ij}=\sum_{l}(\Pmat^k)_{il}\,(\Pmat^m)_{lj}
-$$
-
-この式を使うと、$k$ ステップと $m$ ステップの遷移確率だけから、$k+m$ ステップの遷移確率を計算できます。
+この節の問いに戻ります。基準の分子のように、時刻 0 にどう置いても、遷移行列 $\Pmat$ のマルコフ連鎖になる分子だとします。測った確率は、$\Pmat^2$ の成分と、$\Pmat^3$ の成分です。5 時間での確率は、2 つの行列を掛けた $\Pmat^5=\Pmat^2\,\Pmat^3$ の成分です。時刻 0 から測った 3 時間の確率を、2 時間後からの 3 時間に使えるのは、時間的な一様性があるからです。
+$\Pmat$ そのものが分からなくても、求められます。
 
 :::: {.claims}
 ::: {#thm-chapman-kolmogorov}
@@ -709,17 +932,22 @@ $(\Pmat^k)_{il}>0$ なら $\Prob(\stateat{t+k}=l)\ge\Prob(\stateat{t}=i)\,(\Pmat
 :::
 ::::
 
-## マルコフ性を満たさない過程
+## マルコフ性を満たさない例
 
-マルコフ性を満たさない過程では、1 ステップの遷移確率が、あるマルコフ連鎖の遷移確率と全部等しくても、2 ステップの遷移確率は等しいとは限りません。等しくならない例を作ります。
+ここまでの 3 つの結果は、どれもマルコフ性を使っています。マルコフ性を満たさない分子に使うと、何が起きるでしょうか。冒頭で見た、答えを間違える例を作ります。
 
-状態は、同じ U、B、F の 3 つです。今の状態が B のときだけ、次の状態の確率が 1 つ前の状態によって変わる過程を考えます。この過程を **1 つ前の状態にも依る過程**と呼びます。
-比べる相手は、ここまでの例で使った、遷移行列が $\Pmat$ のマルコフ連鎖です。B にいる鎖のうち、1 つ前に U か F にいた鎖は、その状態へ戻る確率が、マルコフ連鎖より大きいとします。
+B にいる分子が、1 ステップ前にいた状態へ戻りやすいとします。
+
+- 1 ステップ前が U なら、U へ戻る確率は `{python} m("[[QUU]]")` です。基準の分子の `{python} m("[[BU]]")` より大きくします
+- 1 ステップ前が F なら、F へ戻る確率は `{python} m("[[QFF]]")` です。基準の分子の `{python} m("[[BF]]")` より大きくします
+- 1 ステップ前も B なら、基準の分子と同じです。時刻 0 に B にいる分子は、1 ステップ前が無いので、ここに入れます
+
+この分子を、**直前へ戻りやすい分子**と呼ぶことにします。B にいる分子が、次に U、B、F にいる確率は、全部、次の図の値に決めます。
 
 ```{python}
 #| label: fig-memory
 #| echo: false
-#| fig-cap: "1 つ前の状態にも依る過程で、今の状態が B である鎖が、次に U、B、F にいる確率です。今の状態は B に固定し、1 つ前の状態を U、B、F と変えています。点線は、マルコフ連鎖で B から U、B、F へ移る確率です。黄は、次に F にいる確率のうち、マルコフ連鎖の値と違うものです。"
+#| fig-cap: "直前へ戻りやすい分子が、いま B にいるとき、次に U、B、F にいる確率です。1 ステップ前の状態ごとに描いています。点線は、基準の分子の確率です。黄は、F へ移る確率のうち、基準の分子と違うものです。"
 # 色の役: 次へ移る確率 = main、マルコフ連鎖の値と違う F への確率 = accent（差分）
 fig, axes = plt.subplots(1, n, figsize=(8, 2.6), sharey=True)
 for h, ax in enumerate(axes):
@@ -729,7 +957,7 @@ for h, ax in enumerate(axes):
         ax.bar(j, q, 0.84, facecolor=R[role], edgecolor=R.line(role))
         ax.plot([j - 0.47, j + 0.47], [float(P[B][j])] * 2, color=R.text, lw=1.5, linestyle=(0, (3, 2)))
         label(ax, j, max(q, float(P[B][j]) if abs(q - float(P[B][j])) < 0.06 else q) + 0.035, dec(Q[h][j]), 10, weight="bold")
-    ax.set_title(f"1 つ前の状態が {STATES[h]}", size=11, weight="bold")
+    ax.set_title(f"1 ステップ前が {STATES[h]}", size=11, weight="bold")
     ax.set_xticks(range(n), STATES)
     ax.set_xlabel("次の状態" if h == 1 else "")
     ax.set_yticks([])
@@ -740,35 +968,59 @@ for h, ax in enumerate(axes):
 plt.show()
 ```
 
-今の状態を B に固定し、1 つ前の状態を U、B、F と変えると、次に F にいる確率は `{python} m("[[QUF]]")`、`{python} m("[[BF]]")`、`{python} m("[[QFF]]")` と変わります。だから、この過程はマルコフ性を満たしません。
+いまの状態はどれも B なのに、F へ移る確率は、1 ステップ前の状態で分けると `{python} m("[[QUF]]")`、`{python} m("[[BF]]")`、`{python} m("[[QFF]]")` と違います。だから、直前へ戻りやすい分子は、マルコフ性を満たしません。
 
-ほかの決まりは、次のとおりです。
+いまの状態が U か F のときの確率は、基準の分子と同じで、過去の状態によって違いません。いまの状態が B のときは、1 ステップ前の状態が同じなら、それより前の状態が違っても、確率は同じです。
 
-- どの鎖でも、今の状態と 1 つ前の状態を固定すると、2 つ以上前の状態を変えても、次の状態の確率は変わりません
-- 今の状態が U か F の鎖では、次の状態の確率は、1 つ前の状態を変えても変わりません。値は $\Pmat$ の成分です
-- 今の状態が B の鎖では、@fig-memory の確率を、どの時刻でも使います
-- 時刻 0 に B にいる鎖には、1 つ前の状態がありません。この鎖では、マルコフ連鎖と同じ、$\Pmat$ の B の行の確率を使います
+では、直前へ戻りやすい分子が時刻 0 に U にいるとき、時刻 2 に F にいる確率はいくつでしょうか。
+この分子が時刻 1 に B にいれば、1 ステップ前は U です。だから、B から F へ移る確率は `{python} m("[[QUF]]")` です。
 
-1 ステップの遷移確率が、どの時刻でも $\Pmat$ の成分と等しくなるように、初期分布を選びます。そうなる初期分布の 1 つは、次のとおりです。
-
-`{python} dm(r"\probvec{0}=([[startU]],\ [[startB]],\ [[startF]])")`
-
-この初期分布では、時刻 1 から先のどの時刻でも、B にいる鎖のうち、1 つ前の状態が U の鎖は `{python} m("[[tenthsU]]")` 割、B の鎖は `{python} m("[[tenthsB]]")` 割、F の鎖は `{python} m("[[tenthsF]]")` 割です。
-
-1 ステップの遷移確率は、1 つ前の状態を区別せず、今 B にいる鎖全体について求めた確率です。だから、1 つ前の状態ごとの確率を、この割合で平均した値になります。
-
-`{python} dm(mix_tex)`
-
-平均した値は、$\Pmat$ の B の行と等しくなりました。今の状態が U と F のときの遷移確率は、始めから $\Pmat$ の成分です。
-だから、この初期分布では、1 ステップの遷移確率が、どの時刻でも、全部 $\Pmat$ の成分と等しくなり、時間的な一様性も満たします。
-
-ところが、2 ステップの遷移確率は、マルコフ連鎖の 2 ステップの遷移確率と等しくありません。時刻 0 に U にいる鎖が、時刻 2 に F にいる確率を、2 つの過程で比べます。
+ここで、過去を調べない人は、別の値を使ってしまうことがあります。
+その人は、U、B、F のどの状態にも分子がいる集まりで、B から F へ移る確率を、前もって測っていました。その集まりで B にいる分子には、U から来た分子だけでなく、B に残っていた分子も、F から来た分子も混ざっています。
+まとめて測った値は、3 つの組の確率を、組の大きさに応じて平均した値です。次の小節で計算するように、この平均が、基準の分子と同じ `{python} m("[[BF]]")` になる集まりがあります。それを、U から始めた分子に使うと、答えを間違えます。
 
 `{python} dm(compare_tex)`
 
-時刻 0 に U にいて時刻 1 に B にいる鎖は、全部、1 つ前の状態が U です。だから、B から F へ移る確率には、1 つ前の状態で平均した `{python} m("[[BF]]")` でなく、1 つ前の状態が U のときの `{python} m("[[QUF]]")` を使います。
+これが、冒頭で見た `{python} m("[[memory]]")` と `{python} m("[[UBF]]")` の違いです。
 
-::: {.fold title="B にいる鎖の 1 つ前の状態の割合が、どの時刻でも等しい理由"}
+### 過去で平均した遷移確率
+
+1 ステップの遷移確率を測るだけでは、直前へ戻りやすい分子がマルコフ性を満たさないことに、気づけない場合があります。過去によって違う確率が、まとめて測ると、平均されて見えなくなるからです。数で確かめます。
+
+直前へ戻りやすい分子をたくさん用意して、時刻 0 に、U に `{python} m("[[startU]]")`、B に `{python} m("[[startB]]")`、F に `{python} m("[[startF]]")` の割合で置きます。
+時刻 0 の分子には、1 ステップ前がありません。時刻 0 に B にいる分子は、基準の分子と同じ確率で移ると、さきほど決めました。U や F から移る確率は、いつも基準の分子と同じです。だから、時刻 0 から 1 へは、どの分子も、基準の分子と同じ確率で移ります。1 ステップ後の割合は、次のとおりです。
+
+`{python} dm(r"\begin{aligned}&([[startU]],\ [[startB]],\ [[startF]])\,\Pmat\\ &=([[startU]],\ [[startB]],\ [[startF]])\end{aligned}")`
+
+1 ステップ進んでも、割合は変わりません。そうなるように、3 つの数を選びました。この後、時刻 1 から 2 への遷移確率を計算します。割合が変わらなければ、その後の時刻でも、計算は同じになります。
+
+時刻 1 に B にいる分子を、時刻 0 の状態で 3 つの組に分けます。それぞれの組が、分子の全体に占める割合は、時刻 0 に置いた割合に、B へ移る確率を掛けた値です。
+
+`{python} dm(into0_tex)`
+
+合計の `{python} m("[[startB]]")` で割ると、B にいる分子の内訳が出ます。時刻 0 に U にいた組が `{python} m("[[shareU]]")`、B にいた組が `{python} m("[[shareB]]")`、F にいた組が `{python} m("[[shareF]]")` です。
+
+B にいる分子を全部まとめて、次に F へ移る確率を測ります。値は、3 つの組の確率を、内訳の割合で平均したものになります。
+
+`{python} dm(mixF_tex)`
+
+これが、過去を調べずに測った、B から F への遷移確率です。基準の分子と同じ `{python} m("[[BF]]")` になりました。
+U へ移る確率と、B に残る確率も、同じように平均すると、基準の分子と同じになります。
+
+`{python} dm(mixUB_tex)`
+
+時刻 1 から 2 への遷移確率も、全部、基準の分子と同じでした。だから、時刻 2 の割合も変わらず、同じ計算を繰り返せます。どの時刻でも、遷移確率は、基準の分子と同じです。
+
+つまり、この初期分布では、1 ステップの遷移確率だけを測っても、直前へ戻りやすい分子と、基準の分子は、見分けがつきません。はじめの表も、過去を調べずに測った 1 ステップの確率でした。あの表だけでは、どちらの種類の分子を測ったのか、決められません。
+この初期分布では、時間的な一様性の式も成り立っています。成り立っていないのは、マルコフ性だけです。
+それでも、この中で、時刻 0 に U にいた分子だけを見ると、2 ステップ後に F にいる確率は、`{python} m("[[twoUF]]")` ではなく `{python} m("[[memory]]")` です。U にいた分子だけを見ることは、全部の分子を U から始めることと同じです。だから、U から始めた分子の計算には、3 つの組が混ざった `{python} m("[[BF]]")` は使えません。
+
+違いに気づくには、2 ステップ後の確率も測ります。マルコフ連鎖なら、測った値は $\Pmat^2$ の成分の `{python} m("[[twoUF]]")` と一致するはずです。一致しなければ、マルコフ連鎖ではありません。
+ただし、一致しただけでは、マルコフ連鎖だとは決まりません。マルコフ性を確かめるには、同じ時刻に同じ状態にいる分子を、過去の状態で分けて比べます。
+
+::: {.fold title="B にいる分子の内訳が、どの時刻でも変わらない理由"}
+時刻 0 に B にいる分子は、1 ステップ前も B の分子と同じ確率で移ると決めました。これは、基準の分子と同じ確率です。
+
 時刻 $t$ について、次の 2 つが成り立つとします。時刻 0 では、どちらも成り立っています。
 
 - U、B、F にいる確率は、`{python} m(r"([[startU]],\ [[startB]],\ [[startF]])")` である
@@ -776,106 +1028,199 @@ plt.show()
 
 時刻 $t+1$ に B にいる確率を、時刻 $t$ の状態で分けます。
 
-`{python} dm(r"\underbrace{[[startU]]\cdot[[UB]]}_{\displaystyle\small\text{時刻 }t\text{ に U: }[[intoU]]}+\underbrace{[[startB]]\cdot[[BB]]}_{\displaystyle\small\text{時刻 }t\text{ に B: }[[intoB]]}+\underbrace{[[startF]]\cdot[[FB]]}_{\displaystyle\small\text{時刻 }t\text{ に F: }[[intoF]]}=[[startB]]")`
+`{python} dm(into_tex)`
 
-時刻 $t+1$ に B にいる鎖のうち、時刻 $t$ の状態が U、B、F である割合は、順に `{python} m("[[shareU]]")`、`{python} m("[[shareB]]")`、`{python} m("[[shareF]]")` です。本文の計算のとおり、この割合で平均した確率は $\Pmat$ の B の行の成分と等しいので、時刻 $t+1$ から $t+2$ への遷移確率も、全部 $\Pmat$ の成分と等しくなります。
+だから、時刻 $t+1$ に B にいる分子のうち、時刻 $t$ の状態が U、B、F である割合は、順に `{python} m("[[shareU]]")`、`{python} m("[[shareB]]")`、`{python} m("[[shareF]]")` です。
+この割合で、U、B、F へ移る確率を平均すると、$\Pmat$ の B の行の成分と等しくなります。
+
+`{python} dm(mix_tex)`
+
+いまの状態が U か F のときの遷移確率は、始めから $\Pmat$ の成分です。だから、時刻 $t+1$ から $t+2$ への遷移確率も、全部 $\Pmat$ の成分と等しくなります。
 
 時刻 $t+1$ に U と F にいる確率も、時刻 $t$ の値と等しくなります。
 
-`{python} dm(r"[[startU]]\cdot[[UU]]+[[startB]]\cdot[[BU]]=[[startU]],\qquad [[startB]]\cdot[[BF]]+[[startF]]\cdot[[FF]]=[[startF]]")`
+`{python} dm(r"\begin{aligned}[[startU]]\cdot[[UU]]+[[startB]]\cdot[[BU]]&=[[startU]]\\ [[startB]]\cdot[[BF]]+[[startF]]\cdot[[FF]]&=[[startF]]\end{aligned}")`
 
 時刻 $t+1$ でも始めの 2 つが成り立つので、同じ計算を繰り返せます。だから、2 つはどの時刻でも成り立ちます。
 :::
 
-この過程の確率ベクトルを、$\Pmat$ を掛けて計算できるかどうかは、初期分布によって変わります。
+### 初期分布と遷移確率
 
-- **上の初期分布のとき**: 1 ステップの遷移確率が、どの時刻でも $\Pmat$ の成分と等しいので、$\Pmat$ を繰り返し掛けて、どの時刻の確率ベクトルも正しく求まります
-- **全部の鎖が時刻 0 に U にいるとき**: 時刻 1 の B から F への遷移確率は、`{python} m("[[BF]]")` でなく `{python} m("[[QUF]]")` です。$\Pmat$ を 2 回掛けると、時刻 2 に F にいる確率は、正しい `{python} m("[[memory]]")` でなく `{python} m("[[twoUF]]")` になります
+前の小節の `{python} m("[[BF]]")` は、直前へ戻りやすい分子を、U、B、F に `{python} m("[[startU]]")`、`{python} m("[[startB]]")`、`{python} m("[[startF]]")` の割合で置いたときの、B から F への遷移確率です。
+同じ種類の分子を、全部 U から始めても、B から F への遷移確率は `{python} m("[[BF]]")` でしょうか。1 ステップ前の状態ごとの確率は決めてあるので、測る代わりに、内訳で平均して計算できます。
 
-全部の鎖が時刻 0 に U にいるときも、遷移確率を時刻ごとに求め直せば、正しい確率ベクトルを計算できます。B からの遷移確率は、@fig-memory の確率を、その時刻に B にいる鎖の 1 つ前の状態の割合で平均した値です。
-それを、どんな過程でも成り立つ全確率の公式に入れます。
+直前へ戻りやすい分子を、全部 U から始めます。時刻 1 に B にいる分子は、全部、時刻 0 に U にいました。だから、時刻 1 の B から F への遷移確率は `{python} m("[[QUF]]")` です。
 
-$$
-\probcomp{j}{t+1}=\sum_i \probcomp{i}{t}\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i)
-$$
+時刻 2 に B にいる分子は、時刻 1 に U にいた組と、時刻 1 も B にいた組に分かれます。U から F へは 1 ステップで移れないので、時刻 1 に F にいる分子はいません。
+2 つの組が、分子の全体に占める割合を、それぞれ求めます。時刻 1 に U にいる確率は `{python} m("[[UU]]")`、B にいる確率は `{python} m("[[UB]]")` です。どちらの組でも、この確率に、次に B にいる確率を掛けます。U から B へ移る確率は `{python} m("[[UB]]")` です。B に残る確率は、1 ステップ前がどの状態でも `{python} m("[[QUB]]")` です。
+求めた 2 つの割合を足すと `{python} m("[[lateSum]]")` です。それぞれを `{python} m("[[lateSum]]")` で割ると、B にいる分子の内訳になります。
 
-3 つの計算について、マルコフ連鎖と、1 つ前の状態にも依る過程とで、正しい値になるかを比べます。✗ は、正しい値になるとは限らないことを表します。
+`{python} dm(late_tex)`
 
-| 計算 | マルコフ連鎖 | 1 つ前の状態にも依る過程 |
-|-------------------------|:---------:|:----------------:|
-| 時刻ごとに求め直した遷移確率で、確率ベクトルを 1 ステップずつ計算する | ✓ | ✓ |
-| 経路の確率を、遷移確率の積で計算する | ✓ | ✗ |
-| 1 つの行列を、どの初期分布にも、どの時刻にも使う | ✓ | ✗ |
+この内訳で、時刻 1 に U にいた組の `{python} m("[[QUF]]")` と、時刻 1 も B にいた組の `{python} m("[[BF]]")` を平均します。これが、時刻 2 の B から F への遷移確率です。
 
-3 つめの計算を、下の部品で確かめます。緑の棒を上下に引くと、初期分布が変わります。
-折れ線は、その時刻に B にいる鎖が、次の時刻に F にいる確率です。見る所は、初期分布を変えたときに、この確率が変わるかどうかです。B にいる鎖が無い時刻には、点がありません。
+`{python} dm(r"[[lateU]]\cdot[[QUF]]+[[lateB]]\cdot[[BF]]=\class{m-accent}{[[lateBF]]}")`
+
+時刻 1 の `{python} m("[[QUF]]")` から、時刻 2 の `{python} m("[[lateBF]]")` に変わりました。
+1 ステップ前の状態ごとに決めた確率は、時刻によって変わりません。変わったのは、B にいる分子の内訳です。遷移確率は、B にいる分子を全部まとめて求めた確率なので、内訳が変わると、変わることがあります。
+
+時間的な一様性は、この遷移確率が、どの時刻でも同じだという性質です。だから、直前へ戻りやすい分子を全部 U から始めると、時間的な一様性を満たしません。
+前の小節の初期分布では、満たしていました。**直前へ戻りやすい分子では、時間的な一様性を満たすかどうかが、初期分布によって変わります。**
+
+下の部品で、ほかの初期分布でも確かめられます。緑の棒を上下に引くと、初期分布が変わります。
+折れ線は、B から F への遷移確率です。基準の分子と、直前へ戻りやすい分子とで、時刻によって変わるかどうかを見比べてください。
 
 ```{=html}
 <div class="widget" id="start-dist"><div class="w-title">初期分布と、B から F への遷移確率</div></div>
 ```
 
-マルコフ連鎖では、初期分布を変えても、B から F への遷移確率は、どの時刻でも `{python} m("[[BF]]")` のままです。
-1 つ前の状態にも依る過程では、@fig-memory の確率をどの時刻でも使っているのに、B から F への遷移確率は、時刻によっても、初期分布によっても変わることがあります。B にいる鎖のうち、1 つ前の状態が U、B、F である割合が変わるからです。
-だから、どの初期分布にも、どの時刻にも使える 1 つの遷移行列を、U、B、F の 3 状態では作れません。
+基準の分子では、初期分布を変えても、どの時刻でも `{python} m("[[BF]]")` です。だから、1 つの遷移行列を使い続けられます。
+直前へ戻りやすい分子では、初期分布を変えると、値が変わることがあります。時刻とともに変わることもあります。だから、ある初期分布で測った遷移確率を、別の初期分布で始めた分子に使うと、間違えることがあります。U から始めた分子に `{python} m("[[BF]]")` を使って、`{python} m("[[UBF]]")` と間違えたのは、その例です。
+
+### 時刻ごとの遷移確率
+
+遷移確率が初期分布と時刻によって違うなら、計算したい分子と同じ初期分布で始めて、時刻ごとに測り直す方法が考えられます。過去で分けずに、B にいる分子をまとめて測るので、過去は調べずに済みます。
+マルコフ性を満たさない分子でも、この方法なら、正しく計算できるでしょうか。答えは、何の確率を計算するかで違います。
+
+**各時刻に、どの状態にいるかの確率は、正しく出ます。**
+全部の分子を U から始めた場合なら、時刻 1 の B から F への遷移確率は `{python} m("[[QUF]]")` でした。時刻 2 に F にいる確率は、`{python} m(r"[[UB]]\cdot[[QUF]]=[[memory]]")` と、正しい値になります。
+
+どの時刻でも正しく出る理由は、次の式です。時刻 $t+1$ に状態 $j$ にいる確率を、時刻 $t$ にいた状態で場合を分けて足します。
+
+$$
+\begin{aligned}
+&\probcomp{j}{t+1}\\
+&=\sum_i \probcomp{i}{t}\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+\end{aligned}
+$$
+
+使っているのは、場合分けと、条件つき確率の定義だけです。だから、マルコフ性を満たさない分子でも成り立ちます。
+
+**経路の確率は、間違えることがあります。**
+全部の分子を U から始めたときの、経路 U → B → B → F で確かめます。この経路の分子は、時刻 2 に B にいて、1 ステップ前も B でした。だから、次に F へ移る確率は `{python} m("[[BF]]")` です。時刻 2 の遷移確率 `{python} m("[[lateBF]]")` は、時刻 1 に U にいた組も含めた平均なので、この経路には合いません。
+
+`{python} dm(pathlate_tex)`
+
+まとめると、次のようになります。
+
+| 計算 | マルコフ連鎖 | 直前へ戻りやすい分子 |
+|-------------------------|:---------:|:---------:|
+| 各時刻の確率を、時刻ごとに測り直した遷移確率で計算する | 正しい | 正しい |
+| 経路の確率を、時刻ごとに測り直した遷移確率の積で計算する | 正しい | 間違えることがある |
+| 各時刻の確率を、1 つの遷移行列を使い続けて計算する | 正しい | 間違えることがある |
+
+時刻ごとに測り直した遷移確率を使えば、各時刻の確率は、マルコフ性を満たさない分子でも正しく出ます。だから、そうして計算した各時刻の確率がデータと合っても、マルコフ性を満たす証拠にはなりません。
 
 ## 状態の分け方
 
-同じ鎖の動きでも、状態の分け方を変えると、マルコフ性を満たすかどうかが変わることがあります。
+直前へ戻りやすい分子でも、状態の分け方を変えれば、マルコフ性を満たすようにできます。
 
-1 つ前の状態にも依る過程が、U、B、F の 3 状態でマルコフ性を満たさないのは、次の状態の確率が違う 3 種類の鎖を、B という 1 つの状態に数えているからです。
-そこで、今 B にいる鎖を、1 つ前の状態で 3 つの状態に分けます。
+いままでは、B にいる分子を、すべて 1 つの状態として数えました。その中では、1 ステップ前の状態によって、次に F へ移る確率が違いました。
+そこで、B にいる分子を、1 ステップ前が U、B、F のどれかで分けて、別々の状態 $\mathrm B_{\mathrm U}$、$\mathrm B_{\mathrm B}$、$\mathrm B_{\mathrm F}$ として数えます。分子の形は、どれも境界の状態のままです。変えるのは、数え方だけです。
+U と F は、そのままにします。状態は、全部で 5 つになります。
+
+次が、5 つの状態の間を移る確率です。$\mathrm B_{\mathrm U}$、$\mathrm B_{\mathrm B}$、$\mathrm B_{\mathrm F}$ から移る確率は、直前へ戻りやすい分子の図の値です。U と F から移る確率は、基準の分子の値です。
+B に残った分子は、次の時刻には「1 ステップ前が B」の分子です。だから、どの B から残っても、行き先は $\mathrm B_{\mathrm B}$ です。
 
 `{python} dm(split_tex)`
 
-時刻 0 に B にいる鎖には、1 つ前の状態がありません。次の状態の確率が $\mathrm B_{\mathrm B}$ の鎖と等しいので、$\mathrm B_{\mathrm B}$ に数えます。
+1 ステップ前の状態が、いまの状態の中に入りました。だから、いまの状態だけで、次の状態の確率が決まります。
 
-この 5 状態で、B にいる鎖の今の状態を固定すると、1 つ前の状態も固定したことになります。2 つ以上前の状態は、始めの決まりから、次の状態の確率を変えません。今の状態が U か F の鎖では、1 つ前の状態も、次の状態の確率を変えません。
-だから、どの状態でも、履歴を変えても次の状態の確率は変わらず、マルコフ性を満たします。
+この 5 状態の遷移行列で、U から始めた分子が 2 ステップ後に F にいる確率を計算します。2 ステップで F にいる経路は、U → $\mathrm B_{\mathrm U}$ → F だけです。
 
-この 5 状態の遷移行列を 2 乗すると、U から F への成分は `{python} m(r"[[UB]]\cdot[[QUF]]=[[memory]]")` です。1 つ前の状態にも依る過程の、正しい 2 ステップの遷移確率と等しくなりました。
-次の状態の確率を変えていた履歴を、状態の定義に含めたので、マルコフ性を満たします。どの時刻でも @fig-memory の確率を使うので、時間的な一様性も満たします。だから、1 つの遷移行列を繰り返し掛けて、先の確率を求められます。
+`{python} dm(r"[[UB]]\cdot[[QUF]]=[[memory]]")`
 
-自分の扱う系でも、同じ比べ方で確かめられます。**今の時刻と今の状態を固定し、履歴だけを変えたとき、次の状態の確率は変わるでしょうか。**
-変わるなら、確率を変えている履歴を、状態の定義に含めます。
+いまの状態だけを使って計算しても、正しい答えになりました。要る過去が、いまの状態の名前に入っているからです。
+
+### マルコフ性の確かめ方
+
+自分の調べたい分子がマルコフ性を満たすかは、次の手順で確かめられます。状態の分け方を変える必要があるかも、これで分かります。
+
+1. 同じ時刻に、同じ状態にいる分子を集めます
+2. 集めた分子を、過去の状態で分けます
+3. 次の状態の割合を、組どうしで比べます
+4. ほかの時刻と、ほかの状態でも、同じように比べます
+
+分子の数は限られているので、割合は、偶然でも少し違います。分子の数を増やすほど、偶然の違いは小さくなります。分子の数を増やしても違いが残るなら、マルコフ性を満たしません。
+そのときは、確率を変えていた過去を、状態の分け方に入れます。1 ステップ前の状態で足りなければ、さらに前の状態も入れます。
+
+時間的な一様性を確かめるときは、いまの状態が同じ分子を、過去でなく時刻で分けて、次の状態の割合を比べます。
 
 ::: {.check}
-U、B、F の 3 状態で、次の規則に従う 4 つの過程を考えます。規則に書いていない、次の状態の確率は、履歴を変えても時刻を変えても変わらず、$\Pmat$ の成分と等しいとします。
-それぞれの過程は、マルコフ性を満たすでしょうか。満たさない過程では、状態の定義に何を含めればよいでしょうか。
+U、B、F の 3 状態を移る分子を、4 種類考えます。時刻 0 には、どの状態にも分子がいるとします。書いていない確率は、基準の分子と同じです。
+それぞれの分子は、マルコフ性を満たすでしょうか。過去による違いと、時刻による違いを、区別して考えてください。満たさないなら、状態の分け方に何を入れればよいでしょうか。
 
-1. 今 B にいる鎖の次の状態の確率は、それまでにどの状態を通ってきた鎖でも等しい
-2. 続けて 3 つの時刻で B にいた鎖は、次の時刻に、半分ずつの確率で U か F へ移る
-3. F にいたことのある鎖は、F にいたことのない鎖より、U から B へ移る確率が大きい
-4. どの鎖でも、時刻 100 より後は、時刻 100 以前より、U から B へ移る確率が大きい
+1. B から次の状態へ移る確率が、それまでの経路によらず同じ
+2. 3 つの時刻で続けて B にいたら、次の時刻に、U か F へ半分ずつの確率で移る
+3. 一度でも F にいたことがあると、U から B へ移る確率が大きくなる
+4. 時刻 100 を過ぎると、どの分子も、U から B へ移る確率が大きくなる
 
 ::: {.callout-tip collapse="true"}
 ## 答え
 
-| 過程 | マルコフ性 | 状態の定義に含めるもの |
-|---|:-:|---|
-| 1. どの状態を通ってきても、B からの確率が等しい | ✓ | 無し |
-| 2. 続けて 3 つの時刻で B にいると、次は B にいない | ✗ | B にいる時刻が、続けていくつめか |
-| 3. F にいたことがあると、U から B へ移る確率が大きい | ✗ | F にいたことがあるか |
-| 4. 時刻 100 より後は、U から B へ移る確率が大きい | ✓ | 無し |
+| 分子 | マルコフ性 | 状態の分け方に入れるもの |
+|---|---|---|
+| 1 | 満たす | 無し |
+| 2 | 満たさない | 続けて B にいる時刻の数 |
+| 3 | 満たさない | F にいたことがあるかどうか |
+| 4 | 満たす | 無し |
 
-過程 2 では、今の状態を B に固定しても、1 つ前と 2 つ前の状態によって、次の状態の確率が変わります。1 つ前の状態だけを含めても、まだ 2 つ前の状態によって変わるので、足りません。
+分子 2 では、いま B にいる分子でも、1 ステップ前と 2 ステップ前の状態によって、次の状態の確率が違います。1 ステップ前の状態を入れるだけでは足りません。
 
-過程 3 では、今の状態を U に固定しても、F にいたことがあるかどうかによって、B へ移る確率が変わります。F にいたのは何ステップも前かもしれないので、1 つ前の状態を含めるだけでは足りません。
+分子 3 では、いま U にいる分子でも、F にいたことがあるかどうかで、B へ移る確率が違います。F にいたのは、何ステップも前かもしれません。
 
-過程 4 では、今の時刻と今の状態を固定すると、履歴を変えても、次の状態の確率は変わりません。だから、マルコフ性を満たします。今の状態を固定して時刻を変えると、U から B への遷移確率が変わるので、時間的な一様性は満たしません。
+分子 4 では、いまの時刻といまの状態が同じなら、過去の状態が違っても、次の状態の確率は同じです。だから、マルコフ性を満たします。満たさないのは、時間的な一様性です。
 :::
 :::
 
-## 行列を繰り返し掛けてよい条件
+## 過去を調べずに計算できる条件
 
-冒頭の 2 本の鎖は、今の状態がどちらも B で、1 つ前の状態だけが U と F で違います。1 ステップ後に F にいる確率は、過程がマルコフ性を満たせば、2 本の鎖で等しくなります。満たさなければ、等しいとは限りません。
+冒頭の問いに戻ります。境界の状態にいる 2 つの分子が、1 ステップ後に折りたたまれている確率は、同じでしょうか。
 
-- **マルコフ連鎖の例**では、どちらの鎖でも `{python} m("[[BF]]")` です
-- **1 つ前の状態にも依る過程**では、`{python} m("[[QUF]]")` と `{python} m("[[QFF]]")` で、等しくありません。この 2 本の鎖は、別の状態として数えます
+答えは、分子の動き方によります。マルコフ性を満たす種類の分子なら、同じです。直前へ戻りやすい分子なら、`{python} m("[[QUF]]")` と `{python} m("[[QFF]]")` で、違います。
 
-どの初期分布でも過程が次の 2 つを満たせば、どの初期分布にも同じ遷移行列を繰り返し掛けて、どの時刻の確率ベクトルも正しく求められます。
+次の 2 つの仮定が成り立つ分子なら、過去も、いまの時刻も調べずに、同じ遷移行列を使って計算できます。
 
-- **マルコフ性**: 今の時刻と今の状態を固定すると、履歴を変えても、次の状態の確率は変わらない
-- **時間的な一様性**: 今の状態を固定すると、時刻を変えても、遷移確率は変わらない
+- **マルコフ性**: 同じ時刻に同じ状態にいる分子なら、過去の状態が違っても、次の状態の確率は同じ。だから、過去を調べずに済みます
+- **時間的な一様性**: いまの状態が同じなら、時刻が違っても、遷移確率は同じ。だから、どのステップでも同じ遷移行列を使えます
+
+初期分布に、右から同じ遷移行列を 1 回、2 回、3 回と掛けていくと、1 ステップ後、2 ステップ後、3 ステップ後の確率が、順に求まります。
+
+次の図は、このページで置いた仮定と、そこから出た結果の関係です。仮定を満たす分子なら、結果の式を、どれも使えます。
+
+```{python}
+#| label: fig-assumptions
+#| echo: false
+#| fig-cap: "左が、分子ごとに確かめる仮定です。右が、2 つの仮定から計算で出る結果です。矢印は、何から何が出るかを表します。両向きの矢印は言い換えなので、どちらか一方を確かめれば済みます。"
+# 色の役: 仮定 = sub（前提）、結果 = main（仮定から出て働くもの）、言い換えの箱 = 線だけ
+ax = canvas(8, 5.0)
+X, wide = (1.75, 6.25), 3.35
+
+
+def box(x, y, name, body, face, edge, high=1.0):
+    ax.add_patch(plt.Rectangle((x - wide / 2, y - high / 2), wide, high, facecolor=R[face], edgecolor=R.line(edge), lw=1.3, zorder=5))
+    label(ax, x, y + 0.23, name, 12.5, weight="bold")
+    label(ax, x, y - 0.2, body, 12)
+
+
+label(ax, X[0], 4.75, "仮定（分子ごとに確かめる）", 13, weight="bold")
+label(ax, X[1], 4.75, "結果（仮定から計算で出る）", 13, weight="bold")
+left, right = (3.95, 2.35, 0.75), (3.95, 2.35, 0.75)
+box(X[0], left[0], "マルコフ性", r"$\Pr(X_{t+1}\mid X_0,\ldots,X_t)=\Pr(X_{t+1}\mid X_t)$", "sub", "sub")
+box(X[0], left[1], "条件つき独立", "いまが同じなら、過去と次は独立", "back", "sub")
+box(X[0], left[2], "時間的な一様性", r"$\Pr(X_{t+1}=j\mid X_t=i)=\mathbf{P}_{ij}$", "sub", "sub")
+box(X[1], right[0], "経路の確率", r"$p_{i_0}(0)\,\mathbf{P}_{i_0i_1}\cdots\mathbf{P}_{i_{k-1}i_k}$", "main", "main")
+box(X[1], right[1], "k ステップ後の確率", r"$\Pr(X_{t+k}=j\mid X_t=i)=(\mathbf{P}^k)_{ij}$", "main", "main")
+box(X[1], right[2], "チャップマン–コルモゴロフの式", r"$\Pr(X_{t+k+m}=j\mid X_t=i)=(\mathbf{P}^k\mathbf{P}^m)_{ij}$", "main", "main")
+for a, b in (((X[0], left[0] - 0.5), (X[0], left[1] + 0.5)), ((X[0], left[1] + 0.5), (X[0], left[0] - 0.5))):
+    arrow(ax, a, b, "sub", 0.03, 0.03, lw=2)
+label(ax, X[0] + 0.15, (left[0] + left[1]) / 2, "言い換え", 11.5, ha="left")
+arrow(ax, (X[0] + wide / 2, left[0]), (X[1] - wide / 2, right[0]), "main", 0.03, 0.03, lw=2.4)
+arrow(ax, (X[0] + wide / 2, left[2] + 0.2), (X[1] - wide / 2, right[0] - 0.3), "main", 0.03, 0.03, lw=2.4)
+for k in (0, 1):
+    arrow(ax, (X[1], right[k] - 0.5), (X[1], right[k + 1] + 0.5), "main", 0.03, 0.03, lw=2.4)
+plt.show()
+```
 
 ```{python}
 #| echo: false

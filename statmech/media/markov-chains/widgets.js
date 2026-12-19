@@ -1,9 +1,9 @@
 // 「マルコフ連鎖」のページの触れる部品。道具は _theme/widgets.html、値はページのセルが書く #mc-data。
-// 色は役のクラスだけで引く（経路・確率ベクトル・マルコフ連鎖 = r-main、確率 0 の矢印と、1 つ前の状態にも依る過程 = r-accent）
+// 色は役のクラスだけで引く（経路・確率ベクトル・マルコフ連鎖 = r-main、確率 0 の矢印と、直前へ戻りやすい分子 = r-accent）
 (() => {
   const W = window.Widgets;
   const D = W.data("mc-data");
-  const S = D.states, P = D.P, Q = D.Q;      // Q[h] は、1 つ前の状態が h のときの、B の行
+  const S = D.states, P = D.P, Q = D.Q;      // Q[h] は、1 ステップ前が h のときの、B の行
   const B = S.indexOf("B"), F = S.indexOf("F");
 
   // ---- 経路の点を動かすと、確率が矢印ごとに何倍になるか ----
@@ -33,7 +33,7 @@
   if (start) {
     const TOTAL = 40, T = 8;                 // 初期分布は 0.025 刻み
     let units = [TOTAL, 0, 0];
-    // 時刻 t に B にいる鎖が、次に F へ移る確率。row(h, i) は、1 つ前が h で今が i の鎖の行。B にいる鎖が無い時刻は null
+    // 時刻 t に B にいる分子が、次に F へ移る確率。row(h, i) は、1 ステップ前が h でいまが i の分子の行。B にいる分子が無い時刻は null
     const toF = (p0, row) => {
       const out = [p0[B] > 0 ? P[B][F] : null];
       let w = P.map((r, h) => r.map((x) => p0[h] * x));      // w[h][i] = 1 つ前が h で、今が i の確率
@@ -46,7 +46,7 @@
     };
     const box = W.html("div", { class: "w-row" }, start);
     const left = W.panel(box, "初期分布（棒を上下に引く）");
-    const right = W.panel(box, "B にいる鎖が、次の時刻に F にいる確率");
+    const right = W.panel(box, "B から F への遷移確率");
     const chart = W.chart(left, {
       groups: [], min: 0, max: 1, unit: 34, digits: 3,
       drag: (gi, ii, v) => { units = W.setShare(units, ii, v * TOTAL, TOTAL); update(); },
@@ -60,15 +60,15 @@
       chart.set([{ items: p0.map((v, i) => ({ label: S[i], v, cls: "r-main" })) }]);
       const plain = toF(p0, (h, i) => P[i]), memory = toF(p0, (h, i) => (i === B ? Q[h] : P[i]));
       graph.set([
-        { name: "マルコフ連鎖", values: plain, cls: "r-main" },
-        { name: "1 つ前の状態にも依る過程", values: memory, cls: "r-accent", square: true },
+        { name: "基準の分子", values: plain, cls: "r-main" },
+        { name: "直前へ戻りやすい分子", values: memory, cls: "r-accent", square: true },
       ]);
       const same = (v) => v.every((x) => x === null || Math.abs(x - P[B][F]) < 1e-9);
       const seen = memory.filter((x) => x !== null), low = W.fmt(Math.min(...seen), 3), high = W.fmt(Math.max(...seen), 3);
-      const range = low === high ? low : low + "〜" + high;      // 線が重なって見えるときも、ずれが読めるように
+      const range = low === high ? "ほぼ " + low : low + "〜" + high;      // 線が重なって見えるときも、ずれが読めるように
       st.set([
-        { ok: same(plain), text: "マルコフ連鎖: どの時刻でも " + W.fmt(P[B][F]) },
-        { ok: same(memory), text: "1 つ前の状態にも依る過程: " + (same(memory) ? "この初期分布では、どの時刻でも " + W.fmt(P[B][F]) + " で、マルコフ連鎖と等しい" : range + " で、" + W.fmt(P[B][F]) + " でない時刻がある") },
+        { ok: same(plain), text: "基準の分子: どの時刻でも " + W.fmt(P[B][F]) },
+        { ok: same(memory), text: "直前へ戻りやすい分子: " + (same(memory) ? "この初期分布では、どの時刻でも " + W.fmt(P[B][F]) : range + " で、時刻によって変わる") },
       ]);
     };
     update();
