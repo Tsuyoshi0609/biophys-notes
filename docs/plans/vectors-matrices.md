@@ -1,7 +1,7 @@
 # ベクトル・行列・確率ベクトル
 
 > 名前: vectors-matrices
-> 状態: 下書き
+> 状態: 公開
 > 部: math
 > 段: 1
 > 材料: docs/lessons/2026-12-19-vectors-matrices

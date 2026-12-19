@@ -1,6 +1,5 @@
 ---
 title: "確率行列による時間発展"
-draft: true
 ---
 
 ```{python}
