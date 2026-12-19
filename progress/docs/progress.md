@@ -5,7 +5,7 @@
 
 ## いま何をしているか
 
-- **段 1 の最初のページ `math/vectors-matrices.qmd`（題「確率行列による時間発展」）を公開した。** 段 1 の次のページ `markov-chains` は、構成案（`docs/plans/markov-chains.md`）を書き、人の承認を待っている。
+- **段 1 の最初のページ `math/vectors-matrices.qmd`（題「確率行列による時間発展」）を公開した。** 段 1 の次のページ `markov-chains` は、人が構成案（`docs/plans/markov-chains.md`）を承認し、learn-it で説明を作っている。
 
 ## 直近の結果
 
@@ -23,7 +23,8 @@
 
 上から順に進める。
 
-- **`markov-chains` の構成案を人が承認したら、`lesson-draft` で説明を作る。** 構成案の条件にある文字は `notation/notation.toml` に、呼び方（経路・時間的な一様性）は `progress/WORDING.json` に、承認のあとで足す。
+- **`markov-chains` の説明を下書きのページにする**（`lesson-draft`）。構成案の条件にある文字は、ページで使うときに `notation/notation.toml` に足す。
+- **呼び方の候補（経路・時間的な一様性）を `progress/WORDING.json` に足すかを、人に決めてもらう。**
 - **人に決めてもらうことがある。**
   - `\Pmat` の表の意味（いまは「遷移行列」だが、このページは確率行列に使う）。
   - `page.md` の「新しい部は navbar にも足す」と、`_quarto.yml` の「部は左の目次にだけ出る」の食い違い。
