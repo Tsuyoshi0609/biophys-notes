@@ -62,6 +62,7 @@ window.Widgets = (() => {
     const draw = () => {
       svg.replaceChildren();
       slots = [];
+      if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
       let x = left;
       const spans = [];
       groups.forEach((g, gi) => {

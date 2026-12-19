@@ -67,8 +67,11 @@ pre, div.sourceCode { background: $code-bg; border: 1px solid $rule; border-radi
   border-left: 4px solid $main; padding: .2rem 0 .2rem 1rem; margin: 1.2rem 0;
 }
 .lemma, .corollary { border-left: 1.5px solid $rule; padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
-[id^="asm-"], [id^="law-"] {
-  border: 1.5px dashed $rule; border-radius: 10px; padding: .7rem 1.1rem; margin: 1.2rem 0;
+div[id^="asm-"], div[id^="law-"] {
+  border: 1.5px dashed $rule; border-radius: 10px; padding: .7rem 1.1rem; margin: 1.2rem 0; text-align: left;
+  > figure { display: flex; flex-direction: column; margin: 0; }
+  > figure > div, > figure > p { text-align: left; }
+  > figure > figcaption { order: -1; margin: 0 0 .4rem; text-align: left; font-size: 1em; font-weight: 700; color: $body-color; }
 }
 .example { padding-left: 1rem; border-left: 1.5px dotted $rule; }
 .proof { color: $body-color; margin: .4rem 0 1.4rem 1rem; }
