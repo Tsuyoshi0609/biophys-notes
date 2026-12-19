@@ -110,18 +110,24 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; margin: 1rem 0 2.5rem; }
 .hero h1.hero-title { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.035em; margin: 0 0 1rem; }
 .hero h1.hero-title::before { content: none; }
-.hero .hero-lead { color: $text-muted; font-size: 1.05rem; }
 .hero video, .hero img { width: 100%; height: auto; border-radius: 16px; background: $surface; }
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0 2.5rem; }
-.cards a.card-link {
-  display: block; padding: 1.1rem 1.2rem; border: 1px solid $rule; border-radius: 14px; background: $body-bg;
-  color: $body-color; text-decoration: none; transition: border-color .15s, transform .15s;
+.hero .hero-text p { font-size: 1.05rem; }
+.contents { border-top: 1px solid $rule; margin: 1rem 0 2.5rem; }             // 目次: 左に部、右にその部のページ
+.contents-part { display: grid; grid-template-columns: 9rem 1fr; gap: .2rem 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid $rule; }
+.contents h3.contents-name { font-size: 1.05rem; line-height: 1.6; margin: 0; padding: .3rem 0; }
+.contents .contents-name a { color: $body-color; font-weight: 700; }                            // 左の目次と同じく、部の名前は本文の色
+.contents .contents-pages { list-style: none; margin: 0; padding: 0; }
+.contents .contents-pages a {
+  display: flex; justify-content: space-between; gap: 1rem; padding: .3rem .8rem; border-radius: 8px; line-height: 1.6;
+  text-decoration: none; transition: background-color .15s;
 }
-.cards a.card-link:hover { border-color: $main; transform: translateY(-2px); text-decoration: none; }
-.cards .card-head { color: $link; font-weight: 700; font-size: 1.05rem; margin-bottom: .3rem; }
-.cards .card-body { color: $text-muted; font-size: .92rem; line-height: 1.6; }
-@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
+.contents .contents-pages a::after { content: "→"; color: $text-muted; transition: transform .15s; }
+.contents .contents-pages a:hover, .contents .contents-pages a:focus-visible { background: $main-soft; }
+.contents .contents-pages a:hover::after { transform: translateX(3px); }
+.contents .is-empty .contents-name a, .contents .contents-empty { color: $text-muted; }
+.contents .contents-empty { margin: 0; padding: .3rem .8rem; font-size: .92rem; }
+@media (max-width: 600px) { .contents-part { grid-template-columns: 1fr; } .contents .contents-pages a, .contents .contents-empty { padding-left: 0; } }
 .home #title-block-header { display: none; }
 // 取り込んだ触れるページの枠（import_lesson.py が書く）
 .lesson-frame { width: 100%; height: 80vh; border: 1px solid $rule; border-radius: 6px; }

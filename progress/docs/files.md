@@ -7,7 +7,8 @@
 | 場所 | 役割 |
 |---|---|
 | `README.md` | サイトの説明と準備 |
-| `index.qmd` | サイトのトップ |
+| `index.qmd` | サイトのトップ（導入と、全ページの目次） |
+| `about.qmd` | サイトの説明（前提の知識・根拠の確かめ方・執筆の方針の案内） |
 | `statmech/`・`quantum/`・`math/`・`advanced/` | 部ごとのページ。`index.qmd` は部の入口、`media/` は動画・触れるページ・ページの部品（`<ページ名>/widgets.js`）・描けない画像 |
 | `notation/` | 文字の正本（`notation.toml`）と、文字の表のページ |
 | `logic/` | 論理グラフのページ |
@@ -15,7 +16,7 @@
 | `media/` | トップで使う画像 |
 | `_quarto.yml` | 目次（ページの順）と、組み立ての設定 |
 | `_theme/` | 色と見た目。`light.scss`・`dark.scss` は色の役の値、`roles.py` は図のセルが役を名前で引く表。`folds.html` は、畳みの中を指すリンクで来たときに開くスクリプト。`frames.html` は、埋めた触れるページを部品（`data-anchor`）の位置まで動かすスクリプト。`widgets.html` は、ページの触れる部品を組む道具 |
-| `_filters/` | 論理グラフを本文に入れるフィルタ |
+| `_filters/` | 論理グラフ・目次・畳みを本文に入れるフィルタ |
 | `_macros.html`・`_macros.tex` | 文字の表から作ったマクロ（手で直さない） |
 | `_freeze/` | Python のセルの結果（コミットする） |
 | `scripts/` | 作り直す・見る入口（`scripts/README.md`） |

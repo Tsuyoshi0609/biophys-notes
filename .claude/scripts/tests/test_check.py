@@ -141,6 +141,19 @@ class CheckTest(unittest.TestCase):
         g2 = json.loads((self.tmp / "_logic" / "graph.json").read_text(encoding="utf-8"))
         self.assertEqual([n["pca"] for n in g["nodes"]], [n["pca"] for n in g2["nodes"]])
 
+    def test_contents_hold_every_page_under_its_nearest_part(self):
+        # トップの目次は、部の入口（.part-pages）ごとに全ページを並べる。入れ子のフォルダのページも、ページの無い部も落とさない
+        entry = "---\ntitle: \"{}\"\n---\n\n::: {{.part-pages}}\n:::\n"
+        self.write("_quarto.yml", QUARTO + "        - a/deep/three.qmd\n    - b/index.qmd\n")
+        self.write("a/index.qmd", entry.format("部 a"))
+        self.write("b/index.qmd", entry.format("部 b"))
+        self.write("a/deep/three.qmd", "---\ntitle: \"three\"\n---\n")
+        r = self.run_script("logic_build.py")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        g = json.loads((self.tmp / "_logic" / "graph.json").read_text(encoding="utf-8"))
+        self.assertEqual(g["parts"], [{"index": "a/index.qmd", "pages": ["a/one.qmd", "a/two.qmd", "a/deep/three.qmd"]},
+                                      {"index": "b/index.qmd", "pages": []}])
+
     def test_statement_must_not_rest_on_example(self):
         self.write("a/two.qmd", TWO_OK + """
 ::: {#exm-ball}

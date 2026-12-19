@@ -11,6 +11,7 @@ PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫�
 第 1・第 2 主成分に射影する（共分散行列の固有ベクトルを冪乗法で求める。符号は最大の成分が正になる向きに決める）。
 前提と帰結を多く共有する主張ほど近くに置かれる。
   pages    ページ → {title, url, private}
+  parts    部の一覧（目次の順）            入口のページ・その部のページ（トップの目次 ::: {.site-contents} が使う）
 
 非公開のページ（_quarto-private.yml の目次）は、QUARTO_PROFILE に private があるときだけ入れる。
 公開の render（GitHub Actions を含む）では、非公開のページの名前もグラフに入らない。
@@ -105,6 +106,18 @@ def field_of(page: str) -> str:
     return page.split("/")[0] if "/" in page else "top"
 
 
+def parts_of(listed: list) -> list:
+    """部（入口に ::: {.part-pages} を置いたフォルダ）と、その下のページ。ページは、いちばん近い部に入れる。"""
+    found = [{"index": p, "pages": []} for p in listed
+             if p.endswith("/index.qmd") and "{.part-pages}" in (pages.ROOT / p).read_text(encoding="utf-8")]
+    folder = {x["index"]: x["index"][:-len("index.qmd")] for x in found}
+    for p in listed:
+        near = [x for x in found if p != x["index"] and p.startswith(folder[x["index"]])]
+        if near and p not in folder:
+            max(near, key=lambda x: len(folder[x["index"]]))["pages"].append(p)
+    return found
+
+
 def build(include_private: bool) -> dict:
     public = pages.chapters("_quarto.yml")
     private = pages.private_pages() if include_private else set()
@@ -134,7 +147,8 @@ def build(include_private: bool) -> dict:
             fields.append({"id": f, "name": pages.title_of(idx) if idx.exists() else f})
     used = {n["field"] for n in nodes}
     fields = [x for x in fields if x["id"] in used]
-    return {"labels": graph["labels"], "nodes": nodes, "pages": page_info, "order": listed, "fields": fields}
+    return {"labels": graph["labels"], "nodes": nodes, "pages": page_info, "order": listed, "fields": fields,
+            "parts": parts_of(listed)}
 
 
 def main() -> int:

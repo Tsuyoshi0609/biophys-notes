@@ -9,7 +9,8 @@
 --      :::: {.claims} → 中の種類から「この節の定義」「この節の定義と定理」など（logic_build.py が決める）、::: {.fold title="…"} → その題、証明（.proof）→ 「証明」。
 --      折りたたみの中を指すリンクで来たら開く（_theme/folds.html）
 --   4. ::: {.part-pages} ::: に、部の入口から同じフォルダのページを目次の順に並べる
---   5. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
+--   5. ::: {.site-contents} ::: に、部ごとの全ページの目次を並べる（トップページ）
+--   6. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
 
 local graph = nil
 local here = nil
@@ -60,6 +61,28 @@ end
 
 local function esc(s)
   return (s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- トップの目次: 部の名前と、その部のページ。ページの無い部は「準備中」
+local function contents_html()
+  local out = {'<nav class="contents" aria-label="目次">'}
+  for _, part in ipairs(graph.parts or {}) do
+    local empty = #part.pages == 0
+    table.insert(out, '<section class="contents-part' .. (empty and " is-empty" or "") .. '"><h3 class="contents-name"><a href="'
+      .. href(part.index) .. '">' .. esc(page_title(part.index)) .. "</a></h3>")
+    if empty then
+      table.insert(out, '<p class="contents-empty">準備中</p>')
+    else
+      table.insert(out, '<ul class="contents-pages">')
+      for _, p in ipairs(part.pages) do
+        table.insert(out, '<li><a href="' .. href(p) .. '">' .. esc(page_title(p)) .. "</a></li>")
+      end
+      table.insert(out, "</ul>")
+    end
+    table.insert(out, "</section>")
+  end
+  table.insert(out, "</nav>")
+  return table.concat(out, "\n")
 end
 
 -- 中身を <details> で包む。HTML でないときは包まない
@@ -268,6 +291,8 @@ return {
             end
             if #list == 0 then return pandoc.Div({pandoc.Para(pandoc.Inlines("準備中。"))}, el.attr) end
             return pandoc.Div({page_list(list)}, el.attr)
+          elseif el.classes:includes("site-contents") then
+            return pandoc.RawBlock("html", contents_html())
           elseif el.classes:includes("logic-graph") then
             return pandoc.RawBlock("html", graph_html(el.attributes["height"]))
           end
