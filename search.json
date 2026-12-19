@@ -14,7 +14,7 @@
     "href": "index.html#定理と仮定の地図",
     "title": "生物物理の基礎ノート",
     "section": "定理と仮定の地図",
-    "text": "定理と仮定の地図\n点は主張（定義・仮定・法則・補題・定理・命題・系）、矢印は「依るもの → 使う主張」。点を押すと、上流と下流だけが残る。\n\n  階層（Sugiyama 法・3 次元）\n  PCA（3 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
+    "text": "定理と仮定の地図\n点は主張（定義・仮定・法則・補題・定理・命題・系）、矢印は「依るもの → 使う主張」。点を押すと、上流と下流だけが残る。\n\n  階層（Sugiyama 法・3 次元）\n  PCA（2 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>生物物理の基礎ノート</span>"
     ]
@@ -24,27 +24,7 @@
     "href": "notation/index.html",
     "title": "文字の表",
     "section": "",
-    "text": "力学\nこのサイトの全ページは、この表の文字で書く。本文の式は文字そのものでなく「書き方」の欄のマクロで書くので、文字を付け替えるときは notation/notation.toml の 1 行を直すだけで全ページが変わる。",
-    "crumbs": [
-      "文字の表"
-    ]
-  },
-  {
-    "objectID": "notation/index.html#力学",
-    "href": "notation/index.html#力学",
-    "title": "文字の表",
-    "section": "",
-    "text": "文字\n書き方\n意味\n補足\n\n\n\n\n\\(\\conf\\)\n\\conf\n原子核の配置（全原子の位置をまとめたもの）\n量子力学（ボルン–オッペンハイマー近似）でも同じ文字にする\n\n\n\\(\\mom\\)\n\\mom\n運動量（全原子分）\n\n\n\n\\(\\Ham\\)\n\\Ham\nハミルトニアン（古典）\n\n\n\n\\(\\Lag\\)\n\\Lag\nラグランジアン\n\n\n\n\\(\\pot\\)\n\\pot\nポテンシャルエネルギー",
-    "crumbs": [
-      "文字の表"
-    ]
-  },
-  {
-    "objectID": "notation/index.html#統計力学",
-    "href": "notation/index.html#統計力学",
-    "title": "文字の表",
-    "section": "統計力学",
-    "text": "統計力学\n\n\n\n\n\n\n\n\n\n文字\n書き方\n意味\n補足\n\n\n\n\n\\(\\kB\\)\n\\kB\nボルツマン定数\n\n\n\n\\(\\partfn\\)\n\\partfn\n分配関数\n\n\n\n\\(\\nstates\\)\n\\nstates\n状態数（ミクロカノニカル）\n\n\n\n\\(\\entropy\\)\n\\entropy\nエントロピー\n\n\n\n\\(\\Eint\\)\n\\Eint\n内部エネルギー\n\n\n\n\\(\\Fhelm\\)\n\\Fhelm\nヘルムホルツ自由エネルギー\n\n\n\n\\(\\Ggibbs\\)\n\\Ggibbs\nギブズ自由エネルギー\n\n\n\n\\(\\chempot\\)\n\\chempot\n化学ポテンシャル\n\n\n\n\\(\\phdens\\)\n\\phdens\n位相空間の確率密度\n量子の密度演算子と意図して同じ文字にする\n\n\n\\(\\rc\\)\n\\rc\n反応座標\n\n\n\n\\(\\contacts\\)\n\\contacts\n天然コンタクトの割合（折りたたみの反応座標）\n\n\n\n\\(\\avg{A}\\)\n\\avg{A}\n平均",
+    "text": "確率過程\n式の中の記号が何だったかを忘れたら、ここで引けます。 1 つの記号は、どのページでも同じ量を表します。 「初めて使うページ」から、その記号が初めて出てくるページへ行けます。",
     "crumbs": [
       "文字の表"
     ]
@@ -53,18 +33,8 @@
     "objectID": "notation/index.html#確率過程",
     "href": "notation/index.html#確率過程",
     "title": "文字の表",
-    "section": "確率過程",
-    "text": "確率過程\n\n\n\n\n\n\n\n\n\n文字\n書き方\n意味\n補足\n\n\n\n\n\\(\\fric\\)\n\\fric\n摩擦係数\n\n\n\n\\(\\diffc\\)\n\\diffc\n拡散係数\n\n\n\n\\(\\Pmat\\)\n\\Pmat\n遷移行列\n\n\n\n\\(\\Jmat\\)\n\\Jmat\n同時分布の行列（流れの行列）\n\n\n\n\\(\\statdist\\)\n\\statdist\n定常分布\n\n\n\n\\(\\lagt\\)\n\\lagt\nラグ時間\n\n\n\n\\(\\commit\\)\n\\commit\n前向きのコミッター\n\n\n\n\\(\\kon\\)\n\\kon\n結合（会合）の速度定数\n\n\n\n\\(\\koff\\)\n\\koff\n解離の速度定数\n\n\n\n\\(\\pathmeas\\)\n\\pathmeas\n経路測度\n\n\n\n\\(\\nsteps\\)\n\\nsteps\n経路の段数\n\n\n\n\\(\\tilt\\)\n\\tilt\n傾斜の強さ（未定乗数）\n\n\n\n\\(\\ncross\\)\n\\ncross\n横断回数（経路の観測量）\n\n\n\n\\(\\doobh\\)\n\\doobh\nDoob 変換の関数（傾斜作用素の右の主固有関数）\nプランク定数は常に で書く\n\n\n\\(\\eigmax\\)\n\\eigmax\n傾斜作用素の主固有値\n\n\n\n\\(\\Keff\\)\n\\Keff\n実効標本数",
-    "crumbs": [
-      "文字の表"
-    ]
-  },
-  {
-    "objectID": "notation/index.html#量子力学",
-    "href": "notation/index.html#量子力学",
-    "title": "文字の表",
-    "section": "量子力学",
-    "text": "量子力学\n\n\n\n文字\n書き方\n意味\n補足\n\n\n\n\n\\(\\Hop\\)\n\\Hop\nハミルトニアン演算子\n\n\n\n\\(\\densop\\)\n\\densop\n密度演算子\n\n\n\n\\(\\epos\\)\n\\epos\n電子の座標\n\n\n\n\\(\\edens\\)\n\\edens\n電子密度\n\n\n\n\\(\\Exc\\)\n\\Exc\n交換相関エネルギー",
+    "section": "",
+    "text": "文字\n意味\n初めて使うページ\n補足\n\n\n\n\n\\(\\Pmat\\)\n遷移行列\n確率行列による時間発展",
     "crumbs": [
       "文字の表"
     ]
@@ -74,7 +44,7 @@
     "href": "notation/index.html#数学",
     "title": "文字の表",
     "section": "数学",
-    "text": "数学\n\n\n\n文字\n書き方\n意味\n補足\n\n\n\n\n\\(\\Var\\)\n\\Var\n分散\n\n\n\n\\(\\dd\\)\n\\dd\n微分の d\n\n\n\n\\(\\Expect\\)\n\\Expect\n期待値\n\n\n\n\\(\\KL{p}{q}\\)\n\\KL{p}{q}\nKL ダイバージェンス\n\n\n\n\\(\\Reals\\)\n\\Reals\n実数の全体",
+    "text": "数学\n\n\n\n文字\n意味\n初めて使うページ\n補足\n\n\n\n\n\\(\\Expect\\)\n期待値\n確率行列による時間発展\n\n\n\n\\(\\indvec\\)\n指示ベクトル（ある状態だけ 1、ほかは 0）\n確率行列による時間発展",
     "crumbs": [
       "文字の表"
     ]
@@ -84,108 +54,9 @@
     "href": "statmech/index.html",
     "title": "統計力学",
     "section": "",
-    "text": "読む順のページ（目次の順。自動で入る）:\n\n\n二重井戸の中の 1 粒子とハミルトン力学\n位相空間・流れ・エネルギー面\n詳細つり合いと定常状態の違い",
+    "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "統計力学"
-    ]
-  },
-  {
-    "objectID": "statmech/double-well.html",
-    "href": "statmech/double-well.html",
-    "title": "二重井戸の中の 1 粒子とハミルトン力学",
-    "section": "",
-    "text": "例 1 (1 次元のハミルトニアン) 質量 \\(m\\) の粒子が、位置だけで決まるポテンシャル \\(\\pot(x)\\) の中にあるとき、\n\\[\n\\Ham(x, p) = \\frac{p^2}{2m} + \\pot(x)\n\\tag{1}\\]\nをハミルトニアンと呼ぶ。\n\n\n例 2 (二重井戸ポテンシャル) \\(U_0 &gt; 0\\)・\\(a &gt; 0\\) に対して\n\\[\n\\pot(x) = U_0 \\left( \\frac{x^2}{a^2} - 1 \\right)^2\n\\tag{2}\\]\nを二重井戸ポテンシャルと呼ぶ。\\(x = \\pm a\\) に深さ \\(U_0\\) の谷が 2 つあり、\\(x = 0\\) が山になる。\n\n\n\nコード\nimport numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.linspace(-1.8, 1.8, 400)\nU = (x**2 - 1) ** 2\nfig, ax = plt.subplots(figsize=(5, 3))\nax.plot(x, U)\nax.set_xlabel(\"x / a\")\nax.set_ylabel(\"U / U0\")\nax.set_ylim(0, 2.5)\nplt.show()\n\n\n\n\n\n\n\n\n図 1: 二重井戸ポテンシャル（\\(U_0 = 1\\), \\(a = 1\\)）\n\n\n\n\n\n図 1 の 2 つの谷が、あとで状態 A・B になる。",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>2</span>  <span class='chapter-title'>二重井戸の中の 1 粒子とハミルトン力学</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/phase-space.html",
-    "href": "statmech/phase-space.html",
-    "title": "位相空間・流れ・エネルギー面",
-    "section": "",
-    "text": "例 1 の \\(\\Ham\\) が一定の線が、位相空間 \\((x, p)\\) のエネルギー面になる。\n\n\n\n\n\n\nflowchart LR\n  A[井戸 A] -- 障壁を越える --&gt; B[井戸 B]\n  B -- 障壁を越える --&gt; A",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>位相空間・流れ・エネルギー面</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html",
-    "href": "statmech/detailed-balance.html",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "",
-    "text": "前提",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#前提",
-    "href": "statmech/detailed-balance.html#前提",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "",
-    "text": "なし",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#このページの文字",
-    "href": "statmech/detailed-balance.html#このページの文字",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "このページの文字",
-    "text": "このページの文字\n\\(\\Pmat\\)（遷移行列）・\\(\\statdist\\)（定常分布）・\\(\\Jmat\\)（流れの行列）。意味は 文字の表 にある。",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#状態の連鎖で見ると",
-    "href": "statmech/detailed-balance.html#状態の連鎖で見ると",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "3 状態の連鎖で見ると",
-    "text": "3 状態の連鎖で見ると\nほどけ（U）・境界（B）・折りたたみ（F）の 3 状態の連鎖で、境界をはさんで U と F を行き来する流れを数える。 この連鎖は詳細つり合いを満たす。U から F へ直接に移る遷移を足すと、定常だが詳細つり合いを満たさない連鎖になる。",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#本文",
-    "href": "statmech/detailed-balance.html#本文",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "本文",
-    "text": "本文\nこのページで分かるようになること:\n\n定常状態と詳細つり合いを、流れの式で書き分けられる\n詳細つり合いから定常状態が出ること、逆が出ないことを、どの定義・仮定から出るかとともに示せる\n\n\n遷移行列と流れ\n\n定義 1 (遷移行列) 状態の集合を \\(\\{1, \\dots, n\\}\\) とする。\\(n \\times n\\) の行列 \\(\\Pmat\\) が\n\\[\n\\Pmat_{ij} \\ge 0, \\qquad \\sum_{j=1}^{n} \\Pmat_{ij} = 1 \\quad (i = 1, \\dots, n)\n\\tag{1}\\]\nを満たすとき、\\(\\Pmat\\) を遷移行列と呼ぶ。行が今の状態、列が次の状態である。\n\n\n\n\n状態の列 \\(X_0, X_1, X_2, \\dots\\)（時間 \\(\\lagt\\) おき）について、今の状態が \\(i\\) である条件の下で、次の状態が \\(j\\) である確率は、過去の状態に依らず \\(\\Pmat_{ij}\\) である: \\(\\Pr(X_{t+1} = j \\mid X_t = i, X_{t-1}, \\dots, X_0) = \\Pmat_{ij}\\)。ここで \\(\\Pmat\\) は 定義 1 の遷移行列である。\n\n\n仮定 1: マルコフ性\n\n\n\n\n定義 2 (定常分布) \\(\\statdist_i \\ge 0\\)・\\(\\sum_i \\statdist_i = 1\\) の行ベクトル \\(\\statdist\\) が\n\\[\n\\sum_{i=1}^{n} \\statdist_i \\Pmat_{ij} = \\statdist_j \\quad (j = 1, \\dots, n)\n\\tag{2}\\]\nを満たすとき、\\(\\statdist\\) を遷移行列 \\(\\Pmat\\)（定義 1）の定常分布と呼ぶ。行列で書くと \\(\\statdist \\Pmat = \\statdist\\) である。\n\n\n定義 3 (流れの行列) 確率の行ベクトル \\(\\statdist\\) と遷移行列 \\(\\Pmat\\)（定義 1）に対して、\n\\[\n\\Jmat_{ij} = \\statdist_i \\Pmat_{ij}\n\\tag{3}\\]\nを成分とする行列 \\(\\Jmat\\) を流れの行列と呼ぶ。\n\n\n命題 1 (流れは同時分布である) \\(X_t\\) の分布が \\(\\statdist\\) であり、仮定 1 が成り立つとする。このとき \\(\\Pr(X_t = i, X_{t+1} = j) = \\Jmat_{ij}\\) である。\n\n依る仮定・法則: 仮定「マルコフ性」\n\n\n\n証明. 条件つき確率の定義から \\(\\Pr(X_t = i, X_{t+1} = j) = \\Pr(X_t = i) \\Pr(X_{t+1} = j \\mid X_t = i)\\) である。 右辺の第 1 因子は仮定から \\(\\statdist_i\\)、第 2 因子は 仮定 1 から \\(\\Pmat_{ij}\\) である。積は 式 3 の \\(\\Jmat_{ij}\\) に等しい。\n\n\n補題 1 (流れの行和と列和) 定義 3 の \\(\\Jmat\\) について、\n\\[\n\\sum_{j} \\Jmat_{ij} = \\statdist_i, \\qquad \\sum_{i} \\Jmat_{ij} = (\\statdist \\Pmat)_j .\n\\tag{4}\\]\n\n\n証明. 行和: 式 3 から \\(\\sum_j \\Jmat_{ij} = \\statdist_i \\sum_j \\Pmat_{ij}\\) で、式 1 から \\(\\sum_j \\Pmat_{ij} = 1\\) である。 列和: 式 3 から \\(\\sum_i \\Jmat_{ij} = \\sum_i \\statdist_i \\Pmat_{ij}\\) で、これは行ベクトルと行列の積 \\((\\statdist \\Pmat)_j\\) の定義そのものである。\n\n\n\n定常状態は「状態ごとの出入りのつり合い」\n\n命題 2 (定常の言い換え) \\(\\statdist\\) が \\(\\Pmat\\) の定常分布であることと、全ての \\(j\\) で\n\\[\n\\sum_{i} \\Jmat_{ij} = \\sum_{k} \\Jmat_{jk}\n\\tag{5}\\]\nが成り立つことは同値である。左辺は \\(j\\) に入る流れの和、右辺は \\(j\\) から出る流れの和である。\n\n\n証明. 式 4 から、式 5 の左辺は \\((\\statdist \\Pmat)_j\\)、右辺は \\(\\statdist_j\\) である。 よって 式 5 は \\((\\statdist \\Pmat)_j = \\statdist_j\\)、つまり 式 2 と同じ式である。\n\n\n\n詳細つり合いは「対ごとのつり合い」\n\n定義 4 (詳細つり合い) 確率の行ベクトル \\(\\statdist\\) と遷移行列 \\(\\Pmat\\) が、全ての \\(i, j\\) で\n\\[\n\\Jmat_{ij} = \\Jmat_{ji}, \\quad \\text{つまり} \\quad \\statdist_i \\Pmat_{ij} = \\statdist_j \\Pmat_{ji}\n\\tag{6}\\]\nを満たすとき、\\((\\statdist, \\Pmat)\\) は詳細つり合いを満たすという。ここで \\(\\Jmat\\) は 定義 3 の流れの行列である。\n\n\n定理 1 (詳細つり合いは定常を導く) \\((\\statdist, \\Pmat)\\) が詳細つり合いを満たせば、\\(\\statdist\\) は \\(\\Pmat\\) の定常分布である。\n\n\n証明. 式 6 を \\(i\\) について足すと \\(\\sum_i \\Jmat_{ij} = \\sum_i \\Jmat_{ji}\\) である。 右辺は添字の名前を替えれば \\(\\sum_k \\Jmat_{jk}\\) なので、全ての \\(j\\) で 式 5 が成り立つ。 命題 2 から、\\(\\statdist\\) は定常分布である。\n\n逆は成り立たない。式 5 は状態ごとの和のつり合いで、和が等しくても各対の流れは等しくなくてよい。\n\n例 1 (定常だが詳細つり合いでない連鎖) \\[\n\\Pmat^{\\circ} = \\begin{pmatrix} 1/2 & 2/5 & 1/10 \\\\ 1/10 & 1/2 & 2/5 \\\\ 2/5 & 1/10 & 1/2 \\end{pmatrix}, \\qquad\n\\statdist = (1/3, 1/3, 1/3)\n\\tag{7}\\]\nについて、\\(\\statdist\\) は \\(\\Pmat^{\\circ}\\) の定常分布だが、\\((\\statdist, \\Pmat^{\\circ})\\) は詳細つり合いを満たさない。\n\n\n証明. \\(\\Pmat^{\\circ}\\) の各列の和は 1 なので、\\(\\sum_i \\frac{1}{3} \\Pmat^{\\circ}_{ij} = \\frac{1}{3}\\) となり、式 2 が成り立つ。 一方 式 3 から \\(\\Jmat_{12} = \\frac{1}{3} \\cdot \\frac{2}{5} = \\frac{2}{15}\\)、\\(\\Jmat_{21} = \\frac{1}{3} \\cdot \\frac{1}{10} = \\frac{1}{30}\\) で、式 6 が \\((i, j) = (1, 2)\\) で成り立たない。\n\n\\(\\Jmat_{12} - \\Jmat_{21} = 1/10\\) は、状態 1 から 2 への正味の流れである。同じ計算で \\(2 \\to 3\\)、\\(3 \\to 1\\) の正味の流れも \\(1/10\\) になり、確率は輪を \\(1 \\to 2 \\to 3 \\to 1\\) の向きに回る。 状態ごとの出入りはつり合うので、各状態の確率は変わらない。\n\n命題 3 (2 状態では定常と詳細つり合いが一致する) \\(n = 2\\) のとき、\\(\\statdist\\) が \\(\\Pmat\\) の定常分布なら、\\((\\statdist, \\Pmat)\\) は詳細つり合いを満たす。\n\n\n証明. 命題 2 を \\(j = 1\\) で使うと \\(\\Jmat_{11} + \\Jmat_{21} = \\Jmat_{11} + \\Jmat_{12}\\)、つまり \\(\\Jmat_{21} = \\Jmat_{12}\\) である。 \\(i = j\\) の対では 式 6 は自明に成り立つので、全ての対で成り立つ。\n\n2 状態の連鎖には輪が作れない。定常と詳細つり合いの違いを見るには、状態が 3 つ以上要る。\n\n\nほどけ・境界・折りたたみの 3 状態で数える\n\n\nコード\nfrom fractions import Fraction as Fr\nfrom examples.ubf import P, PI, STATES, flow, vecmat\n\nJ = flow(P, PI)\nprint(\"π P = π:\", vecmat(PI, P) == PI)\nfor i, a in enumerate(STATES):\n    print(a, [str(x) for x in J[i]])\nprint(\"J は対称:\", all(J[i][j] == J[j][i] for i in range(3) for j in range(3)))\n\n\nπ P = π: True\nU ['11/40', '1/40', '0']\nB ['1/40', '1/40', '1/20']\nF ['0', '1/20', '11/20']\nJ は対称: True\n\n\nU と F の間に直接の遷移は無い（\\(\\Pmat_{UF} = \\Pmat_{FU} = 0\\)）。だから流れの通り道は U–B–F の一直線で、輪が無い。 U と B の間の流れは \\(\\Jmat_{UB} = \\Jmat_{BU} = 1/40\\)、B と F の間の流れは \\(\\Jmat_{BF} = \\Jmat_{FB} = 1/20\\) で、どちらも等しい。",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#演習",
-    "href": "statmech/detailed-balance.html#演習",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "演習",
-    "text": "演習\n\n全ての状態の確率が時間で変わらない。この事実だけで、詳細つり合いが成り立つか。\n\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\n成り立つとは限らない。確率が変わらないことは 式 2 だけを言う。例 1 のように、輪を回る正味の流れがあっても確率は変わらない。\n\n\n\n\nほどけ・境界・折りたたみの連鎖に、U から F へ直接に移る遷移を足した。行の和が 1 になるように対角を減らすと、詳細つり合いは保たれるか。\n\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\n一般には保たれない。\\(\\Pmat_{UF} &gt; 0\\) で \\(\\Pmat_{FU} = 0\\) なら、\\(\\Jmat_{UF} &gt; 0 = \\Jmat_{FU}\\) となり、式 6 が \\((U, F)\\) で成り立たない。",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
-    ]
-  },
-  {
-    "objectID": "statmech/detailed-balance.html#このページを使うページ",
-    "href": "statmech/detailed-balance.html#このページを使うページ",
-    "title": "詳細つり合いと定常状態の違い",
-    "section": "このページを使うページ",
-    "text": "このページを使うページ\n\nなし",
-    "crumbs": [
-      "統計力学",
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>詳細つり合いと定常状態の違い</span>"
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>統計力学</span>"
     ]
   },
   {
@@ -193,9 +64,9 @@
     "href": "quantum/index.html",
     "title": "量子力学",
     "section": "",
-    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
+    "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "量子力学"
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>量子力学</span>"
     ]
   },
   {
@@ -203,9 +74,130 @@
     "href": "math/index.html",
     "title": "数学",
     "section": "",
-    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
+    "text": "読む順のページ:\n\n\n確率行列による時間発展",
     "crumbs": [
       "数学"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html",
+    "href": "math/vectors-matrices.html",
+    "title": "確率行列による時間発展",
+    "section": "",
+    "text": "確率ベクトル\nタンパク質の鎖を、たくさん用意します。 鎖は 3 つの状態を行き来します。ほどけた状態 U、途中の境界の状態 B、折りたたまれた状態 F です。 時間は 1 ステップずつ進み、そのたびに鎖は確率で状態を移ります。\nいま、全部の鎖が U にいるとします。 2 ステップ後に F にいる鎖は、全体のどれだけの割合でしょうか。\n答え方は 2 通りあります。動かすものと、動かす向きが違います。\n採点表の方法でも同じ問いに答えられるのは、F にいる鎖だけが 1 点を取るからです。鎖の平均点が、F にいる割合そのものになります。\n2 つの方法は、必ず同じ答えを出します。なぜでしょうか。 鍵は、配分と採点表の役の違いにあります。\n図の 3 つの部品を、左から見ていきます。\n配分は、どの状態に鎖の何割がいるかを、状態ごとに並べたものです。どの数も負にならず、足すと 1 です。 配分を確率ベクトルと呼び、横に並べて書きます。たとえば次のとおりです。\n\\[p=(\\underbrace{0.9}_{\\mathrm U},\\ \\underbrace{0.1}_{\\mathrm B},\\ \\underbrace{0}_{\\mathrm F})\\]\n横に書く理由は、確率行列を挟むときに見えてきます。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#確率ベクトル",
+    "href": "math/vectors-matrices.html#確率ベクトル",
+    "title": "確率行列による時間発展",
+    "section": "",
+    "text": "この節の定義\n\n\n定義 1 (確率ベクトル) 状態を \\(1,\\dots,n\\) とします。行ベクトル \\(p=(p_1,\\dots,p_n)\\) が\n\\[\np_i \\ge 0\\ \\ (i=1,\\dots,n),\\qquad \\sum_{i=1}^{n} p_i = 1\n\\tag{1}\\]\nを満たすとき、\\(p\\) を確率ベクトルと呼びます。\\(p_i\\) は、状態 \\(i\\) にいる確率です。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#観測量",
+    "href": "math/vectors-matrices.html#観測量",
+    "title": "確率行列による時間発展",
+    "section": "観測量",
+    "text": "観測量\n採点表も、状態ごとに 1 つずつ数を並べたものです。けれども数が言っているのは、「その状態にいたら何点か」です。 採点表を観測量と呼び、縦に並べて書きます。\n\n\n\n\n\n\n\n\n\n確率ベクトル\n観測量\n\n\n\n\n言っていること\nどの状態に、鎖の何割がいるか\nその状態にいたら、何点か\n\n\n数の決まり\n負にならず、足すと 1\n無い（負の点もよく、合計に意味は無い）\n\n\n例\nU に 9 割、B に 1 割、F は 0\nB にいれば 1 点、ほかは 0 点\n\n\n書く向き\n横（行ベクトル）\n縦（列ベクトル）\n\n\n\n要するに、確率ベクトルは確率を配る側で、観測量は、配られた確率を受け取って平均点に変える側です。\nこの節の定義\n\n\n定義 2 (観測量) 状態 \\(i\\) ごとに実数 \\(f_i\\) を 1 つずつ割り当て、縦に並べた列ベクトル \\(f\\) を観測量と呼びます。 \\(f_i\\) は、状態が \\(i\\) のときの値です。成分の符号にも和にも、決まりはありません。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#期待値",
+    "href": "math/vectors-matrices.html#期待値",
+    "title": "確率行列による時間発展",
+    "section": "期待値",
+    "text": "期待値\n確率ベクトルと観測量がそろうと、平均点が 1 つ決まります。この平均点を期待値と呼びます。 割合と点を状態ごとに掛けて、足します。上の表の例なら、次のとおりです。\n\\[pf=0.9\\cdot 0+0.1\\cdot 1+0\\cdot 0=\\class{m-accent}{0.1}\\]\nB にいる割合と同じ数が出ました。B にいる鎖だけが 1 点を取るからです。 最初の問いの「F にいる割合」も、「F にいれば 1 点」の観測量の期待値として読めます。\n同じ数の並びでも、向きで役が変わります。\n\\[\n\\underbrace{(0,\\ 0,\\ 1)}_{\\displaystyle\\small\\text{横: 全部の鎖が F にいる確率ベクトル}}\\qquad\\qquad\n\\underbrace{\\begin{pmatrix}0\\\\0\\\\1\\end{pmatrix}}_{\\displaystyle\\small\\text{縦: F にいれば 1 点の観測量}}\n\\]\nこの並びを \\(\\indvec_{\\mathrm F}\\) と書き、指示ベクトルと呼びます。\nこの節の定義\n\n\n定義 3 (期待値) 確率ベクトル \\(p\\)（定義 1）と観測量 \\(f\\)（定義 2）について、\n\\[\n\\Expect_p[f]=pf=\\sum_{i=1}^{n} p_i f_i\n\\tag{2}\\]\nを、\\(p\\) についての \\(f\\) の期待値と呼びます。行ベクトルと列ベクトルの積なので、数 1 つです。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#確率行列",
+    "href": "math/vectors-matrices.html#確率行列",
+    "title": "確率行列による時間発展",
+    "section": "確率行列",
+    "text": "確率行列\n1 ステップの移り方は、行に今の状態、列に 1 ステップ後の状態を並べた表にまとまります。 今 \\(i\\) にいる鎖が 1 ステップ後に \\(j\\) にいる確率を、\\(\\Pmat_{ij}\\) と書きます。\n\\[\\Pmat=\\begin{array}{c|ccc|c} & \\mathrm U & \\mathrm B & \\mathrm F & \\text{行の和}\\\\ \\hline \\mathrm U & 0.9 & 0.1 & 0 & 1\\\\ \\mathrm B & 0.3 & 0.3 & 0.4 & 1\\\\ \\mathrm F & 0 & 0.1 & 0.9 & 1\\end{array}\\]\nB の行は、今 B にいる鎖の行き先です。U へ \\(0.3\\)、B に \\(0.3\\)、F へ \\(0.4\\) の確率で移ります。 U と F の間の成分は、どちらの向きも 0 です。だから U と F の間を移るには、必ず B を通ります。\nどの行も、それ自体が 1 つの確率ベクトルです。今 \\(i\\) にいる鎖の、1 ステップ後の行き先の確率ベクトルだからです。 だから各行の数は負にならず、足すと 1 です。この性質を持つ表を、確率行列と呼びます。\nこの節の定義\n\n\n定義 4 (確率行列) \\(n\\times n\\) の行列 \\(\\Pmat\\) が\n\\[\n\\Pmat_{ij}\\ge 0\\ \\ (i,j=1,\\dots,n),\\qquad \\sum_{j=1}^{n}\\Pmat_{ij}=1\\ \\ (i=1,\\dots,n)\n\\tag{3}\\]\nを満たすとき、\\(\\Pmat\\) を確率行列と呼びます。行の添字 \\(i\\) は今の状態、列の添字 \\(j\\) は 1 ステップ後の状態です。 \\(\\Pmat_{ij}\\) は、今 \\(i\\) にいるときに、1 ステップ後に \\(j\\) にいる確率です。各行は確率ベクトル（定義 1）です。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#確率ベクトルの時間発展",
+    "href": "math/vectors-matrices.html#確率ベクトルの時間発展",
+    "title": "確率行列による時間発展",
+    "section": "確率ベクトルの時間発展",
+    "text": "確率ベクトルの時間発展\n確率ベクトルに確率行列を右から掛けると、1 ステップ先の確率ベクトルになります。 最初の問いの設定で、2 ステップ進めてみます。\n\n\n\n\n\n\n\n\n図 2: 全部の鎖が U にいる所から、2 ステップ進めます。丸の中の緑の高さと上の数が、その状態にいる鎖の割合です。緑の矢印の太さは、移っていく鎖の割合、矢印の数は移る確率です。U から F への矢印は無いので、F に着くのは B を通った鎖だけです。黄の数が、最初の問いの答えです。\n\n\n\n\n\n1 ステップ後の確率ベクトルは、表の U の行そのものです。全部の鎖が、U の行の確率で散らばるからです。\n\\[p=\\indvec_{\\mathrm U}\\Pmat=\\left(0.9,\\ 0.1,\\ 0\\right)\\]\n2 ステップ後に F にいるのは、1 ステップ後に B にいて、そこから F へ移った鎖だけです。U から F へは、直接は移れないからです。\n\\[0.1\\cdot0.4=\\class{m-accent}{0.04}\\]\n1 つめの方法で、最初の問いに答えが出ました。\nどの状態 \\(j\\) でも、考え方は同じです。\n\\[\n(p\\Pmat)_j=\\sum_{i}\\ \\underbrace{p_i}_{\\displaystyle\\small\\text{今 }i\\text{ にいる割合}}\\ \\underbrace{\\Pmat_{ij}}_{\\displaystyle\\small i\\text{ から }j\\text{ へ移る確率}}\n\\]\n足し合わせる \\(i\\) は、\\(p\\) では今の状態、\\(\\Pmat\\) では行です。今の状態どうしが出会うので、確率ベクトルは \\(\\Pmat\\) の左に立ちます。\n3 つの成分を全部計算すると \\(p\\Pmat=\\) \\(\\left(0.84,\\ 0.12,\\ 0.04\\right)\\) で、足すと 1 です。また確率ベクトルになりました。 では、右から掛けた結果は、いつも確率ベクトルになるのでしょうか。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#確率行列の特徴づけ",
+    "href": "math/vectors-matrices.html#確率行列の特徴づけ",
+    "title": "確率行列による時間発展",
+    "section": "確率行列の特徴づけ",
+    "text": "確率行列の特徴づけ\n確率ベクトルをいつも確率ベクトルに写すのは、確率行列だけです。決め手は、表の 2 つの性質です。\n\nどの数も、負でない\nどの行も、足すと 1\n\n2 つがそろうと必ず写る理由は、各行が「今 \\(i\\) にいる鎖の、行き先の確率ベクトル」だからです。 \\(p\\Pmat\\) は、その行き先の確率ベクトルを、今の割合 \\(p_i\\) で混ぜたものです。確率ベクトルを混ぜても、確率ベクトルのままです。 逆に、全部の鎖が状態 \\(i\\) にいる確率ベクトル \\(\\indvec_i\\) を写すと、表の第 \\(i\\) 行がそのまま出てきます。だから、どの行も確率ベクトルでなければなりません。\n境目を見るために、U の行だけを書き換えて、2 つの性質の片方だけを壊した表を 2 つ作ります。黄の成分が、性質を壊した所です。\n\\[\\begin{aligned}\\text{確率行列の U の行}&\\quad \\left(0.9,\\ 0.1,\\ 0\\right)&\\quad \\text{和 }1\\\\\\text{行の和を壊した表の U の行}&\\quad \\left(0.9,\\ \\class{m-accent}{0.4},\\ 0\\right)&\\quad \\text{和 }1.3\\\\\\text{非負を壊した表の U の行}&\\quad \\left(1.2,\\ \\class{m-accent}{-0.2},\\ 0\\right)&\\quad \\text{和 }1\\end{aligned}\\]\n全部の鎖が U にいる確率ベクトルを写すと、U の行がそのまま出てくるので、壊した所が写した先に現れます。\n下の部品で、左の棒を上下に引いて入れる確率ベクトルを変え、3 つの表で写した先を比べます。 見る所は、右の棒が 0 より下に沈むか、合計が 1 からずれるかです。\n確率ベクトルのまま写す表\n\n壊した表でも、写した先が確率ベクトルのままになる確率ベクトルはあるでしょうか。 上の部品で、U の棒を 0 まで下げて試してください。\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\nあります。U の成分が 0 の確率ベクトルなら、壊した U の行は混ざらないので、写した先は確率ベクトルのままです。 崩れるのは、壊した行に重みを置いたときだけです。 だから、表が確率ベクトルを確率ベクトルに写すかは、1 つの確率ベクトルで試しても決まりません。 下の定理の (b) が「どの確率ベクトルについても」と言うのは、このためです。\n\n\n\n\nこの節の定理\n\n\n定理 1 (確率ベクトルを確率ベクトルに写す行列) \\(n\\times n\\) の行列 \\(\\mathbf{M}\\) について、次の 2 つは同値です。\n\n(a) \\(\\mathbf{M}\\) は確率行列（定義 4）である\n(b) どの確率ベクトル \\(p\\)（定義 1）についても、\\(p\\mathbf{M}\\) は確率ベクトルである\n\n\n\n証明. \n証明\n\\(p\\mathbf{M}\\) は、\\(\\mathbf{M}\\) の行を \\(p_i\\) で混ぜたものです。(a) ⇒ (b) は、混ぜても非負で和が 1 のままなことを確かめます。(b) ⇒ (a) は、1 つの状態だけにいる確率ベクトルを入れて、行を 1 本ずつ取り出します。\n(a) ⇒ (b)　成分は \\((p\\mathbf{M})_j=\\sum_i p_i\\mathbf{M}_{ij}\\) です。式 1 から \\(p_i\\ge 0\\)、式 3 から \\(\\mathbf{M}_{ij}\\ge 0\\) なので、 どの項も非負です。成分の和は\n\\[\n\\sum_{j}(p\\mathbf{M})_j=\\sum_{i}p_i\\Big(\\sum_{j}\\mathbf{M}_{ij}\\Big)=\\sum_i p_i=1\n\\]\nです。2 つめの等号で 式 3 の行の和を、3 つめの等号で 式 1 の和を使いました。\n(b) ⇒ (a)　状態 \\(i\\) の成分だけが 1 でほかが 0 の行ベクトル \\(\\indvec_i\\) は、式 1 を満たすので確率ベクトルです。 \\(\\indvec_i\\mathbf{M}\\) は、\\(\\mathbf{M}\\) の第 \\(i\\) 行です。(b) からこの行は確率ベクトルなので、\\(\\mathbf{M}_{ij}\\ge 0\\) と \\(\\sum_j\\mathbf{M}_{ij}=1\\) が成り立ちます。 すべての \\(i\\) で成り立つので、\\(\\mathbf{M}\\) は 式 3 を満たします。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#観測量の時間発展",
+    "href": "math/vectors-matrices.html#観測量の時間発展",
+    "title": "確率行列による時間発展",
+    "section": "観測量の時間発展",
+    "text": "観測量の時間発展\n観測量に確率行列を左から掛けると、今の状態ごとに 1 ステップ後の期待値を並べた、新しい観測量になります。これが 2 つめの方法の道具です。\n\\[\n(\\Pmat f)_i=\\sum_{j}\\ \\underbrace{\\Pmat_{ij}}_{\\displaystyle\\small i\\text{ から }j\\text{ へ移る確率}}\\ \\underbrace{f_j}_{\\displaystyle\\small j\\text{ にいたときの点}}\n\\]\n\\(\\Pmat\\) の第 \\(i\\) 行は、今 \\(i\\) にいる鎖の行き先の確率ベクトルでした。その確率ベクトルで \\(f\\) の平均をとるので、\\((\\Pmat f)_i\\) は、今 \\(i\\) にいる鎖の、1 ステップ後の \\(f\\) の期待値です。 足し合わせる \\(j\\) は、\\(\\Pmat\\) では列、\\(f\\) では状態です。1 ステップ後の状態どうしが出会うので、観測量は \\(\\Pmat\\) の右に立ちます。\n「F にいれば 1 点」の観測量で計算します。\n\\[\\Pmat\\indvec_{\\mathrm F}=\\begin{pmatrix}0\\\\ 0.4\\\\ 0.9\\end{pmatrix}\\begin{array}{l}\\leftarrow\\ \\text{今 U にいる鎖}\\\\ \\leftarrow\\ \\text{今 B にいる鎖}\\\\ \\leftarrow\\ \\text{今 F にいる鎖}\\end{array}\\]\n並びの添字は今の状態なので、\\(\\Pmat\\indvec_{\\mathrm F}\\) は確率ベクトルでなく、新しい観測量です。成分を足しても \\(1.3\\) で、1 になりません。 観測量のままなので、もう一度 \\(\\Pmat\\) を左から掛けられます。\n\\[\\Pmat(\\Pmat\\indvec_{\\mathrm F})=\\begin{pmatrix}\\class{m-accent}{0.04}\\\\ 0.48\\\\ 0.85\\end{pmatrix}\\]\nいちばん上の成分が、今 U にいる鎖が 2 ステップ後に F にいる確率です。2 つめの方法でも、最初の問いの答えが出ました。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#期待値の-2-通りの計算",
+    "href": "math/vectors-matrices.html#期待値の-2-通りの計算",
+    "title": "確率行列による時間発展",
+    "section": "期待値の 2 通りの計算",
+    "text": "期待値の 2 通りの計算\n確率ベクトルを先に進めても、観測量を先に引き戻しても、期待値は同じです。2 つの方法は、同じ部品を違う順に掛けているだけだからです。\n\\[\\underbrace{(\\indvec_{\\mathrm U}\\Pmat\\Pmat)}_{\\displaystyle \\left(0.84,\\ 0.12,\\ \\class{m-accent}{0.04}\\right)}\\,\\indvec_{\\mathrm F}=\\indvec_{\\mathrm U}\\,\\underbrace{(\\Pmat\\Pmat\\indvec_{\\mathrm F})}_{\\displaystyle \\begin{pmatrix}\\class{m-accent}{0.04}\\\\ 0.48\\\\ 0.85\\end{pmatrix}}\\]\n左は、確率ベクトルを 2 ステップ進めて F の成分を読みます。右は、観測量を 2 ステップ引き戻して U の成分を読みます。\n途中の時刻で出会わせても、同じ数になります。1 ステップ進めた \\(p\\) と、1 ステップ引き戻した \\(\\Pmat\\indvec_{\\mathrm F}\\) を掛けると、次のとおりです。\n\\[p\\,(\\Pmat\\indvec_{\\mathrm F})=0.9\\cdot0+0.1\\cdot0.4+0\\cdot0.9=\\class{m-accent}{0.04}\\]\nどれも、次の 1 ステップ分の入れ替えを繰り返したものです。\n\\[\n(p\\Pmat)f=p(\\Pmat f)\n\\]\n左右は同じ和 \\(\\sum_i\\sum_j p_i\\Pmat_{ij}f_j\\) で、足す順だけが違います。行列の積の結合法則です。 だから括弧は要らず、\\(p\\Pmat f\\) は「今の確率ベクトル → 1 ステップの移り方 → 1 ステップ後の観測量」と、左から時間の順に読めます。\n結合法則だけなら、どんな行列でも成り立ちます。確率行列が効くのは、両端を期待値として読む所です。 \\(p\\Pmat\\) が確率ベクトルで、\\(\\Pmat f\\) が観測量だから、どちらの順の答えも期待値と呼べます。何ステップ進めても同じです。\n下の部品では、出会う時刻を変えても期待値が変わらないことを確かめられます。始めは、最初の問いの設定です。\n\n上の 2 つの棒: 確率ベクトル（緑）と観測量（水色）。上下に引いて変えます。ステップ数 \\(k\\) はボタンで選びます\n下の 3 段: 時刻 \\(t\\) ごとの、進めた確率ベクトル、引き戻した観測量、そこで出会わせた期待値（黄）\n\n見る所は、黄の棒がどの時刻でも同じ高さになることです。\n確率ベクトルと観測量が出会う時刻\n\n観測量を「B にいれば 1 点」の \\(\\indvec_{\\mathrm B}\\) に替えます。 全部の鎖が U にいるとき、2 ステップ後に B にいる鎖の割合を、2 通りの順で計算してください。\n\n\n\n\n\n\nヒント答え\n\n\n\n\n\n確率ベクトルを先に進めると、\\(p\\Pmat=\\) \\(\\left(0.84,\\ 0.12,\\ 0.04\\right)\\) の B の成分で、\\(0.12\\) です。\n観測量を先に引き戻すと、\\(\\Pmat\\indvec_{\\mathrm B}=\\) \\(\\begin{pmatrix}0.1\\\\ 0.3\\\\ 0.1\\end{pmatrix}\\)、\\(\\Pmat(\\Pmat\\indvec_{\\mathrm B})=\\) \\(\\begin{pmatrix}0.12\\\\ 0.16\\\\ 0.12\\end{pmatrix}\\) の U の成分で、\\(0.12\\) です。\n\n\n\n\nこの節の定理\n\n\n定理 2 (2 通りの順で、同じ期待値になる) \\(p\\) を確率ベクトル、\\(\\Pmat\\) を確率行列、\\(f\\) を観測量とします。このとき \\(p\\Pmat\\) は確率ベクトル、\\(\\Pmat f\\) は観測量で、\n\\[\n\\Expect_{p\\Pmat}[f]=(p\\Pmat)f=p(\\Pmat f)=\\Expect_p[\\Pmat f]\n\\tag{4}\\]\nが成り立ちます。\n\n\n証明. \n証明\n両辺を成分で書くと、同じ二重和を、足す順だけ変えたものになります。\n\\(p\\Pmat\\) は、定理 1 から確率ベクトルです。\\(\\Pmat f\\) は実数を縦に並べたものなので、定義 2 の観測量です。 だから両端は、式 2 の期待値として読めます。中ほどの等号は、\n\\[\n(p\\Pmat)f=\\sum_{j}\\Big(\\sum_{i}p_i\\Pmat_{ij}\\Big)f_j=\\sum_{i}\\sum_{j}p_i\\,\\Pmat_{ij}\\,f_j=\\sum_{i}p_i\\Big(\\sum_{j}\\Pmat_{ij}f_j\\Big)=p(\\Pmat f)\n\\]\nです。有限個の項の和は、足す順を変えても同じです。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#ベクトルの向きの流儀",
+    "href": "math/vectors-matrices.html#ベクトルの向きの流儀",
+    "title": "確率行列による時間発展",
+    "section": "ベクトルの向きの流儀",
+    "text": "ベクトルの向きの流儀\n確率ベクトルを横に、観測量を縦に書くと、\\(p\\Pmat f\\) が左から時間の順に並びます。\\(\\Pmat\\) の行が今、列が 1 ステップ後だからです。\n確率ベクトルを縦に書く本もあります。その流儀では、同じ移り方を、行と列を入れ替えた表 \\(\\Pmat^{\\mathsf T}\\)（転置）で書き、和が 1 になるのは各列です。 その本の式は、丸ごと転置するとこのページの式になります。だから、どちらの流儀の本を読んでも、転置 1 回で行き来できます。\n確率ベクトルを縦に書く本との読み替え\n\n縦に書く本では、確率ベクトルを列ベクトル \\(q=p^{\\mathsf T}\\)、移り方の表を \\(\\mathbf{T}=\\Pmat^{\\mathsf T}\\) と書きます。\n\n\n\n\n\n\n\n\n\nこのページ（確率ベクトルは横）\n確率ベクトルを縦に書く本\n\n\n\n\n確率ベクトル\n\\(p=(p_1,\\dots,p_n)\\)\n\\(q=p^{\\mathsf T}\\)（縦）\n\n\n表の成分\n\\(\\Pmat_{ij}\\): 今 \\(i\\) → 1 ステップ後 \\(j\\)\n\\(\\mathbf{T}_{ij}=\\Pmat_{ji}\\): 今 \\(j\\) → 1 ステップ後 \\(i\\)\n\n\n和が 1 になる向き\n各行\n各列\n\n\n1 ステップ進める\n\\(p\\Pmat\\)\n\\(\\mathbf{T}q\\)\n\n\n観測量に掛ける\n\\(\\Pmat f\\)\n\\(\\mathbf{T}^{\\mathsf T}f\\)\n\n\n期待値\n\\(pf\\)\n\\(f^{\\mathsf T}q\\)\n\n\n\n転置は、積の順を逆にします。たとえば \\((\\mathbf{T}q)^{\\mathsf T}=q^{\\mathsf T}\\mathbf{T}^{\\mathsf T}=p\\Pmat\\) です。 縦に書く本の \\(\\mathbf{T}\\) をこのページの式に入れるときは、先に転置して \\(\\Pmat\\) に直します。 直さずに横の確率ベクトルへ右から掛けると、行の和が 1 でない表を掛けることになります。 全部の鎖が U にいる確率ベクトルなら、写した先の和は \\(1.2\\) です（定理 1）。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+    ]
+  },
+  {
+    "objectID": "math/vectors-matrices.html#最初の問いの答え",
+    "href": "math/vectors-matrices.html#最初の問いの答え",
+    "title": "確率行列による時間発展",
+    "section": "最初の問いの答え",
+    "text": "最初の問いの答え\n全部の鎖が U にいるとき、2 ステップ後に F にいる鎖の割合は \\(0.04\\) でした。 確率ベクトルを右から進めても、観測量を左から引き戻しても、同じ数になります。\n確率ベクトルは確率を配る側なので今の側に立ち、観測量は点を返す側なので 1 ステップ後の側に立ちます。 役の違いが、掛ける向きの違いです。",
+    "crumbs": [
+      "数学",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -213,9 +205,9 @@
     "href": "advanced/index.html",
     "title": "発展",
     "section": "",
-    "text": "読む順のページ（目次の順。自動で入る）:\n\n準備中。",
+    "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "発展"
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>発展</span>"
     ]
   },
   {
@@ -223,7 +215,7 @@
     "href": "logic/index.html",
     "title": "論理グラフ",
     "section": "",
-    "text": "このサイトの定義・仮定・法則・補題・定理・命題・系を点で、依存を矢印（依るもの → それを使う主張）で描いたグラフ。 点の色は分野、形は種類である。具体例はグラフに入れない。\nどちらの並べ方も 3 次元で、ドラッグで回し、ホイールで寄れる。\n\n階層（Sugiyama 法・3 次元）: 各主張を「依る主張の層の最大 + 1」の層に置き（Sugiyama 法の層の割り当て）、上から下へ並べた図。 同じ層の主張は水平な面の上に、矢印でつながるものが近くなるように置く\nPCA（3 次元）: 各主張を「祖先・自分・子孫に当たる主張に 1 を立てたベクトル」で表し、主成分分析で 3 次元に写した図。前提と帰結を多く共有する主張ほど近い\n\n\n  階層（Sugiyama 法・3 次元）\n  PCA（3 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
+    "text": "知りたい定理が、どの定義と仮定の上に立っているか。この図で辿れます。 点は定義・仮定・定理などの主張で、矢印は「依るもの → それを使う主張」です。 点の色は分野、形は種類を表します。点に触れると名前が下に出て、点を押すとその上流と下流だけが残ります。\n並べ方は 2 通りあり、上のボタンで切り替えます。 階層は、依るものを上に、使う主張を下に積んだ図で、ドラッグで回せます。 PCA は、前提と帰結を多く共有する主張ほど近くに置いた平面の図で、ドラッグで動かせます。 どちらもホイールで寄れます。\n2 通りの並べ方の作り方\n\n\n階層（Sugiyama 法・3 次元）: 各主張を「依る主張の層の最大 + 1」の層に置き（Sugiyama 法の層の割り当て）、上から下へ並べます。 同じ層の主張は水平な面の上に、矢印でつながるものが近くなるように置きます\nPCA（2 次元）: 各主張を「祖先・自分・子孫に当たる主張に 1 を立てたベクトル」で表し、主成分分析で第 1・第 2 主成分の平面に写します\n\n\n\n\n  階層（Sugiyama 法・3 次元）\n  PCA（2 次元）\n  ドラッグで回す・ホイールで寄る\n\n\n\n点に触れると名前が出る。押すと、その主張が依るもの（上流）と、それに依るもの（下流）が残り、ほかは薄くなる。",
     "crumbs": [
       "論理グラフ"
     ]

@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-5ec55be8f2424fd0e2de3286d28bc70e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-03994b42b9c8f90faa73cb69663f3b1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-5ec55be8f2424fd0e2de3286d28bc70e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4a918535fe6663d74f5d2685ed6fa4dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -83,60 +83,229 @@ ul.task-list li input[type="checkbox"] {
 <script>
 window.MathJax = window.MathJax || {};
 window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
-    "conf": "\\mathbf{x}",
-    "mom": "\\mathbf{p}",
-    "Ham": "\\mathcal{H}",
-    "Lag": "\\mathcal{L}",
-    "pot": "U",
-    "kB": "k_{\\mathrm{B}}",
-    "partfn": "Z",
-    "nstates": "\\Omega",
-    "entropy": "S",
-    "Eint": "E",
-    "Fhelm": "F",
-    "Ggibbs": "G",
-    "chempot": "\\mu",
-    "phdens": "\\rho",
-    "rc": "\\xi",
-    "contacts": "Q",
-    "avg": [
-        "\\langle #1 \\rangle",
-        1
-    ],
-    "Var": "\\operatorname{Var}",
-    "fric": "\\gamma",
-    "diffc": "D",
     "Pmat": "\\mathbf{P}",
-    "Jmat": "\\mathbf{J}",
-    "statdist": "\\pi",
-    "lagt": "\\tau",
-    "commit": "q^{+}",
-    "kon": "k_{\\mathrm{on}}",
-    "koff": "k_{\\mathrm{off}}",
-    "pathmeas": "\\mathbb{P}",
-    "nsteps": "L",
-    "tilt": "\\lambda",
-    "ncross": "A",
-    "doobh": "h",
-    "eigmax": "\\Lambda",
-    "Keff": "K_{\\mathrm{eff}}",
-    "Hop": "\\hat{H}",
-    "densop": "\\hat{\\rho}",
-    "epos": "\\mathbf{r}",
-    "edens": "n",
-    "Exc": "E_{\\mathrm{xc}}",
-    "dd": "\\mathrm{d}",
     "Expect": "\\mathbb{E}",
-    "KL": [
-        "D_{\\mathrm{KL}}(#1 \\,\\|\\, #2)",
-        2
-    ],
-    "Reals": "\\mathbb{R}"
+    "indvec": "\\mathbf{e}"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", {}, host);
+    let groups = o.groups;
+    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const unit = o.unit || 30, gap = 6, ggap = 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, status, choice, panel, data };
+})();
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -386,44 +555,37 @@ window.Quarto = {
  <span class="menu-text">文字の表</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">統計力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
-            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 統計力学">
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 数学">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
       <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../statmech/double-well.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../statmech/phase-space.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">位相空間・流れ・エネルギー面</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合いと定常状態の違い</span></a>
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
   </div>
 </li>
       </ul>
   </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">量子力学</span></span>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">数学</span></span>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">発展</span></span>
-  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../advanced/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">発展</span></a>
+  </div>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
@@ -440,10 +602,7 @@ window.Quarto = {
     <h2 id="toc-title">目次</h2>
    
   <ul>
-  <li><a href="#力学" id="toc-力学" class="nav-link active" data-scroll-target="#力学">力学</a></li>
-  <li><a href="#統計力学" id="toc-統計力学" class="nav-link" data-scroll-target="#統計力学">統計力学</a></li>
-  <li><a href="#確率過程" id="toc-確率過程" class="nav-link" data-scroll-target="#確率過程">確率過程</a></li>
-  <li><a href="#量子力学" id="toc-量子力学" class="nav-link" data-scroll-target="#量子力学">量子力学</a></li>
+  <li><a href="#確率過程" id="toc-確率過程" class="nav-link active" data-scroll-target="#確率過程">確率過程</a></li>
   <li><a href="#数学" id="toc-数学" class="nav-link" data-scroll-target="#数学">数学</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/notation/index.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
@@ -471,309 +630,24 @@ window.Quarto = {
 </header>
 
 
-<p>このサイトの全ページは、この表の文字で書く。本文の式は文字そのものでなく「書き方」の欄のマクロで書くので、文字を付け替えるときは <code>notation/notation.toml</code> の 1 行を直すだけで全ページが変わる。</p>
+<p>式の中の記号が何だったかを忘れたら、ここで引けます。 1 つの記号は、どのページでも同じ量を表します。 「初めて使うページ」から、その記号が初めて出てくるページへ行けます。</p>
 <!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
-<section id="力学" class="level2">
-<h2 class="anchored" data-anchor-id="力学">力学</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: center;">文字</th>
-<th>書き方</th>
-<th>意味</th>
-<th>補足</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\conf\)</span></td>
-<td><code>\conf</code></td>
-<td>原子核の配置（全原子の位置をまとめたもの）</td>
-<td>量子力学（ボルン–オッペンハイマー近似）でも同じ文字にする</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\mom\)</span></td>
-<td><code>\mom</code></td>
-<td>運動量（全原子分）</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Ham\)</span></td>
-<td><code>\Ham</code></td>
-<td>ハミルトニアン（古典）</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\Lag\)</span></td>
-<td><code>\Lag</code></td>
-<td>ラグランジアン</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\pot\)</span></td>
-<td><code>\pot</code></td>
-<td>ポテンシャルエネルギー</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="統計力学" class="level2">
-<h2 class="anchored" data-anchor-id="統計力学">統計力学</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: center;">文字</th>
-<th>書き方</th>
-<th>意味</th>
-<th>補足</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\kB\)</span></td>
-<td><code>\kB</code></td>
-<td>ボルツマン定数</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\partfn\)</span></td>
-<td><code>\partfn</code></td>
-<td>分配関数</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\nstates\)</span></td>
-<td><code>\nstates</code></td>
-<td>状態数（ミクロカノニカル）</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\entropy\)</span></td>
-<td><code>\entropy</code></td>
-<td>エントロピー</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Eint\)</span></td>
-<td><code>\Eint</code></td>
-<td>内部エネルギー</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\Fhelm\)</span></td>
-<td><code>\Fhelm</code></td>
-<td>ヘルムホルツ自由エネルギー</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Ggibbs\)</span></td>
-<td><code>\Ggibbs</code></td>
-<td>ギブズ自由エネルギー</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\chempot\)</span></td>
-<td><code>\chempot</code></td>
-<td>化学ポテンシャル</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\phdens\)</span></td>
-<td><code>\phdens</code></td>
-<td>位相空間の確率密度</td>
-<td>量子の密度演算子と意図して同じ文字にする</td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\rc\)</span></td>
-<td><code>\rc</code></td>
-<td>反応座標</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\contacts\)</span></td>
-<td><code>\contacts</code></td>
-<td>天然コンタクトの割合（折りたたみの反応座標）</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\avg{A}\)</span></td>
-<td><code>\avg{A}</code></td>
-<td>平均</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</section>
 <section id="確率過程" class="level2">
 <h2 class="anchored" data-anchor-id="確率過程">確率過程</h2>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: center;">文字</th>
-<th>書き方</th>
 <th>意味</th>
+<th>初めて使うページ</th>
 <th>補足</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\fric\)</span></td>
-<td><code>\fric</code></td>
-<td>摩擦係数</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\diffc\)</span></td>
-<td><code>\diffc</code></td>
-<td>拡散係数</td>
-<td></td>
-</tr>
 <tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(\Pmat\)</span></td>
-<td><code>\Pmat</code></td>
 <td>遷移行列</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\Jmat\)</span></td>
-<td><code>\Jmat</code></td>
-<td>同時分布の行列（流れの行列）</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\statdist\)</span></td>
-<td><code>\statdist</code></td>
-<td>定常分布</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\lagt\)</span></td>
-<td><code>\lagt</code></td>
-<td>ラグ時間</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\commit\)</span></td>
-<td><code>\commit</code></td>
-<td>前向きのコミッター</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\kon\)</span></td>
-<td><code>\kon</code></td>
-<td>結合（会合）の速度定数</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\koff\)</span></td>
-<td><code>\koff</code></td>
-<td>解離の速度定数</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\pathmeas\)</span></td>
-<td><code>\pathmeas</code></td>
-<td>経路測度</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\nsteps\)</span></td>
-<td><code>\nsteps</code></td>
-<td>経路の段数</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\tilt\)</span></td>
-<td><code>\tilt</code></td>
-<td>傾斜の強さ（未定乗数）</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\ncross\)</span></td>
-<td><code>\ncross</code></td>
-<td>横断回数（経路の観測量）</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\doobh\)</span></td>
-<td><code>\doobh</code></td>
-<td>Doob 変換の関数（傾斜作用素の右の主固有関数）</td>
-<td>プランク定数は常に で書く</td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\eigmax\)</span></td>
-<td><code>\eigmax</code></td>
-<td>傾斜作用素の主固有値</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\Keff\)</span></td>
-<td><code>\Keff</code></td>
-<td>実効標本数</td>
-<td></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="量子力学" class="level2">
-<h2 class="anchored" data-anchor-id="量子力学">量子力学</h2>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: center;">文字</th>
-<th>書き方</th>
-<th>意味</th>
-<th>補足</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Hop\)</span></td>
-<td><code>\Hop</code></td>
-<td>ハミルトニアン演算子</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\densop\)</span></td>
-<td><code>\densop</code></td>
-<td>密度演算子</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\epos\)</span></td>
-<td><code>\epos</code></td>
-<td>電子の座標</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\edens\)</span></td>
-<td><code>\edens</code></td>
-<td>電子密度</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Exc\)</span></td>
-<td><code>\Exc</code></td>
-<td>交換相関エネルギー</td>
+<td><a href="../math/vectors-matrices.html">確率行列による時間発展</a></td>
 <td></td>
 </tr>
 </tbody>
@@ -785,40 +659,22 @@ window.Quarto = {
 <thead>
 <tr class="header">
 <th style="text-align: center;">文字</th>
-<th>書き方</th>
 <th>意味</th>
+<th>初めて使うページ</th>
 <th>補足</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Var\)</span></td>
-<td><code>\Var</code></td>
-<td>分散</td>
-<td></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\dd\)</span></td>
-<td><code>\dd</code></td>
-<td>微分の d</td>
-<td></td>
-</tr>
-<tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(\Expect\)</span></td>
-<td><code>\Expect</code></td>
 <td>期待値</td>
+<td><a href="../math/vectors-matrices.html">確率行列による時間発展</a></td>
 <td></td>
 </tr>
 <tr class="even">
-<td style="text-align: center;"><span class="math inline">\(\KL{p}{q}\)</span></td>
-<td><code>\KL{p}{q}</code></td>
-<td>KL ダイバージェンス</td>
-<td></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;"><span class="math inline">\(\Reals\)</span></td>
-<td><code>\Reals</code></td>
-<td>実数の全体</td>
+<td style="text-align: center;"><span class="math inline">\(\indvec\)</span></td>
+<td>指示ベクトル（ある状態だけ 1、ほかは 0）</td>
+<td><a href="../math/vectors-matrices.html">確率行列による時間発展</a></td>
 <td></td>
 </tr>
 </tbody>
@@ -1360,7 +1216,7 @@ window.Quarto = {
   </div>
   <div class="nav-page nav-page-next">
       <a href="../statmech/index.html" class="pagination-link" aria-label="統計力学">
-        <span class="nav-page-text">統計力学</span> <i class="bi bi-arrow-right-short"></i>
+        <span class="nav-page-text"><span class="chapter-title">統計力学</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

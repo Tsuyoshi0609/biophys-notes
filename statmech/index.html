@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../statmech/double-well.html" rel="next">
+<link href="../quantum/index.html" rel="next">
 <link href="../notation/index.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-5ec55be8f2424fd0e2de3286d28bc70e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-03994b42b9c8f90faa73cb69663f3b1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-5ec55be8f2424fd0e2de3286d28bc70e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4a918535fe6663d74f5d2685ed6fa4dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -83,60 +83,229 @@ ul.task-list li input[type="checkbox"] {
 <script>
 window.MathJax = window.MathJax || {};
 window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
-    "conf": "\\mathbf{x}",
-    "mom": "\\mathbf{p}",
-    "Ham": "\\mathcal{H}",
-    "Lag": "\\mathcal{L}",
-    "pot": "U",
-    "kB": "k_{\\mathrm{B}}",
-    "partfn": "Z",
-    "nstates": "\\Omega",
-    "entropy": "S",
-    "Eint": "E",
-    "Fhelm": "F",
-    "Ggibbs": "G",
-    "chempot": "\\mu",
-    "phdens": "\\rho",
-    "rc": "\\xi",
-    "contacts": "Q",
-    "avg": [
-        "\\langle #1 \\rangle",
-        1
-    ],
-    "Var": "\\operatorname{Var}",
-    "fric": "\\gamma",
-    "diffc": "D",
     "Pmat": "\\mathbf{P}",
-    "Jmat": "\\mathbf{J}",
-    "statdist": "\\pi",
-    "lagt": "\\tau",
-    "commit": "q^{+}",
-    "kon": "k_{\\mathrm{on}}",
-    "koff": "k_{\\mathrm{off}}",
-    "pathmeas": "\\mathbb{P}",
-    "nsteps": "L",
-    "tilt": "\\lambda",
-    "ncross": "A",
-    "doobh": "h",
-    "eigmax": "\\Lambda",
-    "Keff": "K_{\\mathrm{eff}}",
-    "Hop": "\\hat{H}",
-    "densop": "\\hat{\\rho}",
-    "epos": "\\mathbf{r}",
-    "edens": "n",
-    "Exc": "E_{\\mathrm{xc}}",
-    "dd": "\\mathrm{d}",
     "Expect": "\\mathbb{E}",
-    "KL": [
-        "D_{\\mathrm{KL}}(#1 \\,\\|\\, #2)",
-        2
-    ],
-    "Reals": "\\mathbb{R}"
+    "indvec": "\\mathbf{e}"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", {}, host);
+    let groups = o.groups;
+    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const unit = o.unit || 30, gap = 6, ggap = 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, status, choice, panel, data };
+})();
+</script>
 
 
 </head>
@@ -334,7 +503,7 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../statmech/index.html">統計力学</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../statmech/index.html"><span class="chapter-title">統計力学</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -357,44 +526,37 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
  <span class="menu-text">文字の表</span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">統計力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
-            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="セクションを切り替え: 統計力学">
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 数学">
               <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
             </button> 
       </div>
-      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="../statmech/double-well.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../statmech/phase-space.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">位相空間・流れ・エネルギー面</span></a>
-  </div>
-</li>
-          <li class="sidebar-item">
-  <div class="sidebar-item-container"> 
-  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合いと定常状態の違い</span></a>
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
   </div>
 </li>
       </ul>
   </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">量子力学</span></span>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">数学</span></span>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <span class="sidebar-item-text sidebar-link text-start">
- <span class="menu-text">発展</span></span>
-  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../advanced/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">発展</span></a>
+  </div>
+</li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
@@ -415,7 +577,7 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">統計力学</h1>
+<h1 class="title"><span class="chapter-title">統計力学</span></h1>
 </div>
 
 
@@ -432,13 +594,9 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
 </header>
 
 
-<p>読む順のページ（目次の順。自動で入る）:</p>
+<p>読む順のページ:</p>
 <div class="part-pages">
-<ul>
-<li><a href="../statmech/double-well.html">二重井戸の中の 1 粒子とハミルトン力学</a></li>
-<li><a href="../statmech/phase-space.html">位相空間・流れ・エネルギー面</a></li>
-<li><a href="../statmech/detailed-balance.html">詳細つり合いと定常状態の違い</a></li>
-</ul>
+<p>準備中。</p>
 </div>
 
 
@@ -975,8 +1133,8 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../statmech/double-well.html" class="pagination-link" aria-label="二重井戸の中の 1 粒子とハミルトン力学">
-        <span class="nav-page-text"><span class="chapter-title">二重井戸の中の 1 粒子とハミルトン力学</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../quantum/index.html" class="pagination-link" aria-label="量子力学">
+        <span class="nav-page-text"><span class="chapter-title">量子力学</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

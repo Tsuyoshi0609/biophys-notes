@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>確率行列による時間発展 – 生物物理の基礎ノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../advanced/index.html" rel="next">
+<link href="../math/index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-904f27466caf17abe370fcbf2ec83c6b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-4a918535fe6663d74f5d2685ed6fa4dd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-d6cf1bd875bf4f7f95bcf9ec0e66c2e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
+<script>
+window.MathJax = window.MathJax || {};
+window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
+    "Pmat": "\\mathbf{P}",
+    "Expect": "\\mathbb{E}",
+    "indvec": "\\mathbf{e}"
+}});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", {}, host);
+    let groups = o.groups;
+    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const unit = o.unit || 30, gap = 6, ggap = 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, status, choice, panel, data };
+})();
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="ウェブサイト">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">生物物理の基礎ノート</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+    <a href="https://github.com/Tsuyoshi0609/biophys-notes" title="ソースコード" class="quarto-navigation-tool px-1" aria-label="ソースコード"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="ダークモードの切り替え" aria-label="ダークモードの切り替え"><i class="bi"></i></button>
+</div>
+          <div id="quarto-search" class="" title="サーチ"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../math/index.html">数学</a></li><li class="breadcrumb-item"><a href="../math/vectors-matrices.html"><span class="chapter-title">確率行列による時間発展</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="セクション">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">生物物理の基礎ノート</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notation/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文字の表</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">統計力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="セクションを切り替え: 数学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">確率行列による時間発展</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../advanced/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">発展</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">論理グラフ</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#確率ベクトル" id="toc-確率ベクトル" class="nav-link active" data-scroll-target="#確率ベクトル">確率ベクトル</a></li>
+  <li><a href="#観測量" id="toc-観測量" class="nav-link" data-scroll-target="#観測量">観測量</a></li>
+  <li><a href="#期待値" id="toc-期待値" class="nav-link" data-scroll-target="#期待値">期待値</a></li>
+  <li><a href="#確率行列" id="toc-確率行列" class="nav-link" data-scroll-target="#確率行列">確率行列</a></li>
+  <li><a href="#確率ベクトルの時間発展" id="toc-確率ベクトルの時間発展" class="nav-link" data-scroll-target="#確率ベクトルの時間発展">確率ベクトルの時間発展</a></li>
+  <li><a href="#確率行列の特徴づけ" id="toc-確率行列の特徴づけ" class="nav-link" data-scroll-target="#確率行列の特徴づけ">確率行列の特徴づけ</a></li>
+  <li><a href="#観測量の時間発展" id="toc-観測量の時間発展" class="nav-link" data-scroll-target="#観測量の時間発展">観測量の時間発展</a></li>
+  <li><a href="#期待値の-2-通りの計算" id="toc-期待値の-2-通りの計算" class="nav-link" data-scroll-target="#期待値の-2-通りの計算">期待値の 2 通りの計算</a></li>
+  <li><a href="#ベクトルの向きの流儀" id="toc-ベクトルの向きの流儀" class="nav-link" data-scroll-target="#ベクトルの向きの流儀">ベクトルの向きの流儀</a></li>
+  <li><a href="#最初の問いの答え" id="toc-最初の問いの答え" class="nav-link" data-scroll-target="#最初の問いの答え">最初の問いの答え</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/math/vectors-matrices.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../math/index.html">数学</a></li><li class="breadcrumb-item"><a href="../math/vectors-matrices.html"><span class="chapter-title">確率行列による時間発展</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">確率行列による時間発展</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>タンパク質の鎖を、たくさん用意します。 鎖は 3 つの状態を行き来します。ほどけた状態 U、途中の境界の状態 B、折りたたまれた状態 F です。 時間は 1 ステップずつ進み、そのたびに鎖は確率で状態を移ります。</p>
+<p>いま、全部の鎖が U にいるとします。 <strong>2 ステップ後に F にいる鎖は、全体のどれだけの割合でしょうか。</strong></p>
+<p>答え方は 2 通りあります。動かすものと、動かす向きが違います。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>配分を進める方法</th>
+<th>採点表を引き戻す方法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>はじめに持つもの</td>
+<td>今、U・B・F に何割ずついるか</td>
+<td>F にいれば 1 点、ほかは 0 点の採点表</td>
+</tr>
+<tr class="even">
+<td>1 ステップごとに</td>
+<td>1 ステップ先の配分に作り変える</td>
+<td>1 ステップ前の状態ごとの平均点に作り変える</td>
+</tr>
+<tr class="odd">
+<td>最後に読むもの</td>
+<td>F の割合</td>
+<td>U の点</td>
+</tr>
+</tbody>
+</table>
+<p>採点表の方法でも同じ問いに答えられるのは、F にいる鎖だけが 1 点を取るからです。鎖の平均点が、F にいる割合そのものになります。</p>
+<p>2 つの方法は、必ず同じ答えを出します。なぜでしょうか。 鍵は、配分と採点表の役の違いにあります。</p>
+<div id="cell-fig-two-routes" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-two-routes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="vectors-matrices_files/figure-html/fig-two-routes-output-1.png" width="634" height="433" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-routes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1: 確率ベクトル（緑）と観測量（水色）が、確率行列を挟んで向き合い、期待値（黄）が 1 つ出ます。どの 2 つを先に掛けても同じ数です。確率ベクトルの成分は今の状態ごとに並び、確率行列の行と向き合います。観測量の成分は 1 ステップ後の状態ごとに並び、確率行列の列と向き合います。実線の括弧は確率ベクトルを先に進める道、破線の括弧は観測量を先に引き戻す道です。下は時間の線です。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>図の 3 つの部品を、左から見ていきます。</p>
+<section id="確率ベクトル" class="level2">
+<h2 class="anchored" data-anchor-id="確率ベクトル">確率ベクトル</h2>
+<p>配分は、どの状態に鎖の何割がいるかを、状態ごとに並べたものです。どの数も負にならず、足すと 1 です。 配分を<strong>確率ベクトル</strong>と呼び、横に並べて書きます。たとえば次のとおりです。</p>
+<p><span class="math display">\[p=(\underbrace{0.9}_{\mathrm U},\ \underbrace{0.1}_{\mathrm B},\ \underbrace{0}_{\mathrm F})\]</span></p>
+<p>横に書く理由は、確率行列を挟むときに見えてきます。</p>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-probability-vector" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 1 (確率ベクトル)</strong></span> 状態を <span class="math inline">\(1,\dots,n\)</span> とします。行ベクトル <span class="math inline">\(p=(p_1,\dots,p_n)\)</span> が</p>
+<p><span id="eq-probability-vector"><span class="math display">\[
+p_i \ge 0\ \ (i=1,\dots,n),\qquad \sum_{i=1}^{n} p_i = 1
+\tag{1}\]</span></span></p>
+<p>を満たすとき、<span class="math inline">\(p\)</span> を確率ベクトルと呼びます。<span class="math inline">\(p_i\)</span> は、状態 <span class="math inline">\(i\)</span> にいる確率です。</p>
+</div>
+</div>
+</details>
+</section>
+<section id="観測量" class="level2">
+<h2 class="anchored" data-anchor-id="観測量">観測量</h2>
+<p>採点表も、状態ごとに 1 つずつ数を並べたものです。けれども数が言っているのは、「その状態にいたら何点か」です。 採点表を<strong>観測量</strong>と呼び、縦に並べて書きます。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>確率ベクトル</th>
+<th>観測量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>言っていること</td>
+<td>どの状態に、鎖の何割がいるか</td>
+<td>その状態にいたら、何点か</td>
+</tr>
+<tr class="even">
+<td>数の決まり</td>
+<td>負にならず、足すと 1</td>
+<td>無い（負の点もよく、合計に意味は無い）</td>
+</tr>
+<tr class="odd">
+<td>例</td>
+<td>U に 9 割、B に 1 割、F は 0</td>
+<td>B にいれば 1 点、ほかは 0 点</td>
+</tr>
+<tr class="even">
+<td>書く向き</td>
+<td>横（行ベクトル）</td>
+<td>縦（列ベクトル）</td>
+</tr>
+</tbody>
+</table>
+<p>要するに、確率ベクトルは確率を<strong>配る側</strong>で、観測量は、配られた確率を受け取って<strong>平均点に変える側</strong>です。</p>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-observable" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 2 (観測量)</strong></span> 状態 <span class="math inline">\(i\)</span> ごとに実数 <span class="math inline">\(f_i\)</span> を 1 つずつ割り当て、縦に並べた列ベクトル <span class="math inline">\(f\)</span> を観測量と呼びます。 <span class="math inline">\(f_i\)</span> は、状態が <span class="math inline">\(i\)</span> のときの値です。成分の符号にも和にも、決まりはありません。</p>
+</div>
+</div>
+</details>
+</section>
+<section id="期待値" class="level2">
+<h2 class="anchored" data-anchor-id="期待値">期待値</h2>
+<p>確率ベクトルと観測量がそろうと、平均点が 1 つ決まります。この平均点を<strong>期待値</strong>と呼びます。 割合と点を状態ごとに掛けて、足します。上の表の例なら、次のとおりです。</p>
+<p><span class="math display">\[pf=0.9\cdot 0+0.1\cdot 1+0\cdot 0=\class{m-accent}{0.1}\]</span></p>
+<p>B にいる割合と同じ数が出ました。B にいる鎖だけが 1 点を取るからです。 最初の問いの「F にいる割合」も、「F にいれば 1 点」の観測量の期待値として読めます。</p>
+<p>同じ数の並びでも、向きで役が変わります。</p>
+<p><span class="math display">\[
+\underbrace{(0,\ 0,\ 1)}_{\displaystyle\small\text{横: 全部の鎖が F にいる確率ベクトル}}\qquad\qquad
+\underbrace{\begin{pmatrix}0\\0\\1\end{pmatrix}}_{\displaystyle\small\text{縦: F にいれば 1 点の観測量}}
+\]</span></p>
+<p>この並びを <span class="math inline">\(\indvec_{\mathrm F}\)</span> と書き、指示ベクトルと呼びます。</p>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-expectation" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 3 (期待値)</strong></span> 確率ベクトル <span class="math inline">\(p\)</span>（<a href="#def-probability-vector" class="quarto-xref">定義&nbsp;<span>1</span></a>）と観測量 <span class="math inline">\(f\)</span>（<a href="#def-observable" class="quarto-xref">定義&nbsp;<span>2</span></a>）について、</p>
+<p><span id="eq-expectation"><span class="math display">\[
+\Expect_p[f]=pf=\sum_{i=1}^{n} p_i f_i
+\tag{2}\]</span></span></p>
+<p>を、<span class="math inline">\(p\)</span> についての <span class="math inline">\(f\)</span> の期待値と呼びます。行ベクトルと列ベクトルの積なので、数 1 つです。</p>
+</div>
+</div>
+</details>
+</section>
+<section id="確率行列" class="level2">
+<h2 class="anchored" data-anchor-id="確率行列">確率行列</h2>
+<p>1 ステップの移り方は、行に今の状態、列に 1 ステップ後の状態を並べた表にまとまります。 今 <span class="math inline">\(i\)</span> にいる鎖が 1 ステップ後に <span class="math inline">\(j\)</span> にいる確率を、<span class="math inline">\(\Pmat_{ij}\)</span> と書きます。</p>
+<p><span class="math display">\[\Pmat=\begin{array}{c|ccc|c} &amp; \mathrm U &amp; \mathrm B &amp; \mathrm F &amp; \text{行の和}\\ \hline \mathrm U &amp; 0.9 &amp; 0.1 &amp; 0 &amp; 1\\ \mathrm B &amp; 0.3 &amp; 0.3 &amp; 0.4 &amp; 1\\ \mathrm F &amp; 0 &amp; 0.1 &amp; 0.9 &amp; 1\end{array}\]</span></p>
+<p>B の行は、今 B にいる鎖の行き先です。U へ <span class="math inline">\(0.3\)</span>、B に <span class="math inline">\(0.3\)</span>、F へ <span class="math inline">\(0.4\)</span> の確率で移ります。 U と F の間の成分は、どちらの向きも 0 です。だから U と F の間を移るには、必ず B を通ります。</p>
+<p>どの行も、それ自体が 1 つの確率ベクトルです。今 <span class="math inline">\(i\)</span> にいる鎖の、1 ステップ後の行き先の確率ベクトルだからです。 だから各行の数は負にならず、足すと 1 です。この性質を持つ表を、<strong>確率行列</strong>と呼びます。</p>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-stochastic-matrix" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 4 (確率行列)</strong></span> <span class="math inline">\(n\times n\)</span> の行列 <span class="math inline">\(\Pmat\)</span> が</p>
+<p><span id="eq-stochastic-matrix"><span class="math display">\[
+\Pmat_{ij}\ge 0\ \ (i,j=1,\dots,n),\qquad \sum_{j=1}^{n}\Pmat_{ij}=1\ \ (i=1,\dots,n)
+\tag{3}\]</span></span></p>
+<p>を満たすとき、<span class="math inline">\(\Pmat\)</span> を確率行列と呼びます。行の添字 <span class="math inline">\(i\)</span> は今の状態、列の添字 <span class="math inline">\(j\)</span> は 1 ステップ後の状態です。 <span class="math inline">\(\Pmat_{ij}\)</span> は、今 <span class="math inline">\(i\)</span> にいるときに、1 ステップ後に <span class="math inline">\(j\)</span> にいる確率です。各行は確率ベクトル（<a href="#def-probability-vector" class="quarto-xref">定義&nbsp;<span>1</span></a>）です。</p>
+</div>
+</div>
+</details>
+</section>
+<section id="確率ベクトルの時間発展" class="level2">
+<h2 class="anchored" data-anchor-id="確率ベクトルの時間発展">確率ベクトルの時間発展</h2>
+<p>確率ベクトルに確率行列を右から掛けると、1 ステップ先の確率ベクトルになります。 最初の問いの設定で、2 ステップ進めてみます。</p>
+<div id="cell-fig-evolution" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-evolution" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-evolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="vectors-matrices_files/figure-html/fig-evolution-output-1.png" width="614" height="363" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-evolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2: 全部の鎖が U にいる所から、2 ステップ進めます。丸の中の緑の高さと上の数が、その状態にいる鎖の割合です。緑の矢印の太さは、移っていく鎖の割合、矢印の数は移る確率です。U から F への矢印は無いので、F に着くのは B を通った鎖だけです。黄の数が、最初の問いの答えです。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>1 ステップ後の確率ベクトルは、表の U の行そのものです。全部の鎖が、U の行の確率で散らばるからです。</p>
+<p><span class="math display">\[p=\indvec_{\mathrm U}\Pmat=\left(0.9,\ 0.1,\ 0\right)\]</span></p>
+<p>2 ステップ後に F にいるのは、1 ステップ後に B にいて、そこから F へ移った鎖だけです。U から F へは、直接は移れないからです。</p>
+<p><span class="math display">\[0.1\cdot0.4=\class{m-accent}{0.04}\]</span></p>
+<p>1 つめの方法で、最初の問いに答えが出ました。</p>
+<p>どの状態 <span class="math inline">\(j\)</span> でも、考え方は同じです。</p>
+<p><span class="math display">\[
+(p\Pmat)_j=\sum_{i}\ \underbrace{p_i}_{\displaystyle\small\text{今 }i\text{ にいる割合}}\ \underbrace{\Pmat_{ij}}_{\displaystyle\small i\text{ から }j\text{ へ移る確率}}
+\]</span></p>
+<p>足し合わせる <span class="math inline">\(i\)</span> は、<span class="math inline">\(p\)</span> では今の状態、<span class="math inline">\(\Pmat\)</span> では行です。今の状態どうしが出会うので、確率ベクトルは <span class="math inline">\(\Pmat\)</span> の左に立ちます。</p>
+<p>3 つの成分を全部計算すると <span class="math inline">\(p\Pmat=\)</span> <span class="math inline">\(\left(0.84,\ 0.12,\ 0.04\right)\)</span> で、足すと 1 です。また確率ベクトルになりました。 では、右から掛けた結果は、いつも確率ベクトルになるのでしょうか。</p>
+</section>
+<section id="確率行列の特徴づけ" class="level2">
+<h2 class="anchored" data-anchor-id="確率行列の特徴づけ">確率行列の特徴づけ</h2>
+<p>確率ベクトルをいつも確率ベクトルに写すのは、確率行列だけです。決め手は、表の 2 つの性質です。</p>
+<ul>
+<li>どの数も、負でない</li>
+<li>どの行も、足すと 1</li>
+</ul>
+<p>2 つがそろうと必ず写る理由は、各行が「今 <span class="math inline">\(i\)</span> にいる鎖の、行き先の確率ベクトル」だからです。 <span class="math inline">\(p\Pmat\)</span> は、その行き先の確率ベクトルを、今の割合 <span class="math inline">\(p_i\)</span> で混ぜたものです。確率ベクトルを混ぜても、確率ベクトルのままです。 逆に、全部の鎖が状態 <span class="math inline">\(i\)</span> にいる確率ベクトル <span class="math inline">\(\indvec_i\)</span> を写すと、表の第 <span class="math inline">\(i\)</span> 行がそのまま出てきます。だから、どの行も確率ベクトルでなければなりません。</p>
+<p>境目を見るために、U の行だけを書き換えて、2 つの性質の片方だけを壊した表を 2 つ作ります。黄の成分が、性質を壊した所です。</p>
+<p><span class="math display">\[\begin{aligned}\text{確率行列の U の行}&amp;\quad \left(0.9,\ 0.1,\ 0\right)&amp;\quad \text{和 }1\\\text{行の和を壊した表の U の行}&amp;\quad \left(0.9,\ \class{m-accent}{0.4},\ 0\right)&amp;\quad \text{和 }1.3\\\text{非負を壊した表の U の行}&amp;\quad \left(1.2,\ \class{m-accent}{-0.2},\ 0\right)&amp;\quad \text{和 }1\end{aligned}\]</span></p>
+<p>全部の鎖が U にいる確率ベクトルを写すと、U の行がそのまま出てくるので、壊した所が写した先に現れます。</p>
+<p>下の部品で、左の棒を上下に引いて入れる確率ベクトルを変え、3 つの表で写した先を比べます。 見る所は、右の棒が 0 より下に沈むか、合計が 1 からずれるかです。</p>
+<div class="widget" id="keep-prob"><div class="w-title">確率ベクトルのまま写す表</div></div>
+<div class="check">
+<p>壊した表でも、写した先が確率ベクトルのままになる確率ベクトルはあるでしょうか。 上の部品で、U の棒を 0 まで下げて試してください。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>答え
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>あります。U の成分が 0 の確率ベクトルなら、壊した U の行は混ざらないので、写した先は確率ベクトルのままです。 崩れるのは、壊した行に重みを置いたときだけです。 だから、表が確率ベクトルを確率ベクトルに写すかは、1 つの確率ベクトルで試しても決まりません。 下の定理の (b) が「どの確率ベクトルについても」と言うのは、このためです。</p>
+</div>
+</div>
+</div>
+</div>
+<details class="claims"><summary>この節の定理</summary>
+<div class="claims">
+<div id="thm-stochastic-iff-preserves" class="theorem">
+<p><span class="theorem-title"><strong>定理 1 (確率ベクトルを確率ベクトルに写す行列)</strong></span> <span class="math inline">\(n\times n\)</span> の行列 <span class="math inline">\(\mathbf{M}\)</span> について、次の 2 つは同値です。</p>
+<ul>
+<li><strong>(a)</strong> <span class="math inline">\(\mathbf{M}\)</span> は確率行列（<a href="#def-stochastic-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）である</li>
+<li><strong>(b)</strong> どの確率ベクトル <span class="math inline">\(p\)</span>（<a href="#def-probability-vector" class="quarto-xref">定義&nbsp;<span>1</span></a>）についても、<span class="math inline">\(p\mathbf{M}\)</span> は確率ベクトルである</li>
+</ul>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><span class="math inline">\(p\mathbf{M}\)</span> は、<span class="math inline">\(\mathbf{M}\)</span> の行を <span class="math inline">\(p_i\)</span> で混ぜたものです。(a) ⇒ (b) は、混ぜても非負で和が 1 のままなことを確かめます。(b) ⇒ (a) は、1 つの状態だけにいる確率ベクトルを入れて、行を 1 本ずつ取り出します。</p>
+<p><strong>(a) ⇒ (b)</strong>　成分は <span class="math inline">\((p\mathbf{M})_j=\sum_i p_i\mathbf{M}_{ij}\)</span> です。<a href="#eq-probability-vector" class="quarto-xref">式&nbsp;<span>1</span></a> から <span class="math inline">\(p_i\ge 0\)</span>、<a href="#eq-stochastic-matrix" class="quarto-xref">式&nbsp;<span>3</span></a> から <span class="math inline">\(\mathbf{M}_{ij}\ge 0\)</span> なので、 どの項も非負です。成分の和は</p>
+<p><span class="math display">\[
+\sum_{j}(p\mathbf{M})_j=\sum_{i}p_i\Big(\sum_{j}\mathbf{M}_{ij}\Big)=\sum_i p_i=1
+\]</span></p>
+<p>です。2 つめの等号で <a href="#eq-stochastic-matrix" class="quarto-xref">式&nbsp;<span>3</span></a> の行の和を、3 つめの等号で <a href="#eq-probability-vector" class="quarto-xref">式&nbsp;<span>1</span></a> の和を使いました。</p>
+<p><strong>(b) ⇒ (a)</strong>　状態 <span class="math inline">\(i\)</span> の成分だけが 1 でほかが 0 の行ベクトル <span class="math inline">\(\indvec_i\)</span> は、<a href="#eq-probability-vector" class="quarto-xref">式&nbsp;<span>1</span></a> を満たすので確率ベクトルです。 <span class="math inline">\(\indvec_i\mathbf{M}\)</span> は、<span class="math inline">\(\mathbf{M}\)</span> の第 <span class="math inline">\(i\)</span> 行です。(b) からこの行は確率ベクトルなので、<span class="math inline">\(\mathbf{M}_{ij}\ge 0\)</span> と <span class="math inline">\(\sum_j\mathbf{M}_{ij}=1\)</span> が成り立ちます。 すべての <span class="math inline">\(i\)</span> で成り立つので、<span class="math inline">\(\mathbf{M}\)</span> は <a href="#eq-stochastic-matrix" class="quarto-xref">式&nbsp;<span>3</span></a> を満たします。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section id="観測量の時間発展" class="level2">
+<h2 class="anchored" data-anchor-id="観測量の時間発展">観測量の時間発展</h2>
+<p>観測量に確率行列を左から掛けると、今の状態ごとに 1 ステップ後の期待値を並べた、新しい観測量になります。これが 2 つめの方法の道具です。</p>
+<p><span class="math display">\[
+(\Pmat f)_i=\sum_{j}\ \underbrace{\Pmat_{ij}}_{\displaystyle\small i\text{ から }j\text{ へ移る確率}}\ \underbrace{f_j}_{\displaystyle\small j\text{ にいたときの点}}
+\]</span></p>
+<p><span class="math inline">\(\Pmat\)</span> の第 <span class="math inline">\(i\)</span> 行は、今 <span class="math inline">\(i\)</span> にいる鎖の行き先の確率ベクトルでした。その確率ベクトルで <span class="math inline">\(f\)</span> の平均をとるので、<span class="math inline">\((\Pmat f)_i\)</span> は、<strong>今 <span class="math inline">\(i\)</span> にいる鎖の、1 ステップ後の <span class="math inline">\(f\)</span> の期待値</strong>です。 足し合わせる <span class="math inline">\(j\)</span> は、<span class="math inline">\(\Pmat\)</span> では列、<span class="math inline">\(f\)</span> では状態です。1 ステップ後の状態どうしが出会うので、観測量は <span class="math inline">\(\Pmat\)</span> の右に立ちます。</p>
+<p>「F にいれば 1 点」の観測量で計算します。</p>
+<p><span class="math display">\[\Pmat\indvec_{\mathrm F}=\begin{pmatrix}0\\ 0.4\\ 0.9\end{pmatrix}\begin{array}{l}\leftarrow\ \text{今 U にいる鎖}\\ \leftarrow\ \text{今 B にいる鎖}\\ \leftarrow\ \text{今 F にいる鎖}\end{array}\]</span></p>
+<p>並びの添字は今の状態なので、<span class="math inline">\(\Pmat\indvec_{\mathrm F}\)</span> は確率ベクトルでなく、新しい観測量です。成分を足しても <span class="math inline">\(1.3\)</span> で、1 になりません。 観測量のままなので、もう一度 <span class="math inline">\(\Pmat\)</span> を左から掛けられます。</p>
+<p><span class="math display">\[\Pmat(\Pmat\indvec_{\mathrm F})=\begin{pmatrix}\class{m-accent}{0.04}\\ 0.48\\ 0.85\end{pmatrix}\]</span></p>
+<p>いちばん上の成分が、今 U にいる鎖が 2 ステップ後に F にいる確率です。2 つめの方法でも、最初の問いの答えが出ました。</p>
+</section>
+<section id="期待値の-2-通りの計算" class="level2">
+<h2 class="anchored" data-anchor-id="期待値の-2-通りの計算">期待値の 2 通りの計算</h2>
+<p>確率ベクトルを先に進めても、観測量を先に引き戻しても、期待値は同じです。2 つの方法は、同じ部品を違う順に掛けているだけだからです。</p>
+<p><span class="math display">\[\underbrace{(\indvec_{\mathrm U}\Pmat\Pmat)}_{\displaystyle \left(0.84,\ 0.12,\ \class{m-accent}{0.04}\right)}\,\indvec_{\mathrm F}=\indvec_{\mathrm U}\,\underbrace{(\Pmat\Pmat\indvec_{\mathrm F})}_{\displaystyle \begin{pmatrix}\class{m-accent}{0.04}\\ 0.48\\ 0.85\end{pmatrix}}\]</span></p>
+<p>左は、確率ベクトルを 2 ステップ進めて F の成分を読みます。右は、観測量を 2 ステップ引き戻して U の成分を読みます。</p>
+<p>途中の時刻で出会わせても、同じ数になります。1 ステップ進めた <span class="math inline">\(p\)</span> と、1 ステップ引き戻した <span class="math inline">\(\Pmat\indvec_{\mathrm F}\)</span> を掛けると、次のとおりです。</p>
+<p><span class="math display">\[p\,(\Pmat\indvec_{\mathrm F})=0.9\cdot0+0.1\cdot0.4+0\cdot0.9=\class{m-accent}{0.04}\]</span></p>
+<p>どれも、次の 1 ステップ分の入れ替えを繰り返したものです。</p>
+<p><span class="math display">\[
+(p\Pmat)f=p(\Pmat f)
+\]</span></p>
+<p>左右は同じ和 <span class="math inline">\(\sum_i\sum_j p_i\Pmat_{ij}f_j\)</span> で、足す順だけが違います。行列の積の結合法則です。 だから括弧は要らず、<span class="math inline">\(p\Pmat f\)</span> は「今の確率ベクトル → 1 ステップの移り方 → 1 ステップ後の観測量」と、左から時間の順に読めます。</p>
+<p>結合法則だけなら、どんな行列でも成り立ちます。確率行列が効くのは、両端を期待値として読む所です。 <span class="math inline">\(p\Pmat\)</span> が確率ベクトルで、<span class="math inline">\(\Pmat f\)</span> が観測量だから、どちらの順の答えも期待値と呼べます。何ステップ進めても同じです。</p>
+<p>下の部品では、出会う時刻を変えても期待値が変わらないことを確かめられます。始めは、最初の問いの設定です。</p>
+<ul>
+<li>上の 2 つの棒: 確率ベクトル（緑）と観測量（水色）。上下に引いて変えます。ステップ数 <span class="math inline">\(k\)</span> はボタンで選びます</li>
+<li>下の 3 段: 時刻 <span class="math inline">\(t\)</span> ごとの、進めた確率ベクトル、引き戻した観測量、そこで出会わせた期待値（黄）</li>
+</ul>
+<p>見る所は、黄の棒がどの時刻でも同じ高さになることです。</p>
+<div class="widget" id="two-orders"><div class="w-title">確率ベクトルと観測量が出会う時刻</div></div>
+<div class="check">
+<p>観測量を「B にいれば 1 点」の <span class="math inline">\(\indvec_{\mathrm B}\)</span> に替えます。 全部の鎖が U にいるとき、2 ステップ後に B にいる鎖の割合を、2 通りの順で計算してください。</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">ヒント</span>答え
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>確率ベクトルを先に進めると、<span class="math inline">\(p\Pmat=\)</span> <span class="math inline">\(\left(0.84,\ 0.12,\ 0.04\right)\)</span> の B の成分で、<span class="math inline">\(0.12\)</span> です。</p>
+<p>観測量を先に引き戻すと、<span class="math inline">\(\Pmat\indvec_{\mathrm B}=\)</span> <span class="math inline">\(\begin{pmatrix}0.1\\ 0.3\\ 0.1\end{pmatrix}\)</span>、<span class="math inline">\(\Pmat(\Pmat\indvec_{\mathrm B})=\)</span> <span class="math inline">\(\begin{pmatrix}0.12\\ 0.16\\ 0.12\end{pmatrix}\)</span> の U の成分で、<span class="math inline">\(0.12\)</span> です。</p>
+</div>
+</div>
+</div>
+</div>
+<details class="claims"><summary>この節の定理</summary>
+<div class="claims">
+<div id="thm-two-orders" class="theorem">
+<p><span class="theorem-title"><strong>定理 2 (2 通りの順で、同じ期待値になる)</strong></span> <span class="math inline">\(p\)</span> を確率ベクトル、<span class="math inline">\(\Pmat\)</span> を確率行列、<span class="math inline">\(f\)</span> を観測量とします。このとき <span class="math inline">\(p\Pmat\)</span> は確率ベクトル、<span class="math inline">\(\Pmat f\)</span> は観測量で、</p>
+<p><span id="eq-two-orders"><span class="math display">\[
+\Expect_{p\Pmat}[f]=(p\Pmat)f=p(\Pmat f)=\Expect_p[\Pmat f]
+\tag{4}\]</span></span></p>
+<p>が成り立ちます。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p>両辺を成分で書くと、同じ二重和を、足す順だけ変えたものになります。</p>
+<p><span class="math inline">\(p\Pmat\)</span> は、<a href="#thm-stochastic-iff-preserves" class="quarto-xref">定理&nbsp;<span>1</span></a> から確率ベクトルです。<span class="math inline">\(\Pmat f\)</span> は実数を縦に並べたものなので、<a href="#def-observable" class="quarto-xref">定義&nbsp;<span>2</span></a> の観測量です。 だから両端は、<a href="#eq-expectation" class="quarto-xref">式&nbsp;<span>2</span></a> の期待値として読めます。中ほどの等号は、</p>
+<p><span class="math display">\[
+(p\Pmat)f=\sum_{j}\Big(\sum_{i}p_i\Pmat_{ij}\Big)f_j=\sum_{i}\sum_{j}p_i\,\Pmat_{ij}\,f_j=\sum_{i}p_i\Big(\sum_{j}\Pmat_{ij}f_j\Big)=p(\Pmat f)
+\]</span></p>
+<p>です。有限個の項の和は、足す順を変えても同じです。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section id="ベクトルの向きの流儀" class="level2">
+<h2 class="anchored" data-anchor-id="ベクトルの向きの流儀">ベクトルの向きの流儀</h2>
+<p>確率ベクトルを横に、観測量を縦に書くと、<span class="math inline">\(p\Pmat f\)</span> が左から時間の順に並びます。<span class="math inline">\(\Pmat\)</span> の行が今、列が 1 ステップ後だからです。</p>
+<p>確率ベクトルを縦に書く本もあります。その流儀では、同じ移り方を、行と列を入れ替えた表 <span class="math inline">\(\Pmat^{\mathsf T}\)</span>（転置）で書き、和が 1 になるのは各列です。 その本の式は、丸ごと転置するとこのページの式になります。だから、どちらの流儀の本を読んでも、転置 1 回で行き来できます。</p>
+<details class="fold"><summary>確率ベクトルを縦に書く本との読み替え</summary>
+<div class="fold" title="確率ベクトルを縦に書く本との読み替え">
+<p>縦に書く本では、確率ベクトルを列ベクトル <span class="math inline">\(q=p^{\mathsf T}\)</span>、移り方の表を <span class="math inline">\(\mathbf{T}=\Pmat^{\mathsf T}\)</span> と書きます。</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>このページ（確率ベクトルは横）</th>
+<th>確率ベクトルを縦に書く本</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>確率ベクトル</td>
+<td><span class="math inline">\(p=(p_1,\dots,p_n)\)</span></td>
+<td><span class="math inline">\(q=p^{\mathsf T}\)</span>（縦）</td>
+</tr>
+<tr class="even">
+<td>表の成分</td>
+<td><span class="math inline">\(\Pmat_{ij}\)</span>: 今 <span class="math inline">\(i\)</span> → 1 ステップ後 <span class="math inline">\(j\)</span></td>
+<td><span class="math inline">\(\mathbf{T}_{ij}=\Pmat_{ji}\)</span>: 今 <span class="math inline">\(j\)</span> → 1 ステップ後 <span class="math inline">\(i\)</span></td>
+</tr>
+<tr class="odd">
+<td>和が 1 になる向き</td>
+<td>各行</td>
+<td>各列</td>
+</tr>
+<tr class="even">
+<td>1 ステップ進める</td>
+<td><span class="math inline">\(p\Pmat\)</span></td>
+<td><span class="math inline">\(\mathbf{T}q\)</span></td>
+</tr>
+<tr class="odd">
+<td>観測量に掛ける</td>
+<td><span class="math inline">\(\Pmat f\)</span></td>
+<td><span class="math inline">\(\mathbf{T}^{\mathsf T}f\)</span></td>
+</tr>
+<tr class="even">
+<td>期待値</td>
+<td><span class="math inline">\(pf\)</span></td>
+<td><span class="math inline">\(f^{\mathsf T}q\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>転置は、積の順を逆にします。たとえば <span class="math inline">\((\mathbf{T}q)^{\mathsf T}=q^{\mathsf T}\mathbf{T}^{\mathsf T}=p\Pmat\)</span> です。 縦に書く本の <span class="math inline">\(\mathbf{T}\)</span> をこのページの式に入れるときは、先に転置して <span class="math inline">\(\Pmat\)</span> に直します。 直さずに横の確率ベクトルへ右から掛けると、行の和が 1 でない表を掛けることになります。 全部の鎖が U にいる確率ベクトルなら、写した先の和は <span class="math inline">\(1.2\)</span> です（<a href="#thm-stochastic-iff-preserves" class="quarto-xref">定理&nbsp;<span>1</span></a>）。</p>
+</div>
+</details>
+</section>
+<section id="最初の問いの答え" class="level2">
+<h2 class="anchored" data-anchor-id="最初の問いの答え">最初の問いの答え</h2>
+<p>全部の鎖が U にいるとき、2 ステップ後に F にいる鎖の割合は <span class="math inline">\(0.04\)</span> でした。 確率ベクトルを右から進めても、観測量を左から引き戻しても、同じ数になります。</p>
+<p>確率ベクトルは確率を配る側なので今の側に立ち、観測量は点を返す側なので 1 ステップ後の側に立ちます。 役の違いが、掛ける向きの違いです。</p>
+<script type="application/json" id="vm-data">{"states": ["U", "B", "F"], "P": [[0.9, 0.1, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]], "tables": [{"name": "確率行列", "M": [[0.9, 0.1, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]]}, {"name": "行の和を壊した表", "M": [[0.9, 0.4, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]]}, {"name": "非負を壊した表", "M": [[1.2, -0.2, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]]}]}</script>
+<script src="media/vectors-matrices/widgets.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "ダークモードの切り替え");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "ダークモードの切り替え");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tsuyoshi0609\.github\.io\/biophys-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../math/index.html" class="pagination-link" aria-label="数学">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">数学</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../advanced/index.html" class="pagination-link" aria-label="発展">
+        <span class="nav-page-text"><span class="chapter-title">発展</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/math/vectors-matrices.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
