@@ -44,10 +44,12 @@ class ThemeTest(unittest.TestCase):
                     "print(*r['axes.prop_cycle'].by_key()['color'], r['text.color'], r['axes.edgecolor'], sep='\\n')")
             r = subprocess.run([sys.executable, "-c", code], cwd=tmp, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            used = {c.lower() for c in r.stdout.split()}
-            roles = {light[k].lower() for k in ("$body-color", "$text-muted")}
+            used = {c.lower().lstrip("#") for c in r.stdout.split()}
+            roles = {light[k].lower().lstrip("#") for k in ("$body-color", "$text-muted", "$main", "$sub", "$data-3", "$data-4", "$data-5")}
             self.assertTrue(used <= roles, used - roles)
-            self.assertNotIn(light["$link"].lower(), used)
+            self.assertNotIn(light["$link"].lower().lstrip("#"), used)
+            # 図は白黒にしない: 色を言わない系列が、主色から順に種類の色で描かれる
+            self.assertEqual(r.stdout.split()[0].lower().lstrip("#"), light["$main"].lower().lstrip("#"))
         finally:
             shutil.rmtree(tmp)
 
@@ -68,6 +70,51 @@ class ThemeTest(unittest.TestCase):
             self.assertNotIn("DejaVu", r.stdout, "日本語の字体が見つからず、既定の字体に落ちた")
         finally:
             shutil.rmtree(tmp)
+
+
+class PaletteTest(unittest.TestCase):
+    """色の役（.claude/rules/style.md の「色の役」）が、両方の地で揃い、互いに見分けられること。"""
+
+    ROLES = ("$body-bg", "$body-color", "$text-muted", "$surface", "$rule", "$link", "$main", "$main-soft", "$sub", "$accent",
+             "$data-3", "$data-4", "$data-5")
+    DATA = ("$main", "$sub", "$data-3", "$data-4", "$data-5")
+
+    @staticmethod
+    def lab(h):
+        h = h.lstrip("#")
+        rgb = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+        x = (0.4124 * lin[0] + 0.3576 * lin[1] + 0.1805 * lin[2]) / 0.95047
+        y = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+        z = (0.0193 * lin[0] + 0.1192 * lin[1] + 0.9505 * lin[2]) / 1.08883
+        f = [v ** (1 / 3) if v > 0.008856 else 7.787 * v + 16 / 116 for v in (x, y, z)]
+        return (116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2]))
+
+    def test_both_themes_define_every_role(self):
+        for name in ("light.scss", "dark.scss"):
+            v = scss_vars(REPO / "_theme" / name)
+            self.assertEqual([k for k in self.ROLES if k not in v], [], name)
+
+    def test_data_colors_and_link_are_distinguishable(self):
+        # 同じ色は同じ意味: 種類の色どうし、種類の色とリンクの色が、見て取り違えない距離（Lab の ΔE 12 以上）にある
+        import math
+        for name in ("light.scss", "dark.scss"):
+            v = scss_vars(REPO / "_theme" / name)
+            keys = self.DATA + ("$accent", "$link")
+            for i, a in enumerate(keys):
+                for b in keys[i + 1:]:
+                    d = math.dist(self.lab(v[a]), self.lab(v[b]))
+                    self.assertGreaterEqual(d, 12, f"{name}: {a} と {b} が近い（ΔE {d:.1f}）")
+
+    def test_roles_module_reads_the_theme(self):
+        sys.path.insert(0, str(REPO))
+        try:
+            from _theme.roles import R
+        finally:
+            sys.path.pop(0)
+        light = scss_vars(REPO / "_theme" / "light.scss")
+        self.assertEqual(R.main, light["$main"].lower())
+        self.assertEqual(R.data[:2], [light["$main"].lower(), light["$sub"].lower()])
 
 
 if __name__ == "__main__":

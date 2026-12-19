@@ -1,0 +1,161 @@
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", {}, host);
+    let groups = o.groups;
+    const H = o.height || 150, top = 16, bottom = 22, inner = H - top - bottom;
+    const unit = o.unit || 30, gap = 6, ggap = 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, status, choice, panel, data };
+})();
+</script>

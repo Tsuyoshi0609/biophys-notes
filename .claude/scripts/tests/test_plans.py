@@ -78,7 +78,9 @@ class PlansTest(unittest.TestCase):
         self.assertIn("/learn-it 遷移行列", text)
         self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
         self.assertIn("図が無く、流れがつかめない。", text)
-        self.assertIn("(11/12, 1/12, 0)", text)              # U/B/F の値は examples/ubf.py から
+        self.assertIn("(0.9, 0.1, 0)", text)                 # U/B/F の値は examples/ubf.py から、小数で
+        self.assertNotIn("分数のまま", text)                  # 読む人に見せる数は小数（.claude/rules/writing.md）
+        self.assertIn("✓", text)                              # 触れる部品の判断基準を渡す（.claude/rules/media.md）
         self.assertIn("です・ます", text)                      # 固定する線
         self.assertNotIn("サイト", text)                      # 立ち位置は渡さない
         for word in ("1 節 1 項目", "core.md", "目標:", "確かめの問いを使い"):

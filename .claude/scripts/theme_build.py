@@ -6,6 +6,8 @@
   Python の図（matplotlib）の既定の色。セルは根で動く（_quarto.yml の execute-dir: project）ので、
   図のコードが色を書かなければ、どのページの図もテーマの役の色で描かれる。
   図は PNG を 1 枚だけ作るので、明るい地の役（_theme/light.scss）から作る。
+  色を何も言わない系列は、種類の色（主色・サブ・種類の色 3〜5）と線の形の組で描かれる（色だけに頼らず、形でも分かれる）。
+  役を名前で選ぶときは、セルが _theme/roles.py の R を使う。
   図の字体も、ここで 1 回だけ決める（日本語の字体を font.sans-serif に並べる。下の FONTS）。
 色の値はテーマにだけ書く（.claude/rules/style.md）。ここは役 → ライブラリの設定の対応だけを持つ。
 """
@@ -19,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LIGHT = ROOT / "_theme" / "light.scss"
 OUT = ROOT / "matplotlibrc"
 ROLES = ("$body-bg", "$body-color", "$text-muted", "$rule")
+DATA = ("$main", "$sub", "$data-3", "$data-4", "$data-5")   # 種類の色の順（_theme/roles.py の R.data と同じ）
+LINES = ("-", "--", ":", "-.", "(0, (5, 1))")
 # 図の字体。日本語の字を持つ字体を、よく入っている順に並べ、最後に matplotlib の既定を置く。
 # font.sans-serif の並びは、入っていない字体を黙って飛ばす（font.family に並べると、無い字体ごとに警告がセルの出力に出る）。
 # 機械に 1 つも入っていなければ日本語の字が欠け、その警告を check.py の output が拾う
@@ -36,12 +40,14 @@ def theme(path: Path) -> dict:
 
 
 def matplotlibrc(t: dict) -> str:
-    hexa = {k: t[k].lstrip("#").lower() for k in ROLES}   # matplotlibrc では # が注釈になるので外す
+    hexa = {k: t[k].lstrip("#").lower() for k in ROLES + DATA}   # matplotlibrc では # が注釈になるので外す
     ink, muted, rule, bg = hexa["$body-color"], hexa["$text-muted"], hexa["$rule"], hexa["$body-bg"]
+    colors = ", ".join(f"'{hexa[k]}'" for k in DATA)
+    lines = ", ".join(f"'{x}'" if not x.startswith("(") else x for x in LINES)
     return "\n".join([
         "# theme_build.py が _theme/light.scss から作る。手で直さない（.claude/rules/style.md）",
-        "# 系列は色でなく線で分ける: 本文の色と補足の灰色を、実線・破線・点線・一点鎖線と組む",
-        f"axes.prop_cycle: cycler('color', ['{ink}', '{muted}', '{ink}', '{muted}']) + cycler('linestyle', ['-', '--', ':', '-.'])",
+        "# 系列は種類の色と線の形の組で分ける（色だけに頼らない）",
+        f"axes.prop_cycle: cycler('color', [{colors}]) + cycler('linestyle', [{lines}])",
         f"text.color: {ink}",
         f"axes.labelcolor: {ink}",
         f"xtick.color: {ink}",
@@ -51,7 +57,7 @@ def matplotlibrc(t: dict) -> str:
         f"figure.facecolor: {bg}",
         f"axes.facecolor: {bg}",
         f"savefig.facecolor: {bg}",
-        "image.cmap: Greys",
+        "image.cmap: Greens",   # 名前のある色の並びで主色に近いもの。主色そのものの並びは R.cmap
         "font.family: sans-serif",
         "font.sans-serif: " + ", ".join(FONTS),
         "",

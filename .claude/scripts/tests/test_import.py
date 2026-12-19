@@ -117,6 +117,11 @@ class ImportTest(unittest.TestCase):
         i = yml.index("        - a/one.qmd")
         self.assertEqual(yml[i + 1], "        - a/detailed-balance.qmd")
 
+        r = self.check()                                        # 材料の見出しは文の形のまま写るので、check が見出しだけを拾う
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertEqual([l.split("]")[0] for l in r.stdout.splitlines() if l.startswith("[")], ["[heading"], r.stdout)
+        page = page.replace("## 流れは $\\Ham$ で決まります", "## 流れと $\\Ham$")   # 見出しを索引のラベルに直す
+        (self.site / "a/detailed-balance.qmd").write_text(page, encoding="utf-8")
         r = self.check()                                        # 下書きのままなら check は通る（TODO は下書きでは問題にしない）
         self.assertEqual(r.returncode, 0, r.stdout)
 

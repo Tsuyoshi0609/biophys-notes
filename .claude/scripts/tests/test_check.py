@@ -202,6 +202,47 @@ flowchart LR
         # 1 行に 1 件。ラベル（{#def-h}）・見出し・式の番号は色ではない
         self.assertNotIn("one.qmd", "\n".join(lines))
 
+    def test_colors_named_by_role_pass(self):
+        # 色を役の名前（_theme/roles.py の R）で引くのは、値を書いたことにならない
+        self.write("a/two.qmd", TWO_OK + """
+```{python}
+ax.plot(x, y, color=R.main)
+ax.imshow(z, cmap=R.cmap)
+ax.bar(x, h, color=R.sub, edgecolor="black")
+```
+""")
+        out = self.check()[1]
+        lines = [l for l in out.splitlines() if l.startswith("[color]")]
+        self.assertEqual(len(lines), 1, out)
+        self.assertIn("edgecolor", lines[0])
+
+    def test_headings_are_short_noun_phrases(self):
+        self.write("a/two.qmd", """---
+title: "理想気体の状態方程式を、分子の運動から導く道筋と、その前提"
+draft: true
+---
+
+@def-h を使う。
+
+## 理想気体の状態方程式
+
+## 圧力を分子の衝突から求めると、温度が出ます
+
+## 内部エネルギーの 2 通りの計算
+
+## 温度とは何か？
+
+::: {.fold title="長い題の畳みは、目次に出ないので拾わない"}
+## 囲みの中の見出しは、目次に出ないので拾いません
+:::
+""")
+        out = self.check()[1]
+        lines = [l for l in out.splitlines() if l.startswith("[heading]")]
+        self.assertEqual(len(lines), 3, out)
+        self.assertTrue(any("two.qmd:1:" in l for l in lines), out)       # 題が長い
+        self.assertTrue(any("分子の衝突から" in l for l in lines), out)   # 文の形
+        self.assertTrue(any("何か？" in l for l in lines), out)           # 疑問文
+
     def test_claims_stay_out_of_the_reading_flow(self):
         # 主張は節の終わりの .claims にまとめる。読む流れの中に置いたら拾う。本文の節の切り方・節の名前は確かめない
         inside = """---

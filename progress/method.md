@@ -23,11 +23,14 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 
 ## 例の値
 
-**例に使う系の値は `examples/ubf.py` にだけ書く。** ページの数は、セルがここから計算して出す。値を変えると、`.claude/scripts/freeze_examples.py` が `_freeze/` を古いと判定し、作り直しを求める。
+**例に使う系の値は `examples/ubf.py` にだけ書く。** ページの数は、セルがここから計算して出す。値は、読む人に見せる計算が短い小数で終わるように選び、
+計算は分数で厳密にして、見せる段で `dec` が小数の文字にする（短い小数で書けない値は `dec` が止める）。値を変えると、`.claude/scripts/freeze_examples.py` が `_freeze/` を古いと判定し、作り直しを求める。
 
 ## 見た目
 
-**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** Python の図の既定の色と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
+**色の値は `_theme/light.scss`・`_theme/dark.scss` にだけ書く。** 色は役（背景・文字・補足・面・線・リンク・主色・サブ・アクセント・種類の色）のプリセットで、
+CSS は `_theme/common.scss` が役から Bootstrap の変数・CSS の変数（`--c-main` など）・部品のクラス（`r-main` など）を作り、
+Python の図は `_theme/roles.py` の `R` で役を名前で引く。色を言わない系列の既定と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
 字体は日本語の字体を `font.sans-serif` に並べ、機械に入っている最初のものが使われる。ページのセルは見た目を設定しない（`check.py` の `look`）。決まりは `.claude/rules/style.md`。
 
 ## ページを作る流れ
@@ -35,6 +38,8 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 **1 ページごとに、構成案（`docs/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
 `.claude/scripts/import_lesson.py` は、learn-it の触れるページの本文を、筋と順のまま pandoc で markdown にして下書きにする。雛形の節には振り分けない。
 操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
+部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・✓ と ✗ の一覧・選ぶボタン）で
+`<部>/media/<ページ名>/widgets.js` に作り直し、値はセルが `<script type="application/json">` に書いて渡す。
 スキルは `lesson-plan`・`lesson-draft`・`lesson-publish` の 3 つ（`.claude/skills/`）。
 
 ## 検査

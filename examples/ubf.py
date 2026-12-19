@@ -2,13 +2,14 @@
 
 値（ラグ τ ごとの遷移行列。行が今の状態、列が次の状態）:
 
-        U      B      F
-    U  11/12   1/12   0
-    B  1/4    1/4    1/2
-    F  0      1/12   11/12
+        U     B     F
+    U  0.9   0.1   0
+    B  0.3   0.3   0.4
+    F  0     0.1   0.9
 
-定常分布 π = (3/10, 1/10, 3/5)。詳細つり合いを満たし、固有値は 1・11/12・1/6（tests/test_ubf.py が確かめる）。
-計算は fractions.Fraction で厳密にする。小数が要るときだけ as_float を使う。
+定常分布 π = (0.375, 0.125, 0.5)。詳細つり合いを満たし、固有値は 1・0.9・0.2（.claude/scripts/tests/test_ubf.py が確かめる）。
+値は、読む人に見せる計算（積・和・数ステップの時間発展）が短い小数で出るように選んである（.claude/rules/writing.md）。
+計算は fractions.Fraction で厳密にし、読む人に見せるときは dec で小数の文字にする。
 """
 from __future__ import annotations
 
@@ -18,12 +19,12 @@ STATES = ("U", "B", "F")
 NAMES = {"U": "ほどけ", "B": "境界", "F": "折りたたみ"}
 
 P = (
-    (Fr(11, 12), Fr(1, 12), Fr(0)),
-    (Fr(1, 4), Fr(1, 4), Fr(1, 2)),
-    (Fr(0), Fr(1, 12), Fr(11, 12)),
+    (Fr("0.9"), Fr("0.1"), Fr(0)),
+    (Fr("0.3"), Fr("0.3"), Fr("0.4")),
+    (Fr(0), Fr("0.1"), Fr("0.9")),
 )
-PI = (Fr(3, 10), Fr(1, 10), Fr(3, 5))
-EIGENVALUES = (Fr(1), Fr(11, 12), Fr(1, 6))
+PI = (Fr("0.375"), Fr("0.125"), Fr("0.5"))
+EIGENVALUES = (Fr(1), Fr("0.9"), Fr("0.2"))
 
 
 def matmul(A, B):
@@ -82,3 +83,16 @@ def as_float(x):
     if isinstance(x, tuple):
         return tuple(as_float(v) for v in x)
     return float(x)
+
+
+def dec(x, digits: int = 4) -> str:
+    """読む人に見せる小数の文字（0.04・-0.2・1）。小数点以下 digits 桁で割り切れない値は ValueError で止める。
+    止まったら、桁を増やすのでなく、見せる数が短い小数になるように例の値・計算を選び直す（.claude/rules/writing.md）。"""
+    x = Fr(x)
+    for d in range(digits + 1):
+        y = x * 10 ** d
+        if y.denominator == 1:
+            n = str(abs(y.numerator)).rjust(d + 1, "0")
+            body = n[:-d] + "." + n[-d:] if d else n
+            return ("-" if y < 0 else "") + body
+    raise ValueError(f"{x} は小数点以下 {digits} 桁の小数で書けない。見せる数が短い小数になるように、例の値を選び直す")

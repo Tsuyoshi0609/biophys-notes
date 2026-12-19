@@ -34,6 +34,17 @@ class UBFTest(unittest.TestCase):
         self.assertEqual(sum(ubf.EIGENVALUES), trace)
         self.assertEqual(ubf.EIGENVALUES[0] * ubf.EIGENVALUES[1] * ubf.EIGENVALUES[2], ubf.det(ubf.P))
 
+    def test_shown_numbers_are_short_decimals(self):
+        # 読む人に見せる数（行列の成分・数ステップの時間発展）が、短い小数で書ける
+        for k in range(4):
+            for row in ubf.matpow(ubf.P, k):
+                for x in row:
+                    ubf.dec(x)
+        self.assertEqual([ubf.dec(x) for x in ubf.vecmat((1, 0, 0), ubf.matpow(ubf.P, 2))], ["0.84", "0.12", "0.04"])
+        self.assertEqual(ubf.dec(Fr(-1, 5)), "-0.2")
+        with self.assertRaises(ValueError):
+            ubf.dec(Fr(1, 3))
+
     def test_power_keeps_stationary(self):
         P5 = ubf.matpow(ubf.P, 5)
         self.assertEqual(ubf.vecmat(ubf.PI, P5), ubf.PI)

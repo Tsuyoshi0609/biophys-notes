@@ -6,7 +6,8 @@
   - learn-it の説明を、筋と順を崩さずに <部>/<名前>.qmd（draft: true）の本文にする。雛形の節に振り分けない。
     触れるページ（index.html）があれば、その本文（<main>）を pandoc で markdown にする。無ければ core.md をそのまま置く
       見出しの順・段落・式（$…$・$$…$$）・表・画像はそのまま残す
-      操作の部品（ボタン・入力のある、id の付いた塊）は、触れるページを埋める iframe にし、data-anchor でその部品を指す
+      操作の部品（ボタン・入力のある、id の付いた塊）は、触れるページを埋める iframe にし、data-anchor でその部品を指す。
+      部品ごとに、media.md の「触れる部品」の判断基準で見る <!-- TODO --> を添える
       （src に #部品 を付けると、ブラウザが読む人のページごとその位置へ動かす。_theme/frames.html が iframe の中だけを動かす）
       スクリプトが式を描く所（data-tex）は式にし、スクリプトが入れる数（[[名前]]）は印と <!-- TODO --> にする（数はセルで計算して入れる）
       スクリプトが中身を入れる所（行の無い表・中身の空な id の付いた要素）は <!-- TODO --> にする
@@ -188,7 +189,10 @@ class Converter:
                 return (f"<!-- TODO: 材料の図「{caption or fid or '名前なし'}」（{where}）。図はその説明の足場になる位置に置く。"
                         "セルで描き直すか、触れるページの部品として埋めるか、要らなければ消す（.claude/rules/media.md） -->")
             wid, title = self.widgets[i]
-            return ("```{=html}\n" f'<iframe src="media/{self.slug}/index.html" data-anchor="{wid}" loading="lazy" title="{html.escape(title)}"\n'
+            return (f"<!-- TODO: 材料の部品「{title}」。.claude/rules/media.md の「触れる部品」の判断基準（読む人が何を動かして何に気づくか・"
+                    "数を打たせず量の絵を動かす・結果を絵で見せる・状態を記号と短い言葉で）で見る。満たせば下の埋め込みを使い、"
+                    "満たさなければ _theme/widgets.html の道具で作り直す -->\n\n"
+                    "```{=html}\n" f'<iframe src="media/{self.slug}/index.html" data-anchor="{wid}" loading="lazy" title="{html.escape(title)}"\n'
                     '        class="lesson-frame"></iframe>\n```')
         md = re.sub(r"ZZQ([MFW])(\d+)ZZ", back, md)
         # 表示の式は、前後を空けた段落にする

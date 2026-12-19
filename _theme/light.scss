@@ -1,12 +1,17 @@
 /*-- scss:defaults --*/
-// 色はこの 2 つのファイル（light.scss・dark.scss）にだけ書く（.claude/rules/style.md）
+// 色はこの 2 つのファイル（light.scss・dark.scss）にだけ書く。役の意味と使い方は .claude/rules/style.md
 $bs-body-bg-hint: #ffffff;
-$body-bg: #ffffff;
-$body-color: #1c1d1f;          // 本文
-$text-muted: #62666b;          // 補足（図の説明・出典）
-$surface: #f7f8f7;             // 淡い地（定義・左の目次）
+$body-bg: #ffffff;             // 背景
+$body-color: #1c1d1f;          // 文字（本文）
+$text-muted: #62666b;          // 補足の文字（図の説明・出典）
+$surface: #f7f8f7;             // 淡い面（左の目次・部品の地）
 $rule: #e4e6e4;                // 線
 $link: #1a5fb4;                // リンク（青はリンクだけ）
-$accent: #2f8f5b;              // 差し色（緑。目印だけ）
-$accent-soft: #e8f3ec;
+$main: #2b8352;                // 主色（緑）: 目印（見出しの印・今いる所）と、話の主役の量
+$main-soft: #e8f3ec;
+$sub: #9a8160;                 // サブ（茶）: 主役と対になる量
+$accent: #d65f14;              // アクセント（橙）: その図・部品の一番の結果だけ
+$data-3: #b8327a;              // 種類を並べて比べる色の、3 つめから（1 つめは主色、2 つめはサブ）
+$data-4: #47b5a9;
+$data-5: #c9a227;
 $code-bg: #f2f3f1;

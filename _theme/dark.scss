@@ -1,4 +1,5 @@
 /*-- scss:defaults --*/
+// 役は light.scss と同じ。暗い地で同じ役に見える値
 $bs-body-bg-hint: #15171a;
 $body-bg: #15171a;
 $body-color: #e4e6e8;
@@ -6,6 +7,11 @@ $text-muted: #9ca1a7;
 $surface: #1c1f23;
 $rule: #2c3036;
 $link: #7db3ff;
-$accent: #5cc48a;
-$accent-soft: #1d2e24;
+$main: #5cc48a;
+$main-soft: #1d2e24;
+$sub: #c9a27e;
+$accent: #f08a4b;
+$data-3: #e07ab0;
+$data-4: #6fd0c4;
+$data-5: #e0c060;
 $code-bg: #23272c;

@@ -59,6 +59,7 @@ format:
       - _theme/fonts.html
       - _theme/folds.html
       - _theme/frames.html
+      - _theme/widgets.html
     html-math-method: mathjax
     code-fold: true
 

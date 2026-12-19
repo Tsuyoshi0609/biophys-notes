@@ -21,6 +21,9 @@
   wording    progress/WORDING.json の avoid（ja）の語が、ページ・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   todo       下書きでないページに <!-- TODO が残っている
+  heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
+             見出しは目次で拾い読みする索引のラベル（.claude/rules/readability.md の「見出しは索引のラベル」）。
+             拾えるのは長さと文の形だけで、比喩の見出し・2 つの題を並べた見出しは拾えない
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,6 +52,7 @@ LABEL_DEF_RE = re.compile(r"\{#((?:%s)-[\w-]+)" % LABEL_KINDS)
 LABEL_CELL_RE = re.compile(r"^#\|\s*label:\s*((?:%s)-[\w-]+)" % LABEL_KINDS, re.M)
 REF_RE = re.compile(r"(?<![\w@])-?@((?:%s)-[\w-]*\w)" % LABEL_KINDS)
 CMD_RE = re.compile(r"\\([A-Za-z]+)")
+ROLE_REF_RE = re.compile(r"\s*R(?:\.\w|\[)")   # 色の引数の値が、役の名前（_theme/roles.py の R.main・R["main"] など）
 # 色の値（#rgb・#rrggbb・rgb()・hsl()）と、色を決める引数・属性（color=・facecolor=・cmap=・fill:・stroke:・background:・\\textcolor{…}）。
 # ラベルの {#def-…} と HTML の &#…; は色ではないので外す
 COLOR_RE = re.compile(r"(?<![{\w&])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])|\b(?:rgba?|hsla?)\("
@@ -121,6 +126,42 @@ def stderr_of(frozen_markdown: str) -> list:
     return re.findall(r"::: \{\.cell-output \.cell-output-stderr\}\n```\n(.*?)\n```", frozen_markdown, re.S)
 
 
+HEADING_WIDTH = 30   # 表示の幅（全角 2・半角 1）。左の目次で 1 行に収まる目安
+SENTENCE_RE = re.compile(r"(です|ます|でした|ません|。|？|\?|！|!)$|[「」『』、]")
+DIV_RE = re.compile(r"^(:{3,})\s*(.*)$")
+HEADING_RE = re.compile(r"^(#{1,3})\s+(.+?)(?:\s*\{[^}]*\})?\s*$")
+
+
+def shown_width(text: str) -> int:
+    """見出しが画面で占める幅。数式は記号を落とした中身で数える。"""
+    text = re.sub(r"\$([^$]*)\$", lambda m: re.sub(r"\\[A-Za-z]+|[{}_^\\]", "", m.group(1)), text)
+    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+
+
+def check_headings(all_pages: list) -> None:
+    """題と、本文の節の見出し（囲みの中の見出し = 主張の名前・畳みの題は除く）が、目次で拾い読みできるラベルか。"""
+    for p in all_pages:
+        raw = p.read_text(encoding="utf-8")
+        found = [(1, pages.title_of(p))] if raw.startswith("---") else []
+        body, _ = pages.masked(pages.strip_front_matter(raw))
+        depth = 0
+        for i, line in enumerate(body.split("\n"), 1):
+            d = DIV_RE.match(line.strip())
+            if d:
+                depth += 1 if d.group(2) else -1
+                continue
+            h = HEADING_RE.match(line)
+            if h and depth == 0:
+                found.append((i, h.group(2)))
+        for i, text in found:
+            if shown_width(text) > HEADING_WIDTH:
+                report("heading", f"{rel(p)}:{i}", f"「{text}」は長い（全角 {shown_width(text) / 2:.0f} 字）。"
+                       "名詞句で、全角 15 字までに止める（.claude/rules/readability.md の「見出しは索引のラベル」）")
+            elif SENTENCE_RE.search(text):
+                report("heading", f"{rel(p)}:{i}", f"「{text}」は文の形をしている。主張は節の頭の 1 文に書き、見出しは名詞句で止める"
+                       "（.claude/rules/readability.md の「見出しは索引のラベル」）")
+
+
 def check_wording(all_pages: list) -> None:
     """辞書で使わないと決めた言い換えを拾う。決めた呼び方が同じ行にあれば、別名の紹介とみなす。"""
     path = ROOT / "progress" / "WORDING.json"
@@ -145,6 +186,7 @@ def main() -> int:
     all_pages = pages.walk()
     private = pages.private_pages()
     check_toc(all_pages, private)
+    check_headings(all_pages)
 
     texts, defs, drafts = {}, {}, []
     for p in all_pages:
@@ -205,10 +247,10 @@ def main() -> int:
     for p in all_pages:
         body = pages.strip_front_matter(p.read_text(encoding="utf-8"))
         for i, line in enumerate(body.splitlines(), 1):
-            m = COLOR_RE.search(line)
+            m = next((m for m in COLOR_RE.finditer(line) if not ROLE_REF_RE.match(line, m.end())), None)
             if m:
                 report("color", f"{rel(p)}:{i}", f"色を直に書いた（{m.group(0).strip()}）。"
-                       "色はテーマの役から決まる既定に任せる（.claude/rules/style.md）")
+                       "色は役の名前で引く（Python の図は _theme.roles の R.main など。.claude/rules/style.md）")
             m = LOOK_RE.search(line)
             if m:
                 report("look", f"{rel(p)}:{i}", f"図の見た目をページで設定した（{m.group(0).strip()}）。"

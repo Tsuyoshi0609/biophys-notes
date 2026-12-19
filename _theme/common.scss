@@ -19,7 +19,7 @@ $sidebar-hl: $link;
 $toc-color: $link;
 $footer-bg: $body-bg;
 $callout-color-note: $text-muted;      // 既定の青を使わない
-$callout-color-tip: $accent;
+$callout-color-tip: $main;
 $callout-color-important: #b5543c;
 $callout-color-warning: #c98a1b;
 $callout-color-caution: #c98a1b;
@@ -37,7 +37,7 @@ h1.title, .quarto-title h1 { font-weight: 800; }
 h2 { border-bottom: none; margin-top: 2.2rem; }
 h2::before {                              // 見出しの印（差し色の短い棒）
   content: ""; display: inline-block; width: .32em; height: .9em; margin-right: .45em;
-  background: $accent; border-radius: 2px; vertical-align: -0.06em;
+  background: $main; border-radius: 2px; vertical-align: -0.06em;
 }
 #title-block-header h2::before, .callout h2::before, .sidebar h2::before { content: none; }
 em { font-style: normal; font-weight: 600; }   // 和文の斜体は読みにくい。強調は太字だけ
@@ -48,7 +48,7 @@ a, a:visited { color: $link; }
 .sidebar-item .active, .sidebar nav[role="doc-toc"] ul > li > a.active {
   color: $link; font-weight: 600;
 }
-.sidebar-item-container .active { box-shadow: inset 3px 0 0 $accent; padding-left: .5em; } // 今いるページの印
+.sidebar-item-container .active { box-shadow: inset 3px 0 0 $main; padding-left: .5em; } // 今いるページの印
 .quarto-title-meta, .breadcrumb, .breadcrumb a { color: $text-muted; }
 
 // ---- コード ----
@@ -60,7 +60,7 @@ pre, div.sourceCode { background: $code-bg; border: 1px solid $rule; border-radi
   background: $surface; border: 1px solid $rule; border-radius: 10px; padding: .9rem 1.1rem; margin: 1.2rem 0;
 }
 .theorem, .proposition {
-  border-left: 4px solid $accent; padding: .2rem 0 .2rem 1rem; margin: 1.2rem 0;
+  border-left: 4px solid $main; padding: .2rem 0 .2rem 1rem; margin: 1.2rem 0;
 }
 .lemma, .corollary { border-left: 1.5px solid $rule; padding: .1rem 0 .1rem 1rem; margin: 1rem 0; }
 [id^="asm-"], [id^="law-"] {
@@ -99,8 +99,8 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .navbar { border-bottom: 1px solid $rule; box-shadow: none; }
 .navbar-title { font-weight: 700; letter-spacing: -0.01em; }
 
-// ---- 差し色（目印だけ。文の意味を色で持たせない） ----
-.accent { color: $accent; }
+// ---- 目印（主色） ----
+.accent { color: $main; }   // トップの 1 語（目印なので主色）
 
 // ---- トップページ ----
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: center; margin: 1rem 0 2.5rem; }
@@ -114,10 +114,52 @@ details.proof-fold { margin: .2rem 0 .8rem; }
   display: block; padding: 1.1rem 1.2rem; border: 1px solid $rule; border-radius: 14px; background: $body-bg;
   color: $body-color; text-decoration: none; transition: border-color .15s, transform .15s;
 }
-.cards a.card-link:hover { border-color: $accent; transform: translateY(-2px); text-decoration: none; }
+.cards a.card-link:hover { border-color: $main; transform: translateY(-2px); text-decoration: none; }
 .cards .card-head { color: $link; font-weight: 700; font-size: 1.05rem; margin-bottom: .3rem; }
 .cards .card-body { color: $text-muted; font-size: .92rem; line-height: 1.6; }
 @media (max-width: 900px) { .cards { grid-template-columns: 1fr; } }
 .home #title-block-header { display: none; }
 // 取り込んだ触れるページの枠（import_lesson.py が書く）
 .lesson-frame { width: 100%; height: 80vh; border: 1px solid $rule; border-radius: 6px; }
+
+// ---- 色の役を、図と触れる部品に渡す（.claude/rules/style.md の「色の役」）。部品は値でなく役の名前で色を引く ----
+:root {
+  --c-back: #{$body-bg}; --c-text: #{$body-color}; --c-muted: #{$text-muted}; --c-surface: #{$surface}; --c-rule: #{$rule};
+  --c-main: #{$main}; --c-sub: #{$sub}; --c-accent: #{$accent};
+  --c-data-1: #{$main}; --c-data-2: #{$sub}; --c-data-3: #{$data-3}; --c-data-4: #{$data-4}; --c-data-5: #{$data-5};
+}
+
+// ---- 触れる部品（_theme/widgets.html が描く。.claude/rules/media.md の「触れる部品」） ----
+.widget { border: 1px solid $rule; border-radius: 10px; background: $surface; padding: .9rem 1rem 1rem; margin: 1.2rem 0; }
+.widget .w-title { font-weight: 700; margin-bottom: .2rem; }
+.widget .w-hint { color: $text-muted; font-size: .88em; margin-bottom: .6rem; }
+.widget .w-row { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: flex-start; }
+.widget .w-panel { display: flex; flex-direction: column; align-items: center; }
+.widget .w-panel-title { font-size: .85em; font-weight: 600; margin-bottom: .15rem; }
+.widget .w-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .7rem; }
+.widget button.w-btn {
+  font: inherit; font-size: .88em; padding: .2rem .7rem; border: 1px solid $rule; border-radius: 999px;
+  background: $body-bg; color: $body-color; cursor: pointer;
+}
+.widget button.w-btn[aria-pressed="true"] { border-color: $main; box-shadow: inset 0 0 0 1px $main; font-weight: 600; }
+.widget .w-status { list-style: none; padding: 0; margin: .6rem 0 0; font-size: .92em; }
+.widget .w-status li { margin: .1rem 0; }
+.widget .w-ok::before { content: "✓"; color: $main; font-weight: 800; margin-right: .45em; }
+.widget .w-ng::before { content: "✗"; color: $accent; font-weight: 800; margin-right: .45em; }
+.widget table.w-matrix { font-size: .85em; margin: 0; width: auto; }
+.widget table.w-matrix td, .widget table.w-matrix th { padding: .1rem .5rem; text-align: center; }
+.widget table.w-matrix .w-bad { color: $accent; font-weight: 700; }
+.widget svg { overflow: visible; touch-action: none; user-select: none; }
+.widget svg text { fill: $body-color; font-size: 11px; }
+.widget svg .w-muted { fill: $text-muted; }
+.widget svg .w-axis { stroke: $text-muted; stroke-width: 1; }
+.widget svg .w-target { stroke: $body-color; stroke-width: 1.5; stroke-dasharray: 5 3; }
+.widget svg .w-grab { cursor: ns-resize; }
+.widget svg .w-hit { fill: transparent; }
+.widget svg .w-handle { stroke: $body-bg; stroke-width: 2; }
+.widget svg .r-main { fill: $main; } .widget svg .r-sub { fill: $sub; } .widget svg .r-accent { fill: $accent; }
+.widget svg .r-data-3 { fill: $data-3; } .widget svg .r-data-4 { fill: $data-4; } .widget svg .r-data-5 { fill: $data-5; }
+.widget svg .w-shade-1 { fill-opacity: 1; } .widget svg .w-shade-2 { fill-opacity: .62; } .widget svg .w-shade-3 { fill-opacity: .32; }
+.widget .w-key { display: inline-block; width: .8em; height: .8em; border-radius: 2px; margin: 0 .25em 0 .6em; vertical-align: -.05em; }
+.widget .w-key.r-main { background: $main; } .widget .w-key.r-sub { background: $sub; } .widget .w-key.r-accent { background: $accent; }
+.widget .w-key.w-shade-2 { opacity: .62; } .widget .w-key.w-shade-3 { opacity: .32; }
