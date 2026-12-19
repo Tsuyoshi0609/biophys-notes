@@ -28,7 +28,8 @@ math = "数学"
 [[symbol]]
 name = "Pmat"
 tex = '\mathbf{P}'
-meaning = "遷移行列"
+meaning = "確率行列"
+note = "マルコフ連鎖では、遷移行列"
 domain = "stochastic"
 
 [[symbol]]
