@@ -211,6 +211,9 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .widget svg .w-halo { paint-order: stroke; stroke: $surface; stroke-width: 4px; }
 .widget svg .w-gridline { stroke: $rule; stroke-width: 1; }
 .widget svg .w-handle { stroke: $body-bg; stroke-width: 2; }
+.widget svg .w-grip { stroke: $main-strong; stroke-width: 2.4; }              // 帯の境目のつまみ（strips）
+.widget svg .w-knob { fill: $body-bg; cursor: ew-resize; }
+.widget svg.w-strips text { font-size: 12px; }
 // 線・矢印は濃い版で描く（淡い色の線は地に溶ける）。アクセントの矢印と w-dash は、色だけで分けないように破線にする
 .widget svg .w-line.r-main, .widget svg .w-line.r-accent { fill: none; stroke-width: 2.6; }
 .widget svg .w-arrow.r-main, .widget svg .w-arrow.r-accent { stroke-width: 2.6; }
