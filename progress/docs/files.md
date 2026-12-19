@@ -53,7 +53,7 @@
 |---|---|
 | `CLAUDE.md` | Claude の入口 |
 | `.claude/rules/` | 決まり |
-| `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-publish`・`show-md`・`show-pdf`） |
-| `.claude/scripts/` | 検査・文字の表・論理グラフ・索引・構成案・取り込み・読み手のためのスクリプトと、そのテスト |
-| `.claude/reader.json` | 1 文ずつ読む読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
+| `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-publish`・`show-md`・`show-pdf`） |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）のスクリプトと、そのテスト |
+| `.claude/reader.json` | 文脈を持たない読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
 | `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作） |

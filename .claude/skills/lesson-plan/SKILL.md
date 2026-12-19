@@ -28,7 +28,7 @@ description: このサイトのページを 1 枚作る前に、説明を作る 
 
 - 依頼の書き方: `.claude/rules/delegation.md`（手順でなく、目的・完成像・条件）・`wording.md`（言葉の選び方）
 - 構成案の欄: `.claude/rules/structure.md` の「構成案に書くこと」。雛形は `docs/plans/_template.md`
-- 良い説明とは何か: `.claude/rules/readability.md`・`media.md`。これらは完成像を書くための目で、構成を決めるための型ではない
+- 良い説明とは何か: `.claude/rules/readability.md`・`media.md`。・`cognitive-load.md`（役と重さが、形で見えるか）。これらは完成像を書くための目で、構成を決めるための型ではない
 - このページの役: `progress/plans/series.md` の並びと問い、前後のページの構成案、既にあるページ
 
 迷ったら: 書くか迷う行は書かない（足りなければ、できた説明を見て 1 行足せる）。条件に入れるか迷う約束は入れる（後のページとの食い違いは、公開のあとでは直しにくい）。

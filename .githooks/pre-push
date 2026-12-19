@@ -1,5 +1,5 @@
 #!/bin/sh
-# push（= 公開）の前に、文章の変わったページを 1 文ずつ読む読み手に読ませたかを確かめる（.claude/rules/readability.md）
+# push（= 公開）の前に、文章の変わったページを 文脈を持たない読み手に読ませたかを確かめる（スキル lesson-review）
 cd "$(git rev-parse --show-toplevel)" || exit 1
 PY=.venv/bin/python
 [ -x "$PY" ] || PY=python3

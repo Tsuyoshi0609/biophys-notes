@@ -1,7 +1,8 @@
-"""上から 1 文ずつしか読めない読み手に、ページを読ませるための道具（決まりは .claude/rules/readability.md・wording.md）。
+"""ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/rules/readability.md・cognitive-load.md・wording.md）。
 
     .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd [--out <ファイル>]
         本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、出どころを見る数の候補を出す。
+        書いた人が見るためのもの。見た目が消えるので、読み手にはこれでなく page_images.mjs の画像を渡す。
         セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない。
         呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
     .venv/bin/python .claude/scripts/reader.py done <部>/<名前>.qmd
@@ -208,7 +209,7 @@ def main(argv=None) -> int:
     if a.cmd == "gate":
         bad = gate(a.base)
         for name in bad:
-            print(f"[reader] {name}: 今の文章を、1 文ずつ読む読み手に読ませた記録が無い（.claude/rules/readability.md の「書き終えたら、1 文ずつ読ませる」）")
+            print(f"[reader] {name}: 今の文章を、文脈を持たない読み手に読ませた記録が無い（スキル lesson-review）")
         return 1 if bad else 0
     page = (ROOT / a.page).resolve()
     if not page.is_file():

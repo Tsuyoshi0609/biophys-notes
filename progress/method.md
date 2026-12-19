@@ -54,15 +54,15 @@ Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.
 操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
 部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・✓ と ✗ の一覧・ボタン）で
 `<部>/media/<ページ名>/widgets.js` に作り直し、値はセルが `<script type="application/json">` に書いて渡す。
-スキルは `lesson-plan`・`lesson-draft`・`lesson-publish` の 3 つ（`.claude/skills/`）。
+スキルは `lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-publish` の 4 つ（`.claude/skills/`）。
 
 ## 検査
 
 **`.claude/scripts/check.py` が、決まりのうち機械で確かめられるものを確かめる。** コミットの前（`.githooks/pre-commit`）と Actions で走り、0 件でなければ止まる。
 確かめる内容は、スクリプトの頭の一覧にある。呼び方の決まり（`progress/WORDING.json`）は、ページの部品の文字も見る。セルの警告（stderr）は `_freeze/` の出力から拾う（`output`）。ページにそのまま出るためである。
 
-**文章が上から読めるか、言葉が 2 つの意味に読めないかは、人の代わりの読み手が確かめ、機械は読ませ忘れだけを止める。** `.claude/scripts/reader.py` の `lines` が、ページを 1 行 1 文に直し、別の用語の一部にもなっている短い言葉と、呼び名を決めているのに用語の印の無い言葉を並べる。
-読み手はそれを 1 文ずつ読む。読ませ終えた文章の指紋を `done` が `.claude/reader.json` に書き、push の前（`.githooks/pre-push`）の `gate` が、公開済みから文章の変わったページに記録があるかを見る。
+**見やすく軽く読めるか、意味が欠けていないかは、人の代わりの読み手が実際に読んで確かめ、機械は読ませ忘れだけを止める**（スキル `lesson-review`）。`.claude/scripts/page_images.mjs` が、ページを見た目のまま画像にし（パソコンと電話の幅）、読み手はそれを読む。
+`.claude/scripts/reader.py` の `lines` は、書いた人のために、別の用語の一部にもなっている短い言葉と、呼び名を決めているのに用語の印の無い言葉を並べる。読ませ終えた文章の指紋を `done` が `.claude/reader.json` に書き、push の前（`.githooks/pre-push`）の `gate` が、公開済みから文章の変わったページに記録があるかを見る。
 記録は「この文章を読ませた」ことしか言えない。指摘をどう直したかは、直した人が報告する。
 
 ## 非公開の版

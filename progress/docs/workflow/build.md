@@ -16,6 +16,7 @@
 .venv/bin/python .claude/scripts/notation_build.py              # notation.toml を直したあと、文字の表を作り直す
 .venv/bin/python .claude/scripts/check.py                       # 決まりを確かめる
 .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd   # 1 行 1 文にして、2 つの意味に読めるかを見る言葉と、印の無い用語の候補を並べる
+node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>   # ページを見た目のまま画像にする（読み手に渡す。式と console の誤り・横のはみ出しも出す）
 .venv/bin/python -m unittest discover -s .claude/scripts/tests  # スクリプトのテスト
 ```
 

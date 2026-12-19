@@ -39,7 +39,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
 3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
 4. `progress/plans/series.md` と、いま作っているページの構成案
-5. ページを書く・直すときだけ: `readability.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`notation.md`・`style.md`
+5. ページを書く・直すときだけ: `readability.md`・`cognitive-load.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`notation.md`・`style.md`
 6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
 7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
 
@@ -62,6 +62,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次（題の部と「その他」）・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
 | [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。**専門用語は、本文で意味を定義した所に印を付けて英語を添える（索引に載る）。** learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
 | [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** どの文も、それより前の文だけで分かるように・1 文に新しいことは 1 つ・問いが先・入口のページは読む人の疑問と行き先から・役割の対比 → 呼び名 → 記号・具体が先・数は大きさが見える小数・境目の例は条件だけを壊す・地の文は因果を運ぶ所だけ・図は足場・証明と形式は畳む・否定でなく視点の切り替え・見出しは索引のラベル・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
+| [cognitive-load.md](.claude/rules/cognitive-load.md) | **視認性と認知負荷: 役と重さを形で見せる。** 読む人が、読む前に、どれを覚え・追い・飛ばしてよいかを受け取れるか。何が達成された状態か・なぜ要るか・軽くすると失うもの（つながり・条件・要・理解）とその見分け方 |
 | [media.md](.claude/rules/media.md) | **表現の形（文・表・箇条・式・図・動画）を、情報の中の関係と読む人のすることで選ぶ判断基準**、触れる部品の判断基準（何に気づくか・量の絵を動かす・結果を絵で）、置き場所と大きさ |
 | [math.md](.claude/rules/math.md) | 定義・仮定・補題・定理・証明の書き方（節の終わりの `.claims` に畳む）、**概念の立ち位置（動機・仮定か結果か・芯の式）を本文で示すこと、数・表・図も含めて結果より前に出どころを見せること**、論理グラフ |
 | [notation.md](.claude/rules/notation.md) | 文字はマクロで書く。正本は `notation/notation.toml` の 1 つだけ。足す・変えるのは人が決めてから |
@@ -73,11 +74,12 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 |---|---|---|
 | スキル | `lesson-plan` | 説明を作る LLM に渡す「目的・完成像・条件」（構成案）を書く。具体の構成は決めない。人が承認する |
 | スキル | `lesson-draft` | 承認された構成案から、learn-it に説明を作らせて、下書きのページにする |
+| スキル | `lesson-review` | ページを見た目のまま、文脈を持たない読み手に読ませ、見やすく軽く読めるかと、意味が欠けていないかを確かめる（点数を付けない） |
 | スキル | `lesson-publish` | 下書きのページを公開する（頼まれたときだけ。push を兼ねる） |
 | スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
 | コマンド | `./scripts/render.sh`・`./scripts/render.sh preview` | サイトを作り直す（`_freeze/` を更新）・書きながら見る |
 | コマンド | `.venv/bin/python .claude/scripts/check.py` | 決まりを確かめる |
-| コマンド | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` | 1 文ずつ読む読み手のためのファイルを作り、2 つの意味に読めるかを見る言葉と、印の無い用語の候補と、出どころを見る数を並べる |
+| コマンド | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` | 1 行 1 文のファイルを作り、書いた人のために、2 つの意味に読めるかを見る言葉と、印の無い用語の候補と、出どころを見る数を並べる |
 | コマンド | `.venv/bin/python .claude/scripts/plans.py status` | どのページが何を待っているか |
 
 ほかのコマンドと、成功の確かめ方は [progress/docs/workflow.md](progress/docs/workflow.md)。
