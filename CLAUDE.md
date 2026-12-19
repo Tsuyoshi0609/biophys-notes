@@ -50,7 +50,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [big-picture.md](.claude/rules/big-picture.md) | **心掛け。** どの目的と完成像に効くか、読む人の分かり方が変わるか、骨組みは揃っているか、自分が決めてよいか |
 | [collaboration.md](.claude/rules/collaboration.md) | 誰が何を決めるか。聞き方（資料を読んでから、推奨する判断 ＋ 不安なところの質問の形で）。決まったことは該当する文書へ、理由は decisions へ |
 | [delegation.md](.claude/rules/delegation.md) | **AI への指示の与え方。** 手順でなく目的・完成像・判断基準を渡す。固定するのは越えてはいけない線だけ。評価は成果物でする |
-| [rule-writing.md](.claude/rules/rule-writing.md) | ルールの作り方。根本の原因から一般の法則にする。起きた問題を例に使わない。判断を仕組みにせず判断基準を書く |
+| [rule-writing.md](.claude/rules/rule-writing.md) | ルールの作り方。根本の原因から一般の法則にする。具体例を入れない。判断を仕組みにせず判断基準を書く |
 | [layout.md](.claude/rules/layout.md) | **何をどこに置くか、足す・消すときにどの文書を直すか。** パスはルートからの相対で、`progress/` を省かない |
 | [docs.md](.claude/rules/docs.md) | 文書ごとの役割。**後で誰かが使うものだけを載せ、直しの経緯はコミットのメッセージに。**`docs/` の報告とメモ、`progress/docs/` の書き方。`progress.md` は書き換え、`decisions.md` は章ごとにまとめ直す。md は 1 ファイル 250 行以内 |
 | [wording.md](.claude/rules/wording.md) | **言葉の選び方。** 短さより、指すものが 1 つに決まること。分野の用語を使い、自分で作った短い言い換えを使わない。揺れのある言葉は `progress/WORDING.json` |

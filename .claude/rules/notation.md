@@ -10,6 +10,6 @@
 - 新しい量を使うときは、本文より先に `notation.toml` に足す。名前は意味で付ける（`statdist`。`pi` のように文字の形で付けない）
 - 付け替え: `notation.toml` の `tex` を直す → `.venv/bin/python .claude/scripts/notation_build.py` → `./scripts/render.sh`
 - ページを足す・消す・並べ替えると、表の「初めて使うページ」が変わる。`check.py` が `notation/_table.md` を古いと言ったら `notation_build.py` を打つ
-- 同じ分野の中で、2 つの量に同じ文字を当てない（`notation_build.py` が止まる）。分野が違えば同じ文字でよい（例: 定常分布の $\pi$ と円周率）
+- 同じ分野の中で、2 つの量に同じ文字を当てない（`notation_build.py` が止まる）。分野が違えば同じ文字でよい
 - `_macros.html`・`_macros.tex`・`notation/_table.md` は手で直さない
 - 図の中の文字（matplotlib のラベル）も表の文字に合わせる。図は自動では付け替わらないので、付け替えたら図のセルも直す
