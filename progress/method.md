@@ -24,7 +24,7 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## ページどうしの依存
 
 **どのページを先に読むかは、`progress/plans/page-graph.toml` に記録し、輪の無い有向グラフに保つ。** 論理グラフとは別のもので、サイトには出さない。論理グラフは主張の参照から自動でできるが、こちらは、読み手（LLM）が判断基準（`.claude/rules/dependency.md`）で判定した結果を書く。
-`.claude/scripts/page_graph.py` の `pack` が、1 ページ分の判定の材料と依頼文を作る。判断基準は `dependency.md` から、読む人が前から知っていることは `progress/policy/scope.md` から写すので、決まりを直せば、次の依頼から変わる。
+`.claude/scripts/page_graph.py` の `pack` が、1 ページ分の判定の材料と依頼文を作る。判断基準は `dependency.md` から、読む人が前から知っていると見てよいかの決め方は `progress/policy/scope.md` から写すので、決まりを直せば、次の依頼から変わる。
 まだ判定していないページは、構成案の「前提」の欄を仮の依存として数え、輪になる構成案は `plans.py set <名前> 承認` が止める。公開のページの輪・古くなった判定・リンクの抜けは、`check.py` の `graph` が止める。
 輪ができたときの直し方は、スキル `lesson-untangle` にある。
 

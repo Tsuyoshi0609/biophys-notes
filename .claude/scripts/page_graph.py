@@ -8,7 +8,7 @@
         1 ページの依存を判定させる材料を作る（スキル lesson-review の「前提を見る人」）。
           page.md   ページの文章。セルの数と文字のマクロを入れ、畳まれた証明と答えも含み、ほかのページへのリンクを外す（リンクが答えを教えるため）
           site.md   ほかのページが説明している用語と主張、まだ無いページの問い、いま分かっている依存（このページから出るものを除く）
-          brief.md  依頼文。判断基準は dependency.md から、読む人が前から知っていることは progress/policy/scope.md から写す
+          brief.md  依頼文。判断基準は dependency.md から、読む人が前から知っていると見てよいかの決め方は progress/policy/scope.md から写す
 
 依存かどうかは、ここでは決めない。機械がするのは、記録を数えることだけ。
 Python 3.11 以上（tomllib）。標準ライブラリだけ。
@@ -37,11 +37,7 @@ FIELDS = ("page", "what", "quote", "why")
 PART = "（ここに、読む人が動かす図がある。この写しでは省いた）"
 PART_RE = re.compile(r"class=\"widget|lesson-frame")
 DRAFT_RE = re.compile(r"^draft:\s*true\s*$", re.M)
-BRIEF = """あなたは、解説のページ `page.md` を、初めて読む人です。理系の学部生で、前から知っているのは、次のことだけです。
-
-{known}
-
-このフォルダで開いてよいのは `page.md` と `site.md` だけです。
+BRIEF = """あなたは、解説のページ `page.md` を、初めて読む人です。このフォルダで開いてよいのは `page.md` と `site.md` だけです。
 
 このサイトは、1 つの話題を 1 つのページで説明していて、ページどうしの依存が輪にならないようにしています。あなたの報告で、サイトの持ち主が、どのページを先に読んでもらうかと、どこを直すかを決めます。
 
@@ -50,6 +46,10 @@ BRIEF = """あなたは、解説のページ `page.md` を、初めて読む人�
 `page.md` を上から読み、ページがほかで得た知識（概念・式・前提）を当てにしている所を挙げて、依存か参照かを、次の判断基準で自分で決めてください。畳まれた証明と答え（`:::` の囲み）も読みます。
 
 {criterion}
+
+### 読む人が前から知っていると見てよいもの
+
+{known}
 
 ## 2. つなぐ（`site.md` を開いてから）
 
@@ -209,7 +209,7 @@ def pack(name: str, out: Path) -> dict:
             "# まだ無いページと、その問い", "", *([f"- {n}: {asked.get(n, '')}" for n in order if n not in paths] or ["- なし"]), "",
             "# いま分かっている依存（左のページを読むのに、右のページの知識が要る）", "", *(arrows or ["- まだ無い"]), "",
             f"（あなたが読む `page.md` の名前は {name} です）"]
-    known = "\n".join(l for l in section(SCOPE, "前提として置くこと").split("\n") if l.startswith("- ") and "〔" not in l)
+    known = "\n".join(l for l in section(SCOPE, "前提として置くこと").split("\n") if "〔" not in l)
     out.mkdir(parents=True, exist_ok=True)
     (out / "page.md").write_text(shown(paths[name]), encoding="utf-8")
     (out / "site.md").write_text("\n".join(site) + "\n", encoding="utf-8")
