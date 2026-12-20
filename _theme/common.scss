@@ -204,10 +204,10 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .widget svg .w-axis { stroke: $text-muted; stroke-width: 1; }
 .widget svg .w-target { stroke: $body-color; stroke-width: 1.5; stroke-dasharray: 5 3; }
 .widget svg .w-grab { cursor: ns-resize; }
-.widget svg .w-move { cursor: move; }                                   // 平面の矢印の先（上下左右に引ける）
 .widget svg .w-hit { fill: transparent; }
 .widget svg.w-fit { max-width: 100%; height: auto; }                        // 狭い画面では、絵ごと縮める
 .widget svg .w-node { fill: $body-bg; stroke: $rule; stroke-width: 1.4; }   // 経路の格子の点（選んだ点は役の色）
+.widget svg .w-move { cursor: move; stroke: $body-color; stroke-width: 1.5; }   // 平面の矢印の先（上下左右に引ける）。w-node の縁より後に書く
 .widget svg text.w-on { fill: $on-role; font-weight: 600; }
 .widget svg .w-halo { paint-order: stroke; stroke: $surface; stroke-width: 4px; }
 .widget svg .w-gridline { stroke: $rule; stroke-width: 1; }

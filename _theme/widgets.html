@@ -293,7 +293,7 @@ window.Widgets = (() => {
         const k = dot(a.v, l.dir), f = [l.dir[0] * k, l.dir[1] * k];
         el("circle", { cx: X(f), cy: Y(f), r: 4.5, class: a.cls }, svg);
       }
-      const hit = el("circle", { cx: X(cur), cy: Y(cur), r: 7, class: "w-node w-move", tabindex: 0, role: "application", "aria-label": o.name + "の先。矢印キーで動かす" }, svg);
+      const hit = el("circle", { cx: X(cur), cy: Y(cur), r: 8, class: "w-node w-move", tabindex: 0, role: "application", "aria-label": o.name + "の先。矢印キーで動かす" }, svg);
       hit.addEventListener("keydown", (ev) => {
         const d = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key];
         if (d) { ev.preventDefault(); move([cur[0] + d[0] * step, cur[1] + d[1] * step]); }
