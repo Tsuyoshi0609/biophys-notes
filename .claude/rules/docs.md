@@ -11,6 +11,7 @@
 | `progress/policy/` | 何を目指し、誰に届け、何を扱うか（`policy.md`） | 理由の経緯、作業の手順 |
 | `progress/method.md` | サイトはどう組み立てられるか（`method.md`） | 実行の手順、採用しなかった案 |
 | `progress/plans/series.md` | どのページを、どの順で作るか | ページの中身 |
+| `progress/plans/page-graph.toml` | どのページを読むのに、どのページのどの知識が要るか（`dependency.md`） | 読み手が判定していない見立て |
 | `docs/plans/<名前>.md` | このページは誰に何を届け、どうなれば完成か（`structure.md` の「構成案に書くこと」） | 具体の構成 |
 | `progress/docs/files.md` | どのディレクトリとファイルが何を担うか | 仕組みの説明、実行の手順 |
 | `progress/docs/workflow.md`・`progress/docs/workflow/` | 何をどの順で実行し、成功をどう確かめるか | 実装の説明 |

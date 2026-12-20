@@ -4,6 +4,7 @@
 > 状態: 公開
 > 部: math
 > 段: 1
+> 前提: なし
 > 材料: docs/lessons/2026-12-20-vectors-matrices-2
 
 ## 目的

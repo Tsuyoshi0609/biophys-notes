@@ -12,7 +12,7 @@
 | `_theme/`・`_filters/`・`_quarto.yml` | 見た目と組み立て | 載せる |
 | `scripts/` | 作り直す・見る入口 | 載せる |
 | `.claude/scripts/` | 検査・文字の表・論理グラフ・構成案・取り込みのスクリプトとテスト | 載せる |
-| `progress/` | 目的・仕組み・ページの並び（`progress/plans/series.md`）・進捗・判断の記録 | 載せる |
+| `progress/` | 目的・仕組み・ページの並び（`progress/plans/series.md`）・ページどうしの依存（`progress/plans/page-graph.toml`）・進捗・判断の記録 | 載せる |
 | `docs/plans/` | ページごとの構成案（`<名前>.md`）と雛形（`_template.md`）。利用者が承認する決まったことなので、`docs/` の中で例外として git に載せる | 載せる |
 | `docs/reports/` | Claude との会話でできた調査報告・まとめ（「調査して」「意見をまとめて」の答え） | 載せない |
 | `docs/notes/` | 人のメモ。Claude は頼まれない限り書き換えない | 載せない |
@@ -38,6 +38,7 @@ git に載るものは、同じコミットに入れる。
 | 環境の作り方を変えた・サイトの説明が古くなった | `README.md` |
 | 文字を足した・変えた | `notation/notation.toml`（変えたなら、図のセルも。`notation.md`） |
 | ページで新しい専門用語を定義した | `progress/WORDING.json`（`yomi` と `en`。`writing.md` の「専門用語に英語を添える」） |
+| ページの文章を変えた・ページの名前を変えた | `progress/plans/page-graph.toml`（読み手の判定を写す。`dependency.md`） |
 | 言葉の呼び方を決めた・変えた | `progress/WORDING.json`（変えたなら、使っているページと文書もすべて。`wording.md`） |
 | 決まり・スキルを足した・変えた・消した | `CLAUDE.md` の表 |
 

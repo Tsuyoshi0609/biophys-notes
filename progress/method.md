@@ -21,6 +21,13 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ページでは、主張は節の終わりの `:::: {.claims}` にまとめて置かれ、`logic.lua` が証明・途中の式（`.fold`）と一緒に `<details>` に畳む。読む流れには地の文だけが残る。
 `.claims` の外の主張は `check.py` が拾う。畳みの中を指すリンクで来たら、`_theme/folds.html` が開いて見せる。
 
+## ページどうしの依存
+
+**どのページを先に読むかは、`progress/plans/page-graph.toml` に記録し、輪の無い有向グラフに保つ。** 論理グラフとは別のもので、サイトには出さない。論理グラフは主張の参照から自動でできるが、こちらは、読み手（LLM）が判断基準（`.claude/rules/dependency.md`）で判定した結果を書く。
+`.claude/scripts/page_graph.py` の `pack` が、1 ページ分の判定の材料と依頼文を作る。判断基準は `dependency.md` から、読む人が前から知っていることは `progress/policy/scope.md` から写すので、決まりを直せば、次の依頼から変わる。
+まだ判定していないページは、構成案の「前提」の欄を仮の依存として数え、輪になる構成案は `plans.py set <名前> 承認` が止める。公開のページの輪・古くなった判定・リンクの抜けは、`check.py` の `graph` が止める。
+輪ができたときの直し方は、スキル `lesson-untangle` にある。
+
 ## 専門用語と索引
 
 **本文で用語の意味を定義した所に付けた印 `[**用語**]{.term}` が、英語と索引の行き先になる。** 日本語の呼び名・よみ・英語は、辞書（`progress/WORDING.json`）の `yomi` のある語にだけ書く。
@@ -54,7 +61,7 @@ Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.
 操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
 部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・✓ と ✗ の一覧・ボタン）で
 `<部>/media/<ページ名>/widgets.js` に作り直し、値はセルが `<script type="application/json">` に書いて渡す。
-スキルは `lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-publish` の 4 つ（`.claude/skills/`）。
+スキルは `lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-untangle`・`lesson-publish` の 5 つ（`.claude/skills/`）。
 
 ## 検査
 
@@ -62,7 +69,7 @@ Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.
 確かめる内容は、スクリプトの頭の一覧にある。呼び方の決まり（`progress/WORDING.json`）は、ページの部品の文字も見る。セルの警告（stderr）は `_freeze/` の出力から拾う（`output`）。ページにそのまま出るためである。
 
 **見やすく軽く読めるか、意味が欠けていないかは、人の代わりの読み手が実際に読んで確かめ、機械は読ませ忘れだけを止める**（スキル `lesson-review`）。`.claude/scripts/page_images.mjs` が、ページを見た目のまま画像にし（パソコンと電話の幅）、読み手はそれを読む。
-`.claude/scripts/reader.py` の `lines` は、書いた人のために、別の用語の一部にもなっている短い言葉と、呼び名を決めているのに用語の印の無い言葉を並べる。読ませ終えた文章の指紋を `done` が `.claude/reader.json` に書き、push の前（`.githooks/pre-push`）の `gate` が、公開済みから文章の変わったページに記録があるかを見る。
+`.claude/scripts/reader.py` の `lines` は、書いた人のために、別の用語の一部にもなっている短い言葉と、呼び名を決めているのに用語の印の無い言葉を並べる。読ませ終えた文章の指紋（リンクの有無では変わらない）を `done` が `.claude/reader.json` に書き、push の前（`.githooks/pre-push`）の `gate` が、公開済みから文章の変わったページに記録があるかを見る。
 記録は「この文章を読ませた」ことしか言えない。指摘をどう直したかは、直した人が報告する。
 
 ## 非公開の版

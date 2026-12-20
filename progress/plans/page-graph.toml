@@ -1,0 +1,32 @@
+# ページどうしの依存の記録。サイトには出さない。決まりと判断基準は .claude/rules/dependency.md
+#
+# [<名前>]               判定を終えたページ（名前は構成案と同じ）。依存が無ければ、見出しだけ
+# [[<名前>.needs]]       依存 1 本
+#   page  = 要るページの名前
+#   what  = 要る知識
+#   quote = 根拠の文（ページからそのまま写す。文が変わると check.py が「判定が古い」と言う）
+#   why   = それが無いと、ページの何が崩れるか
+#
+# 書くのは、読み手（スキル lesson-review の「前提を見る人」）が判定したことだけ。見る: .venv/bin/python .claude/scripts/page_graph.py show
+
+[vectors-matrices]
+
+[markov-chains]
+
+[[markov-chains.needs]]
+page = "vectors-matrices"
+what = "確率ベクトル"
+quote = "時刻 $t$ の確率ベクトルを $p(t)$ と書きます。成分は、U、B、F の順です。"
+why = "先の時刻について求める対象そのもの。ここで決めているのは記号と成分の順だけで、意味を述べる文は、計算に使い始めた後に出る"
+
+[[markov-chains.needs]]
+page = "vectors-matrices"
+what = "確率行列"
+quote = "その確率を調べて、確率行列にまとめました。"
+why = "繰り返し掛ける対象で、時間的な一様性の仮定もこの言葉で書いてある。確率行列とは何かを述べた文が無い"
+
+[[markov-chains.needs]]
+page = "vectors-matrices"
+what = "確率ベクトルに確率行列を右から 1 回掛けると、1 ステップ後の確率ベクトルになる"
+quote = "いまの確率ベクトルに、この行列を右から 1 回掛けると、1 ステップ後の確率ベクトルになります。"
+why = "「繰り返し掛けてよいのはどんなときか」という問いが、1 回なら正しいことの上に立っている。当てにし始める所には、成り立つ理由が無い"

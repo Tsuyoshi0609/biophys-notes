@@ -23,6 +23,9 @@
   term       用語の印（[**用語**]{.term}。英語を添え、索引の行き先にする）が、辞書に無い・見出しか畳みの中にある・1 ページに 2 つある。
              辞書の用語を主張に置いたページ・使っているページに、本文の文章で意味を定義した印が無い（.claude/rules/writing.md の「専門用語に英語を添える」）。
              辞書に無い用語と、印の場所が定義の文かどうかは拾えない（前者の候補は reader.py lines が並べる）
+  graph      ページどうしの依存（progress/plans/page-graph.toml。.claude/rules/dependency.md）に輪がある・判定した記録の無い公開ページがある・
+             根拠の文が今のページに無い（判定が古い）・依存しているページへのリンクが本文に無い。下書きが入る輪は知らせるだけ。
+             依存かどうかの判定が正しいかは拾えない（決めるのは、スキル lesson-review の読み手）
   todo       下書きでないページに <!-- TODO が残っている
   heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
              見出しは目次で拾い読みする索引のラベル（.claude/rules/readability.md の「見出しは索引のラベル」）。
@@ -43,6 +46,7 @@ import freeze_examples  # noqa: E402
 import logic  # noqa: E402
 import notation  # noqa: E402
 import notation_build  # noqa: E402
+import page_graph  # noqa: E402
 import pages  # noqa: E402
 import terms  # noqa: E402
 
@@ -295,9 +299,14 @@ def main() -> int:
                     report("private", rel(p), f"公開しない語 {w!r} がある")
 
     check_wording(all_pages)
+    bad, notes = page_graph.problems()
+    for where, msg in bad:
+        report("graph", where, msg)
 
     for line in problems:
         print(line)
+    for where, msg in notes:
+        print(f"（お知らせ）[graph] {where}: {msg}")
     note = f"（下書き {len(drafts)} ページ: {', '.join(drafts)}）" if drafts else ""
     priv = f"・非公開 {len(private)} ページ" if private else ""
     print(f"check: 問題 {len(problems)} 件、ページ {len(all_pages)} 個{priv}・主張 {len(graph['nodes'])} 個{note}")

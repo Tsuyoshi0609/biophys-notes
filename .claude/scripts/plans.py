@@ -8,7 +8,8 @@
   brief   learn-it への依頼文を docs/lessons/<名前>.brief.md（経過ファイル）に書き、そのパスを返す。
           渡すのは構成案の 目的・完成像・条件・述べるなら誤ってはいけないこと・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
           立ち位置・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
-  set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する
+  set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する。
+          承認では、「> 前提:」（読むのに要るページ）を足してもページの依存に輪ができないことを確かめる（.claude/rules/dependency.md）
 標準出力の最後の行は JSON。決まりは .claude/rules/structure.md・delegation.md。
 """
 from __future__ import annotations
@@ -85,6 +86,28 @@ def parse(path: Path) -> dict:
     return {"title": title, "meta": meta, "sections": {k: "\n".join(v).strip() for k, v in sec.items()}}
 
 
+def prerequisites(meta: dict) -> list:
+    """「> 前提:」に書いた、読むのに要るページの名前。"""
+    return re.findall(r"[a-z0-9][a-z0-9-]*", meta.get("前提", ""))
+
+
+def check_prerequisites(name: str) -> None:
+    """承認の前に、前提が書いてあり、知っているページを指し、足しても輪ができないことを確かめる。"""
+    import page_graph  # noqa: E402  page_graph がこのファイルを読むので、使う時に読む
+    meta = parse(plan_path(name))["meta"]
+    if not meta.get("前提") or "<" in meta["前提"]:
+        raise Stop(f"{name} の構成案に「> 前提:」が無い（読むのに要るページの名前。無ければ「なし」）")
+    try:
+        lost = [p for p in prerequisites(meta) if p not in page_graph.names()]
+        rings = [r for r in page_graph.loops(page_graph.edges()) if name in r]
+    except page_graph.Stop as e:
+        raise Stop(f"ページの依存の記録が読めない: {e}")
+    if lost:
+        raise Stop(f"{name} の前提 {'・'.join(lost)} が、ページの並び（progress/plans/series.md）にも構成案にも無い")
+    if rings:
+        raise Stop("前提が輪になる: " + "、".join(" → ".join(r) for r in rings) + "（.claude/rules/dependency.md）")
+
+
 def plan_path(name: str) -> Path:
     p = PLANS / f"{name}.md"
     if not p.is_file():
@@ -139,6 +162,8 @@ def set_state(name: str, state: str, material: str | None) -> dict:
     if state not in STATES:
         raise Stop(f"状態は {'・'.join(STATES)} のどれか")
     p = plan_path(name)
+    if state == "承認":
+        check_prerequisites(name)
     text = p.read_text(encoding="utf-8")
     text, n = re.subn(r"(?m)^>\s*状態[:：].*$", f"> 状態: {state}", text, count=1)
     if not n:

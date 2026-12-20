@@ -6,7 +6,8 @@
         セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない。
         呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
     .venv/bin/python .claude/scripts/reader.py done <部>/<名前>.qmd
-        読み手が挙げた所を直し、今の文章を読ませ終えたことを .claude/reader.json に記録する
+        読み手が挙げた所を直し、今の文章を読ませ終えたことを .claude/reader.json に記録する。
+        ほかのページへのリンクを足した・外しただけなら、読む文章は同じなので、記録はそのまま使える
     .venv/bin/python .claude/scripts/reader.py gate [--base origin/main]
         公開済みの文章から変わったのに、今の文章を読ませた記録が無いページがあれば 1 で終わる（.githooks/pre-push が打つ）。下書きは見ない
 
@@ -30,6 +31,7 @@ import terms  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / ".claude" / "reader.json"
+PAGE_LINK = re.compile(r"(?<!!)\[([^\]\n]+)\]\([^)\s]*\.qmd[^)\s]*\)")
 NUMBER = re.compile(r"(?<![\d.])(?:\d+\.\d+|\d{2,})(?![\d.])")
 ANSWER = re.compile(r"=\s*&?\s*(?:\\class\{[^}]*\}\{)?((?:\\left)?\([^()]*\)|[\d.]+(?![\d.]))(?!\s*\\cdot)")
 RUN = re.compile(r"[一-龥々]+|[ァ-ヶー]+")
@@ -163,8 +165,14 @@ def numbers(text: list) -> list:
     return out
 
 
+def unlinked(text: str) -> str:
+    """ほかのページへのリンクを外し、文字だけを残す。"""
+    return PAGE_LINK.sub(r"\1", text)
+
+
 def digest(text: str) -> str:
-    return hashlib.sha256("\n".join(lines(text)).encode()).hexdigest()[:16]
+    """読む文章の指紋。リンクの有無では変わらない。"""
+    return hashlib.sha256("\n".join(lines(unlinked(text))).encode()).hexdigest()[:16]
 
 
 def record() -> dict:

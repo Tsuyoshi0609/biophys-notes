@@ -28,7 +28,7 @@ draft: true
 - ページの題と節の見出しは、目次で拾い読みする索引のラベルにする。主張は節の頭の 1 文に書く（`readability.md` の「見出しは索引のラベル」。`check.py` の `heading` が長さと文の形を拾う）
 - ページの終わりは、冒頭の問いへの答えで閉じる。次に読むページを 1 つ指してよい（`readability.md` の「その場で完結しない接続を置かない」）
 - 前提の一覧・このページの文字の一覧・このページを使うページの一覧・演習・関連する話題の節は置かない（`readability.md` の「書き手の帳簿を本文に出さない」）。
-  前提とつながりは、論理グラフ（`logic/index.qmd`）と主張の参照のリンクで辿れる
+  前提とつながりは、本文で初めて使う所のリンク（`dependency.md` の「リンク」）と、論理グラフ（`logic/index.qmd`）で辿れる
 - 研究（caliber）の話は `::: {.content-visible when-profile="private"}` の中にだけ書く（`git-workflow.md`）
 
 トップ（`index.qmd`）は、導入と、全ページの目次（`::: {.site-contents}` `:::`。部ごとに、`_quarto.yml` の順に自動で入る）だけを置く。導入の書き方は `readability.md` の「入口のページは、読むかどうかと行き先を決める所」。

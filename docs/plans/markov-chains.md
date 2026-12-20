@@ -4,6 +4,7 @@
 > 状態: 公開
 > 部: statmech
 > 段: 1
+> 前提: vectors-matrices
 > 材料: docs/lessons/2026-12-20-markov-chains
 
 ## 目的
