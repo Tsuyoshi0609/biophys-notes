@@ -1,26 +1,7 @@
 // マルコフ連鎖のページの触れる部品（道具は _theme/widgets.html、値はセルが #markov-data に書く）
-// 色の役: 経路とその確率・マルコフ連鎖 = main、マルコフ性を満たさない過程 = accent
+// 色の役: マルコフ連鎖 = main、マルコフ性を満たさない過程 = accent
 (() => {
-  const W = window.Widgets, d = W.data("markov-data"), P = d.P, S = d.states;
-
-  // 経路を引いて、その時刻までの経路の確率を棒で見る
-  const path = document.getElementById("widget-path");
-  if (path) {
-    const size = { unit: 40, groupGap: 26 };
-    const draw = (sel) => {
-      const v = [1];
-      for (let t = 1; t < sel.length; t++) v.push(v[t - 1] * P[sel[t - 1]][sel[t]]);
-      bars.set(v.map((x) => ({ items: [{ v: x, cls: "r-main" }] })));
-      mark.set([v[v.length - 1] > 0 ? { ok: true, text: "起こりうる経路" } : { ok: false, text: "起こらない経路。遷移確率が 0 の矢印から先は、確率も 0" }]);
-    };
-    const first = d.path;
-    const grid = W.lattice(path, { states: S, sel: first, fixed: [0], weight: (i, j) => P[i][j], ...size, on: draw });
-    W.html("div", { class: "w-hint" }, path, "棒: その時刻までの経路の確率");
-    const bars = W.chart(path, { groups: [], max: 1, height: 130, digits: 4, fit: true, ...size });
-    const mark = W.status(path);
-    draw(first);
-    void grid;
-  }
+  const W = window.Widgets, d = W.data("markov-data"), P = d.P;
 
   // 1 つ前の状態ごとの「B から F へ進む確率」を引いて、F にいる確率の時間変化を見る
   const memory = document.getElementById("widget-memory");
@@ -45,14 +26,14 @@
       if (i === 0) x = u; else y = u;
       draw();
     } });
-    W.html("div", { class: "w-hint" }, left, "点線: 遷移行列の値。1 つ前が B なら、この値");
     const graph = W.lines(right, { max: 0.4, ticks: [0, 0.1, 0.2, 0.3, 0.4], T, width: 310, height: 200 });
+    W.html("div", { class: "w-hint" }, memory, "棒にかかる点線: 遷移行列の値。1 つ前が B の分子は、この値で F へ進む。棒を動かしても、B に残る確率は同じで、残りが U へ戻る確率になる");
     const mark = W.status(memory);
     const draw = () => {
       const m = run(x, y), k = m.findIndex((v, t) => !same(v, chain[t]));
       bars.set([{ items: [{ label: "1 つ前が U", v: x, cls: same(x, p) ? "r-main" : "r-accent" }, { label: "1 つ前が F", v: y, cls: same(y, p) ? "r-main" : "r-accent" }] }]);
-      graph.set([{ name: "マルコフ連鎖", values: chain, cls: "r-main" }, { name: "棒のとおりに移る過程", values: m, cls: "r-accent", square: true }]);
-      mark.set([same(x, p) && same(y, p) ? { ok: true, text: "マルコフ性を満たす。2 つの線が重なる" } : { ok: false, text: `マルコフ性を満たさない。時刻 ${k} から、2 つの線が離れる` }]);
+      graph.set([{ name: "マルコフ連鎖", values: chain, cls: "r-main" }, { name: "記憶のある過程", values: m, cls: "r-accent", square: true }]);
+      mark.set([same(x, p) && same(y, p) ? { ok: true, text: "マルコフ性を満たす。2 つの折れ線が重なる" } : { ok: false, text: `マルコフ性を満たさない。時刻 ${k} から、2 つの折れ線が離れる` }]);
     };
     W.presets(memory, [["2 本を点線にそろえる", () => { x = p; y = p; draw(); }], ["はじめの値に戻す", () => { x = d.fromU; y = d.fromF; draw(); }]]);
     draw();

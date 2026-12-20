@@ -286,16 +286,6 @@
                 "ja": [],
                 "en": []
             }
-        },
-        {
-            "ja": "全確率の公式",
-            "yomi": "ぜんかくりつのこうしき",
-            "en": "law of total probability",
-            "description": "場合を分けて確率を足し合わせる式",
-            "avoid": {
-                "ja": [],
-                "en": []
-            }
         }
     ]
 }
