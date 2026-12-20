@@ -14,7 +14,7 @@
     "href": "index.html#目次",
     "title": "生物物理の基礎ノート",
     "section": "",
-    "text": "統計力学\n\nマルコフ連鎖\n\n\n熱力学\n準備中\n\n量子力学\n準備中\n\n数学\n\n確率行列による時間発展\n\n\n発展\n準備中",
+    "text": "統計力学\n\nマルコフ連鎖\n2 つの時刻の同時分布\n\n\n熱力学\n準備中\n\n量子力学\n準備中\n\n数学\n\n確率行列による時間発展\n\n\n発展\n準備中",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>生物物理の基礎ノート</span>"
     ]
@@ -24,7 +24,7 @@
     "href": "statmech/index.html",
     "title": "統計力学",
     "section": "",
-    "text": "読む順のページ:\n\n\nマルコフ連鎖",
+    "text": "読む順のページ:\n\n\nマルコフ連鎖\n2 つの時刻の同時分布",
     "crumbs": [
       "統計力学"
     ]
@@ -151,13 +151,90 @@
     ]
   },
   {
+    "objectID": "statmech/joint-distribution.html",
+    "href": "statmech/joint-distribution.html",
+    "title": "2 つの時刻の同時分布",
+    "section": "",
+    "text": "2 つの時刻の確率ベクトル\nタンパク質の分子が、たくさん溶けている溶液があります。はじめ、分子の 4 分の 3 はほどけた状態に、残りの 4 分の 1 は、ほどけた状態と折りたたまれた状態の間の「境界の状態」にいます。折りたたまれた分子は、まだありません。\n少し時間がたつと、折りたたまれた分子が見つかりました。\n折りたたまれた分子は、はじめ、どちらの状態にいたのでしょうか。\nほどけた分子は、はじめに 3 倍も多くいました。一方、境界の状態からのほうが、折りたたまれた状態へ移りやすそうです。どちらから来た分子が多いのかを、計算で確かめます。\nほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。時刻 0 を「はじめ」と呼びます。分子を 1 つ無作為に選ぶと、ある状態にいる確率は、その状態にいる分子の割合と同じです。だから、時刻 0 の確率ベクトル、つまり初期分布は、次のとおりです。成分は、U、B、F の順です。\n\\[\\begin{aligned}&\\class{m-sub}{\\probvec{0}}\\\\[4pt] &=\\class{m-sub}{\\begin{pmatrix}0.75 & 0.25 & 0\\end{pmatrix}}\\end{aligned}\\]\n分子は、状態から状態へ、マルコフ連鎖に従って移るとします。1 ステップの遷移行列 \\(\\Pmat\\) は、例として次の値に決めます。行がいまの状態、列が次の状態です。\n\\[\\begin{array}{r|ccc} & \\small\\text{次に U} & \\small\\text{次に B} & \\small\\text{次に F}\\\\ \\hline \\small\\text{いま U} & 0.9 & 0.1 & 0\\\\ \\small\\text{いま B} & 0.3 & 0.3 & 0.4\\\\ \\small\\text{いま F} & 0 & 0.1 & 0.9\\end{array}\\]\n「少し時間がたつと」を、2 ステップ後のこととします。2 ステップの遷移確率は、\\(\\Pmat^2\\) の成分です。表の「後で」は、はじめから何ステップか進んだ時刻です。次の表では、2 ステップ後です。\n\\[\\begin{array}{r|ccc} & \\small\\text{後で U} & \\small\\text{後で B} & \\small\\text{後で F}\\\\ \\hline \\small\\text{はじめ U} & 0.84 & 0.12 & 0.04\\\\ \\small\\text{はじめ B} & 0.36 & 0.16 & 0.48\\\\ \\small\\text{はじめ F} & 0.03 & 0.12 & 0.85\\end{array}\\]\n初期分布に \\(\\Pmat^2\\) を右から掛けると、2 ステップ後の確率ベクトルになります。\n\\[\\begin{aligned}&\\class{m-sub}{\\probvec{2}}=\\class{m-sub}{\\probvec{0}}\\,\\Pmat^2\\\\[4pt] &=\\class{m-sub}{\\begin{pmatrix}0.72 & 0.13 & 0.15\\end{pmatrix}}\\end{aligned}\\]\n図 1: 棒の長さは、その時刻にその状態にいる確率です。\n2 ステップ後に F にいる確率は、0.15 です。けれども、その中に、はじめに U にいた分子がどれだけいるかは、2 本の棒のどちらにも書いてありません。左の棒は時刻 0 の状態だけの確率、右の棒は 2 ステップ後の状態だけの確率だからです。\n足りないのは、「はじめに U にいて、しかも、2 ステップ後に F にいる」という、2 つの状態の組の確率です。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#同時分布",
+    "href": "statmech/joint-distribution.html#同時分布",
+    "title": "2 つの時刻の同時分布",
+    "section": "同時分布",
+    "text": "同時分布\n組の確率は、はじめの状態にいる確率と、そこから移る確率の積です。U から F への組で計算します。\n\nはじめに U にいる確率は、0.75 です\nはじめに U にいた分子が、2 ステップ後に F にいる確率は、\\(\\Pmat^2\\) の「はじめ U」の行、「後で F」の列にある 0.04 です\n\n2 つめは、はじめに U にいることを条件とする条件つき確率です。だから、両方が起きる確率は、2 つの積になります。時刻 \\(t\\) の状態を \\(\\stateat{t}\\) と書きます。\n\\[\\begin{aligned}&\\Prob(\\stateat{0}=\\mathrm U,\\,\\stateat{2}=\\mathrm F)\\\\[4pt] &=\\class{m-sub}{0.75}\\cdot 0.04\\\\[4pt] &=\\class{m-accent}{0.03}\\end{aligned}\\]\nほかの組も、同じように計算します。\\(\\Pmat^2\\) のそれぞれの行に、はじめにその状態にいる確率を掛けます。\n\\[\\begin{aligned}\\small\\text{はじめ U}&:\\;\\class{m-sub}{0.75}\\cdot(0.84,\\,0.12,\\,0.04)\\\\ &\\;=(0.63,\\,0.09,\\,\\class{m-accent}{0.03})\\\\[4pt] \\small\\text{はじめ B}&:\\;\\class{m-sub}{0.25}\\cdot(0.36,\\,0.16,\\,0.48)\\\\ &\\;=(0.09,\\,0.04,\\,0.12)\\\\[4pt] \\small\\text{はじめ F}&:\\;\\class{m-sub}{0}\\cdot(0.03,\\,0.12,\\,0.85)\\\\ &\\;=(0,\\,0,\\,0)\\end{aligned}\\]\nこのように、2 つの時刻の状態の、すべての組に付けた確率を、同時分布（joint distribution）と呼びます。 「同時」は、2 つの出来事がどちらも起きるという意味です。時刻が同じという意味ではありません。\n遷移行列では、行ごとの和が 1 でした。同時分布では、すべての組の確率の和が 1 です。どの分子も、9 つの組のうち、ちょうど 1 つに当てはまるからです。\n2 ステップでないときも、同じように作れます。ステップ数を \\(k\\) とします。はじめに状態 \\(i\\) にいて、\\(k\\) ステップ後に状態 \\(j\\) にいる確率を、\\(\\jointcomp{i}{j}\\) と書きます。これを第 \\(i\\) 行、第 \\(j\\) 列に並べた行列が、\\(\\Joint\\) です。例では、上の 3 行の計算の結果が、\\(\\Joint\\) の 3 つの行です。\n\\(\\jointcomp{i}{j}\\) は、はじめの確率と、はじめの状態を条件とする確率の積です。はじめの確率は、\\(\\probvec{0}\\) の第 \\(i\\) 成分 \\(\\probcomp{i}{0}\\) です。マルコフ連鎖では、条件つき確率が、\\(\\Pmat^k\\) の第 \\(i\\) 行、第 \\(j\\) 列の成分になります。\n\\[\n\\begin{aligned}\n\\jointcomp{i}{j}&=\\Prob(\\stateat{0}=i,\\,\\stateat{k}=j)\\\\\n&=\\class{m-sub}{\\probcomp{i}{0}}\\,(\\Pmat^k)_{ij}\n\\end{aligned}\n\\]\nこの節の定義と定理\n\n\n定義 1 (2 つの時刻の同時分布) 状態が有限個の確率過程（時刻ごとの状態が確率で決まるもの）の、時刻 \\(0\\) の状態 \\(\\stateat{0}\\) と、時刻 \\(k\\) の状態 \\(\\stateat{k}\\) を考えます。\\(k\\) は \\(1\\) 以上とします。すべての状態の組 \\(i\\)、\\(j\\) に付けた確率\n\\[\n\\begin{aligned}\n&\\jointcomp{i}{j}\\\\\n&=\\Prob(\\stateat{0}=i,\\,\\stateat{k}=j)\n\\end{aligned}\n\\tag{1}\\]\nを、\\(\\stateat{0}\\) と \\(\\stateat{k}\\) の同時分布と呼びます。\\(\\jointcomp{i}{j}\\) を第 \\(i\\) 行、第 \\(j\\) 列に置いた行列を \\(\\Joint\\) と書きます。成分はすべて \\(0\\) 以上で、すべての成分の和は \\(1\\) です。\n\n\n定理 1 (マルコフ連鎖の同時分布) マルコフ連鎖（『マルコフ連鎖』の定義「マルコフ連鎖と遷移行列」）の、時刻 \\(0\\) と \\(k\\) の状態の同時分布（定義 1）は、初期分布の成分と、\\(k\\) ステップの遷移確率の積です。\n\\[\n\\jointcomp{i}{j}=\\probcomp{i}{0}\\,(\\Pmat^k)_{ij}\n\\tag{2}\\]\n\n依る仮定・法則: 『マルコフ連鎖』の仮定「マルコフ性」、『マルコフ連鎖』の仮定「時間的な一様性」\n\n\n\n証明. \n証明\n組の確率を、時刻 \\(0\\) の状態を条件とする確率に分けます。\\(\\probcomp{i}{0}&gt;0\\) のとき、条件つき確率の定義と、『マルコフ連鎖』の定理「$k$ ステップの遷移確率は $k$ 乗の成分」 で \\(t=0\\) とした式から、\n\\[\n\\begin{aligned}\n&\\Prob(\\stateat{0}=i,\\,\\stateat{k}=j)\\\\\n&=\\Prob(\\stateat{0}=i)\\\\\n&\\;\\times\\Prob(\\stateat{k}=j\\mid\\stateat{0}=i)\\\\\n&=\\probcomp{i}{0}\\,(\\Pmat^k)_{ij}\n\\end{aligned}\n\\]\nです。\\(\\probcomp{i}{0}=0\\) のときは、はじめに \\(i\\) にいる組の確率も \\(0\\) なので、両辺が \\(0\\) で成り立ちます。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#周辺分布",
+    "href": "statmech/joint-distribution.html#周辺分布",
+    "title": "2 つの時刻の同時分布",
+    "section": "周辺分布",
+    "text": "周辺分布\n冒頭の問いは、折りたたまれた分子の中での割合を尋ねています。だから、U から F への組のほかに、F に着く組の全体も要ります。\n組の確率を帯の太さで描くと、「？」だった所がつながり、F に着く組がすべて見えます。\n\n\n\n\n\n\n\n\n図 2: 帯 1 本が、1 つの組です。帯の太さが、その組の確率です。黄色の帯は、U から F への組です。確率が 0 の組には、帯がありません。\n\n\n\n\n\n左の棒の長さは、そこから出る帯の太さの和です。右の棒の長さは、そこに入る帯の太さの和です。\n帯が表すのは、はじめと 2 ステップ後の状態だけです。U から F へは 1 ステップでは移れないので、黄色の帯の分子は、どれも途中で B を通っています。帯には、その途中を描いていません。\n同じ足し算を、表でします。\n\n\n\n\n\n\n\n\n\n\n\n\n\n後で U\n後で B\n後で F\n行の和\n\n\n\n\nはじめ U\n0.63\n0.09\n\\(\\class{m-accent}{0.03}\\)\n\\(\\class{m-sub}{0.75}\\)\n\n\nはじめ B\n0.09\n0.04\n0.12\n\\(\\class{m-sub}{0.25}\\)\n\n\nはじめ F\n0\n0\n0\n\\(\\class{m-sub}{0}\\)\n\n\n列の和\n\\(\\class{m-sub}{0.72}\\)\n\\(\\class{m-sub}{0.13}\\)\n\\(\\class{m-sub}{0.15}\\)\n1\n\n\n\n\n\n\nU の行には、はじめに U にいた分子が、2 ステップ後にどこにいるかが、もれも重なりもなく並んでいます。だから、行の和は、はじめに U にいる確率 0.75 です\nF の列には、2 ステップ後に F にいる分子が、はじめにどこにいたかが、もれも重なりもなく並んでいます。だから、列の和は、2 ステップ後に F にいる確率 0.15 です\n\n同時分布を、片方の時刻の状態についてすべて足すと、もう片方の時刻の状態だけの確率が残ります。これを、周辺分布（marginal distribution）と呼びます。\nもれも重なりもなく並ぶことは、どの同時分布でも同じです。だから、行の和と列の和は、いつも、2 つの時刻の確率ベクトルの成分になります。\\(\\probcomp{j}{k}\\) は、\\(\\probvec{k}\\) の第 \\(j\\) 成分です。\n\\[\n\\begin{aligned}\n\\small\\text{行の和：}&\\sum_{j}\\jointcomp{i}{j}=\\class{m-sub}{\\probcomp{i}{0}}\\\\[4pt]\n\\small\\text{列の和：}&\\sum_{i}\\jointcomp{i}{j}=\\class{m-sub}{\\probcomp{j}{k}}\n\\end{aligned}\n\\]\n\\(\\probvec{0}\\) の U、B、F の成分が、順に 0.2、0.3、0.5 のとき、はじめと 1 ステップ後の同時分布を作ってください。行の和と列の和は、それぞれ何になるでしょうか。 1 ステップの遷移行列は、次のとおりでした。\n\\[\\begin{array}{r|ccc} & \\small\\text{次に U} & \\small\\text{次に B} & \\small\\text{次に F}\\\\ \\hline \\small\\text{いま U} & 0.9 & 0.1 & 0\\\\ \\small\\text{いま B} & 0.3 & 0.3 & 0.4\\\\ \\small\\text{いま F} & 0 & 0.1 & 0.9\\end{array}\\]\n答え\n\n1 ステップなので、\\(\\Pmat\\) のそれぞれの行に、はじめにその状態にいる確率を掛けます。\n\n\n\n\n\n\n\n\n\n\n\n\n\n後で U\n後で B\n後で F\n行の和\n\n\n\n\nはじめ U\n0.18\n0.02\n0\n\\(\\class{m-sub}{0.2}\\)\n\n\nはじめ B\n0.09\n0.09\n0.12\n\\(\\class{m-sub}{0.3}\\)\n\n\nはじめ F\n0\n0.05\n0.45\n\\(\\class{m-sub}{0.5}\\)\n\n\n列の和\n\\(\\class{m-sub}{0.27}\\)\n\\(\\class{m-sub}{0.16}\\)\n\\(\\class{m-sub}{0.57}\\)\n1\n\n\n\n\n\n行の和は \\(\\probvec{0}\\) です。1 つの行には、はじめにその状態にいた分子の行き先が、すべて並ぶからです。列の和は \\(\\probvec{1}\\) です。1 つの列には、1 ステップ後にその状態にいる分子の、はじめの状態が、すべて並ぶからです。\n\n\nこの節の定義と命題\n\n\n定義 2 (周辺分布) 同時分布（定義 1）の成分を、片方の時刻の状態のすべてについて足したものを、もう片方の時刻の状態の周辺分布と呼びます。行の和 \\(\\sum_j\\jointcomp{i}{j}\\) を並べたものが時刻 \\(0\\) の、列の和 \\(\\sum_i\\jointcomp{i}{j}\\) を並べたものが時刻 \\(k\\) の状態の周辺分布です。\n\n\n命題 1 (行の和と列の和) 同時分布の 2 つの周辺分布（定義 2）は、時刻 \\(0\\) と時刻 \\(k\\) の確率ベクトル（『確率行列による時間発展』の定義「確率ベクトル」）です。\n\\[\n\\begin{aligned}\n&\\sum_{j}\\jointcomp{i}{j}=\\probcomp{i}{0}\\\\\n&\\sum_{i}\\jointcomp{i}{j}=\\probcomp{j}{k}\n\\end{aligned}\n\\tag{3}\\]\n\n\n証明. \n証明\n時刻 \\(k\\) の状態は、どれか 1 つだけです。違う \\(j\\) の出来事は同時に起きず、すべての \\(j\\) を合わせると必ず起きるので、式 1 を \\(j\\) について足すと、\n\\[\n\\begin{aligned}\n&\\sum_{j}\\Prob(\\stateat{0}=i,\\,\\stateat{k}=j)\\\\\n&=\\Prob(\\stateat{0}=i)=\\probcomp{i}{0}\n\\end{aligned}\n\\]\nです。時刻 \\(0\\) の状態も、どれか 1 つだけなので、\\(i\\) について足すと、同じ理由で \\(\\Prob(\\stateat{k}=j)=\\probcomp{j}{k}\\) になります。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#条件つき確率の-2-つの向き",
+    "href": "statmech/joint-distribution.html#条件つき確率の-2-つの向き",
+    "title": "2 つの時刻の同時分布",
+    "section": "条件つき確率の 2 つの向き",
+    "text": "条件つき確率の 2 つの向き\n冒頭の問いに答えます。知りたいのは、2 ステップ後に F にいる分子だけを集めたとき、その中で、はじめに U にいた分子が占める割合です。\n条件つき確率は、組の確率を、条件にした出来事の確率で割った値です。U から F への組の確率は、0.03 でした。この同じ値を、はじめに U にいる確率で割るか、2 ステップ後に F にいる確率で割るかで、答える問いが変わります。\n\n\n\n\n\n\n\n\n図 3: 黄色の部分は、どちらの棒でも、U から F へ移った同じ分子です。上の棒は行き先で、下の棒ははじめの状態で、区切っています。どちらの棒も、全体の長さを 1 として描いています。\n\n\n\n\n\nはじめに U にいた分子が、2 ステップ後に F にいる確率は、組の確率を、U の行の和で割った値です。\n\\[\\begin{aligned}&\\Prob(\\stateat{2}=\\mathrm F\\mid\\stateat{0}=\\mathrm U)\\\\[4pt] &=\\frac{\\class{m-accent}{0.03}}{\\class{m-sub}{0.75}}=0.04\\end{aligned}\\]\n2 ステップ後に F にいる分子が、はじめに U にいた確率は、同じ組の確率を、F の列の和で割った値です。冒頭の問いに答えるのは、こちらです。\n\\[\\begin{aligned}&\\Prob(\\stateat{0}=\\mathrm U\\mid\\stateat{2}=\\mathrm F)\\\\[4pt] &=\\frac{\\class{m-accent}{0.03}}{\\class{m-sub}{0.15}}=0.2\\end{aligned}\\]\n割る値が 0.75 から 0.15 に減るので、同じ 0.03 の占める割合は、大きくなります。はじめに F にいた分子はいないので、残りの 0.8 は、はじめに B にいた分子です。\nこの例では、2 ステップ後に折りたたまれている分子の 8 割が、はじめ、境界の状態にいました。 はじめにいた分子は、U が B の 3 倍です。けれども、2 ステップで F へ移る確率は、B からの 0.48 が、U からの 0.04 の 12 倍です。12 を 3 で割ると 4 なので、F に着く分子のうち、B から来た分子は、U から来た分子の 4 倍になります。\nどの同時分布でも、割る和が正なら、2 つの向きの条件つき確率を取り出せます。行の和で割ると、はじめの状態を条件とする確率になります。列の和で割ると、\\(k\\) ステップ後の状態を条件とする確率になります。\n\\[\n\\begin{aligned}\n&\\Prob(\\stateat{k}=j\\mid\\stateat{0}=i)=\\frac{\\jointcomp{i}{j}}{\\class{m-sub}{\\probcomp{i}{0}}}\\\\[6pt]\n&\\Prob(\\stateat{0}=i\\mid\\stateat{k}=j)=\\frac{\\jointcomp{i}{j}}{\\class{m-sub}{\\probcomp{j}{k}}}\n\\end{aligned}\n\\]\n例の F の行は、和が 0 なので割れません。はじめに F にいた分子がいないので、F から移る確率は、同時分布だけからは分かりません。\nある同時分布が、次の表で与えられました。はじめに U にいた分子が、\\(k\\) ステップ後に F にいる確率はいくつでしょうか。\\(k\\) ステップ後に F にいる分子が、はじめに U にいた確率はいくつでしょうか。\n\\[\\begin{array}{r|ccc} & \\small\\text{後で U} & \\small\\text{後で B} & \\small\\text{後で F}\\\\ \\hline \\small\\text{はじめ U} & 0.24 & 0.04 & 0.12\\\\ \\small\\text{はじめ B} & 0.03 & 0.02 & 0.05\\\\ \\small\\text{はじめ F} & 0.03 & 0.04 & 0.43\\end{array}\\]\n答え\n\nどちらも、U の行と F の列が交わる 0.12 を割ります。\n\\[\\begin{aligned}\\small\\text{U の行の和}&:0.24+0.04+0.12=0.4\\\\[4pt] \\small\\text{F の列の和}&:0.12+0.05+0.43=0.6\\end{aligned}\\]\n\\[\\begin{aligned}&\\small\\text{はじめ U の分子が、後で F：}\\\\ &\\frac{0.12}{0.4}=0.3\\\\[4pt] &\\small\\text{後で F の分子が、はじめ U：}\\\\ &\\frac{0.12}{0.6}=0.2\\end{aligned}\\]\n2 つの値が違うのは、割る値が違うからです。1 つめは、はじめに U にいた分子の全体で割ります。2 つめは、\\(k\\) ステップ後に F にいる分子の全体で割ります。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#周辺分布が同じ同時分布",
+    "href": "statmech/joint-distribution.html#周辺分布が同じ同時分布",
+    "title": "2 つの時刻の同時分布",
+    "section": "周辺分布が同じ同時分布",
+    "text": "周辺分布が同じ同時分布\n例では、遷移行列を使って、同時分布を求めました。遷移行列が分からず、2 つの時刻の確率ベクトルだけが分かっているときも、同時分布を求められるでしょうか。\n例では、求められません。行の和と列の和を変えずに、同時分布の成分を変えられるからです。U と B の行と、U と F の列が交わる、4 つの成分を選びます。そこに、同じ量を足し引きします。量は、例として 0.06 に決めます。\n\\[\\begin{array}{r|cc} & \\small\\text{後で U} & \\small\\text{後で F}\\\\ \\hline \\small\\text{はじめ U} & 0.63-0.06 & \\class{m-accent}{0.03+0.06}\\\\ \\small\\text{はじめ B} & 0.09+0.06 & 0.12-0.06\\end{array}\\]\nこの表では、どの行にも、どの列にも、足した所と引いた所が 1 つずつあります。だから、行の和も列の和も変わりません。計算した後の成分も、どれも 0 以上なので、これも同時分布です。\n\n\n\n\n\n\n\n\n図 4: 両端の棒は、上と下で同じです。違うのは、間の帯だけです。黄色の帯は、U から F への組です。\n\n\n\n\n\nF にいる分子のうち、はじめに U にいた分子の割合を比べます。F の列の和は、どちらも 0.15 です。遷移行列から求めた同時分布では、割合は 0.2 でした。4 つの成分を変えた同時分布では、次のとおりです。\n\\[\\frac{\\class{m-accent}{0.09}}{\\class{m-sub}{0.15}}=0.6\\]\n2 つの時刻の確率ベクトルだけでは、冒頭の問いの答えは 1 つに決まりません。 変えた後の同時分布では、折りたたまれた分子の半分より多くが、はじめに U にいたことになります。同時分布を行や列について足すと、どの状態からどの状態へ移ったかが消えます。だから、2 つの時刻の確率ベクトルをどれだけ正確に測っても、どちらの同時分布なのかは分かりません。\n次の図で、「U から F への組の確率」の黄色の棒を、上下に引いてみてください。組の確率を変えても、両端の水色の棒は変わらず、間の帯だけが変わります。\n\nこの例では、U から F への組の確率を、0 から 0.15 までの、どの値にもできます。この範囲なら、ほかの 3 つの成分も 0 以上のままです。0.15 は、F の列の和です。これを超えると、列の和を変えないために、B から F への組の確率が負になります。折りたたまれた分子が、すべて B から来ていても、すべて U から来ていても、2 つの時刻の確率ベクトルは同じです。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#カップリング",
+    "href": "statmech/joint-distribution.html#カップリング",
+    "title": "2 つの時刻の同時分布",
+    "section": "カップリング",
+    "text": "カップリング\n2 つの時刻の確率ベクトルだけから言えるのは、同時分布が、その 2 つを周辺分布に持つ候補のどれかだ、ということまでです。この候補に、名前を付けます。\n決められた 2 つの確率ベクトルを周辺分布に持つ同時分布を、その 2 つの確率ベクトルのカップリング（coupling）と呼びます。前の節で見た同時分布は、どれも、\\(\\probvec{0}\\) と \\(\\probvec{2}\\) のカップリングです。\nどんなときに何通りもあるかを調べるために、まず、2 つの確率ベクトルだけから 1 つ作ります。状態 \\(i\\) から \\(j\\) への組に、それぞれの成分の積を付けます。\n\\[\n\\class{m-sub}{\\probcomp{i}{0}}\\,\\class{m-sub}{\\probcomp{j}{k}}\n\\]\n例の \\(\\probvec{0}\\) と \\(\\probvec{2}\\) でこの積を作ると、U の行は、0.75 に \\(\\probvec{2}\\) の 3 つの成分を掛けたものになります。\\(\\probvec{2}\\) の成分の和は 1 なので、行の和は 0.75 に戻ります。ほかの行も列も、同じ理由で、決められた確率に戻ります。\nこの積は、はじめの状態と \\(k\\) ステップ後の状態が独立なときの同時分布です。はじめにどの状態にいた分子を選んでも、\\(k\\) ステップ後に状態 \\(j\\) にいる確率は、同じ \\(\\probcomp{j}{k}\\) です。\n別のカップリングは、前の節と同じように、4 つの成分に同じ量を足し引きして作ります。どちらの確率ベクトルにも、0 でない成分が 2 つ以上あれば、カップリングは何通りもあります。 成分の積で作ったカップリングから、0 でない成分の行を 2 つ、列を 2 つ選びます。交わる 4 つの成分は、どれも正です。だから、小さな量なら、引いても 0 以上のままです。\nどちらかの時刻に、すべての分子が 1 つの状態にいるなら、カップリングは 1 つに決まります。たとえば、はじめにすべての分子が U にいるなら、後でどの状態にいる分子も、U から来ています。\nはじめの確率ベクトルの U、B、F の成分が、順に 0.5、0.1、0.4 で、\\(k\\) ステップ後の成分が、順に 0.3、0.2、0.5 です。カップリングを 2 つ作り、移り方の違いを言ってください。\n答えの例\n\n1 つめは、成分の積です。\n\n\n\n\n\n\n\n\n\n\n\n\n\n後で U\n後で B\n後で F\n行の和\n\n\n\n\nはじめ U\n0.15\n0.1\n0.25\n\\(\\class{m-sub}{0.5}\\)\n\n\nはじめ B\n0.03\n0.02\n0.05\n\\(\\class{m-sub}{0.1}\\)\n\n\nはじめ F\n0.12\n0.08\n0.2\n\\(\\class{m-sub}{0.4}\\)\n\n\n列の和\n\\(\\class{m-sub}{0.3}\\)\n\\(\\class{m-sub}{0.2}\\)\n\\(\\class{m-sub}{0.5}\\)\n1\n\n\n\n\n\n2 つめは、U と F の行と、U と F の列が交わる 4 つの成分に、0.1 を足し引きして作ります。\n\n\n\n\n\n\n\n\n\n\n\n\n\n後で U\n後で B\n後で F\n行の和\n\n\n\n\nはじめ U\n0.25\n0.1\n0.15\n\\(\\class{m-sub}{0.5}\\)\n\n\nはじめ B\n0.03\n0.02\n0.05\n\\(\\class{m-sub}{0.1}\\)\n\n\nはじめ F\n0.02\n0.08\n0.3\n\\(\\class{m-sub}{0.4}\\)\n\n\n列の和\n\\(\\class{m-sub}{0.3}\\)\n\\(\\class{m-sub}{0.2}\\)\n\\(\\class{m-sub}{0.5}\\)\n1\n\n\n\n\n\n行の和と列の和は、どちらの表でも同じです。はじめと同じ状態にいる確率は、左上から右下へ並ぶ 3 つの成分の和です。1 つめは 0.37、2 つめは 0.57 なので、2 つめのほうが、はじめと同じ状態にいる分子が多くなります。\n\n\nこの節の定義\n\n\n定義 3 (カップリング) 2 つの確率ベクトル（『確率行列による時間発展』の定義「確率ベクトル」）を決めます。それを 2 つの周辺分布（定義 2）に持つ同時分布を、その 2 つの確率ベクトルのカップリングと呼びます。行列で書くと、成分がすべて \\(0\\) 以上で、行の和が 1 つめの確率ベクトルの成分、列の和が 2 つめの確率ベクトルの成分になる行列です。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
+    "objectID": "statmech/joint-distribution.html#移り方を知るための情報",
+    "href": "statmech/joint-distribution.html#移り方を知るための情報",
+    "title": "2 つの時刻の同時分布",
+    "section": "移り方を知るための情報",
+    "text": "移り方を知るための情報\n冒頭の問いの答えは、2 つの時刻の確率ベクトルだけでは決まりません。この 2 つの確率ベクトルのカップリングは何通りもあり、U から F への組の確率も、1 つに決まらないからです。\n答えるには、U から F への組の確率を決める情報が要ります。分子を 1 つずつ、両方の時刻で調べられるなら、組ごとの割合を、そのまま数えられます。例では、遷移行列を使って、組の確率を求めました。だから、折りたたまれた分子の 8 割は、はじめ、境界の状態にいたと言えました。",
+    "crumbs": [
+      "統計力学",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>2 つの時刻の同時分布</span>"
+    ]
+  },
+  {
     "objectID": "thermo/index.html",
     "href": "thermo/index.html",
     "title": "熱力学",
     "section": "",
     "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "<span class='chapter-number'>3</span>  <span class='chapter-title'>熱力学</span>"
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>熱力学</span>"
     ]
   },
   {
@@ -167,7 +244,7 @@
     "section": "",
     "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "<span class='chapter-number'>4</span>  <span class='chapter-title'>量子力学</span>"
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>量子力学</span>"
     ]
   },
   {
@@ -188,7 +265,7 @@
     "text": "確率ベクトルと観測量の役\nタンパク質の分子には、ほどけた状態と、折りたたまれた状態があります。その途中に、どちらへも移れる「境界の状態」もあります。\n同じ種類の分子が、たくさん溶けている溶液があります。この分子は光ります。ほどけた分子は暗く、折りたたまれた分子は明るく光ります。境界の状態の分子の明るさは、その間です。\n溶液の明るさを測りました。分子は、このあとも、状態から状態へ移っていきます。少し時間がたってから、もう一度、明るさを測ります。\n溶液は、はじめより明るくなるでしょうか。暗くなるでしょうか。もう一度測る前に、計算で言い当てられるでしょうか。\n明るい状態へ移る分子も、暗い状態へ移る分子もいるので、眺めただけでは答えが出ません。まず、はじめの溶液の明るさが、何から決まっているかを見ます。\nほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。はじめの溶液では、状態ごとの割合と明るさが、次のとおりだとします。どちらも、例として決めた値です。\nU\nB\nF\n\n\n\n\nその状態にいる分子の割合\n0.7\n0.2\n0.1\n\n\nその状態の分子 1 つの明るさ\n2\n3\n5\n溶液の明るさは、分子 1 つあたりの明るさの平均に、分子の数を掛けたものとします。分子の数は変わらないとするので、この平均が上がれば明るくなり、下がれば暗くなります。 はじめの平均は、状態ごとに割合と明るさを掛けて、足した値です。\n\\[0.7\\cdot 2+0.2\\cdot 3+0.1\\cdot 5=2.5\\]\n時間がたつと変わりえるのは、2 組の数のうち、割合だけです。分子は、状態から状態へ移るからです。一方、分子 1 つの明るさは、その分子がいる状態だけで決まるとします。だから、状態ごとの明るさは変わりません。\n役が違うので、形でも区別します。割合は、横に並べた行ベクトル（row vector）に、明るさは、縦に並べた列ベクトル（column vector）にします。どちらを横にするかは約束です。この向きにした理由は、後の「確率を縦に書く本との対応」で見ます。\n成分は、どちらも U、B、F の順です。確率ベクトルを左、観測量を右に置いて掛けると、はじめの平均になります。\n\\[\\begin{aligned}&\\class{m-main}{\\probvec{0}}\\,\\class{m-sub}{\\text{明るさ}}\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.7 & 0.2 & 0.1\\end{pmatrix}}\\class{m-sub}{\\begin{pmatrix}2\\\\ 3\\\\ 5\\end{pmatrix}}\\\\[4pt] &=2.5\\end{aligned}\\]\nこのように、観測量の値に、その状態にいる確率を掛けて足したものを、観測量の期待値（expectation value）と呼びます。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -199,7 +276,7 @@
     "text": "分子を 1 つ無作為に選ぶと、ある状態にいる確率は、その状態にいる分子の割合と同じです。状態ごとの確率を横に並べた行ベクトルを、確率ベクトル（probability vector）と呼びます。 確率なので、どの成分も 0 以上で、和は 1 です。はじめの時刻を 0 として、\\(\\probvec{0}\\) と書きます\n分子 1 つの明るさのように、分子がいる状態を 1 つ決めると、値が 1 つ決まる量を、観測量（observable）と呼びます。観測量は、状態ごとの値を縦に並べた列ベクトルで書きます。 和が 1 になる決まりはありません\n\n\n\n\nこの節の定義\n\n\n定義 1 (確率ベクトル) 状態を \\(1,\\dots,n\\) とします。成分がどれも \\(0\\) 以上で、成分の和が \\(1\\) の行ベクトルを、確率ベクトルと呼びます。第 \\(i\\) 成分は、状態 \\(i\\) にいる確率です。\n時刻 \\(t\\) の状態を確率変数 \\(\\stateat{t}\\) で表し、\\(\\probcomp{i}{t}=\\Prob(\\stateat{t}=i)\\) を第 \\(i\\) 成分とする確率ベクトルを \\(\\probvec{t}\\) と書きます。\n\n\n定義 2 (観測量) 状態 \\(1,\\dots,n\\) のそれぞれに、実数を 1 つずつ割り当てたものを、観測量と呼びます。状態 \\(i\\) での値を \\(\\text{観測量}(i)\\) と書きます。 観測量は、\\(\\text{観測量}(i)\\) を第 \\(i\\) 成分とする列ベクトルで表します。\n\n\n定義 3 (観測量の期待値) 時刻 \\(t\\) の確率ベクトル \\(\\probvec{t}\\)（定義 1）についての、観測量（定義 2）の期待値 \\(\\Expect[\\text{観測量}(\\stateat{t})]\\) を、次の式で定めます。\n\\[\n\\begin{aligned}\n&\\Expect[\\text{観測量}(\\stateat{t})]\\\\\n&=\\sum_{i=1}^{n}\\probcomp{i}{t}\\,\\text{観測量}(i)\\\\\n&=\\probvec{t}\\,\\text{観測量}\n\\end{aligned}\n\\tag{1}\\]",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -210,7 +287,7 @@
     "text": "1 ステップ後の確率ベクトル\nもう一度測るときの期待値を求めます。はじめに測ってから、もう一度測るまでの時間を 1 ステップと呼び、もう一度測る時刻を 1 とします。状態ごとの明るさは変わらないので、時刻 1 の確率ベクトル \\(\\probvec{1}\\) が分かれば求まります。\n\\(\\probvec{1}\\) を知るには、分子がどの状態からどの状態へ移るかが要ります。同じ種類の分子について、はじめの状態ごとに、1 ステップ後にどの状態にいるかを、前もって調べてあったとします。その割合を、移る確率とみなして表にしました。これも、例として決めた値です。溶液の分子は十分に多いので、溶液の中でも、この確率のとおりの割合で移るとします。\nステップの始まりの時刻を「いま」、その 1 ステップ後を「次」と書きます。\n\\[\\begin{array}{r|ccc} & \\small\\text{次に U} & \\small\\text{次に B} & \\small\\text{次に F}\\\\ \\hline \\small\\text{いま U} & 0.9 & 0.1 & 0\\\\ \\small\\text{いま B} & 0.3 & 0.3 & 0.4\\\\ \\small\\text{いま F} & 0 & 0.1 & 0.9\\end{array}\\]\nたとえば「いま B」の行は、いま B にいる分子のうち、0.3 が次に U にいて、0.3 が B に残り、0.4 が次に F にいる、と読みます。分子は次に必ずどれかの状態にいるので、どの行も、和は 1 です。\nでは、次に F にいる分子は、全体のどれだけでしょうか。いまどの状態にいるかで分けて数えます。\n\n\n\n\n\n\n\n\n図 2: 帯の幅は、分子全体のうち、その道を通る分子の割合です。濃い帯が、次に F にいる分子です。\n\n\n\n\n\nいまの状態ごとに、そこにいる確率と、F へ移る確率を掛けて、足しています。U から F へ移る確率は 0 なので、U からの帯はありません。この 0 も書くと、次の式になります。\n\\[0.7\\cdot 0+0.2\\cdot 0.4+0.1\\cdot 0.9=0.17\\]\n左の数は \\(\\probvec{0}\\) の成分で、右の数は、表の「次に F」の列です。次に U、B にいる確率も、使う列を替えれば求まります。つまり、行ベクトル \\(\\probvec{0}\\) に、表の数を並べた行列を、右から掛ける計算です。この行列を \\(\\Pmat\\) と書きます。行がいまの状態、列が次の状態です。\n\\[\\begin{aligned}&\\class{m-main}{\\probvec{0}}\\,\\Pmat\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.7 & 0.2 & 0.1\\end{pmatrix}}\\begin{pmatrix}0.9 & 0.1 & 0\\\\ 0.3 & 0.3 & 0.4\\\\ 0 & 0.1 & 0.9\\end{pmatrix}\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.69 & 0.14 & 0.17\\end{pmatrix}}=\\class{m-main}{\\probvec{1}}\\end{aligned}\\]\n\\(\\Pmat\\) のように、どの成分も 0 以上で、どの行の和も 1 である正方行列を、確率行列（stochastic matrix）と呼びます。\n積が \\(\\probvec{1}\\) になるのは、いまの状態で分子を分けて足したからです。だから、どの時刻 \\(t\\) でも、そこからの 1 ステップに移る確率が \\(\\Pmat\\) のとおりなら、同じことが言えます。\n確率ベクトルに、移る確率を並べた確率行列を右から掛けると、1 ステップ後の確率ベクトルになります。\n\\[\\class{m-main}{\\probvec{t+1}}=\\class{m-main}{\\probvec{t}}\\,\\Pmat\\]\n時刻とともに確率ベクトルが変わっていくことを、時間発展（time evolution）と呼びます。この式は、時間発展の 1 ステップ分です。\nこれで、時刻 1 の期待値が求まります。\n\\[\\begin{aligned}&\\class{m-main}{\\probvec{1}}\\,\\class{m-sub}{\\text{明るさ}}\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.69 & 0.14 & 0.17\\end{pmatrix}}\\class{m-sub}{\\begin{pmatrix}2\\\\ 3\\\\ 5\\end{pmatrix}}\\\\[4pt] &=\\class{m-accent}{2.65}\\end{aligned}\\]\nはじめは 2.5 でした。溶液は、はじめより明るくなります。\nこの節の定義と命題\n\n\n定義 4 (確率行列) 成分がどれも \\(0\\) 以上で、各行の和が \\(1\\) の正方行列を、確率行列と呼びます。 状態の移り方を表すときは、行の番号をいまの状態、列の番号を 1 ステップ後の状態とします。\n\n\n命題 1 (1 ステップ後の確率ベクトル) \\(\\probvec{t}\\) を時刻 \\(t\\) の確率ベクトル（定義 1）、\\(\\Pmat\\) を確率行列（定義 4）とします。 \\(\\Prob(\\stateat{t+1}=j\\mid\\stateat{t}=i)\\) は、時刻 \\(t\\) に状態 \\(i\\) にいるときに、時刻 \\(t+1\\) に状態 \\(j\\) にいる条件つき確率です。縦棒の右に、条件を書きます。 \\(\\probcomp{i}{t}&gt;0\\) であるどの状態 \\(i\\) と、どの状態 \\(j\\) についても、\\(\\Pmat_{ij}=\\Prob(\\stateat{t+1}=j\\mid\\stateat{t}=i)\\) とします。このとき、次の式が成り立ちます。\n\\[\n\\probvec{t+1}=\\probvec{t}\\,\\Pmat\n\\tag{2}\\]\n\n\n証明. \n証明\n時刻 \\(t+1\\) に状態 \\(j\\) にいる場合を、時刻 \\(t\\) の状態 \\(i\\) で分けます。違う \\(i\\) の場合は同時に起きないので、確率を足せます。定義 1 と、条件つき確率の定義から、\n\\[\n\\begin{aligned}\n&\\probcomp{j}{t+1}\\\\\n&=\\sum_{i}\\Prob(\\stateat{t}=i,\\ \\stateat{t+1}=j)\\\\\n&=\\sum_{i}\\probcomp{i}{t}\\,\\Pmat_{ij}\n\\end{aligned}\n\\]\nです。\\(\\probcomp{i}{t}=0\\) の項は、どちらの和でも \\(0\\) です。右辺は、\\(\\probvec{t}\\,\\Pmat\\) の第 \\(j\\) 成分です。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -221,7 +298,7 @@
     "text": "溶液の明るさが変わる理由\nなぜ明るくなるのでしょうか。いまの状態ごとに分子を分けて、それぞれの、次の明るさの平均を調べます。\nいま B にいる分子が、次にどの状態にいるかの確率は、表の「いま B」の行です。この行に、行き先での明るさを掛けて足します。\n\\[0.3\\cdot 2+0.3\\cdot 3+0.4\\cdot 5=3.5\\]\nこのように、条件に合うもの（ここでは、いま B にいる分子）だけで求めた期待値を、条件つき期待値（conditional expectation）と呼びます。 いま U、F にいる分子でも、使う行を替えるだけです。だから、明るさの列ベクトルに、\\(\\Pmat\\) を左から掛ければ、3 つとも求まります。\n\\[\\begin{aligned}&\\Pmat\\,\\class{m-sub}{\\text{明るさ}}\\\\[4pt] &=\\begin{pmatrix}0.9 & 0.1 & 0\\\\ 0.3 & 0.3 & 0.4\\\\ 0 & 0.1 & 0.9\\end{pmatrix}\\class{m-sub}{\\begin{pmatrix}2\\\\ 3\\\\ 5\\end{pmatrix}}\\\\[4pt] &=\\class{m-sub}{\\begin{pmatrix}2.1\\\\ 3.5\\\\ 4.8\\end{pmatrix}}\\end{aligned}\\]\n分子 1 つの、いまの明るさと比べます。\n\n\n\n\n\nいま\nいまの値\n次の期待値\n変化\n\n\n\n\nU\n2.0\n2.1\n+0.1\n\n\nB\n3.0\n3.5\n+0.5\n\n\nF\n5.0\n4.8\n−0.2\n\n\n\n\n\nいま U にいる分子は、一部が、U より明るい B へ移るので、平均すると明るくなります。いま F にいる分子は、一部が、F より暗い B へ移るので、平均すると暗くなります。いま B にいる分子は両方へ移りますが、F へ移る分の上がり方のほうが大きいので、明るくなります。\n溶液全体の変化は、状態ごとの変化に、その状態にいる確率を掛けて、足した値です。\n\\[0.7\\cdot 0.1+0.2\\cdot 0.5-0.1\\cdot 0.2=0.15\\]\nU と B の上がり分が、F の下がり分より大きいので、溶液は明るくなります。2.5 と 2.65 の差とも合います。\n\\(\\Pmat\\) を掛けてできた列ベクトルも、状態ごとに値が 1 つ決まるので、観測量です。B での値が 3 から 3.5 になったのは、B にいる分子の明るさが変わったからではありません。値の意味が、「いま B にいる分子の、いまの明るさ」から、「いま B にいる分子の、次の明るさの期待値」に替わったからです。\n観測量に、移る確率を並べた確率行列を左から掛けると、1 ステップ後の値の期待値を、いまの状態ごとに並べた観測量になります。 そこからの 1 ステップに移る確率が \\(\\Pmat\\) のとおりなら、どの観測量でも、どの時刻でも同じです。\nこの節の定義と命題\n\n\n定義 5 (条件つき期待値) 時刻 \\(t\\) の状態が \\(i\\) であるときの、時刻 \\(t+1\\) での観測量（定義 2）の条件つき期待値を、次の式で定めます。\\(\\Prob(\\stateat{t}=i)&gt;0\\) とします。\n\\[\n\\begin{aligned}\n&\\Expect[\\text{観測量}(\\stateat{t+1})\\mid\\stateat{t}=i]\\\\\n&=\\sum_{j}\\text{観測量}(j)\\\\\n&\\;\\times\\Prob(\\stateat{t+1}=j\\mid\\stateat{t}=i)\n\\end{aligned}\n\\tag{3}\\]\n\n\n命題 2 (確率行列を掛けた観測量) \\(\\Pmat\\) を確率行列（定義 4）とします。\\(\\Prob(\\stateat{t}=i)&gt;0\\) である状態 \\(i\\) について、\\(\\Pmat_{ij}=\\Prob(\\stateat{t+1}=j\\mid\\stateat{t}=i)\\) がどの \\(j\\) でも成り立つとします。 このとき、列ベクトル \\(\\Pmat\\,\\text{観測量}\\) の第 \\(i\\) 成分は、\\(\\Expect[\\text{観測量}(\\stateat{t+1})\\mid\\stateat{t}=i]\\) です。\n\n\n証明. \n証明\n行列と列ベクトルの積の定義から、第 \\(i\\) 成分は \\(\\sum_{j}\\Pmat_{ij}\\,\\text{観測量}(j)\\) です。\\(\\Pmat_{ij}\\) に条件つき確率を入れると、式 3 の右辺になります。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -232,7 +309,7 @@
     "text": "2 通りの計算が一致する理由\nいまの状態ごとの期待値が分かったので、その状態にいる確率を掛けて足せば、時刻 1 の期待値も出ます。\n\\[\\begin{aligned}&\\class{m-main}{\\probvec{0}}\\,(\\Pmat\\,\\class{m-sub}{\\text{明るさ}})\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.7 & 0.2 & 0.1\\end{pmatrix}}\\class{m-sub}{\\begin{pmatrix}2.1\\\\ 3.5\\\\ 4.8\\end{pmatrix}}\\\\[4pt] &=\\class{m-accent}{2.65}\\end{aligned}\\]\n先に \\(\\probvec{1}\\) を求めたときと、同じ値です。違うのは、3 つのうち、どの 2 つを先に掛けるかだけです。\n\n\n\n\n\n\n\n\n図 3: 上の 3 つを掛ける、2 つの道です。左の道は、確率ベクトルと確率行列を先に掛けます。右の道は、確率行列と観測量を先に掛けます。\n\n\n\n\n\n値が一致したのは、この例の数だからでしょうか。どちらの計算も、展開すると、いまの状態と次の状態の組ごとに、下の積を作って足しています。\n\\[\\class{m-main}{\\small\\text{いまの確率}}\\times\\small\\text{移る確率}\\times\\class{m-sub}{\\small\\text{次の状態の明るさ}}\\]\n組は 9 通りで、移る確率が 0 の 2 通りを除くと、積は 7 つです。いま B で、次に F の積を、図では BF と書きます。\n\n\n\n\n\n\n\n\n図 4: 7 つの積の大きさを、横の長さで表しました。色は、いまの状態を表します。\n\n\n\n\n\n左の 2 つを先に掛ける計算は、いまの状態について先に足すので、次の状態が同じ積がまとまります。まとまりの中では明るさが共通なので、足した後で 1 回掛ければ済みます。次に U のまとまりなら、次のとおりです。\n\\[\\begin{aligned}&0.7\\cdot 0.9\\cdot 2+0.2\\cdot 0.3\\cdot 2\\\\[4pt] &=0.69\\cdot 2=1.38\\end{aligned}\\]\n右の 2 つを先に掛ける計算は、次の状態について先に足すので、いまの状態が同じ積がまとまります。こちらは、いまの確率が共通です。\n上下の棒は、同じ 7 つの積を並べ替えたものなので、合計はどちらも 2.65 です。有限個の数の和は、足す順を替えても、共通の数をくくり出しても、変わりません。だから、状態が有限個なら、どの確率ベクトル、確率行列、観測量でも、2 つの計算は一致します。\n\\[(\\class{m-main}{\\probvec{t}}\\,\\Pmat)\\,\\class{m-sub}{\\text{明るさ}}=\\class{m-main}{\\probvec{t}}\\,(\\Pmat\\,\\class{m-sub}{\\text{明るさ}})\\]\n左右の並びを変えなければ、隣り合うどの 2 つを先に掛けても、積は同じになる。この性質を、行列の積の結合法則（associativity）と呼びます。\nはじめに F の分子が多い溶液でも、明るくなるでしょうか。 移る確率と、状態ごとの明るさは同じで、はじめの確率だけを、下の値に替えます。はじめの期待値を求めてから、1 ステップ後の期待値を、2 通りに計算してみてください。\n\\[\\class{m-main}{\\begin{pmatrix}0.1 & 0.1 & 0.8\\end{pmatrix}}\\]\n答え\n\nはじめの期待値は、次のとおりです。\n\\[0.1\\cdot 2+0.1\\cdot 3+0.8\\cdot 5=4.50\\]\n左の 2 つを先に掛けると、1 ステップ後の確率ベクトルは \\(\\mbox{\\(\\class{m-main}{\\begin{pmatrix}0.12 & 0.12 & 0.76\\end{pmatrix}}\\)}\\) です。これに明るさを掛けます。\n\\[0.12\\cdot 2+0.12\\cdot 3+0.76\\cdot 5=\\class{m-accent}{4.40}\\]\n右の 2 つを先に掛けた積 \\(\\mbox{\\(\\Pmat\\,\\text{明るさ}\\)}\\) には、はじめの確率が入っていません。だから、もう求めた値を、そのまま使えます。\n\\[0.1\\cdot 2.1+0.1\\cdot 3.5+0.8\\cdot 4.8=\\class{m-accent}{4.40}\\]\n2 通りとも同じで、はじめより下がります。この溶液は、暗くなります。F の分子が多いので、F の下がり分が、U と B の上がり分を上回るからです。\n\n\nこの節の定理\n\n\n定理 1 (期待値は、どちらの積を先に計算しても同じ) 状態の数は有限とします。どの確率ベクトル \\(\\probvec{t}\\)（定義 1）、確率行列 \\(\\Pmat\\)（定義 4）、観測量（定義 2）についても、次の式が成り立ちます。\n\\[\n\\begin{aligned}\n&(\\probvec{t}\\,\\Pmat)\\,\\text{観測量}\\\\\n&=\\probvec{t}\\,(\\Pmat\\,\\text{観測量})\n\\end{aligned}\n\\tag{4}\\]\nさらに、\\(\\probcomp{i}{t}&gt;0\\) であるどの \\(i\\) と、どの \\(j\\) についても \\(\\Pmat_{ij}=\\Prob(\\stateat{t+1}=j\\mid\\stateat{t}=i)\\) なら、この値は、1 ステップ後の期待値 \\(\\Expect[\\text{観測量}(\\stateat{t+1})]\\) です。\n\n\n証明. \n証明\n行列の積の定義で、左辺を和に開きます。有限個の数の和なので、足す順を入れ替えられます。\n\\[\n\\begin{aligned}\n&(\\probvec{t}\\,\\Pmat)\\,\\text{観測量}\\\\\n&=\\sum_{j}\\Bigl(\\sum_{i}\\probcomp{i}{t}\\,\\Pmat_{ij}\\Bigr)\\text{観測量}(j)\\\\\n&=\\sum_{i}\\probcomp{i}{t}\\Bigl(\\sum_{j}\\Pmat_{ij}\\,\\text{観測量}(j)\\Bigr)\\\\\n&=\\probvec{t}\\,(\\Pmat\\,\\text{観測量})\n\\end{aligned}\n\\]\n後半は、式 2 から左辺が \\(\\probvec{t+1}\\,\\text{観測量}\\) になり、時刻 \\(t+1\\) についての 式 1 から、これが \\(\\Expect[\\text{観測量}(\\stateat{t+1})]\\) になるためです。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -243,7 +320,7 @@
     "text": "確率を縦に書く本との対応\n確率を横に、観測量を縦に書いたのは、1 ステップ後の期待値を、左から右へ、時間の順に読めるからです。\n\\[\n\\underbrace{\\class{m-main}{\\probvec{0}}}_{\\displaystyle\\small\\text{いまの確率}}\\ \\ \\underbrace{\\Pmat}_{\\displaystyle\\small\\text{いまから次へ}}\\ \\ \\underbrace{\\class{m-sub}{\\text{明るさ}}}_{\\displaystyle\\small\\text{次の状態での値}}\n\\]\n確率ベクトルを縦に書く教科書を読むときは、式の読み替えが要ります。そこでは、確率に、行列を左から掛けます。冒頭の溶液の 1 ステップ後の確率は、次の計算になります。\n\\[\\begin{aligned}&\\begin{pmatrix}0.9 & 0.3 & 0\\\\ 0.1 & 0.3 & 0.1\\\\ 0 & 0.4 & 0.9\\end{pmatrix}\\class{m-main}{\\begin{pmatrix}0.7\\\\ 0.2\\\\ 0.1\\end{pmatrix}}\\\\[4pt] &=\\class{m-main}{\\begin{pmatrix}0.69\\\\ 0.14\\\\ 0.17\\end{pmatrix}}\\end{aligned}\\]\n出てくる確率は同じですが、行列は、\\(\\Pmat\\) の行と列を入れ替えたものです。積は、左の行と右の列を掛けて足すので、確率を縦に並べたら、掛ける相手の移る確率は、横に並べて左に置くことになるからです。行と列を入れ替えることを、転置（transpose）と呼びます。\n\n\n\n\n\n\n\n\n\n確率が横\n確率が縦\n\n\n\n\n行列の行\nいまの状態\n次の状態\n\n\n行列の列\n次の状態\nいまの状態\n\n\n和が 1\n各行\n各列\n\n\n左からの並び\n確率、行列、観測量\n横にした観測量、行列、確率\n\n\n\n転置を右肩の \\(\\mathsf T\\) で表すと、縦に書いた確率は \\(\\probvec{t}^{\\mathsf T}\\)、掛ける行列は \\(\\Pmat^{\\mathsf T}\\) です。積を転置すると、行と列の役が入れ替わるので、1 つずつが転置され、左右の並びが逆になります。だから、縦に書く式は、両辺を転置すると、横に書く式に直ります。期待値は 1 つの数なので、転置しても変わりません。\n\\[\\begin{aligned}&\\small\\text{縦に書く}\\\\ &\\class{m-main}{\\probvec{1}^{\\mathsf T}}=\\Pmat^{\\mathsf T}\\,\\class{m-main}{\\probvec{0}^{\\mathsf T}}\\\\ &\\text{期待値}=\\class{m-sub}{\\text{明るさ}^{\\mathsf T}}\\,\\Pmat^{\\mathsf T}\\,\\class{m-main}{\\probvec{0}^{\\mathsf T}}\\\\[8pt] &\\small\\text{横に書く}\\\\ &\\class{m-main}{\\probvec{1}}=\\class{m-main}{\\probvec{0}}\\,\\Pmat\\\\ &\\text{期待値}=\\class{m-main}{\\probvec{0}}\\,\\Pmat\\,\\class{m-sub}{\\text{明るさ}}\\end{aligned}\\]\n\\(\\Pmat^{\\mathsf T}\\) を 1 つの文字で書く本も、行がいまの状態の行列に、転置の印を付けて書く本もあります。どちらの本かは、行列の成分の説明で確かめます。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -254,7 +331,7 @@
     "text": "溶液の明るさの答え\n冒頭の溶液は、明るくなります。もう一度測らなくても、いまの確率、移る確率、状態ごとの明るさの 3 つをこの順に掛ければ、分子 1 つあたりの明るさの期待値が 2.5 から 2.65 へ上がると言い当てられます。\n分かっているのは、時刻 0 から時刻 1 の間に移る確率だけです。2 ステップ後を求めるのに、次の 1 ステップにも同じ \\(\\Pmat\\) を掛けてよいのは、どんなときでしょうか。その条件は、マルコフ連鎖で分かります。",
     "crumbs": [
       "数学",
-      "<span class='chapter-number'>5</span>  <span class='chapter-title'>確率行列による時間発展</span>"
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>確率行列による時間発展</span>"
     ]
   },
   {
@@ -264,7 +341,7 @@
     "section": "",
     "text": "読む順のページ:\n\n準備中。",
     "crumbs": [
-      "<span class='chapter-number'>6</span>  <span class='chapter-title'>発展</span>"
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>発展</span>"
     ]
   },
   {
@@ -272,7 +349,7 @@
     "href": "terms/index.html",
     "title": "索引",
     "section": "",
-    "text": "用語の意味を忘れたら、ここで探せます。用語を押すと、その意味を説明している文へ移ります。\n\n\n\n日本語English\n\n\n\n\n用語英語説明のあるページ\nか行\n確率過程stochastic processマルコフ連鎖\n確率行列stochastic matrix確率行列による時間発展\n確率ベクトルprobability vector確率行列による時間発展\n観測量observable確率行列による時間発展\n期待値expectation value確率行列による時間発展\n行ベクトルrow vector確率行列による時間発展\n経路pathマルコフ連鎖\nk ステップの遷移確率k-step transition probabilityマルコフ連鎖\n結合法則associativity確率行列による時間発展\n\nさ行\n時間的な一様性time homogeneityマルコフ連鎖\n時間発展time evolution確率行列による時間発展\n条件つき確率conditional probabilityマルコフ連鎖\n条件つき期待値conditional expectation確率行列による時間発展\n条件つき独立conditional independenceマルコフ連鎖\n初期分布initial distributionマルコフ連鎖\n遷移確率transition probabilityマルコフ連鎖\n遷移行列transition matrixマルコフ連鎖\n\nた行\nチャップマン–コルモゴロフの式Chapman–Kolmogorov equationマルコフ連鎖\n転置transpose確率行列による時間発展\n独立independenceマルコフ連鎖\n\nま行\nマルコフ性Markov propertyマルコフ連鎖\nマルコフ連鎖Markov chainマルコフ連鎖\n\nら行\n列ベクトルcolumn vector確率行列による時間発展\n\n\n\n用語日本語説明のあるページ\nA\nassociativity結合法則確率行列による時間発展\n\nC\nChapman–Kolmogorov equationチャップマン–コルモゴロフの式マルコフ連鎖\ncolumn vector列ベクトル確率行列による時間発展\nconditional expectation条件つき期待値確率行列による時間発展\nconditional independence条件つき独立マルコフ連鎖\nconditional probability条件つき確率マルコフ連鎖\n\nE\nexpectation value期待値確率行列による時間発展\n\nI\nindependence独立マルコフ連鎖\ninitial distribution初期分布マルコフ連鎖\n\nK\nk-step transition probabilityk ステップの遷移確率マルコフ連鎖\n\nM\nMarkov chainマルコフ連鎖マルコフ連鎖\nMarkov propertyマルコフ性マルコフ連鎖\n\nO\nobservable観測量確率行列による時間発展\n\nP\npath経路マルコフ連鎖\nprobability vector確率ベクトル確率行列による時間発展\n\nR\nrow vector行ベクトル確率行列による時間発展\n\nS\nstochastic matrix確率行列確率行列による時間発展\nstochastic process確率過程マルコフ連鎖\n\nT\ntime evolution時間発展確率行列による時間発展\ntime homogeneity時間的な一様性マルコフ連鎖\ntransition matrix遷移行列マルコフ連鎖\ntransition probability遷移確率マルコフ連鎖\ntranspose転置確率行列による時間発展\n\n\n当てはまる用語は、ありません。",
+    "text": "用語の意味を忘れたら、ここで探せます。用語を押すと、その意味を説明している文へ移ります。\n\n\n\n日本語English\n\n\n\n\n用語英語説明のあるページ\nか行\n確率過程stochastic processマルコフ連鎖\n確率行列stochastic matrix確率行列による時間発展\n確率ベクトルprobability vector確率行列による時間発展\nカップリングcoupling2 つの時刻の同時分布\n観測量observable確率行列による時間発展\n期待値expectation value確率行列による時間発展\n行ベクトルrow vector確率行列による時間発展\n経路pathマルコフ連鎖\nk ステップの遷移確率k-step transition probabilityマルコフ連鎖\n結合法則associativity確率行列による時間発展\n\nさ行\n時間的な一様性time homogeneityマルコフ連鎖\n時間発展time evolution確率行列による時間発展\n周辺分布marginal distribution2 つの時刻の同時分布\n条件つき確率conditional probabilityマルコフ連鎖\n条件つき期待値conditional expectation確率行列による時間発展\n条件つき独立conditional independenceマルコフ連鎖\n初期分布initial distributionマルコフ連鎖\n遷移確率transition probabilityマルコフ連鎖\n遷移行列transition matrixマルコフ連鎖\n\nた行\nチャップマン–コルモゴロフの式Chapman–Kolmogorov equationマルコフ連鎖\n転置transpose確率行列による時間発展\n同時分布joint distribution2 つの時刻の同時分布\n独立independenceマルコフ連鎖\n\nま行\nマルコフ性Markov propertyマルコフ連鎖\nマルコフ連鎖Markov chainマルコフ連鎖\n\nら行\n列ベクトルcolumn vector確率行列による時間発展\n\n\n\n用語日本語説明のあるページ\nA\nassociativity結合法則確率行列による時間発展\n\nC\nChapman–Kolmogorov equationチャップマン–コルモゴロフの式マルコフ連鎖\ncolumn vector列ベクトル確率行列による時間発展\nconditional expectation条件つき期待値確率行列による時間発展\nconditional independence条件つき独立マルコフ連鎖\nconditional probability条件つき確率マルコフ連鎖\ncouplingカップリング2 つの時刻の同時分布\n\nE\nexpectation value期待値確率行列による時間発展\n\nI\nindependence独立マルコフ連鎖\ninitial distribution初期分布マルコフ連鎖\n\nJ\njoint distribution同時分布2 つの時刻の同時分布\n\nK\nk-step transition probabilityk ステップの遷移確率マルコフ連鎖\n\nM\nmarginal distribution周辺分布2 つの時刻の同時分布\nMarkov chainマルコフ連鎖マルコフ連鎖\nMarkov propertyマルコフ性マルコフ連鎖\n\nO\nobservable観測量確率行列による時間発展\n\nP\npath経路マルコフ連鎖\nprobability vector確率ベクトル確率行列による時間発展\n\nR\nrow vector行ベクトル確率行列による時間発展\n\nS\nstochastic matrix確率行列確率行列による時間発展\nstochastic process確率過程マルコフ連鎖\n\nT\ntime evolution時間発展確率行列による時間発展\ntime homogeneity時間的な一様性マルコフ連鎖\ntransition matrix遷移行列マルコフ連鎖\ntransition probability遷移確率マルコフ連鎖\ntranspose転置確率行列による時間発展\n\n\n当てはまる用語は、ありません。",
     "crumbs": [
       "その他",
       "索引"
@@ -294,7 +371,7 @@
     "href": "notation/index.html#確率過程",
     "title": "文字の表",
     "section": "",
-    "text": "文字\n意味\n初めて使うページ\n補足\n\n\n\n\n\\(\\Pmat\\)\n確率行列\nマルコフ連鎖\nマルコフ連鎖では、遷移行列\n\n\n\\(\\stateat{t}\\)\n時刻 t の状態（確率変数）\nマルコフ連鎖\n\n\n\n\\(\\probvec{t}\\)\n時刻 t の確率ベクトル\nマルコフ連鎖\np(0) は初期分布\n\n\n\\(\\probcomp{i}{t}\\)\n時刻 t に状態 i にいる確率\nマルコフ連鎖",
+    "text": "文字\n意味\n初めて使うページ\n補足\n\n\n\n\n\\(\\Pmat\\)\n確率行列\nマルコフ連鎖\nマルコフ連鎖では、遷移行列\n\n\n\\(\\stateat{t}\\)\n時刻 t の状態（確率変数）\nマルコフ連鎖\n\n\n\n\\(\\probvec{t}\\)\n時刻 t の確率ベクトル\nマルコフ連鎖\np(0) は初期分布\n\n\n\\(\\probcomp{i}{t}\\)\n時刻 t に状態 i にいる確率\nマルコフ連鎖\n\n\n\n\\(\\Joint\\)\n同時分布を並べた行列\n2 つの時刻の同時分布\n行は時刻 0 の状態、列は k ステップ後の状態\n\n\n\\(\\jointcomp{i}{j}\\)\n時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率\n2 つの時刻の同時分布",
     "crumbs": [
       "その他",
       "文字の表"

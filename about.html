@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-62578f1ac09af506b607f317548c9622.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-72f5c9fdba4b1eb4b9d60e31cd2fe65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -95,6 +95,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     ],
     "probcomp": [
         "p_{#1}(#2)",
+        2
+    ],
+    "Joint": "\\mathbf{J}",
+    "jointcomp": [
+        "J_{#1#2}",
         2
     ]
 }});
@@ -161,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
 // - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
 // - 数の表示は小数（fmt）。分数にしない
-// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
+// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・ribbons（2 本の棒をつなぐ帯）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
 window.Widgets = (() => {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent = null, text = null) => {
@@ -389,6 +394,35 @@ window.Widgets = (() => {
     };
   };
 
+  // 2 本の積み上げ棒（周辺分布）を、組ごとの帯（同時分布）でつなぐ絵。帯の太さが組の確率、棒の長さが行の和と列の和。
+  // o: {states, titles（左右の見出し）, size（確率 1 の長さ）}、set(M, cls(i, j))。M は行が左の状態、列が右の状態
+  const ribbons = (host, o) => {
+    const W = 330, gap = 20, top = 26, size = o.size || 220, xl = 66, xr = 246, w = 18;
+    const H = top + size + gap * (o.states.length - 1) + 12;
+    const svg = el("svg", { class: "w-fit", width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    return {
+      set(M, cls) {
+        svg.replaceChildren();
+        const a = M.map((r) => r.reduce((s, x) => s + x, 0)), b = M[0].map((_, j) => M.reduce((s, r) => s + r[j], 0));
+        const tops = (v) => { let y = top; return v.map((x) => { const s = y; y += x * size + gap; return s; }); };
+        const L = tops(a), R = tops(b), lo = L.slice(), ro = R.slice();
+        M.forEach((r, i) => r.forEach((x, j) => {
+          const h = x * size, y = lo[i], z = ro[j], x1 = xl + w, m = (x1 + xr) / 2;
+          lo[i] += h; ro[j] += h;
+          if (x > 1e-9) el("path", { d: `M${x1} ${y}C${m} ${y} ${m} ${z} ${xr} ${z}V${z + h}C${m} ${z + h} ${m} ${y + h} ${x1} ${y + h}Z`, class: "w-ribbon " + cls(i, j) }, svg);
+        }));
+        o.states.forEach((s, i) => {
+          for (const [x, y, v, tx, anchor] of [[xl, L[i], a[i], xl - 7, "end"], [xr, R[i], b[i], xr + w + 7, "start"]]) {
+            el("rect", { x, y, width: w, height: Math.max(v * size, 1), class: "r-sub" }, svg);
+            el("text", { x: tx, y: y + (v * size) / 2 + 4, "text-anchor": anchor }, svg, `${s}  ${fmt(v)}`);
+          }
+        });
+        el("text", { x: xl + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[0]);
+        el("text", { x: xr + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[1]);
+      },
+    };
+  };
+
   // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
   const status = (host) => {
     const ul = html("ul", { class: "w-status" }, host);
@@ -427,7 +461,7 @@ window.Widgets = (() => {
   // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
   const data = (id) => JSON.parse(document.getElementById(id).textContent);
 
-  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, status, choice, presets, panel, data };
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, ribbons, status, choice, presets, panel, data };
 })();
 </script>
 
@@ -656,6 +690,11 @@ window.Widgets = (() => {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./statmech/markov-chains.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">マルコフ連鎖</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statmech/joint-distribution.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2 つの時刻の同時分布</span></a>
   </div>
 </li>
       </ul>

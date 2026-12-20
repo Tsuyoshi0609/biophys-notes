@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2 つの時刻の同時分布 – 生物物理の基礎ノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../thermo/index.html" rel="next">
+<link href="../statmech/markov-chains.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-904f27466caf17abe370fcbf2ec83c6b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-72f5c9fdba4b1eb4b9d60e31cd2fe65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
+<script>
+window.MathJax = window.MathJax || {};
+window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
+    "Pmat": "\\mathbf{P}",
+    "Expect": "\\mathbb{E}",
+    "Prob": "\\Pr",
+    "stateat": [
+        "X_{#1}",
+        1
+    ],
+    "probvec": [
+        "p(#1)",
+        1
+    ],
+    "probcomp": [
+        "p_{#1}(#2)",
+        2
+    ],
+    "Joint": "\\mathbf{J}",
+    "jointcomp": [
+        "J_{#1#2}",
+        2
+    ]
+}});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・ribbons（2 本の棒をつなぐ帯）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, groupGap（組の間。既定 18）, fit（狭い画面で縮める）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
+    let groups = o.groups;
+    const bottom = 22, inner = (o.height || 150) - 16 - bottom;
+    let H, top;                        // 組の見出しがあるときは、棒の上の数と重ならないように、上を 1 行ぶん空ける
+    const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      top = groups.some((g) => g.label) ? 29 : 16;
+      H = top + inner + bottom;
+      if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 経路の格子。横に時刻、縦に状態を並べ、時刻ごとの点を上下に引いて経路を変える（矢印キーでも動く）。
+  // o: {states, sel（時刻ごとの状態の番号）, fixed（動かさない時刻）, weight(i, j)（矢印の遷移確率。0 なら破線のアクセント）, unit, groupGap（chart と同じ値なら、棒と縦にそろう）, on(sel)}
+  const lattice = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const S = o.states, sel = o.sel.slice(), T = sel.length - 1, fixed = o.fixed || [];
+    const r = 14, x0 = 4 + o.unit / 2, dx = o.unit + o.groupGap, top = 36, dy = 50;
+    const W = 2 * x0 + T * dx, H = top + (S.length - 1) * dy + r + 6;
+    const X = (t) => x0 + t * dx, Y = (i) => top + i * dy;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const arrow = (a, b, cls) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const p = [a[0] + ux * (r + 2), a[1] + uy * (r + 2)], q = [b[0] - ux * (r + 3), b[1] - uy * (r + 3)], h = 9;
+      el("line", { x1: p[0], y1: p[1], x2: q[0] - ux * h, y2: q[1] - uy * h, class: "w-arrow " + cls }, svg);
+      el("path", { d: `M${q[0]} ${q[1]} L${q[0] - ux * h - uy * 5} ${q[1] - uy * h + ux * 5} L${q[0] - ux * h + uy * 5} ${q[1] - uy * h - ux * 5} Z`, class: "w-arrowhead " + cls }, svg);
+    };
+    const draw = () => {
+      const held = svg.contains(document.activeElement) ? document.activeElement.dataset.t : null;
+      svg.replaceChildren();
+      for (let t = 0; t <= T; t++) {
+        el("text", { x: X(t), y: 11, "text-anchor": "middle", class: "w-muted" }, svg, "時刻 " + t);
+        S.forEach((s, i) => {
+          el("circle", { cx: X(t), cy: Y(i), r, class: i === sel[t] ? "w-node r-main" : "w-node" }, svg);
+          el("text", { x: X(t), y: Y(i) + 4, "text-anchor": "middle", class: i === sel[t] ? "w-on" : "w-muted" }, svg, s);
+        });
+      }
+      for (let t = 0; t < T; t++) {
+        const w = o.weight(sel[t], sel[t + 1]), a = [X(t), Y(sel[t])], b = [X(t + 1), Y(sel[t + 1])];
+        arrow(a, b, w > 0 ? "r-main" : "r-accent");
+        el("text", { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 8, "text-anchor": "middle", class: "w-halo" }, svg, "× " + fmt(w));
+      }
+      for (let t = 0; t <= T; t++) {
+        if (fixed.includes(t)) continue;
+        const hit = el("circle", { cx: X(t), cy: Y(sel[t]), r: r + 8, class: "w-hit w-grab", tabindex: 0, role: "slider", "data-t": t,
+          "aria-label": "時刻 " + t + " の状態", "aria-valuemin": 1, "aria-valuemax": S.length, "aria-valuenow": sel[t] + 1, "aria-valuetext": S[sel[t]] }, svg);
+        hit.addEventListener("keydown", (ev) => {
+          const d = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+          if (d) { ev.preventDefault(); move(t, sel[t] + d); }
+        });
+        if (held === String(t)) hit.focus();
+      }
+    };
+    const move = (t, i) => {
+      i = Math.max(0, Math.min(S.length - 1, i));
+      if (i === sel[t]) return;
+      sel[t] = i;
+      draw();
+      o.on(sel);
+    };
+    let active = null;
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * W, ((ev.clientY - b.top) / b.height) * H]; };
+    const row = (y) => Math.round((y - top) / dy);
+    svg.addEventListener("pointerdown", (ev) => {
+      const [x, y] = at(ev), t = Math.round((x - x0) / dx);
+      if (t < 0 || t > T || fixed.includes(t) || Math.abs(X(t) - x) > r + 10) return;
+      active = t;
+      svg.setPointerCapture(ev.pointerId);
+      move(t, row(y));
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", (ev) => { if (active !== null) move(active, row(at(ev)[1])); });
+    const stop = () => { active = null; };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+    draw();
+    return { set(s) { sel.splice(0, sel.length, ...s); draw(); } };
+  };
+
+  // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  const lines = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const mark = (x, y, s) => (s.square
+      ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
+      : el("circle", { cx: x, cy: y, r: 4.5, class: s.cls }, svg));
+    return {
+      set(series) {
+        svg.replaceChildren();
+        const top = 12 + 17 * series.length;
+        const X = (t) => left + 6 + (t * (W - left - right - 6)) / o.T, Y = (v) => H - bottom - (v / o.max) * (H - bottom - top);
+        series.forEach((s, k) => { mark(8, 8 + 17 * k, s); el("text", { x: 18, y: 12 + 17 * k }, svg, s.name); });
+        for (const v of o.ticks) {
+          el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
+          el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
+        }
+        for (let t = 0; t <= o.T; t++) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, "時刻");
+        for (const s of series) {
+          const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
+          el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
+          for (const [v, t] of pts) mark(X(t), Y(v), s);
+        }
+      },
+    };
+  };
+
+  // 2 本の積み上げ棒（周辺分布）を、組ごとの帯（同時分布）でつなぐ絵。帯の太さが組の確率、棒の長さが行の和と列の和。
+  // o: {states, titles（左右の見出し）, size（確率 1 の長さ）}、set(M, cls(i, j))。M は行が左の状態、列が右の状態
+  const ribbons = (host, o) => {
+    const W = 330, gap = 20, top = 26, size = o.size || 220, xl = 66, xr = 246, w = 18;
+    const H = top + size + gap * (o.states.length - 1) + 12;
+    const svg = el("svg", { class: "w-fit", width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    return {
+      set(M, cls) {
+        svg.replaceChildren();
+        const a = M.map((r) => r.reduce((s, x) => s + x, 0)), b = M[0].map((_, j) => M.reduce((s, r) => s + r[j], 0));
+        const tops = (v) => { let y = top; return v.map((x) => { const s = y; y += x * size + gap; return s; }); };
+        const L = tops(a), R = tops(b), lo = L.slice(), ro = R.slice();
+        M.forEach((r, i) => r.forEach((x, j) => {
+          const h = x * size, y = lo[i], z = ro[j], x1 = xl + w, m = (x1 + xr) / 2;
+          lo[i] += h; ro[j] += h;
+          if (x > 1e-9) el("path", { d: `M${x1} ${y}C${m} ${y} ${m} ${z} ${xr} ${z}V${z + h}C${m} ${z + h} ${m} ${y + h} ${x1} ${y + h}Z`, class: "w-ribbon " + cls(i, j) }, svg);
+        }));
+        o.states.forEach((s, i) => {
+          for (const [x, y, v, tx, anchor] of [[xl, L[i], a[i], xl - 7, "end"], [xr, R[i], b[i], xr + w + 7, "start"]]) {
+            el("rect", { x, y, width: w, height: Math.max(v * size, 1), class: "r-sub" }, svg);
+            el("text", { x: tx, y: y + (v * size) / 2 + 4, "text-anchor": anchor }, svg, `${s}  ${fmt(v)}`);
+          }
+        });
+        el("text", { x: xl + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[0]);
+        el("text", { x: xr + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[1]);
+      },
+    };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  // 決まった値に戻すボタンの列（選んだ印を残さない）。items: [[文字, 押したときの関数]]
+  const presets = (host, items) => {
+    const box = html("div", { class: "w-buttons" }, host);
+    for (const [name, on] of items) html("button", { type: "button", class: "w-btn" }, box, name).addEventListener("click", on);
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, ribbons, status, choice, presets, panel, data };
+})();
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="ウェブサイト">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">生物物理の基礎ノート</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+    <a href="https://github.com/Tsuyoshi0609/biophys-notes" title="ソースコード" class="quarto-navigation-tool px-1" aria-label="ソースコード"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="ダークモードの切り替え" aria-label="ダークモードの切り替え"><i class="bi"></i></button>
+</div>
+          <div id="quarto-search" class="" title="サーチ"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../statmech/index.html">統計力学</a></li><li class="breadcrumb-item"><a href="../statmech/joint-distribution.html"><span class="chapter-title">2 つの時刻の同時分布</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="セクション">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">生物物理の基礎ノート</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true" aria-label="セクションを切り替え: 統計力学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/markov-chains.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">マルコフ連鎖</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/joint-distribution.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">2 つの時刻の同時分布</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../thermo/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">熱力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false" aria-label="セクションを切り替え: 数学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../advanced/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">発展</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">その他</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../terms/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">索引</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notation/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文字の表</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">論理グラフ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">このサイトについて</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#つの時刻の確率ベクトル" id="toc-つの時刻の確率ベクトル" class="nav-link active" data-scroll-target="#つの時刻の確率ベクトル">2 つの時刻の確率ベクトル</a></li>
+  <li><a href="#同時分布" id="toc-同時分布" class="nav-link" data-scroll-target="#同時分布">同時分布</a></li>
+  <li><a href="#周辺分布" id="toc-周辺分布" class="nav-link" data-scroll-target="#周辺分布">周辺分布</a></li>
+  <li><a href="#条件つき確率の-2-つの向き" id="toc-条件つき確率の-2-つの向き" class="nav-link" data-scroll-target="#条件つき確率の-2-つの向き">条件つき確率の 2 つの向き</a></li>
+  <li><a href="#周辺分布が同じ同時分布" id="toc-周辺分布が同じ同時分布" class="nav-link" data-scroll-target="#周辺分布が同じ同時分布">周辺分布が同じ同時分布</a></li>
+  <li><a href="#カップリング" id="toc-カップリング" class="nav-link" data-scroll-target="#カップリング">カップリング</a></li>
+  <li><a href="#移り方を知るための情報" id="toc-移り方を知るための情報" class="nav-link" data-scroll-target="#移り方を知るための情報">移り方を知るための情報</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/statmech/joint-distribution.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../statmech/index.html">統計力学</a></li><li class="breadcrumb-item"><a href="../statmech/joint-distribution.html"><span class="chapter-title">2 つの時刻の同時分布</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">2 つの時刻の同時分布</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>タンパク質の分子が、たくさん溶けている溶液があります。はじめ、分子の 4 分の 3 はほどけた状態に、残りの 4 分の 1 は、ほどけた状態と折りたたまれた状態の間の「境界の状態」にいます。折りたたまれた分子は、まだありません。</p>
+<p>少し時間がたつと、折りたたまれた分子が見つかりました。</p>
+<p><strong>折りたたまれた分子は、はじめ、どちらの状態にいたのでしょうか。</strong></p>
+<p>ほどけた分子は、はじめに 3 倍も多くいました。一方、境界の状態からのほうが、折りたたまれた状態へ移りやすそうです。どちらから来た分子が多いのかを、計算で確かめます。</p>
+<section id="つの時刻の確率ベクトル" class="level2">
+<h2 class="anchored" data-anchor-id="つの時刻の確率ベクトル">2 つの時刻の確率ベクトル</h2>
+<p>ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。時刻 0 を「はじめ」と呼びます。分子を 1 つ無作為に選ぶと、ある状態にいる確率は、その状態にいる分子の割合と同じです。だから、時刻 0 の<a href="../math/vectors-matrices.html#term-probability-vector">確率ベクトル</a>、つまり<a href="../statmech/markov-chains.html#term-initial-distribution">初期分布</a>は、次のとおりです。成分は、U、B、F の順です。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-sub}{\probvec{0}}\\[4pt] &amp;=\class{m-sub}{\begin{pmatrix}0.75 &amp; 0.25 &amp; 0\end{pmatrix}}\end{aligned}\]</span></p>
+<p>分子は、状態から状態へ、<a href="../statmech/markov-chains.html#term-markov-chain">マルコフ連鎖</a>に従って移るとします。1 ステップの<a href="../statmech/markov-chains.html#term-transition-matrix">遷移行列</a> <span class="math inline">\(\Pmat\)</span> は、例として次の値に決めます。行がいまの状態、列が次の状態です。</p>
+<p><span class="math display">\[\begin{array}{r|ccc} &amp; \small\text{次に U} &amp; \small\text{次に B} &amp; \small\text{次に F}\\ \hline \small\text{いま U} &amp; 0.9 &amp; 0.1 &amp; 0\\ \small\text{いま B} &amp; 0.3 &amp; 0.3 &amp; 0.4\\ \small\text{いま F} &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
+<p>「少し時間がたつと」を、2 ステップ後のこととします。<a href="../statmech/markov-chains.html#term-k-step-transition-probability">2 ステップの遷移確率</a>は、<span class="math inline">\(\Pmat^2\)</span> の成分です。表の「後で」は、はじめから何ステップか進んだ時刻です。次の表では、2 ステップ後です。</p>
+<p><span class="math display">\[\begin{array}{r|ccc} &amp; \small\text{後で U} &amp; \small\text{後で B} &amp; \small\text{後で F}\\ \hline \small\text{はじめ U} &amp; 0.84 &amp; 0.12 &amp; 0.04\\ \small\text{はじめ B} &amp; 0.36 &amp; 0.16 &amp; 0.48\\ \small\text{はじめ F} &amp; 0.03 &amp; 0.12 &amp; 0.85\end{array}\]</span></p>
+<p>初期分布に <span class="math inline">\(\Pmat^2\)</span> を右から掛けると、2 ステップ後の確率ベクトルになります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-sub}{\probvec{2}}=\class{m-sub}{\probvec{0}}\,\Pmat^2\\[4pt] &amp;=\class{m-sub}{\begin{pmatrix}0.72 &amp; 0.13 &amp; 0.15\end{pmatrix}}\end{aligned}\]</span></p>
+<div id="cell-fig-two-vectors" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-two-vectors" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-vectors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="joint-distribution_files/figure-html/fig-two-vectors-output-1.png" width="461" height="341" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-vectors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1: 棒の長さは、その時刻にその状態にいる確率です。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>2 ステップ後に F にいる確率は、0.15 です。けれども、その中に、はじめに U にいた分子がどれだけいるかは、2 本の棒のどちらにも書いてありません。左の棒は時刻 0 の状態だけの確率、右の棒は 2 ステップ後の状態だけの確率だからです。</p>
+<p>足りないのは、「はじめに U にいて、しかも、2 ステップ後に F にいる」という、2 つの状態の組の確率です。</p>
+</section>
+<section id="同時分布" class="level2">
+<h2 class="anchored" data-anchor-id="同時分布">同時分布</h2>
+<p>組の確率は、はじめの状態にいる確率と、そこから移る確率の積です。U から F への組で計算します。</p>
+<ul>
+<li>はじめに U にいる確率は、0.75 です</li>
+<li>はじめに U にいた分子が、2 ステップ後に F にいる確率は、<span class="math inline">\(\Pmat^2\)</span> の「はじめ U」の行、「後で F」の列にある 0.04 です</li>
+</ul>
+<p>2 つめは、はじめに U にいることを条件とする<a href="../statmech/markov-chains.html#term-conditional-probability">条件つき確率</a>です。だから、両方が起きる確率は、2 つの積になります。時刻 <span class="math inline">\(t\)</span> の状態を <span class="math inline">\(\stateat{t}\)</span> と書きます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{0}=\mathrm U,\,\stateat{2}=\mathrm F)\\[4pt] &amp;=\class{m-sub}{0.75}\cdot 0.04\\[4pt] &amp;=\class{m-accent}{0.03}\end{aligned}\]</span></p>
+<p>ほかの組も、同じように計算します。<span class="math inline">\(\Pmat^2\)</span> のそれぞれの行に、はじめにその状態にいる確率を掛けます。</p>
+<p><span class="math display">\[\begin{aligned}\small\text{はじめ U}&amp;:\;\class{m-sub}{0.75}\cdot(0.84,\,0.12,\,0.04)\\ &amp;\;=(0.63,\,0.09,\,\class{m-accent}{0.03})\\[4pt] \small\text{はじめ B}&amp;:\;\class{m-sub}{0.25}\cdot(0.36,\,0.16,\,0.48)\\ &amp;\;=(0.09,\,0.04,\,0.12)\\[4pt] \small\text{はじめ F}&amp;:\;\class{m-sub}{0}\cdot(0.03,\,0.12,\,0.85)\\ &amp;\;=(0,\,0,\,0)\end{aligned}\]</span></p>
+<p><strong>このように、2 つの時刻の状態の、すべての組に付けた確率を、<span id="term-joint-distribution" class="term">同時分布</span>（<span lang="en">joint distribution</span>）と呼びます。</strong> 「同時」は、2 つの出来事がどちらも起きるという意味です。時刻が同じという意味ではありません。</p>
+<p>遷移行列では、行ごとの和が 1 でした。同時分布では、すべての組の確率の和が 1 です。どの分子も、9 つの組のうち、ちょうど 1 つに当てはまるからです。</p>
+<p>2 ステップでないときも、同じように作れます。ステップ数を <span class="math inline">\(k\)</span> とします。はじめに状態 <span class="math inline">\(i\)</span> にいて、<span class="math inline">\(k\)</span> ステップ後に状態 <span class="math inline">\(j\)</span> にいる確率を、<span class="math inline">\(\jointcomp{i}{j}\)</span> と書きます。これを第 <span class="math inline">\(i\)</span> 行、第 <span class="math inline">\(j\)</span> 列に並べた行列が、<span class="math inline">\(\Joint\)</span> です。例では、上の 3 行の計算の結果が、<span class="math inline">\(\Joint\)</span> の 3 つの行です。</p>
+<p><span class="math inline">\(\jointcomp{i}{j}\)</span> は、はじめの確率と、はじめの状態を条件とする確率の積です。はじめの確率は、<span class="math inline">\(\probvec{0}\)</span> の第 <span class="math inline">\(i\)</span> 成分 <span class="math inline">\(\probcomp{i}{0}\)</span> です。マルコフ連鎖では、条件つき確率が、<span class="math inline">\(\Pmat^k\)</span> の第 <span class="math inline">\(i\)</span> 行、第 <span class="math inline">\(j\)</span> 列の成分になります。</p>
+<p><span class="math display">\[
+\begin{aligned}
+\jointcomp{i}{j}&amp;=\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&amp;=\class{m-sub}{\probcomp{i}{0}}\,(\Pmat^k)_{ij}
+\end{aligned}
+\]</span></p>
+<details class="claims"><summary>この節の定義と定理</summary>
+<div class="claims">
+<div id="def-joint-distribution" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 1 (2 つの時刻の同時分布)</strong></span> 状態が有限個の確率過程（時刻ごとの状態が確率で決まるもの）の、時刻 <span class="math inline">\(0\)</span> の状態 <span class="math inline">\(\stateat{0}\)</span> と、時刻 <span class="math inline">\(k\)</span> の状態 <span class="math inline">\(\stateat{k}\)</span> を考えます。<span class="math inline">\(k\)</span> は <span class="math inline">\(1\)</span> 以上とします。すべての状態の組 <span class="math inline">\(i\)</span>、<span class="math inline">\(j\)</span> に付けた確率</p>
+<p><span id="eq-joint-distribution"><span class="math display">\[
+\begin{aligned}
+&amp;\jointcomp{i}{j}\\
+&amp;=\Prob(\stateat{0}=i,\,\stateat{k}=j)
+\end{aligned}
+\tag{1}\]</span></span></p>
+<p>を、<span class="math inline">\(\stateat{0}\)</span> と <span class="math inline">\(\stateat{k}\)</span> の同時分布と呼びます。<span class="math inline">\(\jointcomp{i}{j}\)</span> を第 <span class="math inline">\(i\)</span> 行、第 <span class="math inline">\(j\)</span> 列に置いた行列を <span class="math inline">\(\Joint\)</span> と書きます。成分はすべて <span class="math inline">\(0\)</span> 以上で、すべての成分の和は <span class="math inline">\(1\)</span> です。</p>
+</div>
+<div id="thm-joint-from-transition" class="theorem">
+<p><span class="theorem-title"><strong>定理 1 (マルコフ連鎖の同時分布)</strong></span> マルコフ連鎖（<a href="../statmech/markov-chains.html#def-markov-chain">『マルコフ連鎖』の定義「マルコフ連鎖と遷移行列」</a>）の、時刻 <span class="math inline">\(0\)</span> と <span class="math inline">\(k\)</span> の状態の同時分布（<a href="#def-joint-distribution" class="quarto-xref">定義&nbsp;<span>1</span></a>）は、初期分布の成分と、<span class="math inline">\(k\)</span> ステップの遷移確率の積です。</p>
+<p><span id="eq-joint-from-transition"><span class="math display">\[
+\jointcomp{i}{j}=\probcomp{i}{0}\,(\Pmat^k)_{ij}
+\tag{2}\]</span></span></p>
+<div class="logic-assumptions">
+<p><em>依る仮定・法則: </em><a href="../statmech/markov-chains.html#asm-markov-property">『マルコフ連鎖』の仮定「マルコフ性」</a>、<a href="../statmech/markov-chains.html#asm-time-homogeneity">『マルコフ連鎖』の仮定「時間的な一様性」</a></p>
+</div>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p>組の確率を、時刻 <span class="math inline">\(0\)</span> の状態を条件とする確率に分けます。<span class="math inline">\(\probcomp{i}{0}&gt;0\)</span> のとき、条件つき確率の定義と、<a href="../statmech/markov-chains.html#thm-k-step-transition">『マルコフ連鎖』の定理「$k$ ステップの遷移確率は $k$ 乗の成分」</a> で <span class="math inline">\(t=0\)</span> とした式から、</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&amp;=\Prob(\stateat{0}=i)\\
+&amp;\;\times\Prob(\stateat{k}=j\mid\stateat{0}=i)\\
+&amp;=\probcomp{i}{0}\,(\Pmat^k)_{ij}
+\end{aligned}
+\]</span></p>
+<p>です。<span class="math inline">\(\probcomp{i}{0}=0\)</span> のときは、はじめに <span class="math inline">\(i\)</span> にいる組の確率も <span class="math inline">\(0\)</span> なので、両辺が <span class="math inline">\(0\)</span> で成り立ちます。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section id="周辺分布" class="level2">
+<h2 class="anchored" data-anchor-id="周辺分布">周辺分布</h2>
+<p>冒頭の問いは、折りたたまれた分子の中での割合を尋ねています。だから、U から F への組のほかに、F に着く組の全体も要ります。</p>
+<p>組の確率を帯の太さで描くと、「？」だった所がつながり、F に着く組がすべて見えます。</p>
+<div id="cell-fig-joint" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-joint" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-joint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="joint-distribution_files/figure-html/fig-joint-output-1.png" width="461" height="341" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-joint-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2: 帯 1 本が、1 つの組です。帯の太さが、その組の確率です。黄色の帯は、U から F への組です。確率が 0 の組には、帯がありません。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>左の棒の長さは、そこから出る帯の太さの和です。右の棒の長さは、そこに入る帯の太さの和です。</p>
+<p>帯が表すのは、はじめと 2 ステップ後の状態だけです。U から F へは 1 ステップでは移れないので、黄色の帯の分子は、どれも途中で B を通っています。帯には、その途中を描いていません。</p>
+<p>同じ足し算を、表でします。</p>
+<div id="8c08b5f3" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="4">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">後で U</th>
+<th style="text-align: center;">後で B</th>
+<th style="text-align: center;">後で F</th>
+<th style="text-align: center;">行の和</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">はじめ U</td>
+<td style="text-align: center;">0.63</td>
+<td style="text-align: center;">0.09</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-accent}{0.03}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.75}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">はじめ B</td>
+<td style="text-align: center;">0.09</td>
+<td style="text-align: center;">0.04</td>
+<td style="text-align: center;">0.12</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.25}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">はじめ F</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">列の和</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.72}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.13}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.15}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li><strong>U の行</strong>には、はじめに U にいた分子が、2 ステップ後にどこにいるかが、もれも重なりもなく並んでいます。だから、行の和は、はじめに U にいる確率 0.75 です</li>
+<li><strong>F の列</strong>には、2 ステップ後に F にいる分子が、はじめにどこにいたかが、もれも重なりもなく並んでいます。だから、列の和は、2 ステップ後に F にいる確率 0.15 です</li>
+</ul>
+<p>同時分布を、片方の時刻の状態についてすべて足すと、もう片方の時刻の状態だけの確率が残ります。これを、<span id="term-marginal-distribution" class="term"><strong>周辺分布</strong></span>（<span lang="en">marginal distribution</span>）と呼びます。</p>
+<p>もれも重なりもなく並ぶことは、どの同時分布でも同じです。だから、行の和と列の和は、いつも、2 つの時刻の確率ベクトルの成分になります。<span class="math inline">\(\probcomp{j}{k}\)</span> は、<span class="math inline">\(\probvec{k}\)</span> の第 <span class="math inline">\(j\)</span> 成分です。</p>
+<p><span class="math display">\[
+\begin{aligned}
+\small\text{行の和：}&amp;\sum_{j}\jointcomp{i}{j}=\class{m-sub}{\probcomp{i}{0}}\\[4pt]
+\small\text{列の和：}&amp;\sum_{i}\jointcomp{i}{j}=\class{m-sub}{\probcomp{j}{k}}
+\end{aligned}
+\]</span></p>
+<p><strong><span class="math inline">\(\probvec{0}\)</span> の U、B、F の成分が、順に 0.2、0.3、0.5 のとき、はじめと 1 ステップ後の同時分布を作ってください。行の和と列の和は、それぞれ何になるでしょうか。</strong> 1 ステップの遷移行列は、次のとおりでした。</p>
+<p><span class="math display">\[\begin{array}{r|ccc} &amp; \small\text{次に U} &amp; \small\text{次に B} &amp; \small\text{次に F}\\ \hline \small\text{いま U} &amp; 0.9 &amp; 0.1 &amp; 0\\ \small\text{いま B} &amp; 0.3 &amp; 0.3 &amp; 0.4\\ \small\text{いま F} &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>1 ステップなので、<span class="math inline">\(\Pmat\)</span> のそれぞれの行に、はじめにその状態にいる確率を掛けます。</p>
+<div id="b176f241" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">後で U</th>
+<th style="text-align: center;">後で B</th>
+<th style="text-align: center;">後で F</th>
+<th style="text-align: center;">行の和</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">はじめ U</td>
+<td style="text-align: center;">0.18</td>
+<td style="text-align: center;">0.02</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.2}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">はじめ B</td>
+<td style="text-align: center;">0.09</td>
+<td style="text-align: center;">0.09</td>
+<td style="text-align: center;">0.12</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.3}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">はじめ F</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0.05</td>
+<td style="text-align: center;">0.45</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.5}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">列の和</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.27}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.16}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.57}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>行の和は <span class="math inline">\(\probvec{0}\)</span> です。1 つの行には、はじめにその状態にいた分子の行き先が、すべて並ぶからです。列の和は <span class="math inline">\(\probvec{1}\)</span> です。1 つの列には、1 ステップ後にその状態にいる分子の、はじめの状態が、すべて並ぶからです。</p>
+</div>
+</details>
+<details class="claims"><summary>この節の定義と命題</summary>
+<div class="claims">
+<div id="def-marginal-distribution" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 2 (周辺分布)</strong></span> 同時分布（<a href="#def-joint-distribution" class="quarto-xref">定義&nbsp;<span>1</span></a>）の成分を、片方の時刻の状態のすべてについて足したものを、もう片方の時刻の状態の周辺分布と呼びます。行の和 <span class="math inline">\(\sum_j\jointcomp{i}{j}\)</span> を並べたものが時刻 <span class="math inline">\(0\)</span> の、列の和 <span class="math inline">\(\sum_i\jointcomp{i}{j}\)</span> を並べたものが時刻 <span class="math inline">\(k\)</span> の状態の周辺分布です。</p>
+</div>
+<div id="prp-joint-marginals" class="theorem proposition">
+<p><span class="theorem-title"><strong>命題 1 (行の和と列の和)</strong></span> 同時分布の 2 つの周辺分布（<a href="#def-marginal-distribution" class="quarto-xref">定義&nbsp;<span>2</span></a>）は、時刻 <span class="math inline">\(0\)</span> と時刻 <span class="math inline">\(k\)</span> の確率ベクトル（<a href="../math/vectors-matrices.html#def-probability-vector">『確率行列による時間発展』の定義「確率ベクトル」</a>）です。</p>
+<p><span id="eq-joint-marginals"><span class="math display">\[
+\begin{aligned}
+&amp;\sum_{j}\jointcomp{i}{j}=\probcomp{i}{0}\\
+&amp;\sum_{i}\jointcomp{i}{j}=\probcomp{j}{k}
+\end{aligned}
+\tag{3}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p>時刻 <span class="math inline">\(k\)</span> の状態は、どれか 1 つだけです。違う <span class="math inline">\(j\)</span> の出来事は同時に起きず、すべての <span class="math inline">\(j\)</span> を合わせると必ず起きるので、<a href="#eq-joint-distribution" class="quarto-xref">式&nbsp;<span>1</span></a> を <span class="math inline">\(j\)</span> について足すと、</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\sum_{j}\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&amp;=\Prob(\stateat{0}=i)=\probcomp{i}{0}
+\end{aligned}
+\]</span></p>
+<p>です。時刻 <span class="math inline">\(0\)</span> の状態も、どれか 1 つだけなので、<span class="math inline">\(i\)</span> について足すと、同じ理由で <span class="math inline">\(\Prob(\stateat{k}=j)=\probcomp{j}{k}\)</span> になります。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section id="条件つき確率の-2-つの向き" class="level2">
+<h2 class="anchored" data-anchor-id="条件つき確率の-2-つの向き">条件つき確率の 2 つの向き</h2>
+<p>冒頭の問いに答えます。知りたいのは、2 ステップ後に F にいる分子だけを集めたとき、その中で、はじめに U にいた分子が占める割合です。</p>
+<p>条件つき確率は、組の確率を、条件にした出来事の確率で割った値です。U から F への組の確率は、0.03 でした。この同じ値を、はじめに U にいる確率で割るか、2 ステップ後に F にいる確率で割るかで、答える問いが変わります。</p>
+<div id="cell-fig-two-directions" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div id="fig-two-directions" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-directions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="joint-distribution_files/figure-html/fig-two-directions-output-1.png" width="461" height="336" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-directions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3: 黄色の部分は、どちらの棒でも、U から F へ移った同じ分子です。上の棒は行き先で、下の棒ははじめの状態で、区切っています。どちらの棒も、全体の長さを 1 として描いています。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>はじめに U にいた分子が、2 ステップ後に F にいる確率は、組の確率を、U の行の和で割った値です。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{2}=\mathrm F\mid\stateat{0}=\mathrm U)\\[4pt] &amp;=\frac{\class{m-accent}{0.03}}{\class{m-sub}{0.75}}=0.04\end{aligned}\]</span></p>
+<p>2 ステップ後に F にいる分子が、はじめに U にいた確率は、同じ組の確率を、F の列の和で割った値です。冒頭の問いに答えるのは、こちらです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{0}=\mathrm U\mid\stateat{2}=\mathrm F)\\[4pt] &amp;=\frac{\class{m-accent}{0.03}}{\class{m-sub}{0.15}}=0.2\end{aligned}\]</span></p>
+<p>割る値が 0.75 から 0.15 に減るので、同じ 0.03 の占める割合は、大きくなります。はじめに F にいた分子はいないので、残りの 0.8 は、はじめに B にいた分子です。</p>
+<p><strong>この例では、2 ステップ後に折りたたまれている分子の 8 割が、はじめ、境界の状態にいました。</strong> はじめにいた分子は、U が B の 3 倍です。けれども、2 ステップで F へ移る確率は、B からの 0.48 が、U からの 0.04 の 12 倍です。12 を 3 で割ると 4 なので、F に着く分子のうち、B から来た分子は、U から来た分子の 4 倍になります。</p>
+<p>どの同時分布でも、割る和が正なら、2 つの向きの条件つき確率を取り出せます。行の和で割ると、はじめの状態を条件とする確率になります。列の和で割ると、<span class="math inline">\(k\)</span> ステップ後の状態を条件とする確率になります。</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{k}=j\mid\stateat{0}=i)=\frac{\jointcomp{i}{j}}{\class{m-sub}{\probcomp{i}{0}}}\\[6pt]
+&amp;\Prob(\stateat{0}=i\mid\stateat{k}=j)=\frac{\jointcomp{i}{j}}{\class{m-sub}{\probcomp{j}{k}}}
+\end{aligned}
+\]</span></p>
+<p>例の F の行は、和が 0 なので割れません。はじめに F にいた分子がいないので、F から移る確率は、同時分布だけからは分かりません。</p>
+<p><strong>ある同時分布が、次の表で与えられました。はじめに U にいた分子が、<span class="math inline">\(k\)</span> ステップ後に F にいる確率はいくつでしょうか。<span class="math inline">\(k\)</span> ステップ後に F にいる分子が、はじめに U にいた確率はいくつでしょうか。</strong></p>
+<p><span class="math display">\[\begin{array}{r|ccc} &amp; \small\text{後で U} &amp; \small\text{後で B} &amp; \small\text{後で F}\\ \hline \small\text{はじめ U} &amp; 0.24 &amp; 0.04 &amp; 0.12\\ \small\text{はじめ B} &amp; 0.03 &amp; 0.02 &amp; 0.05\\ \small\text{はじめ F} &amp; 0.03 &amp; 0.04 &amp; 0.43\end{array}\]</span></p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>どちらも、U の行と F の列が交わる 0.12 を割ります。</p>
+<p><span class="math display">\[\begin{aligned}\small\text{U の行の和}&amp;:0.24+0.04+0.12=0.4\\[4pt] \small\text{F の列の和}&amp;:0.12+0.05+0.43=0.6\end{aligned}\]</span></p>
+<p><span class="math display">\[\begin{aligned}&amp;\small\text{はじめ U の分子が、後で F：}\\ &amp;\frac{0.12}{0.4}=0.3\\[4pt] &amp;\small\text{後で F の分子が、はじめ U：}\\ &amp;\frac{0.12}{0.6}=0.2\end{aligned}\]</span></p>
+<p>2 つの値が違うのは、割る値が違うからです。1 つめは、はじめに U にいた分子の全体で割ります。2 つめは、<span class="math inline">\(k\)</span> ステップ後に F にいる分子の全体で割ります。</p>
+</div>
+</details>
+</section>
+<section id="周辺分布が同じ同時分布" class="level2">
+<h2 class="anchored" data-anchor-id="周辺分布が同じ同時分布">周辺分布が同じ同時分布</h2>
+<p>例では、遷移行列を使って、同時分布を求めました。遷移行列が分からず、2 つの時刻の確率ベクトルだけが分かっているときも、同時分布を求められるでしょうか。</p>
+<p>例では、求められません。行の和と列の和を変えずに、同時分布の成分を変えられるからです。U と B の行と、U と F の列が交わる、4 つの成分を選びます。そこに、同じ量を足し引きします。量は、例として 0.06 に決めます。</p>
+<p><span class="math display">\[\begin{array}{r|cc} &amp; \small\text{後で U} &amp; \small\text{後で F}\\ \hline \small\text{はじめ U} &amp; 0.63-0.06 &amp; \class{m-accent}{0.03+0.06}\\ \small\text{はじめ B} &amp; 0.09+0.06 &amp; 0.12-0.06\end{array}\]</span></p>
+<p>この表では、どの行にも、どの列にも、足した所と引いた所が 1 つずつあります。だから、行の和も列の和も変わりません。計算した後の成分も、どれも 0 以上なので、これも同時分布です。</p>
+<div id="cell-fig-same-marginals" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div id="fig-same-marginals" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-same-marginals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="joint-distribution_files/figure-html/fig-same-marginals-output-1.png" width="461" height="701" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-same-marginals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4: 両端の棒は、上と下で同じです。違うのは、間の帯だけです。黄色の帯は、U から F への組です。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>F にいる分子のうち、はじめに U にいた分子の割合を比べます。F の列の和は、どちらも 0.15 です。遷移行列から求めた同時分布では、割合は 0.2 でした。4 つの成分を変えた同時分布では、次のとおりです。</p>
+<p><span class="math display">\[\frac{\class{m-accent}{0.09}}{\class{m-sub}{0.15}}=0.6\]</span></p>
+<p><strong>2 つの時刻の確率ベクトルだけでは、冒頭の問いの答えは 1 つに決まりません。</strong> 変えた後の同時分布では、折りたたまれた分子の半分より多くが、はじめに U にいたことになります。同時分布を行や列について足すと、どの状態からどの状態へ移ったかが消えます。だから、2 つの時刻の確率ベクトルをどれだけ正確に測っても、どちらの同時分布なのかは分かりません。</p>
+<p>次の図で、「U から F への組の確率」の黄色の棒を、上下に引いてみてください。組の確率を変えても、両端の水色の棒は変わらず、間の帯だけが変わります。</p>
+<div class="widget" id="widget-coupling"></div>
+<p>この例では、U から F への組の確率を、0 から 0.15 までの、どの値にもできます。この範囲なら、ほかの 3 つの成分も 0 以上のままです。0.15 は、F の列の和です。これを超えると、列の和を変えないために、B から F への組の確率が負になります。折りたたまれた分子が、すべて B から来ていても、すべて U から来ていても、2 つの時刻の確率ベクトルは同じです。</p>
+</section>
+<section id="カップリング" class="level2">
+<h2 class="anchored" data-anchor-id="カップリング">カップリング</h2>
+<p>2 つの時刻の確率ベクトルだけから言えるのは、同時分布が、その 2 つを周辺分布に持つ候補のどれかだ、ということまでです。この候補に、名前を付けます。</p>
+<p>決められた 2 つの確率ベクトルを周辺分布に持つ同時分布を、その 2 つの確率ベクトルの<span id="term-coupling" class="term"><strong>カップリング</strong></span>（<span lang="en">coupling</span>）と呼びます。前の節で見た同時分布は、どれも、<span class="math inline">\(\probvec{0}\)</span> と <span class="math inline">\(\probvec{2}\)</span> のカップリングです。</p>
+<p>どんなときに何通りもあるかを調べるために、まず、2 つの確率ベクトルだけから 1 つ作ります。状態 <span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への組に、それぞれの成分の積を付けます。</p>
+<p><span class="math display">\[
+\class{m-sub}{\probcomp{i}{0}}\,\class{m-sub}{\probcomp{j}{k}}
+\]</span></p>
+<p>例の <span class="math inline">\(\probvec{0}\)</span> と <span class="math inline">\(\probvec{2}\)</span> でこの積を作ると、U の行は、0.75 に <span class="math inline">\(\probvec{2}\)</span> の 3 つの成分を掛けたものになります。<span class="math inline">\(\probvec{2}\)</span> の成分の和は 1 なので、行の和は 0.75 に戻ります。ほかの行も列も、同じ理由で、決められた確率に戻ります。</p>
+<p>この積は、はじめの状態と <span class="math inline">\(k\)</span> ステップ後の状態が<a href="../statmech/markov-chains.html#term-independence">独立</a>なときの同時分布です。はじめにどの状態にいた分子を選んでも、<span class="math inline">\(k\)</span> ステップ後に状態 <span class="math inline">\(j\)</span> にいる確率は、同じ <span class="math inline">\(\probcomp{j}{k}\)</span> です。</p>
+<p>別のカップリングは、前の節と同じように、4 つの成分に同じ量を足し引きして作ります。<strong>どちらの確率ベクトルにも、0 でない成分が 2 つ以上あれば、カップリングは何通りもあります。</strong> 成分の積で作ったカップリングから、0 でない成分の行を 2 つ、列を 2 つ選びます。交わる 4 つの成分は、どれも正です。だから、小さな量なら、引いても 0 以上のままです。</p>
+<p>どちらかの時刻に、すべての分子が 1 つの状態にいるなら、カップリングは 1 つに決まります。たとえば、はじめにすべての分子が U にいるなら、後でどの状態にいる分子も、U から来ています。</p>
+<p><strong>はじめの確率ベクトルの U、B、F の成分が、順に 0.5、0.1、0.4 で、<span class="math inline">\(k\)</span> ステップ後の成分が、順に 0.3、0.2、0.5 です。カップリングを 2 つ作り、移り方の違いを言ってください。</strong></p>
+<details class="fold"><summary>答えの例</summary>
+<div class="fold" title="答えの例">
+<p>1 つめは、成分の積です。</p>
+<div id="24f157b2" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="8">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">後で U</th>
+<th style="text-align: center;">後で B</th>
+<th style="text-align: center;">後で F</th>
+<th style="text-align: center;">行の和</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">はじめ U</td>
+<td style="text-align: center;">0.15</td>
+<td style="text-align: center;">0.1</td>
+<td style="text-align: center;">0.25</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.5}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">はじめ B</td>
+<td style="text-align: center;">0.03</td>
+<td style="text-align: center;">0.02</td>
+<td style="text-align: center;">0.05</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.1}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">はじめ F</td>
+<td style="text-align: center;">0.12</td>
+<td style="text-align: center;">0.08</td>
+<td style="text-align: center;">0.2</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.4}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">列の和</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.3}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.2}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.5}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>2 つめは、U と F の行と、U と F の列が交わる 4 つの成分に、0.1 を足し引きして作ります。</p>
+<div id="b2b5a5a5" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="9">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">後で U</th>
+<th style="text-align: center;">後で B</th>
+<th style="text-align: center;">後で F</th>
+<th style="text-align: center;">行の和</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">はじめ U</td>
+<td style="text-align: center;">0.25</td>
+<td style="text-align: center;">0.1</td>
+<td style="text-align: center;">0.15</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.5}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">はじめ B</td>
+<td style="text-align: center;">0.03</td>
+<td style="text-align: center;">0.02</td>
+<td style="text-align: center;">0.05</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.1}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">はじめ F</td>
+<td style="text-align: center;">0.02</td>
+<td style="text-align: center;">0.08</td>
+<td style="text-align: center;">0.3</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.4}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">列の和</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.3}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.2}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-sub}{0.5}\)</span></td>
+<td style="text-align: center;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>行の和と列の和は、どちらの表でも同じです。はじめと同じ状態にいる確率は、左上から右下へ並ぶ 3 つの成分の和です。1 つめは 0.37、2 つめは 0.57 なので、2 つめのほうが、はじめと同じ状態にいる分子が多くなります。</p>
+</div>
+</details>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-coupling" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 3 (カップリング)</strong></span> 2 つの確率ベクトル（<a href="../math/vectors-matrices.html#def-probability-vector">『確率行列による時間発展』の定義「確率ベクトル」</a>）を決めます。それを 2 つの周辺分布（<a href="#def-marginal-distribution" class="quarto-xref">定義&nbsp;<span>2</span></a>）に持つ同時分布を、その 2 つの確率ベクトルのカップリングと呼びます。行列で書くと、成分がすべて <span class="math inline">\(0\)</span> 以上で、行の和が 1 つめの確率ベクトルの成分、列の和が 2 つめの確率ベクトルの成分になる行列です。</p>
+</div>
+</div>
+</details>
+</section>
+<section id="移り方を知るための情報" class="level2">
+<h2 class="anchored" data-anchor-id="移り方を知るための情報">移り方を知るための情報</h2>
+<p>冒頭の問いの答えは、2 つの時刻の確率ベクトルだけでは決まりません。この 2 つの確率ベクトルのカップリングは何通りもあり、U から F への組の確率も、1 つに決まらないからです。</p>
+<p>答えるには、U から F への組の確率を決める情報が要ります。分子を 1 つずつ、両方の時刻で調べられるなら、組ごとの割合を、そのまま数えられます。例では、遷移行列を使って、組の確率を求めました。だから、折りたたまれた分子の 8 割は、はじめ、境界の状態にいたと言えました。</p>
+<script type="application/json" id="joint-data">{"states": ["U", "B", "F"], "J": [[0.63, 0.09, 0.03], [0.09, 0.04, 0.12], [0.0, 0.0, 0.0]]}</script>
+<script src="media/joint-distribution/widgets.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "ダークモードの切り替え");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "ダークモードの切り替え");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tsuyoshi0609\.github\.io\/biophys-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../statmech/markov-chains.html" class="pagination-link" aria-label="マルコフ連鎖">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">マルコフ連鎖</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../thermo/index.html" class="pagination-link" aria-label="熱力学">
+        <span class="nav-page-text"><span class="chapter-title">熱力学</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/statmech/joint-distribution.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
