@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>機械学習 – 生物物理の基礎ノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../math/index.html" rel="next">
+<link href="../quantum/index.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-904f27466caf17abe370fcbf2ec83c6b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-5fc0d24a8c7af18873fda0037c2d022f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
+<script>
+window.MathJax = window.MathJax || {};
+window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
+    "Pmat": "\\mathbf{P}",
+    "Expect": "\\mathbb{E}",
+    "Prob": "\\Pr",
+    "stateat": [
+        "X_{#1}",
+        1
+    ],
+    "probvec": [
+        "p(#1)",
+        1
+    ],
+    "probcomp": [
+        "p_{#1}(#2)",
+        2
+    ],
+    "Joint": "\\mathbf{J}",
+    "jointcomp": [
+        "J_{#1#2}",
+        2
+    ]
+}});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・ribbons（2 本の棒をつなぐ帯）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, groupGap（組の間。既定 18）, fit（狭い画面で縮める）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
+    let groups = o.groups;
+    const bottom = 22, inner = (o.height || 150) - 16 - bottom;
+    let H, top;                        // 組の見出しがあるときは、棒の上の数と重ならないように、上を 1 行ぶん空ける
+    const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      top = groups.some((g) => g.label) ? 29 : 16;
+      H = top + inner + bottom;
+      if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 経路の格子。横に時刻、縦に状態を並べ、時刻ごとの点を上下に引いて経路を変える（矢印キーでも動く）。
+  // o: {states, sel（時刻ごとの状態の番号）, fixed（動かさない時刻）, weight(i, j)（矢印の遷移確率。0 なら破線のアクセント）, unit, groupGap（chart と同じ値なら、棒と縦にそろう）, on(sel)}
+  const lattice = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const S = o.states, sel = o.sel.slice(), T = sel.length - 1, fixed = o.fixed || [];
+    const r = 14, x0 = 4 + o.unit / 2, dx = o.unit + o.groupGap, top = 36, dy = 50;
+    const W = 2 * x0 + T * dx, H = top + (S.length - 1) * dy + r + 6;
+    const X = (t) => x0 + t * dx, Y = (i) => top + i * dy;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const arrow = (a, b, cls) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const p = [a[0] + ux * (r + 2), a[1] + uy * (r + 2)], q = [b[0] - ux * (r + 3), b[1] - uy * (r + 3)], h = 9;
+      el("line", { x1: p[0], y1: p[1], x2: q[0] - ux * h, y2: q[1] - uy * h, class: "w-arrow " + cls }, svg);
+      el("path", { d: `M${q[0]} ${q[1]} L${q[0] - ux * h - uy * 5} ${q[1] - uy * h + ux * 5} L${q[0] - ux * h + uy * 5} ${q[1] - uy * h - ux * 5} Z`, class: "w-arrowhead " + cls }, svg);
+    };
+    const draw = () => {
+      const held = svg.contains(document.activeElement) ? document.activeElement.dataset.t : null;
+      svg.replaceChildren();
+      for (let t = 0; t <= T; t++) {
+        el("text", { x: X(t), y: 11, "text-anchor": "middle", class: "w-muted" }, svg, "時刻 " + t);
+        S.forEach((s, i) => {
+          el("circle", { cx: X(t), cy: Y(i), r, class: i === sel[t] ? "w-node r-main" : "w-node" }, svg);
+          el("text", { x: X(t), y: Y(i) + 4, "text-anchor": "middle", class: i === sel[t] ? "w-on" : "w-muted" }, svg, s);
+        });
+      }
+      for (let t = 0; t < T; t++) {
+        const w = o.weight(sel[t], sel[t + 1]), a = [X(t), Y(sel[t])], b = [X(t + 1), Y(sel[t + 1])];
+        arrow(a, b, w > 0 ? "r-main" : "r-accent");
+        el("text", { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 8, "text-anchor": "middle", class: "w-halo" }, svg, "× " + fmt(w));
+      }
+      for (let t = 0; t <= T; t++) {
+        if (fixed.includes(t)) continue;
+        const hit = el("circle", { cx: X(t), cy: Y(sel[t]), r: r + 8, class: "w-hit w-grab", tabindex: 0, role: "slider", "data-t": t,
+          "aria-label": "時刻 " + t + " の状態", "aria-valuemin": 1, "aria-valuemax": S.length, "aria-valuenow": sel[t] + 1, "aria-valuetext": S[sel[t]] }, svg);
+        hit.addEventListener("keydown", (ev) => {
+          const d = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+          if (d) { ev.preventDefault(); move(t, sel[t] + d); }
+        });
+        if (held === String(t)) hit.focus();
+      }
+    };
+    const move = (t, i) => {
+      i = Math.max(0, Math.min(S.length - 1, i));
+      if (i === sel[t]) return;
+      sel[t] = i;
+      draw();
+      o.on(sel);
+    };
+    let active = null;
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * W, ((ev.clientY - b.top) / b.height) * H]; };
+    const row = (y) => Math.round((y - top) / dy);
+    svg.addEventListener("pointerdown", (ev) => {
+      const [x, y] = at(ev), t = Math.round((x - x0) / dx);
+      if (t < 0 || t > T || fixed.includes(t) || Math.abs(X(t) - x) > r + 10) return;
+      active = t;
+      svg.setPointerCapture(ev.pointerId);
+      move(t, row(y));
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", (ev) => { if (active !== null) move(active, row(at(ev)[1])); });
+    const stop = () => { active = null; };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+    draw();
+    return { set(s) { sel.splice(0, sel.length, ...s); draw(); } };
+  };
+
+  // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  const lines = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const mark = (x, y, s) => (s.square
+      ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
+      : el("circle", { cx: x, cy: y, r: 4.5, class: s.cls }, svg));
+    return {
+      set(series) {
+        svg.replaceChildren();
+        const top = 12 + 17 * series.length;
+        const X = (t) => left + 6 + (t * (W - left - right - 6)) / o.T, Y = (v) => H - bottom - (v / o.max) * (H - bottom - top);
+        series.forEach((s, k) => { mark(8, 8 + 17 * k, s); el("text", { x: 18, y: 12 + 17 * k }, svg, s.name); });
+        for (const v of o.ticks) {
+          el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
+          el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
+        }
+        for (let t = 0; t <= o.T; t++) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, "時刻");
+        for (const s of series) {
+          const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
+          el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
+          for (const [v, t] of pts) mark(X(t), Y(v), s);
+        }
+      },
+    };
+  };
+
+  // 2 本の積み上げ棒（周辺分布）を、組ごとの帯（同時分布）でつなぐ絵。帯の太さが組の確率、棒の長さが行の和と列の和。
+  // o: {states, titles（左右の見出し）, size（確率 1 の長さ）}、set(M, cls(i, j))。M は行が左の状態、列が右の状態
+  const ribbons = (host, o) => {
+    const W = 330, gap = 20, top = 26, size = o.size || 220, xl = 66, xr = 246, w = 18;
+    const H = top + size + gap * (o.states.length - 1) + 12;
+    const svg = el("svg", { class: "w-fit", width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    return {
+      set(M, cls) {
+        svg.replaceChildren();
+        const a = M.map((r) => r.reduce((s, x) => s + x, 0)), b = M[0].map((_, j) => M.reduce((s, r) => s + r[j], 0));
+        const tops = (v) => { let y = top; return v.map((x) => { const s = y; y += x * size + gap; return s; }); };
+        const L = tops(a), R = tops(b), lo = L.slice(), ro = R.slice();
+        M.forEach((r, i) => r.forEach((x, j) => {
+          const h = x * size, y = lo[i], z = ro[j], x1 = xl + w, m = (x1 + xr) / 2;
+          lo[i] += h; ro[j] += h;
+          if (x > 1e-9) el("path", { d: `M${x1} ${y}C${m} ${y} ${m} ${z} ${xr} ${z}V${z + h}C${m} ${z + h} ${m} ${y + h} ${x1} ${y + h}Z`, class: "w-ribbon " + cls(i, j) }, svg);
+        }));
+        o.states.forEach((s, i) => {
+          for (const [x, y, v, tx, anchor] of [[xl, L[i], a[i], xl - 7, "end"], [xr, R[i], b[i], xr + w + 7, "start"]]) {
+            el("rect", { x, y, width: w, height: Math.max(v * size, 1), class: "r-sub" }, svg);
+            el("text", { x: tx, y: y + (v * size) / 2 + 4, "text-anchor": anchor }, svg, `${s}  ${fmt(v)}`);
+          }
+        });
+        el("text", { x: xl + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[0]);
+        el("text", { x: xr + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[1]);
+      },
+    };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  // 決まった値に戻すボタンの列（選んだ印を残さない）。items: [[文字, 押したときの関数]]
+  const presets = (host, items) => {
+    const box = html("div", { class: "w-buttons" }, host);
+    for (const [name, on] of items) html("button", { type: "button", class: "w-btn" }, box, name).addEventListener("click", on);
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, ribbons, status, choice, presets, panel, data };
+})();
+</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="ウェブサイト">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">生物物理の基礎ノート</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+    <a href="https://github.com/Tsuyoshi0609/biophys-notes" title="ソースコード" class="quarto-navigation-tool px-1" aria-label="ソースコード"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="ダークモードの切り替え" aria-label="ダークモードの切り替え"><i class="bi"></i></button>
+</div>
+          <div id="quarto-search" class="" title="サーチ"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../ml/index.html"><span class="chapter-title">機械学習</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="セクション">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">生物物理の基礎ノート</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 統計力学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/markov-chains.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">マルコフ連鎖</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/joint-distribution.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2 つの時刻の同時分布</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../thermo/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">熱力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../mechanics/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">解析力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ml/index.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">機械学習</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false" aria-label="セクションを切り替え: 数学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">その他</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../terms/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">索引</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notation/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文字の表</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">論理グラフ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">このサイトについて</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">機械学習</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="part-pages">
+<p>準備中。</p>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "ダークモードの切り替え");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "ダークモードの切り替え");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tsuyoshi0609\.github\.io\/biophys-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../quantum/index.html" class="pagination-link" aria-label="量子力学">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">量子力学</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../math/index.html" class="pagination-link" aria-label="数学">
+        <span class="nav-page-text">数学</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/ml/index.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
