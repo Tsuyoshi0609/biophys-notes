@@ -17,3 +17,7 @@
 |:-:|---|---|---|
 | $\Expect$ | 期待値 | [確率行列による時間発展](../math/vectors-matrices.qmd) |  |
 | $\Prob$ | 確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
+| $\sqmat$ | 一般の正方行列 | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
+| $\eigval$ | 固有値 | [行列のスペクトル分解](../math/eigenvectors.qmd) | 番号 a は、絶対値が大きい順に 1 から付ける |
+| $\righteig$ | 右固有ベクトル（列ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
+| $\lefteig$ | 左固有ベクトル（行ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |

@@ -49,6 +49,7 @@ book:
     - part: math/index.qmd
       chapters:
         - math/vectors-matrices.qmd
+        - math/eigenvectors.qmd
     - part: "その他"
       chapters:
         - terms/index.qmd

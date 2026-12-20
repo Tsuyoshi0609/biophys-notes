@@ -1,0 +1,725 @@
+---
+title: "行列のスペクトル分解"
+draft: true
+---
+
+```{python}
+#| include: false
+import json
+from fractions import Fraction as Fr
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from _theme.roles import R
+from examples.ubf import EIGENVALUES, P, PI, STATES, approx, char_value, dec, matmul, matpow, vecmat
+
+n = len(STATES)
+U, B, F = range(n)
+
+# 例のために決めた値（成分は U・B・F の順）
+p0 = (Fr("0.7"), Fr("0.3"), Fr(0))          # はじめの確率ベクトル
+far = (Fr(8), Fr(6), Fr(1))                 # 分子の両端の間の距離（nm）
+inB = (Fr(0), Fr(1), Fr(0))                 # 練習の観測量（B にいれば 1）
+p_no2 = (Fr("0.3"), Fr("0.3"), Fr("0.4"))  # 期待値の項 2 が 0 になる、はじめの確率ベクトル（部品のボタンと同じ）
+
+
+def ints(*v):
+    return tuple(Fr(x) for x in v)
+
+
+def dot(a, b):
+    return sum(x * y for x, y in zip(a, b))
+
+
+def matvec(A, v):
+    return tuple(dot(r, v) for r in A)
+
+
+def outer(v, w):
+    return tuple(tuple(x * y for y in w) for x in v)
+
+
+def scale(c, A):
+    return tuple(tuple(c * x for x in r) for r in A)
+
+
+def add(*Ms):
+    return tuple(tuple(sum(M[i][j] for M in Ms) for j in range(len(Ms[0][0]))) for i in range(len(Ms[0])))
+
+
+def minus(A, lam):
+    """対角成分から lam を引いた行列"""
+    return tuple(tuple(x - (lam if i == j else 0) for j, x in enumerate(r)) for i, r in enumerate(A))
+
+
+# 例の系の固有値・固有ベクトル（lead は、積を 1 にそろえる前の左固有ベクトル）
+lam = EIGENVALUES
+psi = (ints(1, 1, 1), ints(4, 0, -3), ints(1, -7, 1))
+lead = (PI, ints(1, 0, -1), ints(3, -7, 4))
+size = tuple(dot(lead[a], psi[a]) for a in range(n))
+phi = tuple(tuple(x / size[a] for x in lead[a]) for a in range(n))
+fixed = tuple(outer(psi[a], phi[a]) for a in range(n))
+for a in range(n):
+    assert char_value(P, lam[a]) == 0
+    assert matvec(P, psi[a]) == tuple(lam[a] * x for x in psi[a]) and vecmat(lead[a], P) == tuple(lam[a] * x for x in lead[a])
+    assert all(dot(phi[a], psi[b]) == (a == b) for b in range(n))
+for k in (1, 2, 5, 30):
+    assert add(*(scale(lam[a] ** k, fixed[a]) for a in range(n))) == matpow(P, k)
+
+left = tuple(dot(p0, psi[a]) for a in range(n))       # はじめの確率ベクトルを分けたときの係数
+right = tuple(dot(phi[a], far) for a in range(n))     # 距離を分けたときの係数
+both = tuple(x * y for x, y in zip(left, right))
+mean = lambda k: dot(vecmat(p0, matpow(P, k)), far)
+p1, p2 = vecmat(p0, P), vecmat(p0, matpow(P, 2))
+assert all(mean(k) == sum(both[a] * lam[a] ** k for a in range(n)) for k in (0, 1, 2, 30))
+pB = tuple(left[a] * dot(phi[a], inB) for a in range(n))
+assert pB[1] == 0 and all(vecmat(p0, matpow(P, k))[B] == sum(pB[a] * lam[a] ** k for a in range(n)) for k in (0, 1, 2, 30))
+
+# 2 行 2 列の練習: (行列, ((固有値, 右, 左), …))
+S = ((Fr("0.5"), Fr("0.2")), (Fr("0.3"), Fr("0.6")))
+S_eig = ((Fr("0.8"), ints(2, 3), ints(1, 1)), (Fr("0.3"), ints(1, -1), ints(3, -2)))
+Q = ((Fr("0.7"), Fr("0.2")), (Fr("0.1"), Fr("0.6")))
+Q_eig = ((Fr("0.8"), ints(2, 1), ints(1, 1)), (Fr("0.5"), ints(1, -1), ints(1, -2)))
+for A, eig in ((S, S_eig), (Q, Q_eig)):
+    for l, r, w in eig:
+        assert char_value(A, l) == 0 and matvec(A, r) == tuple(l * x for x in r) and vecmat(w, A) == tuple(l * x for x in w)
+S_unit = tuple(tuple(x / dot(w, r) for x in w) for l, r, w in S_eig)
+S_fixed = tuple(outer(S_eig[a][1], S_unit[a]) for a in range(2))
+assert add(*(scale(S_eig[a][0], S_fixed[a]) for a in range(2))) == S
+
+# 分けられない行列（T は確率行列。固有値 0.5 が重なり、その右固有ベクトルは (1, 0, 0) の定数倍だけ）
+N = ((Fr("0.5"), Fr(1)), (Fr(0), Fr("0.5")))
+T = ((Fr("0.5"), Fr("0.5"), Fr(0)), (Fr(0), Fr("0.5"), Fr("0.5")), (Fr(0), Fr(0), Fr(1)))
+_M = minus(T, Fr("0.5"))
+assert all(sum(r) == 1 for r in T) and all(char_value(T, T[i][i]) == 0 for i in range(3)) and matvec(_M, ints(1, 0, 0)) == ints(0, 0, 0) and _M[0][1] * _M[1][2] - _M[0][2] * _M[1][1] != 0
+_M1 = minus(T, Fr(1))
+assert matvec(_M1, ints(1, 1, 1)) == ints(0, 0, 0) and _M1[0][0] * _M1[1][1] - _M1[0][1] * _M1[1][0] != 0
+assert sum(p_no2) == 1 and dot(p_no2, psi[1]) == 0
+
+
+def fix(x, k=2):
+    """桁をそろえた小数。k 桁で割り切れないときは dec が止める"""
+    s = dec(x, k)
+    return s if k == 0 or x == 0 else (s if "." in s else s + ".") + "0" * (k - len(s.partition(".")[2]))
+
+
+def row(v):
+    return r"\begin{pmatrix}" + " & ".join(dec(x) for x in v) + r"\end{pmatrix}"
+
+
+def col(v):
+    return r"\begin{pmatrix}" + r"\\ ".join(dec(x) for x in v) + r"\end{pmatrix}"
+
+
+def mat(A):
+    return r"\begin{pmatrix}" + r"\\ ".join(" & ".join(dec(x) for x in r) for r in A) + r"\end{pmatrix}"
+
+
+def par(x):
+    return f"({dec(x)})" if x < 0 else dec(x)
+
+
+def terms(a, b):
+    """成分どうしの積の和。左の数の符号は、+ と - でつなぐ"""
+    s = "".join(("-" if x < 0 else "+") + rf"{dec(abs(x))}\cdot {par(y)}" for x, y in zip(a, b))
+    return s.lstrip("+")
+
+
+def plus(parts):
+    """符号つきの数を頭に持つ項を、+ と - でつなぐ"""
+    s = "".join(("+" if c >= 0 else "-") + dec(abs(c)) + t for c, t in parts)
+    return s[1:] if s[0] == "+" else s
+
+
+def char_poly(A):
+    """2 行 2 列の、対角成分から λ を引いた行列の行列式"""
+    (a, b), (c, d) = A
+    return rf"({dec(a)}-\eigval)({dec(d)}-\eigval)-{dec(b)}\cdot {dec(c)}", rf"\eigval^2-{dec(a + d)}\,\eigval+{dec(a * d - b * c)}"
+
+
+def factors(eig):
+    return "".join(rf"(\eigval-{dec(l)})" for l, _, _ in eig)
+
+
+def main(tex):
+    return r"\class{m-main}{%s}" % tex
+
+
+def sub(tex):
+    return r"\class{m-sub}{%s}" % tex
+
+
+def acc(tex):
+    return r"\class{m-accent}{%s}" % tex
+
+
+def m(tex):
+    return Markdown(r"$\mbox{\(" + tex + r"\)}$")      # 行の途中で式を切らない
+
+
+def dm(tex):
+    return Markdown(f"$${tex}$$")
+
+
+def steps(left, *right):
+    """左辺を 1 行めに置き、= を 1 行ずつ続ける（電話の幅に収める）"""
+    return dm(r"\begin{aligned}&" + left + "".join(r"\\[4pt] &=" + x for x in right) + r"\end{aligned}")
+
+
+def rows(*lines):
+    return dm(r"\begin{aligned}" + r"\\[4pt] ".join("&" + x for x in lines) + r"\end{aligned}")
+
+
+D = r"\text{距離}"
+K = r"\text{係数}"
+
+
+# 図の部品
+def canvas(w, h):
+    """1 目盛りが 1 インチの、軸の無い図"""
+    fig, ax = plt.subplots(figsize=(w, h))
+    ax.set_position([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    return ax
+
+
+def label(ax, x, y, s, size=12, role="text", **kw):
+    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=8, **kw)
+
+
+def rect(ax, x, y, w, h, face, edge, lw=1.3):
+    ax.add_patch(plt.Rectangle((x, y), w, h, facecolor=R[face], edgecolor=R.line(edge), lw=lw, zorder=5))
+
+
+def base(ax, x0, x1, y):
+    ax.plot([x0, x1], [y, y], color=R.muted, lw=1, ls="-", zorder=6)
+```
+
+タンパク質の分子は、ほどけた状態、折りたたまれた状態、その間の境界の状態を移っていきます。1 ステップの間に移る確率が分かっていれば、分子の両端の間の距離のような量の、1 ステップ後の[期待値](vectors-matrices.qmd#term-expectation-value)は、[確率行列](vectors-matrices.qmd#term-stochastic-matrix)を 1 回掛けると求まります。
+
+では、30 ステップ後はどうでしょうか。30 回掛ければ、答えの数は出ます。けれども、その数を見ても、どの状態から始めたかの影響が、まだ残っているのか、もう消えたのかは分かりません。
+
+**30 回掛けずに、30 ステップ後の期待値を求められるでしょうか。そのとき、何が残り、何が消えたかも言えるでしょうか。**
+
+## $k$ ステップ後の期待値
+
+まず、$k$ ステップ後の期待値を、1 つの式で書きます。分子の状態は、3 つに粗く分けます。ほどけた状態を U、折りたたまれた状態を F、その間の境界の状態を B と書きます。
+
+1 ステップの間に移る確率を、確率行列 $\Pmat$ に並べます。行がいまの状態、列が 1 ステップ後の状態で、どちらも U、B、F の順です。
+
+`{python} dm(r"\Pmat=" + mat(P))`
+
+期待値を求める[観測量](vectors-matrices.qmd#term-observable)は、分子の両端の間の距離（nm）にします。ほどけた分子ほど長いとします。はじめの時刻 0 の[確率ベクトル](vectors-matrices.qmd#term-probability-vector) $\probvec{0}$ も決めます。成分は、どちらも U、B、F の順です。
+
+`{python} dm(r"\probvec{0}=" + row(p0) + r",\quad " + D + "=" + col(far))`
+
+$\Pmat$、$\probvec{0}$、距離は、どれも例として決めた値です。もう 1 つ、**どのステップでも、移る確率は同じ $\Pmat$ のとおりだとします。**
+
+すると、確率ベクトルに $\Pmat$ を右から 1 回掛けるごとに、時刻が 1 ステップ進みます。確率ベクトルに距離を右から掛けると、その時刻の距離の期待値になります。まず、2 ステップ後まで求めます。
+
+`{python} rows(r"\probvec{1}=\probvec{0}\,\Pmat", r"\quad =" + row(p1), r"\probvec{1}\," + D, r"\quad =" + terms(p1, far), r"\quad =" + dec(mean(1)))`
+
+`{python} rows(r"\probvec{2}=\probvec{1}\,\Pmat", r"\quad =" + row(p2), r"\probvec{2}\," + D + "=" + dec(mean(2)))`
+
+同じ $\Pmat$ を掛け続けるので、$k$ ステップ後の期待値は、次の式になります。
+
+`{python} dm(r"\probvec{k}\," + D + r"=\probvec{0}\,\Pmat^k\," + D)`
+
+右辺で $k$ とともに変わるのは、$\Pmat^k$ だけです。だから、$k$ を増やすと $\Pmat^k$ がどう変わるかが分かればよいのです。
+
+## 固有値と固有ベクトル
+
+行列を掛けた結果が、もとのベクトルの定数倍になるなら、何回掛けた結果もすぐに分かります。1 回で 0.9 倍になるなら、$k$ 回で $0.9^k$ 倍です。
+
+期待値の式では、$\Pmat^k$ を、先に距離に掛けてもかまいません（[結合法則](vectors-matrices.qmd#term-associativity)）。そこで、$\Pmat$ を左から掛けると定数倍になる列ベクトルを探します。計算機で見つけた、成分が 4、0、−3 の列ベクトルは、その 1 つです。この列ベクトルと距離に、$\Pmat$ を 0 回、1 回、5 回掛けて、比べます。
+
+```{python}
+#| label: fig-repeated
+#| echo: false
+#| fig-cap: "列ベクトルに、確率行列を左から 0 回、1 回、5 回掛けた結果です。棒は、U、B、F の成分です。上の列ベクトルでは、成分どうしの比が変わりません。距離では、比が変わります。"
+# 色の役: 掛けた回数とともに変わる成分 = main
+ax = canvas(5.6, 4.3)
+unit, wide, gap = 0.13, 0.3, 0.1
+for y, title, v in ((3.1, "成分が 4、0、−3 の列ベクトル", psi[1]), (0.55, "距離", far)):
+    label(ax, 0.15, y + (0.85 if v is psi[1] else 1.4), title, 13, ha="left", weight="bold")
+    for g, k in enumerate((0, 1, 5)):
+        x0 = 0.35 + g * 1.8
+        w = matvec(matpow(P, k), v)
+        for i, s in enumerate(STATES):
+            x, h = x0 + i * (wide + gap), float(w[i]) * unit
+            if h:
+                rect(ax, x, min(y, y + h), wide, abs(h), "main", "main")
+            label(ax, x + wide / 2, y + (0.13 if h < 0 else -0.14), s, 12, "muted")
+        base(ax, x0 - 0.06, x0 + 3 * wide + 2 * gap + 0.06, y)
+        label(ax, x0 + 1.5 * wide + gap, y - (0.62 if v is psi[1] else 0.4), f"{k} 回", 12.5)
+plt.show()
+```
+
+成分が 4、0、−3 の列ベクトルは、1 回掛けるごとに、どの成分も 0.9 倍になります。
+
+`{python} steps(mat(P) + col(psi[1]), col(matvec(P, psi[1])) + "=" + dec(lam[1]) + col(psi[1]))`
+
+確率行列に限らず、どの正方行列でも、同じことを考えられます。そこで、行列を $\sqmat$ と書きます。正方行列を左から掛けると、自分の定数倍になる、0 でない列ベクトルを、その行列の[**右固有ベクトル**]{.term}と呼びます。何倍になるかを表す数を、[**固有値**]{.term}と呼びます。
+
+$$
+\sqmat\,\righteig=\eigval\,\righteig
+$$
+
+行ベクトルの側にも、定数倍になるものがあります。こちらは、次の節で、距離の中から、1 ステップごとに 0.9 倍になる部分を取り出すのに使います。行ベクトルには、確率ベクトルと同じように、行列を右から掛けます。
+
+`{python} steps(row(lead[1]) + mat(P), row(vecmat(lead[1], P)), dec(lam[1]) + row(lead[1]))`
+
+正方行列を右から掛けると、自分の定数倍になる、0 でない行ベクトルを、[**左固有ベクトル**]{.term}と呼びます。「右」と「左」は、固有ベクトルを、行列のどちら側に置くかを表します。
+
+$$
+\lefteig\,\sqmat=\eigval\,\lefteig
+$$
+
+上の 2 つは、成分は違いますが、固有値はどちらも 0.9 です。どの正方行列でも、右固有ベクトルの固有値の全体と、左固有ベクトルの固有値の全体は、一致します。理由は、後の「固有値と固有ベクトルの求め方」で見ます。
+
+### 例の固有値と固有ベクトル
+
+$\Pmat$ の固有値は、計算機で求めると、`{python} dec(lam[0])`、`{python} dec(lam[1])`、`{python} dec(lam[2])` の 3 つです。固有値には、絶対値が大きい順に、1 から番号 $a$ を付けます。$a$ 番の固有値を $\eigval_a$、右固有ベクトルを $\righteig_a$ と書きます。
+
+`{python} dm(r"\begin{array}{ccc}" + " & ".join(r"\righteig_%d" % (a + 1) for a in range(n)) + r"\\[2pt] " + " & ".join(col(v) for v in psi) + r"\end{array}")`
+
+計算機の答えが正しいかは、行列を掛けて、固有値倍になるかを見れば分かります。$\righteig_2$ は、もう確かめました。$\righteig_1$ は、$\Pmat$ を掛けても変わりません。どの行も、和が 1 だからです。$\righteig_3$ は、`{python} dec(lam[2])` 倍になります。
+
+`{python} dm(r"\Pmat\,\righteig_3=" + col(matvec(P, psi[2])) + "=" + dec(lam[2]) + r"\,\righteig_3")`
+
+左固有ベクトルは、次の 3 つです。
+
+`{python} rows(*(r"\small\text{固有値 %s：}\normalsize\quad " % dec(lam[a]) + row(lead[a]) for a in range(n)))`
+
+固有値 0.9 のものは、もう確かめました。残りの 2 つも、$\Pmat$ を右から掛けると、1 倍と 0.2 倍になります。固有ベクトルは、0 でない数で何倍しても、同じ固有値の固有ベクトルです。そこで、固有値 1 の左固有ベクトルは、確率ベクトルと同じように、成分の和が 1 になる倍数を選びました。
+
+:::: {.claims}
+::: {#def-eigenvalue}
+## 固有値と右固有ベクトル
+
+$\sqmat$ を、実数の成分を持つ正方行列とします。数 $\eigval$ と、$0$ でない列ベクトル $\righteig$ が
+
+$$
+\sqmat\,\righteig=\eigval\,\righteig
+$$ {#eq-right-eigenvector}
+
+を満たすとき、$\eigval$ を $\sqmat$ の固有値、$\righteig$ を、固有値 $\eigval$ に対応する $\sqmat$ の右固有ベクトルと呼びます。$\eigval$ も、$\righteig$ の成分も、複素数でかまいません。
+:::
+
+::: {#def-left-eigenvector}
+## 左固有ベクトル
+
+$\sqmat$ を、実数の成分を持つ正方行列とします。数 $\eigval$ と、$0$ でない行ベクトル $\lefteig$ が
+
+$$
+\lefteig\,\sqmat=\eigval\,\lefteig
+$$ {#eq-left-eigenvector}
+
+を満たすとき、$\lefteig$ を、$\eigval$ に対応する $\sqmat$ の左固有ベクトルと呼びます。$\eigval$ も、$\lefteig$ の成分も、複素数でかまいません。
+:::
+::::
+
+## 観測量の分解
+
+距離は、固有ベクトルではありません。それでも、右固有ベクトルに係数を掛けて足した和に分ければ、固有値を使えます。
+
+まず、距離を、次の和に分けられるとします。
+
+`{python} dm(D + "=" + "+".join(K + r"_%d\,\righteig_%d" % (a, a) for a in (1, 2, 3)))`
+
+$\Pmat$ を $k$ 回掛けると、$\righteig_a$ は、どれも、固有値の $k$ 乗倍になります。$k$ が入っているのは、緑の印を付けた、固有値の $k$ 乗だけです。
+
+`{python} rows(r"\Pmat^k\," + D, "=" + "+".join(main(r"%s^k" % dec(lam[a])) + r"\," + K + r"_%d\,\righteig_%d" % (a + 1, a + 1) for a in range(2)), r"\quad +" + main("%s^k" % dec(lam[2])) + r"\," + K + r"_3\,\righteig_3")`
+
+では、係数はどう求めればよいでしょうか。たとえば、$\righteig_2$ の係数だけを取り出すには、$\righteig_1$ と $\righteig_3$ に掛けると 0 になり、$\righteig_2$ に掛けると 0 にならない行ベクトルがあればよいのです。
+
+左固有ベクトルが、その行ベクトルです。例の左固有ベクトルと右固有ベクトルの積を、すべて計算します。
+
+```{python}
+#| echo: false
+Markdown("| 左固有ベクトル | " + " | ".join(r"$\righteig_%d$ との積" % (a + 1) for a in range(n)) + " |\n|:--|" + ":-:|" * n + "\n"
+         + "\n".join(f"| {a + 1} 番（固有値 {dec(lam[a])}） | " + " | ".join(("**%s**" if a == b else "%s") % dec(dot(lead[a], psi[b])) for b in range(n)) + " |" for a in range(n)) + "\n")
+```
+
+違う固有値の組では、積がどれも 0 です。理由は、左固有ベクトル、$\Pmat$、右固有ベクトルの 3 つの積を、2 通りに計算すると分かります。固有値 0.9 の左固有ベクトルと、固有値 0.2 の右固有ベクトル $\righteig_3$ の組で見ます。
+
+`{python} rows(r"\Bigl(" + row(lead[1]) + r"\,\Pmat\Bigr)\righteig_3", r"\quad =" + dec(lam[1]) + row(lead[1]) + r"\,\righteig_3", row(lead[1]) + r"\Bigl(\Pmat\,\righteig_3\Bigr)", r"\quad =" + dec(lam[2]) + row(lead[1]) + r"\,\righteig_3")`
+
+行列の積は、並びの順を変えなければ、どこから先に掛けても同じです。だから、左固有ベクトルと右固有ベクトルの積は、0.9 倍しても 0.2 倍しても同じ値になる数、つまり 0 です。使ったのは、2 つの固有値が違うことだけです。**どの正方行列でも、違う固有値に対応する左固有ベクトルと右固有ベクトルの積は、0 です。**
+
+これで、係数を取り出せます。距離を分けた式の両辺に、固有値 0.9 の左固有ベクトルを、左から掛けます。$\righteig_1$ と $\righteig_3$ の分は、0 になって消えます。
+
+`{python} rows(row(lead[1]) + r"\," + D, r"\quad =" + K + r"_2\," + row(lead[1]) + r"\,\righteig_2", terms(lead[1], far) + "=" + K + r"_2\cdot " + dec(size[1]), K + "_2=" + dec(right[1]))`
+
+割り算は、先に済ませておけます。同じ番号の右固有ベクトルとの積が 1 になるように、左固有ベクトルを、表の太字の数で割っておきます。これを $\lefteig_a$ と書きます。
+
+`{python} rows(r"\lefteig_1=" + row(lead[0]), *(r"\lefteig_%d=\tfrac{1}{%s}" % (a + 1, dec(size[a])) + row(lead[a]) for a in (1, 2)))`
+
+すると、$\righteig_a$ の係数は、$\lefteig_a$ と距離の積そのものになります。$\righteig_2$ の係数は、いま求めた `{python} dec(right[1])` です。残りの 2 つも求めます。
+
+`{python} rows(*(x for a in (0, 2) for x in (r"\lefteig_%d\," % (a + 1) + D, r"\quad =" + (terms(lead[a], far) if size[a] == 1 else r"\tfrac{1}{%s}(%s)" % (dec(size[a]), terms(lead[a], far))), r"\quad =" + dec(right[a]))))`
+
+この 3 つの係数で足すと、もとの距離に戻ります。
+
+`{python} rows(D, r"\quad =" + plus(tuple((right[a], col(psi[a])) for a in (0, 1))), r"\qquad " + r"{}-" + dec(-right[2]) + col(psi[2]), r"\quad =" + col(far))`
+
+距離だけでなく、どの観測量も、同じように分けられます。$\righteig_1$、$\righteig_2$、$\righteig_3$ に定数を掛けて足した和が 0 になるのは、定数がすべて 0 のときだけだからです。この性質を、[**線形独立**]{.term}と呼びます。3 つの成分を持つ列ベクトルは、線形独立な列ベクトルが 3 つあれば、それに係数を掛けて足した和で書けます。線形独立とは、3 つを列に並べた行列を、0 でない列ベクトルに掛けても、0 にならないことです。だから、この行列には逆行列があり、それを、分けたい列ベクトルに左から掛ければ、係数が求まります。
+
+例の 3 つが線形独立であることは、和を 0 と置いた式に、左固有ベクトルを 1 つずつ左から掛けると分かります。距離の係数を取り出したときと同じように、定数が 1 つずつ取り出されて、どれも 0 になります。
+
+:::: {.claims}
+::: {#prp-left-right-product}
+## 違う固有値の固有ベクトルの積
+
+$\sqmat$ を、実数の成分を持つ正方行列、$\eigval_a$ と $\eigval_b$ をその固有値とし、$\eigval_a\ne\eigval_b$ とします。$\eigval_a$ に対応する左固有ベクトル $\lefteig_a$（@def-left-eigenvector）と、$\eigval_b$ に対応する右固有ベクトル $\righteig_b$（@def-eigenvalue）の積は、$0$ です。
+
+$$
+\lefteig_a\,\righteig_b=0
+$$ {#eq-left-right-product}
+:::
+
+::: {.proof}
+$\lefteig_a\,\sqmat\,\righteig_b$ を 2 通りに計算します。@eq-left-eigenvector から $\eigval_a\,\lefteig_a\righteig_b$、@eq-right-eigenvector から $\eigval_b\,\lefteig_a\righteig_b$ です。2 つは等しいので、$(\eigval_a-\eigval_b)\,\lefteig_a\righteig_b=0$ です。$\eigval_a\ne\eigval_b$ なので、$\lefteig_a\righteig_b=0$ です。
+:::
+::::
+
+## スペクトル分解
+
+今度は、$\Pmat^k$ そのものを、観測量によらない和に分けます。この和は、はじめの確率ベクトルと観測量に何を選んでも、同じものを使えます。距離の係数を $\lefteig_a\,\text{距離}$ と書いて、$\Pmat^k$ を掛けた式を書き直します。
+
+`{python} steps(r"\Pmat^k\," + D, r"\sum_{a}" + main(r"\eigval_a^k") + r"\,\righteig_a\,(\lefteig_a\," + D + ")", r"\Bigl(\sum_{a}" + main(r"\eigval_a^k") + r"\," + sub(r"\righteig_a\lefteig_a") + r"\Bigr)\," + D)`
+
+最後の行では、先に掛ける組を替えました。$\lefteig_a\righteig_a$ は、行ベクトルと列ベクトルをこの順に掛けた、1 つの数でした。順を逆にした $\righteig_a\lefteig_a$ は、列ベクトルと行ベクトルの積なので、行列になります。だから、かっこの中は行列で、距離を別の観測量に替えても変わりません。
+
+このかっこの中の行列は、$\Pmat^k$ と同じ行列です。それを、列ごとに確かめます。観測量を、1 つの成分だけが 1 で、ほかが 0 の列ベクトルにします。行列にこれを掛けると、行列の列が 1 本取り出されます。たとえば、上の成分だけが 1 なら、1 列めです。
+
+`{python} steps(mat(P) + col(ints(1, 0, 0)), col(matvec(P, ints(1, 0, 0))))`
+
+上の式は、どの観測量でも成り立ちます。だから、$\Pmat^k$ とかっこの中の行列は、どの列も等しく、同じ行列です。
+
+`{python} dm(r"\Pmat^k=\sum_{a}" + main(r"\eigval_a^k") + r"\," + sub(r"\righteig_a\lefteig_a"))`
+
+**$\Pmat^k$ は、$k$ で変わらない行列（水色）に、固有値の $k$ 乗（緑）を掛けた項の和です。** `{python} m(r"\eigval_a^k\,\righteig_a\lefteig_a")` を、$\Pmat^k$ の項 $a$ と呼びます。
+
+```{python}
+#| label: fig-decomposition
+#| echo: false
+#| fig-cap: "四角の面積は、成分の絶対値です。塗った四角は正の成分、水色の枠だけの四角は負の成分で、四角の無い所は 0 です。水色の行列は、ステップ数で変わりません。緑の棒は、固有値の k 乗です。"
+# 色の役: ステップ数 k の関数（P の k 乗・固有値の k 乗）= main、k によらない行列 = sub
+ax = canvas(5.6, 8.1)
+
+
+def squares(x, y, A, role, cell=0.4):
+    """左上が (x, y) の行列を、成分の絶対値を面積とする四角で描く"""
+    for i in range(n):
+        label(ax, x - 0.13, y - (i + 0.5) * cell, STATES[i], 11.5, "muted")
+        label(ax, x + (i + 0.5) * cell, y + 0.12, STATES[i], 11.5, "muted")
+        for j in range(n):
+            ax.add_patch(plt.Rectangle((x + j * cell, y - (i + 1) * cell), cell, cell, facecolor=R.back, edgecolor=R.rule, lw=0.9, zorder=3))
+            v = float(A[i][j])
+            if abs(v) > 1e-12:
+                s = abs(v) ** 0.5 * cell * 0.94
+                rect(ax, x + (j + 0.5) * cell - s / 2, y - (i + 0.5) * cell - s / 2, s, s, role if v > 0 else "back", role, 1.5)
+
+
+label(ax, 0.1, 6.95, r"$\mathbf{P}^k$", 17, ha="left")
+for g, k in enumerate((1, 5, 30)):
+    x = 0.85 + g * 1.6
+    label(ax, x + 0.6, 7.93, f"$k={k}$", 13)
+    squares(x, 7.55, matpow(P, k), "main")
+for a in range(n):
+    top = 6.1 - a * 1.9
+    label(ax, 0.22, top - 0.9, "=" if a == 0 else "+", 19)
+    ax.add_patch(plt.Rectangle((0.48, top - 1.76), 5.07, 1.76, facecolor=R.surface, edgecolor=R.rule, lw=0.9, zorder=1))
+    label(ax, 0.6, top - 0.2, f"項 {a + 1}", 13, ha="left", weight="bold")
+    squares(1.2, top - 0.42, fixed[a], "sub")
+    label(ax, 2.62, top - 1.02, "×", 17)
+    x0, low, high = 2.92, top - 1.5, 1.0
+    for k in range(11):
+        h = float(lam[a]) ** k * high
+        if h > 0.004:
+            rect(ax, x0 + k * 0.23, low, 0.165, h, "main", "main", 1)
+    base(ax, x0 - 0.06, x0 + 10 * 0.23 + 0.22, low)
+    for k in (0, 5, 10):
+        label(ax, x0 + k * 0.23 + 0.08, low - 0.13, str(k), 11.5, "muted")
+    label(ax, x0 + 1.23, top - 0.22, f"{dec(lam[a])} の $k$ 乗", 13)
+label(ax, 4.15, 0.36, "ステップ数 $k$", 12, "muted")
+plt.show()
+```
+
+項 $a$ の大きさは、1 ステップごとに、固有値の絶対値 $|\eigval_a|$ 倍になります。絶対値が 1 なら変わりません。1 より小さければ消えていき、0 に近いほど、少ないステップで消えます。
+
+例では、項 1 は変わりません。3 ステップ後に、項 2 は、まだはじめの `{python} dec(lam[1] ** 3)` 倍あり、項 3 は、はじめの `{python} dec(lam[2] ** 3)` 倍で、ほとんど消えています。30 ステップ後には、項 2 も、はじめの約 `{python} approx(lam[1] ** 30, 3)` 倍になります。だから、$\Pmat^{30}$ は、項 1 に近い行列です。
+
+確率行列でなくても、$n$ 行 $n$ 列の行列に、線形独立な右固有ベクトルが $n$ 個あれば、同じ形に分けられます。左固有ベクトルは、同じ番号の右固有ベクトルとの積が 1、違う番号の右固有ベクトルとの積が 0 になるものを使います。このとき、行列を、固有値に、同じ番号の右固有ベクトルと左固有ベクトルの積を掛けて足した和で書いたものを、その行列の[**スペクトル分解**]{.term}と呼びます。
+
+$$
+\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\lefteig_a
+$$
+
+この両辺に $\sqmat$ を左から掛けるたびに、$\righteig_a$ は $\eigval_a$ 倍になります。だから、$\sqmat^k$ は、$\eigval_a$ を $\eigval_a^k$ に替えただけの和です。上の $\Pmat^k$ の式は、$\sqmat$ が $\Pmat$ のときです。
+
+スペクトルとは、行列の固有値の全体を指す言葉です。教科書によっては、転置しても変わらない行列などに限って、スペクトル分解という名前を使います。
+
+:::: {.claims}
+::: {#thm-spectral-decomposition}
+## 行列の冪と固有値の冪
+
+$\sqmat$ を、実数の成分を持つ $n$ 行 $n$ 列の行列とします。$\sqmat$ に、線形独立な右固有ベクトル $\righteig_1,\dots,\righteig_n$（@def-eigenvalue）があるとし、対応する固有値を $\eigval_1,\dots,\eigval_n$ とします。線形独立とは、定数を掛けて足した和が $0$ になるのが、定数がすべて $0$ のときだけであることです。
+
+このとき、左固有ベクトル $\lefteig_1,\dots,\lefteig_n$（@def-left-eigenvector）を、次の条件を満たすように、ただ 1 通りに選べます。$\lefteig_a$ に対応する固有値は、$\eigval_a$ です。
+
+$$
+\begin{aligned}
+&\lefteig_a\,\righteig_a=1\\
+&\lefteig_a\,\righteig_b=0\quad(a\ne b)
+\end{aligned}
+$$ {#eq-biorthogonal}
+
+この $\lefteig_a$ を使うと、$1$ 以上のどの整数 $k$ でも、次の式が成り立ちます。単位行列は、対角成分が $1$ で、ほかの成分が $0$ の正方行列です。
+
+$$
+\begin{aligned}
+&\text{単位行列}=\sum_{a=1}^{n}\righteig_a\lefteig_a\\
+&\sqmat^k=\sum_{a=1}^{n}\eigval_a^k\,\righteig_a\lefteig_a
+\end{aligned}
+$$ {#eq-matrix-power}
+:::
+
+::: {.proof}
+$\righteig_1,\dots,\righteig_n$ を列に並べた行列の、逆行列の行が、求める左固有ベクトルになります。
+
+列が線形独立なので、並べた行列には逆行列があります。逆行列の第 $a$ 行を $\lefteig_a$ とします。逆行列を左から掛けた積の、$a$ 行 $b$ 列の成分は $\lefteig_a\righteig_b$ で、積は単位行列なので、@eq-biorthogonal が成り立ちます。逆に、@eq-biorthogonal を満たす行ベクトルを並べたものは逆行列になるので、選び方は 1 通りです。
+
+逆行列を右から掛けた積も、単位行列です。この積の $i$ 行 $j$ 列の成分は、$\righteig_a$ の第 $i$ 成分と $\lefteig_a$ の第 $j$ 成分の積を、$a$ について足したものです。これは、$\sum_a\righteig_a\lefteig_a$ の $i$ 行 $j$ 列の成分と同じなので、@eq-matrix-power の 1 つめの式が成り立ちます。
+
+両辺に $\sqmat^k$ を左から掛けます。@eq-right-eigenvector を $k$ 回使うと $\sqmat^k\righteig_a=\eigval_a^k\righteig_a$ なので、2 つめの式になります。
+
+$k=1$ の式に $\lefteig_a$ を左から掛けると、@eq-biorthogonal から、$\lefteig_a\,\sqmat=\eigval_a\,\lefteig_a$ です。$\lefteig_a\righteig_a=1$ なので、$\lefteig_a$ は $0$ ではありません。だから、$\lefteig_a$ は、$\eigval_a$ に対応する左固有ベクトル（@eq-left-eigenvector）です。
+:::
+
+::: {#def-spectral-decomposition}
+## スペクトル分解
+
+$n$ 行 $n$ 列の行列 $\sqmat$ に、線形独立な右固有ベクトル $\righteig_1,\dots,\righteig_n$（@def-eigenvalue）があるとし、$\righteig_a$ に対応する固有値を $\eigval_a$ とします。左固有ベクトル $\lefteig_1,\dots,\lefteig_n$（@def-left-eigenvector）が、$\lefteig_a\righteig_a=1$ と、$a\ne b$ なら $\lefteig_a\righteig_b=0$ を満たすとき、$\sqmat$ を次の形に書いたものを、$\sqmat$ のスペクトル分解と呼びます。$\sqmat$ は、対称な行列に限りません。
+
+$$
+\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\lefteig_a
+$$ {#eq-spectral-decomposition}
+:::
+::::
+
+## 期待値の分解
+
+$\Pmat^k$ の式を、$\probvec{0}$ と距離ではさむと、$k$ ステップ後の期待値も、3 つの項の和になります。$\Pmat^k$ の項 $a$ から出る数を、期待値の項 $a$ と呼びます。
+
+`{python} dm(r"\probvec{k}\," + D + r"=\sum_{a}" + main(r"\eigval_a^k") + r"\," + sub(r"(\probvec{0}\,\righteig_a)(\lefteig_a\," + D + ")"))`
+
+行列の計算は消えて、数の積と和だけが残りました。$\lefteig_a\,\text{距離}$ は、距離を分けたときの係数でした。$\probvec{0}\,\righteig_a$ は、確率ベクトルを分けたときの係数です。$\Pmat^k$ の式は、1 回も掛けない $k=0$ でも成り立ちます。これを $\probvec{0}$ に右から掛けると、確率ベクトルを、左固有ベクトルに係数を掛けて足した和に分ける式になります。
+
+$$
+\probvec{0}=\sum_a(\probvec{0}\,\righteig_a)\,\lefteig_a
+$$
+
+| 分けるもの | 何の和に分けるか | $a$ 番の係数 |
+|:--|:--|:--|
+| 観測量 | 右固有ベクトル $\righteig_a$ | $\lefteig_a\,\text{観測量}$ |
+| 確率ベクトル | 左固有ベクトル $\lefteig_a$ | $\probvec{0}\,\righteig_a$ |
+
+**期待値の項 $a$ を求めるには、$\righteig_a$ と $\lefteig_a$ の両方が要ります。** $\righteig_a$ の 1 本だけを知っていても、観測量の係数は出ません。$\lefteig_a$ の 1 本だけを知っていても、確率ベクトルの係数は出ません。
+
+例の値で計算します。距離の係数は、`{python} m(dec(right[0]))`、`{python} m(dec(right[1]))`、`{python} m(dec(right[2]))` でした。確率ベクトルの係数は、次のとおりです。$\probvec{0}$ の F の成分は 0 なので、U と B の分だけを書きます。
+
+`{python} rows(*(r"\probvec{0}\,\righteig_%d=" % (a + 1) + terms(p0[:2], psi[a][:2]) + "=" + dec(left[a]) for a in range(n)))`
+
+番号ごとに 2 つの係数を掛けると、$k$ ステップ後の期待値の式ができます。
+
+`{python} steps(r"\probvec{k}\," + D, "+".join(sub(dec(both[a])) + ("" if a == 0 else r"\cdot " + main(dec(lam[a]) + "^k")) for a in range(n)))`
+
+「$k$ ステップ後の期待値」の節で、$\Pmat$ を 1 回ずつ掛けて求めた値と比べます。表の項 1、項 2、項 3 は、期待値の項（nm）です。
+
+```{python}
+#| echo: false
+Markdown("| ステップ数 | 項 1 | 項 2 | 項 3 | 3 つの項の和 | 1 回ずつ掛けた値 |\n|:-:|:-:|:-:|:-:|:-:|:-:|\n"
+         + "\n".join(f"| {k} | " + " | ".join(dec(both[a] * lam[a] ** k) for a in range(n)) + f" | {dec(sum(both[a] * lam[a] ** k for a in range(n)))} | {dec(mean(k))} |" for k in (1, 2)) + "\n")
+```
+
+一致するのは、スペクトル分解が、近似ではなく等式だからです。30 ステップ後も、同じ式で求まります。
+
+`{python} steps(dec(both[0]) + "+" + dec(both[1]) + r"\cdot " + dec(lam[1]) + "^{30}+" + dec(both[2]) + r"\cdot " + dec(lam[2]) + "^{30}", r"\small\text{約 }\normalsize " + acc(approx(mean(30), 2)) + r"\ \text{nm}")`
+
+どの状態から始めたかの影響は、どこに残っているでしょうか。期待値の項 1 の `{python} dec(both[0])` nm は、どの確率ベクトルから始めても同じです。$\righteig_1$ の成分はすべて 1 なので、$\probvec{0}\,\righteig_1$ は確率の和で、いつも 1 だからです。だから、影響は、期待値の項 2 と項 3 にだけ入ります。30 ステップ後には、項 2 の約 `{python} approx(both[1] * lam[1] ** 30, 2)` nm が残り、項 3 は、ほとんど消えています。
+
+### 係数が 0 の項
+
+$\probvec{0}\,\righteig_a$ と $\lefteig_a\,\text{観測量}$ のどちらかが 0 なら、期待値の項 $a$ は、はじめから 0 で、何ステップ進んでも 0 のままです。
+
+**はじめの確率ベクトルの棒を上下に引いて、期待値の項 2 を 0 にしてください。** 項 2 があるときと無いときで、10 ステップ後の期待値が、点線の `{python} dec(both[0])` nm にどれだけ近いかを比べます。
+
+```{=html}
+<div class="widget" id="widget-terms"></div>
+```
+
+はじめの値では項 2 があり、10 ステップ後でも、点線との差が約 `{python} approx(mean(10) - both[0], 2)` nm あります。$0.9^k$ が、ゆっくり小さくなるからです。$\righteig_2$ の成分は 4、0、−3 なので、項 2 が 0 になるのは、U の確率の 4 倍と、F の確率の 3 倍が等しいときです。このとき、残りは、変わらない項 1 と、すぐ消える項 3 だけなので、数ステップで、点線とほとんど重なります。たとえば、U、B、F の確率を `{python} dec(p_no2[U])`、`{python} dec(p_no2[B])`、`{python} dec(p_no2[F])` にすると、点線との差は、2 ステップ後に、もう `{python} dec(dot(p_no2, psi[2]) * right[2] * lam[2] ** 2)` nm です。
+
+**次は、図を使わずに、計算で答えてください。** はじめの確率ベクトルは `{python} m(row(p0))` のままで、観測量を、距離から、「分子が B にいれば 1、いなければ 0」に替えます。この観測量の期待値は、分子が B にいる確率です。この確率は、数ステップでほとんど変わらなくなるでしょうか。それとも、何十ステップもかかるでしょうか。
+
+::: {.fold title="答え"}
+数ステップで、ほとんど変わらなくなります。観測量の係数を計算すると、$\righteig_2$ の係数が 0 だからです。
+
+`{python} rows(*(r"\lefteig_%d" % (a + 1) + col(inB) + "=" + (dec(lead[a][B]) if size[a] == 1 else r"\tfrac{1}{%s}\cdot %s" % (dec(size[a]), par(lead[a][B])) + "=" + dec(dot(phi[a], inB))) for a in range(n)))`
+
+確率ベクトルの係数 `{python} m(dec(left[0]))`、`{python} m(dec(left[1]))`、`{python} m(dec(left[2]))` を掛けると、B にいる確率の式ができます。
+
+`{python} dm(sub(dec(pB[0])) + "+" + sub(dec(pB[2])) + r"\cdot " + main(dec(lam[2]) + "^k"))`
+
+1 ステップ後は `{python} dec(p1[B])`、2 ステップ後は `{python} dec(p2[B])` で、もう `{python} dec(pB[0])` に近い値です。はじめの確率ベクトルは同じでも、ほとんど変わらなくなるまでに、距離の期待値は何十ステップもかかり、B にいる確率は数ステップで済みます。
+:::
+
+## ほかの行列での分解
+
+自分の行列で同じことをするには、固有値と左右の固有ベクトルを求めることと、分解が使えるかを確かめることが要ります。
+
+### 固有値と固有ベクトルの求め方
+
+2 行 2 列なら、固有値も固有ベクトルも、手で求められます。[**単位行列**]{.term}を、対角成分が 1 で、ほかの成分が 0 の正方行列とします。固有値は、次の式を満たす数 $\eigval$ です。
+
+$$
+\det(\sqmat-\eigval\,\text{単位行列})=0
+$$
+
+右固有ベクトルは、$\sqmat-\eigval\,\text{単位行列}$ を左から掛けると 0 になる、0 でない列ベクトルです。そのような列ベクトルは、この行列の行列式が 0 なら必ずあり、0 でなければありません。左固有ベクトルの条件は、[転置](vectors-matrices.qmd#term-transpose)した行列についての、同じ条件です。転置しても、行列式は変わりません。だから、右と左で、固有値は同じです。
+
+練習のために決めた、次の行列を分解します。
+
+`{python} dm(r"\sqmat=" + mat(S))`
+
+1. **固有値を求めます。** 対角成分から $\eigval$ を引いた行列の行列式を、0 と置きます。
+
+   `{python} steps(char_poly(S)[0], char_poly(S)[1], factors(S_eig) + "=0")`
+
+   固有値は、`{python} dec(S_eig[0][0])` と `{python} dec(S_eig[1][0])` です。
+
+2. **固有値ごとに、左右の固有ベクトルを求めます。** 対角成分から `{python} dec(S_eig[0][0])` を引いた行列を掛けると、0 になるベクトルを探します。
+
+   `{python} rows(mat(minus(S, S_eig[0][0])) + col(S_eig[0][1]) + "=" + col((Fr(0), Fr(0))), row(S_eig[0][2]) + mat(minus(S, S_eig[0][0])) + "=" + row((Fr(0), Fr(0))))`
+
+   列ベクトルは、上の成分の 0.3 倍と、下の成分の 0.2 倍が等しければよいので、2 と 3 を選びました。行ベクトルは、左の成分と右の成分が等しければよいので、1 と 1 を選びました。`{python} dec(S_eig[1][0])` でも、同じように探します。
+
+   `{python} rows(mat(minus(S, S_eig[1][0])) + col(S_eig[1][1]) + "=" + col((Fr(0), Fr(0))), row(S_eig[1][2]) + mat(minus(S, S_eig[1][0])) + "=" + row((Fr(0), Fr(0))))`
+
+3. **同じ固有値の、左右の積を 1 にします。** 違う固有値の左右の積は、もう 0 です。同じ固有値の左右の積は、どちらの固有値でも `{python} dec(dot(S_eig[0][2], S_eig[0][1]))` なので、左固有ベクトルを `{python} dec(dot(S_eig[0][2], S_eig[0][1]))` で割ります。
+
+   `{python} rows(*(terms(w, r) + "=" + dec(dot(w, r)) for l, r, w in S_eig))`
+
+4. **足して、もとの行列に戻るかを確かめます。**
+
+   `{python} rows(dec(S_eig[0][0]) + col(S_eig[0][1]) + row(S_unit[0]), r"\quad +" + dec(S_eig[1][0]) + col(S_eig[1][1]) + row(S_unit[1]), "=" + dec(S_eig[0][0]) + mat(S_fixed[0]), r"\quad +" + dec(S_eig[1][0]) + mat(S_fixed[1]), "=" + mat(S) + r"=\sqmat")`
+
+3 行 3 列以上では、固有値と固有ベクトルを計算機に求めさせます。答えは、例の $\Pmat$ と同じように、行列を掛けて確かめます。固有値がすべて違えば、そのあと、手順 3 と 4 のとおりに、左右の積を 1 にして、足すともとの行列に戻るかを確かめます。固有値が重なるときの、左固有ベクトルの選び方は、次の「分解が使える条件」で見ます。
+
+**次の行列の固有値と、左右の固有ベクトルを求めてください。**
+
+`{python} dm(mat(Q))`
+
+::: {.fold title="答え"}
+行列式を 0 と置くと、固有値は `{python} dec(Q_eig[0][0])` と `{python} dec(Q_eig[1][0])` です。
+
+`{python} steps(char_poly(Q)[0], char_poly(Q)[1], factors(Q_eig) + "=0")`
+
+固有ベクトルは、次のとおりです。これを 0 でない数で何倍かしたものも、正しい答えです。
+
+`{python} rows(*(r"\small\text{固有値 %s：}\quad " % dec(l) + col(r) + r",\quad " + row(w) for l, r, w in Q_eig))`
+
+もとの行列を掛けて、`{python} dec(Q_eig[0][0])` 倍と `{python} dec(Q_eig[1][0])` 倍になれば、正しいと確かめられます。
+:::
+
+### 分解が使える条件
+
+$n$ 行 $n$ 列の行列 $\sqmat$ で、スペクトル分解が使えるのは、線形独立な右固有ベクトルが $n$ 個あるときです。
+
+- **固有値が $n$ 個とも違えば、使えます。** 違う固有値の右固有ベクトルは、必ず線形独立だからです。例の $\Pmat$ も、練習の 2 行 2 列の行列も、この場合です
+- **固有値に重なりがあれば、線形独立な右固有ベクトルが、合わせて $n$ 個そろうかを調べます。** 重なりとは、行列式を 0 と置いた式が、重解を持つことです。$n$ 個を列に並べた行列の行列式が 0 でなければ、線形独立です。そろわなければ、使えません
+
+どちらの場合も、$\lefteig_a$ は、右固有ベクトルを番号順に列に並べた行列の、逆行列の第 $a$ 行です。逆行列の第 $a$ 行と、並べた行列の第 $b$ 列 $\righteig_b$ の積は、$a=b$ なら 1、違えば 0 だからです。この行は、$\sqmat$ の左固有ベクトルになっています。
+
+::: {.fold title="逆行列の行が左固有ベクトルになる理由"}
+逆行列の第 $a$ 行 $\lefteig_a$ に、$\sqmat$ を右から掛けます。その結果と $\righteig_b$ の積は、次のとおりです。
+
+$$
+\lefteig_a\,\sqmat\,\righteig_b=\eigval_b\,\lefteig_a\righteig_b
+$$
+
+$\lefteig_a\righteig_b$ は、$a=b$ なら 1、違えば 0 です。だから、右辺は、どの番号 $b$ でも $\eigval_a\,\lefteig_a\righteig_b$ と同じです。
+
+2 つの行ベクトル $\lefteig_a\,\sqmat$ と $\eigval_a\,\lefteig_a$ は、線形独立な $n$ 個の $\righteig_b$ の、どれとの積も等しくなりました。どの列ベクトルも、$\righteig_b$ に係数を掛けて足した和で書けるので、どの列ベクトルとの積も等しくなります。だから、$\lefteig_a\,\sqmat=\eigval_a\,\lefteig_a$ です。
+:::
+
+固有値が負の数や複素数でも、使えます。
+
+そろわない行列もあります。
+
+`{python} dm(mat(N))`
+
+固有値は、`{python} dec(N[0][0])` だけです。対角成分から `{python} dec(N[0][0])` を引いた行列を掛けて、0 になる列ベクトルを探します。
+
+`{python} dm(mat(minus(N, N[0][0])) + r"\begin{pmatrix}\small\text{上の成分}\\ \small\text{下の成分}\end{pmatrix}=\begin{pmatrix}\small\text{下の成分}\\ 0\end{pmatrix}")`
+
+0 になるのは、下の成分が 0 の列ベクトルだけです。どれも、上の成分が 1、下の成分が 0 の列ベクトルの定数倍なので、線形独立な右固有ベクトルは 1 個しかありません。この行列を、2 回掛けます。
+
+`{python} dm(mat(N) + "^2=" + mat(matpow(N, 2)))`
+
+右上の成分は、1 回でも 2 回でも `{python} dec(N[0][1])` です。$k$ で変わらない行列に $0.5^k$ を掛けたものなら、2 回では、1 回の 0.5 倍になるはずです。だから、この行列の $k$ 乗は、その形には書けません。
+
+確率行列の中にも、そろわないものがあります。次の行列が、その例です。
+
+`{python} dm(mat(T))`
+
+固有値を求める式は `{python} m(rf"({dec(T[0][0])}-\eigval)^2({dec(T[2][2])}-\eigval)=0")` なので、固有値 `{python} dec(T[0][0])` が重なります。ところが、対応する右固有ベクトルは、成分が 1、0、0 の列ベクトルの定数倍だけです。固有値 `{python} dec(T[2][2])` の右固有ベクトルも、成分が 1、1、1 の列ベクトルの定数倍だけなので、線形独立な右固有ベクトルは、合わせて 2 個です。3 個には足りません。
+
+:::: {.claims}
+::: {#prp-left-right-eigenvalues}
+## 左右の固有値の一致
+
+実数の成分を持つ正方行列 $\sqmat$ と数 $\eigval$ について、次の 3 つは同値です。
+
+- $\eigval$ を固有値とする右固有ベクトル（@def-eigenvalue）がある
+- $\eigval$ を固有値とする左固有ベクトル（@def-left-eigenvector）がある
+- $\det(\sqmat-\eigval\,\text{単位行列})=0$
+:::
+
+::: {.proof}
+@eq-right-eigenvector は、$(\sqmat-\eigval\,\text{単位行列})\,\righteig=0$ と同じです。正方行列を左から掛けると $0$ になる、$0$ でない列ベクトルがあることは、その行列の行列式が $0$ であることと同値です。だから、1 つめと 3 つめは同値です。
+
+@eq-left-eigenvector は、$\lefteig\,(\sqmat-\eigval\,\text{単位行列})=0$ と同じです。両辺を転置すると、転置した行列を、列ベクトル $\lefteig^{\mathsf T}$ に左から掛けると $0$ になる、という条件になります。そのような $0$ でない列ベクトルがあることは、転置した行列の行列式が $0$ であることと同値です。行列式は転置しても変わらないので、2 つめと 3 つめも同値です。複素数でも、同じ計算が成り立ちます。
+:::
+
+::: {#prp-distinct-eigenvalues}
+## 固有値がすべて違う行列
+
+実数の成分を持つ $n$ 行 $n$ 列の行列 $\sqmat$ に、$n$ 個の違う固有値 $\eigval_1,\dots,\eigval_n$ があるとします。対応する右固有ベクトル $\righteig_1,\dots,\righteig_n$（@def-eigenvalue）は、線形独立です。
+:::
+
+::: {.proof}
+定数を掛けて足した和 $\sum_b\text{定数}_b\,\righteig_b$ が $0$ だとします。1 つの番号 $a$ を選び、$a$ 以外のすべての番号 $b$ について、$\sqmat-\eigval_b\,\text{単位行列}$ を左から掛けます。@eq-right-eigenvector から、$\righteig_b$ の項は $0$ になり、$\righteig_a$ の項は $\eigval_a-\eigval_b$ 倍になります。だから、$\text{定数}_a\,\righteig_a$ に、$0$ でない数を掛けたものが、$0$ です。$\righteig_a$ は $0$ でないので、$\text{定数}_a=0$ です。どの $a$ でも同じなので、定数はすべて $0$ です。
+:::
+::::
+
+## 30 ステップ後に残るもの
+
+どのステップでも同じ確率行列に従い、その行列をスペクトル分解できるなら、30 回掛けなくても、30 ステップ後の期待値は求まります。期待値が、固有値の $k$ 乗に、はじめに 1 度だけ計算する数を掛けた項の和になるからです。
+
+何が残り、何が消えたかも、期待値の項ごとに言えます。`{python} m(r"\probvec{0}=" + row(p0))` から始めた例では、30 ステップ後の距離の期待値は、約 `{python} approx(mean(30), 2)` nm でした。
+
+- 項 1（固有値 1）の `{python} dec(both[0])` nm は、どの確率ベクトルから始めても、何ステップ進んでも、変わりません
+- 項 2（固有値 0.9）は、はじめの `{python} dec(both[1])` nm から、約 `{python} approx(both[1] * lam[1] ** 30, 2)` nm まで小さくなりました。どの状態から始めたかの影響は、まだこれだけ残っています
+- 項 3（固有値 0.2）は、ほとんど消えました
+
+```{python}
+#| echo: false
+#| output: asis
+data = {"states": list(STATES), "p0": [float(x) for x in p0], "lam": [float(x) for x in lam],
+        "right": [[float(x) for x in v] for v in psi], "obs": [float(x) for x in right]}
+print('```{=html}\n<script type="application/json" id="eigen-data">' + json.dumps(data) + '</script>\n<script src="media/eigenvectors/widgets.js"></script>\n```')
+```

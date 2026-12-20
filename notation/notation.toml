@@ -83,3 +83,28 @@ args = 2
 meaning = "時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率"
 domain = "stochastic"
 example = ["i", "j"]
+
+[[symbol]]
+name = "sqmat"
+tex = '\mathbf{A}'
+meaning = "一般の正方行列"
+domain = "math"
+
+[[symbol]]
+name = "eigval"
+tex = '\lambda'
+meaning = "固有値"
+note = "番号 a は、絶対値が大きい順に 1 から付ける"
+domain = "math"
+
+[[symbol]]
+name = "righteig"
+tex = '\psi'
+meaning = "右固有ベクトル（列ベクトル）"
+domain = "math"
+
+[[symbol]]
+name = "lefteig"
+tex = '\varphi'
+meaning = "左固有ベクトル（行ベクトル）"
+domain = "math"

@@ -1,11 +1,11 @@
 # 行列のスペクトル分解
 
 > 名前: eigenvectors
-> 状態: 承認
+> 状態: 下書き
 > 部: math
 > 段: 1
 > 前提: vectors-matrices
-> 材料: なし
+> 材料: docs/lessons/2026-12-20-eigenvectors
 
 ## 目的
 
