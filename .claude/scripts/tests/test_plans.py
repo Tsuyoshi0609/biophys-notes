@@ -34,6 +34,10 @@ PLAN = """# 遷移行列
 - 行が今の状態。
 - 例は U/B/F の 3 状態の連鎖を使う。
 
+## 述べるなら誤ってはいけないこと
+
+- 和が 1 でない行は、確率を表さない。
+
 ## 立ち位置
 
 サイトの前のページを受ける。ここは渡さない。
@@ -78,6 +82,9 @@ class PlansTest(unittest.TestCase):
         self.assertIn("/learn-it 遷移行列", text)
         self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
         self.assertIn("図が無く、流れがつかめない。", text)
+        guard = text.split("## 述べるなら誤ってはいけないこと")[1].split("\n## ")[0]
+        self.assertIn("載せなくてかまいません", guard)        # 条件と分けて渡す（.claude/rules/structure.md）
+        self.assertIn("和が 1 でない行は、確率を表さない。", guard)
         self.assertIn("(0.9, 0.1, 0)", text)                 # U/B/F の値は examples/ubf.py から、小数で
         self.assertNotIn("分数のまま", text)                  # 読む人に見せる数は小数（.claude/rules/writing.md）
         self.assertIn("✓", text)                              # 触れる部品の判断基準を渡す（.claude/rules/media.md）
@@ -85,6 +92,16 @@ class PlansTest(unittest.TestCase):
         self.assertNotIn("サイト", text)                      # 立ち位置は渡さない
         for word in ("1 節 1 項目", "core.md", "目標:", "確かめの問いを使い"):
             self.assertNotIn(word, text)                      # 作り方・構成を指定しない（.claude/rules/delegation.md）
+
+    def test_brief_allows_a_plan_without_the_optional_field(self):
+        self.run_script("plans.py", "set", "markov-chains", "承認")
+        p = self.tmp / "docs/plans/markov-chains.md"
+        t = p.read_text(encoding="utf-8")
+        i, j = t.index("## 述べるなら誤ってはいけないこと"), t.index("## 立ち位置")
+        p.write_text(t[:i] + t[j:], encoding="utf-8")
+        code, out = self.run_script("plans.py", "brief", "markov-chains")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("述べるなら誤ってはいけないこと", (self.tmp / out["brief"]).read_text(encoding="utf-8"))
 
     def test_brief_refuses_a_plan_without_the_required_fields(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")
