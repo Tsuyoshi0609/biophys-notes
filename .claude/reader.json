@@ -1,8 +1,11 @@
 {
     "about.qmd": "cb96057c383afa9d",
+    "math/index.qmd": "36cbfd945e325454",
     "math/vectors-matrices.qmd": "ae789b7e0a6e808a",
+    "quantum/index.qmd": "830bad3e05d185be",
+    "statmech/index.qmd": "c78d2c894b4925af",
     "statmech/joint-distribution.qmd": "4b4ae9220e7e6207",
     "statmech/markov-chains.qmd": "4de4372f22c1c34b",
     "terms/index.qmd": "5ba27105ba72bcf8",
-    "thermo/index.qmd": "3f81fb89958eda78"
+    "thermo/index.qmd": "55402e472e2604af"
 }
