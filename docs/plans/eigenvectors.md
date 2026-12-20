@@ -1,7 +1,7 @@
 # 行列のスペクトル分解
 
 > 名前: eigenvectors
-> 状態: 案
+> 状態: 承認
 > 部: math
 > 段: 1
 > 前提: vectors-matrices
