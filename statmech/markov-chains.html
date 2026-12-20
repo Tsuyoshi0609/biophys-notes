@@ -763,27 +763,27 @@ window.Quarto = {
     <h2 id="toc-title">目次</h2>
    
   <ul>
-  <li><a href="#経路" id="toc-経路" class="nav-link active" data-scroll-target="#経路">経路</a></li>
+  <li><a href="#ステップ後の確率の計算" id="toc-ステップ後の確率の計算" class="nav-link active" data-scroll-target="#ステップ後の確率の計算">2 ステップ後の確率の計算</a></li>
+  <li><a href="#マルコフ連鎖の-2-つの仮定" id="toc-マルコフ連鎖の-2-つの仮定" class="nav-link" data-scroll-target="#マルコフ連鎖の-2-つの仮定">マルコフ連鎖の 2 つの仮定</a>
+  <ul class="collapse">
   <li><a href="#マルコフ性" id="toc-マルコフ性" class="nav-link" data-scroll-target="#マルコフ性">マルコフ性</a></li>
-  <li><a href="#条件つき独立" id="toc-条件つき独立" class="nav-link" data-scroll-target="#条件つき独立">条件つき独立</a>
-  <ul class="collapse">
-  <li><a href="#マルコフ性との関係" id="toc-マルコフ性との関係" class="nav-link" data-scroll-target="#マルコフ性との関係">マルコフ性との関係</a></li>
-  </ul></li>
   <li><a href="#時間的な一様性" id="toc-時間的な一様性" class="nav-link" data-scroll-target="#時間的な一様性">時間的な一様性</a></li>
+  <li><a href="#マルコフ連鎖と遷移行列" id="toc-マルコフ連鎖と遷移行列" class="nav-link" data-scroll-target="#マルコフ連鎖と遷移行列">マルコフ連鎖と遷移行列</a></li>
+  </ul></li>
   <li><a href="#経路の確率" id="toc-経路の確率" class="nav-link" data-scroll-target="#経路の確率">経路の確率</a></li>
-  <li><a href="#遷移行列の冪" id="toc-遷移行列の冪" class="nav-link" data-scroll-target="#遷移行列の冪">遷移行列の冪</a></li>
-  <li><a href="#チャップマンコルモゴロフの式" id="toc-チャップマンコルモゴロフの式" class="nav-link" data-scroll-target="#チャップマンコルモゴロフの式">チャップマン–コルモゴロフの式</a></li>
-  <li><a href="#マルコフ性を満たさない例" id="toc-マルコフ性を満たさない例" class="nav-link" data-scroll-target="#マルコフ性を満たさない例">マルコフ性を満たさない例</a>
+  <li><a href="#経路の和と行列の積" id="toc-経路の和と行列の積" class="nav-link" data-scroll-target="#経路の和と行列の積">経路の和と行列の積</a>
   <ul class="collapse">
-  <li><a href="#過去で平均した遷移確率" id="toc-過去で平均した遷移確率" class="nav-link" data-scroll-target="#過去で平均した遷移確率">過去で平均した遷移確率</a></li>
-  <li><a href="#初期分布と遷移確率" id="toc-初期分布と遷移確率" class="nav-link" data-scroll-target="#初期分布と遷移確率">初期分布と遷移確率</a></li>
-  <li><a href="#時刻ごとの遷移確率" id="toc-時刻ごとの遷移確率" class="nav-link" data-scroll-target="#時刻ごとの遷移確率">時刻ごとの遷移確率</a></li>
+  <li><a href="#経路ごとに求めて足す計算" id="toc-経路ごとに求めて足す計算" class="nav-link" data-scroll-target="#経路ごとに求めて足す計算">経路ごとに求めて足す計算</a></li>
+  <li><a href="#行列を繰り返し掛ける計算" id="toc-行列を繰り返し掛ける計算" class="nav-link" data-scroll-target="#行列を繰り返し掛ける計算">行列を繰り返し掛ける計算</a></li>
+  <li><a href="#通りの計算が一致する理由" id="toc-通りの計算が一致する理由" class="nav-link" data-scroll-target="#通りの計算が一致する理由">2 通りの計算が一致する理由</a></li>
+  <li><a href="#計算の量の違い" id="toc-計算の量の違い" class="nav-link" data-scroll-target="#計算の量の違い">計算の量の違い</a></li>
   </ul></li>
-  <li><a href="#状態の分け方" id="toc-状態の分け方" class="nav-link" data-scroll-target="#状態の分け方">状態の分け方</a>
-  <ul class="collapse">
-  <li><a href="#マルコフ性の確かめ方" id="toc-マルコフ性の確かめ方" class="nav-link" data-scroll-target="#マルコフ性の確かめ方">マルコフ性の確かめ方</a></li>
-  </ul></li>
-  <li><a href="#過去を調べずに計算できる条件" id="toc-過去を調べずに計算できる条件" class="nav-link" data-scroll-target="#過去を調べずに計算できる条件">過去を調べずに計算できる条件</a></li>
+  <li><a href="#k-ステップの遷移確率" id="toc-k-ステップの遷移確率" class="nav-link" data-scroll-target="#k-ステップの遷移確率"><span class="math inline">\(k\)</span> ステップの遷移確率</a></li>
+  <li><a href="#マルコフ性と独立の違い" id="toc-マルコフ性と独立の違い" class="nav-link" data-scroll-target="#マルコフ性と独立の違い">マルコフ性と独立の違い</a></li>
+  <li><a href="#マルコフ性を満たさない過程" id="toc-マルコフ性を満たさない過程" class="nav-link" data-scroll-target="#マルコフ性を満たさない過程">マルコフ性を満たさない過程</a></li>
+  <li><a href="#状態の分け直し" id="toc-状態の分け直し" class="nav-link" data-scroll-target="#状態の分け直し">状態の分け直し</a></li>
+  <li><a href="#自分の系での見分け方" id="toc-自分の系での見分け方" class="nav-link" data-scroll-target="#自分の系での見分け方">自分の系での見分け方</a></li>
+  <li><a href="#行列を掛け続けてよい条件" id="toc-行列を掛け続けてよい条件" class="nav-link" data-scroll-target="#行列を掛け続けてよい条件">行列を掛け続けてよい条件</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/statmech/markov-chains.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
     </div>
@@ -810,92 +810,88 @@ window.Quarto = {
 </header>
 
 
-<p>タンパク質の分子は、ほどけた状態と、折りたたまれた状態の間を行き来しています。 その途中に、どちらへも移れる「境界の状態」があります。</p>
-<p>一定の時間ごとに、分子がどの状態にいるかを調べます。この 1 回分の時間を「1 ステップ」と呼びます。</p>
-<p>いま、2 つの分子が、どちらも境界の状態にいます。1 ステップ前を調べると、片方はほどけた状態、もう片方は折りたたまれた状態でした。</p>
-<p><strong>1 ステップ後に折りたたまれている確率は、この 2 つの分子で同じでしょうか。</strong></p>
-<div id="cell-fig-two-molecules" class="cell" data-execution_count="2">
+<p>タンパク質の分子は、ほどけたり、折りたたまれたりします。分子が 1 ステップの間に、どの状態からどの状態へ移るか。その確率を調べて、<a href="../math/vectors-matrices.html#term-stochastic-matrix">確率行列</a>にまとめました。いまの<a href="../math/vectors-matrices.html#term-probability-vector">確率ベクトル</a>に、この行列を右から 1 回掛けると、1 ステップ後の確率ベクトルになります。</p>
+<p>3 ステップ後を知りたいときは、同じ行列を 3 回掛ければよさそうです。10 ステップ後なら、10 回です。</p>
+<p>けれども、調べたのは 1 ステップ分だけです。<strong>1 ステップ分の行列を、繰り返し掛けて、何ステップも先の確率を求めてよいのは、どんなときでしょうか。</strong></p>
+<p>それが分かれば、自分の扱う系でも、先まで計算してよいかを判断できます。</p>
+<section id="ステップ後の確率の計算" class="level2">
+<h2 class="anchored" data-anchor-id="ステップ後の確率の計算">2 ステップ後の確率の計算</h2>
+<p>はじめに、行列を 2 回掛けてみて、そのときに何を当てにしているかを見ます。</p>
+<p>分子の状態を、3 つに粗く分けます。ほどけた状態を U、折りたたまれた状態を F、その間の境界の状態を B と書きます。時刻は 0, 1, 2, … と進みます。時刻が 1 進むことを、1 ステップと呼びます。</p>
+<div id="cell-fig-transitions" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
-<div id="fig-two-molecules" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-transitions" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-two-molecules-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="markov-chains_files/figure-html/fig-two-molecules-output-1.png" width="787" height="283" class="figure-img">
+<div aria-describedby="fig-transitions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="markov-chains_files/figure-html/fig-transitions-output-1.png" width="557" height="226" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-molecules-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;1: 2 つの分子は、いまの状態が同じで、1 ステップ前の状態（水色）が違います。知りたいのは、緑の矢印が表す確率です。
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-transitions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1: 矢印の数は、時刻 0 から 1 への 1 ステップで、その向きに移る確率です。自分に戻る矢印は、同じ状態に残る確率です。太い矢印ほど、確率が大きくなっています。値は、調べた結果の例として決めました。
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>折りたたまれた状態から来た分子のほうが、元へ戻りやすいかもしれません。 その場合は、確率を求めるたびに、分子の過去を調べる必要があります。</p>
-<p>もし、過去がどう違っても確率が同じなら、過去を調べる必要はありません。そのときは、いまの状態だけから、1 ステップ後の確率が決まります。それをもとに、2 ステップ後、3 ステップ後の確率も順に計算できます。 このように、いまの状態だけから先の確率を計算できる動き方を、<strong>マルコフ連鎖</strong>と呼びます。</p>
-<p>ところが、過去によって確率が変わる分子で、過去を調べずに計算すると、答えを間違えることがあります。 あとで、そのような分子を 1 つ作ります。その分子が、ほどけた状態から始めて 2 ステップ後に折りたたまれている確率は、正しくは <span class="math inline">\(0.02\)</span> です。過去を調べない計算では、<span class="math inline">\(0.04\)</span> になります。</p>
-<p>このページでは、過去を調べずに計算してよいのはどんなときかを、確率についての条件として書きます。 条件が分かれば、自分の調べたい分子にこの計算を使ってよいかを、データで確かめられます。</p>
-<section id="経路" class="level2">
-<h2 class="anchored" data-anchor-id="経路">経路</h2>
-<p>分子が通った状態を、時刻の順に並べたものを、<span id="term-path" class="term"><strong>経路</strong></span>（<span lang="en">path</span>）と呼びます。この節では、1 つの経路の確率を例に、過去を調べない計算が、どこで過去を省いているかを見ます。</p>
-<p>ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。 同じ種類の分子をたくさん用意して、1 ステップの間に、どの状態へ移るかを測ったとします。</p>
-<p>いま B にいる分子を、過去を調べずに、全部まとめて数えました。1 ステップ後に、<span class="math inline">\(0.3\)</span> の割合で U へ移り、<span class="math inline">\(0.3\)</span> の割合で B に残り、<span class="math inline">\(0.4\)</span> の割合で F へ移っていました。 いま U にいる分子と、いま F にいる分子についても、同じように測りました。測った割合を、確率とみなして表にまとめたものが、次の<a href="../math/vectors-matrices.html">確率行列</a>です。</p>
-<p><span class="math display">\[\begin{array}{r|ccc} &amp; \small\text{次に U} &amp; \small\text{次に B} &amp; \small\text{次に F}\\ \hline \small\text{いま U} &amp; 0.9 &amp; 0.1 &amp; 0\\ \small\text{いま B} &amp; 0.3 &amp; 0.3 &amp; 0.4\\ \small\text{いま F} &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
-<p>U から F へ、1 ステップで移る確率は 0 です。U から F へ行く分子は、途中で必ず B を通ります。</p>
-<p>では、U から始めた分子が、2 ステップ後に F にいる確率はいくつでしょうか。 この分子は、まず U から B へ移り、次に B から F へ移ります。だから、2 つの確率を掛けます。</p>
-<p><span class="math display">\[0.1\cdot0.4=0.04\]</span></p>
-<p>この計算は、正しいでしょうか。冒頭で、<span class="math inline">\(0.04\)</span> が間違いになる分子があると言いました。正しくなる分子もあります。その違いがどこから来るかを見ます。 掛けた <span class="math inline">\(0.4\)</span> は、B にいる分子を全部まとめて測った値です。その中には、U から来た分子も、B に残っていた分子も、F から来た分子も混ざっています。ところが、ここで要るのは、U から B へ来た分子だけの確率です。U から来た分子だけで測ると、<span class="math inline">\(0.4\)</span> とは違うかもしれません。</p>
-<p>どこで過去を省いたかが見えるように、この計算を式で書きます。そのための書き方を 3 つ決めます。</p>
-<ul>
-<li>分子を調べ始めた時刻を 0 とし、1 ステップごとに時刻 1、2、3 と数えます。時刻 <span class="math inline">\(t\)</span> の状態を <span class="math inline">\(\stateat{t}\)</span> と書きます</li>
-<li>経路は、状態を矢印でつないで書きます。時刻 0 に U、時刻 1 に B、時刻 2 に F にいた分子の経路は、U → B → F です。2 つの時刻で続けて U にいたら、U → U → B のように、U を 2 回書きます</li>
-<li>ある出来事が起きた分子だけを見たときの確率を、<span id="term-conditional-probability" class="term"><strong>条件つき確率</strong></span>（<span lang="en">conditional probability</span>）と呼び、縦棒で書きます。縦棒の右側に、どの分子だけを見るかを書きます。たとえば <span class="math inline">\(\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\)</span> は、時刻 0 に U にいた分子だけを見たとき、時刻 1 に B にいる確率です</li>
-</ul>
-<p>2 つの出来事が両方とも起きる確率は、次の積です。1 つめの出来事の確率に、1 つめが起きた分子だけを見たときの、2 つめの出来事の確率を掛けます。次の式が、条件つき確率の定義を、式で書いたものです。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\text{1 つめ},\ \text{2 つめ})\\
-&amp;=\Prob(\text{1 つめ})\ \Prob(\text{2 つめ}\mid \text{1 つめ})
-\end{aligned}
-\]</span></p>
-<p>これを、時刻 0 に U にいた分子の中で使います。1 つめの出来事は「時刻 1 に B にいる」、2 つめの出来事は「時刻 2 に F にいる」です。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U)\\[4pt] &amp;=\underbrace{\Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)}_{\displaystyle\small\text{U から B へ移る確率}}\\[4pt] &amp;\ \times\underbrace{\Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm U},\ \stateat{1}=\mathrm B)}_{\displaystyle\small\text{U から B に来た分子が、F へ移る確率}}\end{aligned}\]</span></p>
-<p>2 つめの確率は、「時刻 0 に U にいた」という過去を区別しています（水色）。 さきほどの計算は、ここに、過去を区別せずに測った <span class="math inline">\(0.4\)</span> を入れました。 <strong>過去を区別して測っても <span class="math inline">\(0.4\)</span> になる分子なら、さきほどの計算は正しい答えを出します。</strong></p>
-<details class="claims"><summary>この節の定義</summary>
-<div class="claims">
-<div id="def-path" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 1 (経路)</strong></span> 状態を <span class="math inline">\(1,\dots,n\)</span> とし、時刻を <span class="math inline">\(0,1,2,\dots\)</span> とします。時刻 <span class="math inline">\(t\)</span> の状態を、確率変数 <span class="math inline">\(\stateat{t}\)</span> で表します。 時刻ごとの状態 <span class="math inline">\(\stateat{0},\stateat{1},\stateat{2},\dots\)</span> の全体を、確率過程（略して過程）と呼びます。</p>
-<p>時刻 <span class="math inline">\(0\)</span> から <span class="math inline">\(k\)</span> までの状態の並び <span class="math inline">\(i_0\to i_1\to\cdots\to i_k\)</span> を、長さ <span class="math inline">\(k\)</span> の経路と呼びます。 その経路の確率は <span class="math inline">\(\Prob(\stateat{0}=i_0,\ \stateat{1}=i_1,\ \dots,\ \stateat{k}=i_k)\)</span> です。</p>
-</div>
-</div>
-</details>
+<p>同じ値を、行列 <span class="math inline">\(\Pmat\)</span> に並べます。行がいまの状態、列が 1 ステップ後の状態です。</p>
+<p><span class="math display">\[\Pmat:\quad\begin{array}{r|ccc} &amp; \small\text{次に }\mathrm{U} &amp; \small\text{次に }\mathrm{B} &amp; \small\text{次に }\mathrm{F}\\ \hline \small\text{いま }\mathrm{U} &amp; 0.9 &amp; 0.1 &amp; 0\\ \small\text{いま }\mathrm{B} &amp; 0.3 &amp; 0.3 &amp; 0.4\\ \small\text{いま }\mathrm{F} &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
+<p>たとえば、「いま B」の行の 0.4 は、いま B にいる分子が、1 ステップ後に F にいる確率です。U と F の間では、直接には移らないので、0 です。</p>
+<p>分子は、時刻 0 に必ず U にいるとします。時刻 <span class="math inline">\(t\)</span> の確率ベクトルを <span class="math inline">\(\probvec{t}\)</span> と書きます。成分は、U、B、F の順です。時刻 0 の確率ベクトルを、<span id="term-initial-distribution" class="term"><strong>初期分布</strong></span>（<span lang="en">initial distribution</span>）と呼びます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-main}{\probvec{0}}\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}1 &amp; 0 &amp; 0\end{pmatrix}}\end{aligned}\]</span></p>
+<p><span class="math inline">\(\Pmat\)</span> を 1 回掛けると、時刻 1 の確率ベクトルになります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-main}{\probvec{1}}=\class{m-main}{\probvec{0}}\,\Pmat\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\end{pmatrix}}\end{aligned}\]</span></p>
+<p>もう 1 回掛けます。時刻 2 に F にいる確率を <span class="math inline">\(\probcomp{\mathrm F}{2}\)</span> と書くと、その値は、<span class="math inline">\(\probvec{1}\)</span> と、<span class="math inline">\(\Pmat\)</span> の「次に F」の列を掛けて足したものです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probcomp{\mathrm F}{2}\\[4pt] &amp;=0.9\cdot 0+0.1\cdot \class{m-accent}{0.4}+0\cdot 0.9\\[4pt] &amp;=0.04\end{aligned}\]</span></p>
+<p>この 2 回めの計算に出てきた、B から F への 0.4 を見ます。ここで、2 つのことを当てにしています。</p>
+<ol type="1">
+<li>時刻 1 に B にいる分子は、どれも U から来ています。それでも、<strong>どこから来たかを問わずに</strong>、0.4 を使いました。</li>
+<li>はじめの図の確率は、それぞれの状態から始めて、時刻 0 から 1 への 1 ステップで調べたものです。それを、<strong>時刻 1 から 2 への 1 ステップにも</strong>使いました。</li>
+</ol>
+<p>どちらも、いつも成り立つわけではありません。U から来たばかりの分子が、U に戻りやすい系もありえます。溶液の温度を上げている途中なら、移る確率が、時刻とともに変わることもあります。</p>
+<p>だから、この 2 つは、計算から出てくることではなく、系について新しく置く仮定です。</p>
 </section>
-<section id="マルコフ性" class="level2">
-<h2 class="anchored" data-anchor-id="マルコフ性">マルコフ性</h2>
-<p>過去を区別しても確率が同じかどうかは、分子を過去の状態で分けて比べると分かります。</p>
-<p>時刻 1 に B にいる分子を、たくさん集めます。 それを、時刻 0 に U にいた組、B にいた組、F にいた組の 3 つに分けます。どの組も同じ種類の分子で、違うのは、時刻 0 にいた状態だけです。 そして、時刻 2 に F にいる確率を、組ごとに求めます。</p>
-<p>はじめの表は、組を分けずに測った値です。だから、組ごとの確率がいくつかは、表からは分かりません。 例として、3 つの確率が、どれも表の <span class="math inline">\(0.4\)</span> と同じになる種類の分子を考えます。</p>
-<p><span class="math display">\[\begin{aligned}\Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm U},\stateat{1}=\mathrm B)&amp;=0.4\\[4pt] \Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm B},\stateat{1}=\mathrm B)&amp;=0.4\\[4pt] \Prob(\stateat{2}=\mathrm F\mid \class{m-sub}{\stateat{0}=\mathrm F},\stateat{1}=\mathrm B)&amp;=0.4\end{aligned}\]</span></p>
-<p>水色は、組ごとに違う、過去の状態です。この種類の分子では、B から F へ移る確率を知るのに、時刻 0 の状態を調べる必要がありません。 この種類の分子を、<strong>基準の分子</strong>と呼ぶことにします。基準の分子は、性質を決めて作る例です。はじめに測った分子が、この種類だとは限りません。基準の分子が満たす性質は、この後も 1 つずつ足していきます。あとで、過去によって確率が変わる分子を作り、基準の分子と見比べます。</p>
-<p>冒頭の 2 つの分子も、いまの状態がどちらも B で、過去の状態だけが違います。だから、どちらも基準の分子なら、1 ステップ後に折りたたまれている確率は同じです。</p>
-<p>いまは、B から F へ移る確率だけを、1 つの時刻で比べました。どの経路の確率も、過去を調べずに計算するには、どの時刻でも、どの状態からどの状態へ移る確率でも、過去による違いが無いことが要ります。 <strong>同じ時刻に同じ状態にいる分子なら、過去の状態が違っても、次の状態の確率は同じ。</strong> この性質を<span id="term-markov-property" class="term"><strong>マルコフ性</strong></span>（<span lang="en">Markov property</span>）と呼びます。 ここで言う過去の状態は、1 ステップ前の状態だけではありません。いまより前にいた状態の、全部です。</p>
-<p>いまの時刻を <span class="math inline">\(t\)</span>、いまの状態を <span class="math inline">\(i\)</span>、次の状態を <span class="math inline">\(j\)</span> とします。過去の状態を、時刻 0 から順に <span class="math inline">\(i_0,\dots,i_{t-1}\)</span> とします。マルコフ性は、次の式で書けます。</p>
+<section id="マルコフ連鎖の-2-つの仮定" class="level2">
+<h2 class="anchored" data-anchor-id="マルコフ連鎖の-2-つの仮定">マルコフ連鎖の 2 つの仮定</h2>
+<p>2 つの仮定に名前を付けて、式にします。ここからは、時刻 <span class="math inline">\(t\)</span> を「いま」、時刻 <span class="math inline">\(t+1\)</span> を「次」、時刻 <span class="math inline">\(0\)</span> から <span class="math inline">\(t-1\)</span> までを「いまより前」と呼びます。</p>
+<p>時刻 <span class="math inline">\(t\)</span> の状態を、<span class="math inline">\(\stateat{t}\)</span> と書きます。また、出来事 <span class="math inline">\(C\)</span> が起きたと分かっているときの、出来事 <span class="math inline">\(A\)</span> の確率を、<span id="term-conditional-probability" class="term"><strong>条件つき確率</strong></span>（<span lang="en">conditional probability</span>）と呼び、<span class="math inline">\(\mbox{\(\Prob(A\mid C)\)}\)</span> と書きます。条件の確率が 0 になる場合は、考えません。</p>
+<section id="マルコフ性" class="level3">
+<h3 class="anchored" data-anchor-id="マルコフ性">マルコフ性</h3>
+<p>いまの状態 <span class="math inline">\(i\)</span> と、次の状態 <span class="math inline">\(j\)</span> を決めておいて、いまより前の状態だけを、いろいろに変えます。それでも、次の状態が <span class="math inline">\(j\)</span> である確率は変わらない、と仮定します。この性質を、<span id="term-markov-property" class="term"><strong>マルコフ性</strong></span>（<span lang="en">Markov property</span>）と呼びます。</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp;\Prob(\stateat{t+1}=j\mid{}\\
-&amp;\quad\underbrace{\stateat{0}=i_0,\dots,\stateat{t-1}=i_{t-1}}_{\displaystyle\small\text{過去}},\ \underbrace{\stateat{t}=i}_{\displaystyle\small\text{いま}})\\[4pt]
-&amp;=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+&amp;\Prob(\stateat{t+1}=j\mid\stateat{t}=i,\\
+&amp;\qquad\underbrace{\stateat{t-1}=i_{t-1},\,\dots,\,\stateat{0}=i_0}_{\displaystyle\small\text{いまより前の状態}})\\
+&amp;=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)
 \end{aligned}
 \]</span></p>
-<p>等号の前は、過去を区別して求めた確率です。等号の後は、過去を区別せずに、いまの状態が <span class="math inline">\(i\)</span> の分子を全部まとめて求めた確率です。 まとめて求めた確率は、過去で分けた組の確率を、組の大きさに応じて平均した値です。どの組でも確率が同じなら、平均もその値になります。つまり、この等号は、「過去の状態が違っても、確率は同じ」を式で書いたものです。</p>
-<p>この式が、どの時刻でも、起こりうるどんな過去でも、どの状態 <span class="math inline">\(i\)</span>、<span class="math inline">\(j\)</span> でも成り立つことが、マルコフ性です。</p>
-<p>過去の状態が違っても確率が同じだということは、条件つき確率の定義からは出てきません。だから、マルコフ性は、分子の動き方について置く、<strong>1 つめの仮定</strong>です。成り立つかどうかは、分子の種類によって違います。基準の分子は、マルコフ性を満たすように決めた例です。</p>
-<p>このページでマルコフ連鎖と呼ぶのは、マルコフ性に加えて、もう 1 つの仮定も満たす動き方です。その仮定は、マルコフ性の意味をもう少し見た後で置きます。</p>
-<details class="claims"><summary>この節の仮定</summary>
+<p>この式が、どの時刻でも、どの状態の組でも成り立つとします。</p>
+</section>
+<section id="時間的な一様性" class="level3">
+<h3 class="anchored" data-anchor-id="時間的な一様性">時間的な一様性</h3>
+<p>いまの状態 <span class="math inline">\(i\)</span> と、次の状態 <span class="math inline">\(j\)</span> を決めておいて、時刻 <span class="math inline">\(t\)</span> だけを変えます。<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> へ移る確率は変わらない、と仮定します。この性質を、<span id="term-time-homogeneity" class="term"><strong>時間的な一様性</strong></span>（<span lang="en">time homogeneity</span>）と呼びます。</p>
+<p><span class="math display">\[
+\Prob(\stateat{t+1}=j\mid\stateat{t}=i)=\Pmat_{ij}
+\]</span></p>
+<p>右辺には、時刻 <span class="math inline">\(t\)</span> がありません。だから、時刻ごとに行列を用意しなくても、1 つの行列 <span class="math inline">\(\Pmat\)</span> で足ります。</p>
+<p>マルコフ性があっても、時間的な一様性があるとは限りません。温度を上げている途中で、移る確率が時刻とともに変わるなら、時間的な一様性は成り立ちません。それでも、次の状態の確率が、いまの時刻といまの状態だけで決まるなら、マルコフ性は成り立ちます。</p>
+</section>
+<section id="マルコフ連鎖と遷移行列" class="level3">
+<h3 class="anchored" data-anchor-id="マルコフ連鎖と遷移行列">マルコフ連鎖と遷移行列</h3>
+<p><span class="math inline">\(\stateat{0},\stateat{1},\stateat{2},\dots\)</span> のように、時刻ごとの状態が確率で決まるものを、<span id="term-stochastic-process" class="term"><strong>確率過程</strong></span>（<span lang="en">stochastic process</span>）と呼びます。<strong>状態が有限個で、マルコフ性と時間的な一様性の両方を満たす確率過程を、<span id="term-markov-chain" class="term">マルコフ連鎖</span>（<span lang="en">Markov chain</span>）と呼びます。</strong></p>
+<p>マルコフ連鎖で、状態 <span class="math inline">\(i\)</span> から 1 ステップで状態 <span class="math inline">\(j\)</span> へ移る確率 <span class="math inline">\(\Pmat_{ij}\)</span> を、<span id="term-transition-probability" class="term"><strong>遷移確率</strong></span>（<span lang="en">transition probability</span>）と呼びます。遷移確率を並べた行列 <span class="math inline">\(\Pmat\)</span> を、<span id="term-transition-matrix" class="term"><strong>遷移行列</strong></span>（<span lang="en">transition matrix</span>）と呼びます。分子は、次に必ずどれかの状態にいるので、遷移行列の各行の和は 1 です。つまり、遷移行列は確率行列です。</p>
+<p>次の節からは、はじめの例がマルコフ連鎖だと仮定して進めます。</p>
+<details class="claims"><summary>この節の仮定と定義</summary>
 <div class="claims">
 <div id="asm-markov-property" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-asm figure">
 <div aria-describedby="asm-markov-property-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<p>どの時刻 <span class="math inline">\(t\ge 0\)</span> と、どの状態 <span class="math inline">\(i_0,\dots,i_t,j\)</span> についても、<span class="math inline">\(\Prob(\stateat{0}=i_0,\dots,\stateat{t}=i_t)&gt;0\)</span> なら次の式が成り立つとします（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>1</span></a>）。</p>
+<p>確率過程 <span class="math inline">\(\stateat{0},\stateat{1},\stateat{2},\dots\)</span> について、条件の確率が正であるどの時刻 <span class="math inline">\(t\)</span> と、どの状態 <span class="math inline">\(i_0,\dots,i_{t-1},i,j\)</span> でも、次の式が成り立つとします。</p>
 <p><span id="eq-markov-property"><span class="math display">\[
-\Prob(\stateat{t+1}=j\mid \stateat{0}=i_0,\ \dots,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
+\begin{aligned}
+&amp;\Prob(\stateat{t+1}=j\mid\stateat{t}=i,\\
+&amp;\quad\stateat{t-1}=i_{t-1},\\
+&amp;\quad\dots,\,\stateat{0}=i_0)\\
+&amp;=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)
+\end{aligned}
 \tag{1}\]</span></span></p>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-asm" id="asm-markov-property-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -903,190 +899,16 @@ window.Quarto = {
 </figcaption>
 </figure>
 </div>
-</div>
-</details>
-</section>
-<section id="条件つき独立" class="level2">
-<h2 class="anchored" data-anchor-id="条件つき独立">条件つき独立</h2>
-<p>マルコフ性を満たす分子では、いまの状態が分かれば、過去を調べる必要がありません。では、過去の状態と、次の状態は、無関係なのでしょうか。</p>
-<p>いまを時刻 1 とすると、過去は時刻 0、次は時刻 2 です。時刻 0 に折りたたまれていた分子は、時刻 2 にも、折りたたまれていることが多そうです。だから、無関係とは思えません。 では、時刻 2 に折りたたまれている割合が、時刻 0 の状態によって違っていたら、マルコフ性を満たさないと判定してよいのでしょうか。<strong>マルコフ性をデータで確かめるとき、どの分子どうしを比べればよいか</strong>を、この節で決めます。</p>
-<p>この節では、新しい仮定を足さずに、マルコフ性を別の言い方で見直します。過去の状態と次の状態の関係を、基準の分子で計算します。そのあと、式で確かめます。</p>
-<p>まず、時刻 0 の状態ごとに、時刻 2 に F にいる確率を求めて比べます。時刻 1 にどこにいた分子も、全部含めて比べます。</p>
-<p>はじめに、時刻 0 に F にいた分子について計算します。 この分子は、時刻 1 には U、B、F のどこかにいます。そこで、時刻 1 にどこにいたかの 3 通りについて、確率を計算して足します。 1 通りごとに、時刻 0 から 1 へ移る確率（水色）と、時刻 1 から 2 へ移る確率（緑）を掛けます。最後に、3 つの積を足します。 掛ける確率は、どれも、はじめに測った表の値です。この計算例では、時刻 0 から 1 へ移るときも、時刻 1 から 2 へ移るときも、同じ表の値だと決めておきます。これは、数を出すための約束です。この節の終わりにまとめる性質は、この約束が無くても成り立ちます。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{\class{m-sub}{0}\cdot\class{m-main}{0}}_{\displaystyle\small\text{時刻 1 に U}}+\underbrace{\class{m-sub}{0.1}\cdot\class{m-main}{0.4}}_{\displaystyle\small\text{時刻 1 に B}}+\underbrace{\class{m-sub}{0.9}\cdot\class{m-main}{0.9}}_{\displaystyle\small\text{時刻 1 に F}}\\ &amp;=0.85\end{aligned}\]</span></p>
-<p>たとえば、時刻 1 に B にいる場合は、F から B へ移る確率 <span class="math inline">\(0.1\)</span> と、B から F へ移る確率 <span class="math inline">\(0.4\)</span> を掛けています。 時刻 0 に F にいた分子にも、同じ <span class="math inline">\(0.4\)</span> を使えるのは、マルコフ性があるからです。時刻 0 にどこにいた分子でも、B から F へ移る確率は同じです。</p>
-<p>時刻 0 に U にいた分子と、時刻 0 に B にいた分子についても、同じように計算します。左から順に、時刻 1 に U、B、F にいる場合です。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\small\text{時刻 0 に U}\\ &amp;\ \class{m-sub}{0.9}\cdot\class{m-main}{0}+\class{m-sub}{0.1}\cdot\class{m-main}{0.4}+\class{m-sub}{0}\cdot\class{m-main}{0.9}\\ &amp;\ =0.04\\[4pt] &amp;\small\text{時刻 0 に B}\\ &amp;\ \class{m-sub}{0.3}\cdot\class{m-main}{0}+\class{m-sub}{0.3}\cdot\class{m-main}{0.4}+\class{m-sub}{0.4}\cdot\class{m-main}{0.9}\\ &amp;\ =0.48\end{aligned}\]</span></p>
-<p>時刻 2 に F にいる確率は、時刻 0 の状態によって違います。時刻 0 の状態が違うと、時刻 1 にどこにいるかの確率（水色）が変わります。そして、時刻 1 にどこにいるかで、次に F へ移る確率（緑）が違うからです。</p>
-<p>次に、時刻 1 に B にいた分子だけを集めて、時刻 0 の状態ごとに比べます。時刻 2 に F にいる確率は、B から F へ移る確率そのものです。マルコフ性があるので、時刻 0 の状態が違っても <span class="math inline">\(0.4\)</span> です。</p>
-<p>時刻 2 に F にいる確率を、表に並べます。</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th style="text-align: center;">時刻 0 の状態</th>
-<th style="text-align: center;">全部の分子</th>
-<th style="text-align: center;">時刻 1 に B にいた分子だけ</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">U</td>
-<td style="text-align: center;"><span class="math inline">\(0.04\)</span></td>
-<td style="text-align: center;"><span class="math inline">\(0.4\)</span></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">B</td>
-<td style="text-align: center;"><span class="math inline">\(0.48\)</span></td>
-<td style="text-align: center;"><span class="math inline">\(0.4\)</span></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">F</td>
-<td style="text-align: center;"><span class="math inline">\(0.85\)</span></td>
-<td style="text-align: center;"><span class="math inline">\(0.4\)</span></td>
-</tr>
-</tbody>
-</table>
-<p>全部の分子で比べると、時刻 2 に F にいる確率は、時刻 0 の状態によって違います。時刻 1 に B にいた分子だけで比べると、違いは消えます。</p>
-<p>時刻 0 の状態が違っても、時刻 2 の状態の確率が同じとき、時刻 0 の状態と時刻 2 の状態の関係を、<span id="term-independence" class="term"><strong>独立</strong></span>（<span lang="en">independence</span>）と呼びます。 基準の分子では、全部の分子で比べると、独立ではありません。時刻 1 の状態が同じ分子だけで比べると、独立です。計算したのは、時刻 2 に F にいる確率だけです。時刻 1 に B にいた分子だけで比べれば、時刻 2 に U にいる確率も、B にいる確率も、時刻 0 の状態によって違いません。マルコフ性があるからです。時刻 1 に U にいた分子だけで比べても、F にいた分子だけで比べても、同じ理由で、独立です。 まとめると、時刻 0 の状態と時刻 2 の状態は、時刻 1 の状態が同じ分子だけで比べると、その状態が U、B、F のどれであっても独立です。このように、ある条件に合うものだけで比べたときの独立を、<span id="term-conditional-independence" class="term"><strong>条件つき独立</strong></span>（<span lang="en">conditional independence</span>）と呼びます。ここでの条件は、時刻 1 の状態が同じことです。</p>
-<section id="マルコフ性との関係" class="level3">
-<h3 class="anchored" data-anchor-id="マルコフ性との関係">マルコフ性との関係</h3>
-<p>基準の分子で見た条件つき独立は、マルコフ性があれば、どの種類の分子でも成り立ちます。それを式で示します。</p>
-<p>時刻 1 に状態 <span class="math inline">\(i\)</span> にいる分子だけを見ます。その中で、時刻 0 に状態 <span class="math inline">\(h\)</span> にいて、時刻 2 に状態 <span class="math inline">\(j\)</span> にいる確率を、書き換えます。黄は、書き換えた所です。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\stateat{0}=h,\ \stateat{2}=j\mid \stateat{1}=i)\\[6pt]
-&amp;\qquad\small\text{条件つき確率の定義から}\\
-&amp;=\Prob(\stateat{0}=h\mid \stateat{1}=i)\\
-&amp;\quad\times\Prob(\stateat{2}=j\mid \stateat{0}=h,\,\stateat{1}=i)\\[6pt]
-&amp;\qquad\small\text{マルコフ性から}\\
-&amp;=\Prob(\stateat{0}=h\mid \stateat{1}=i)\\
-&amp;\quad\times\class{m-accent}{\Prob(\stateat{2}=j\mid \stateat{1}=i)}
-\end{aligned}
-\]</span></p>
-<p>最後の式は、時刻 0 の状態の確率と、時刻 2 の状態の確率の積です。黄の確率には、時刻 0 の状態 <span class="math inline">\(h\)</span> が出てきません。つまり、時刻 1 に状態 <span class="math inline">\(i\)</span> にいる分子だけで比べると、時刻 0 の状態が違っても、時刻 2 の状態の確率は同じです。 教科書では、両方とも起きる確率が、このようにそれぞれの確率の積になることを、独立の定義にします。</p>
-<p>逆に、この積の式から、マルコフ性の式も出ます。積の式が成り立つとします。「条件つき確率の定義から」の式は、いつも成り立ちます。どちらの式にも、<span class="math inline">\(\Prob(\stateat{0}=h\mid \stateat{1}=i)\)</span> が掛かっています。この確率が 0 でなければ、両方をこれで割って、<span class="math inline">\(\Prob(\stateat{2}=j\mid \stateat{0}=h,\,\stateat{1}=i)=\Prob(\stateat{2}=j\mid \stateat{1}=i)\)</span> が出ます。これは、マルコフ性の式です。</p>
-<p>いまの時刻が 1 でなくても、同じ計算ができます。そのときは、時刻 0 の状態の代わりに、過去の状態の並び全体を使います。</p>
-<div class="result">
-<p><strong>マルコフ性と、次の条件つき独立は、同じ性質です。</strong> 一方が成り立てば、もう一方も成り立ちます。条件つき独立は、マルコフ性に足す仮定ではなく、マルコフ性の言い換えです。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\text{過去},\ \text{次}\mid \text{いま})\\
-&amp;=\Prob(\text{過去}\mid \text{いま})\ \Prob(\text{次}\mid \text{いま})
-\end{aligned}
-\]</span></p>
-<p>マルコフ性から言えるのは、同じ時刻に同じ状態にいる分子だけで比べたときの独立です。全部の分子で比べたときの独立は、出てきません。</p>
-</div>
-<p>これで、この節の問いに答えられます。マルコフ性をデータで確かめるときは、<strong>同じ時刻に同じ状態にいる分子どうし</strong>を比べます。だから、過去の状態と次の状態だけでなく、いまの状態も記録します。</p>
-<div class="check">
-<p>同じ種類の分子をたくさん用意して、時刻 0 と時刻 2 の状態だけを記録しました。 時刻 2 に F にいた割合は、時刻 0 に U にいた分子と、F にいた分子とで違いました。 この種類の分子はマルコフ性を満たさない、と言えるでしょうか。</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ヒント</span>答え
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>この記録だけでは決まりません。マルコフ性を満たす基準の分子でも、この 2 つの割合は <span class="math inline">\(0.04\)</span> と <span class="math inline">\(0.85\)</span> で違いました。</p>
-<p>確かめるには、時刻 1 の状態も記録します。時刻 1 の状態が同じ分子だけを集め、時刻 0 の状態で分けて、時刻 2 に F にいた割合を比べます。 十分に多くの分子で比べても割合が違えば、マルコフ性を満たしません。</p>
-</div>
-</div>
-</div>
-</div>
-<details class="claims"><summary>この節の定義と命題</summary>
-<div class="claims">
-<div id="def-past-next-independence" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 2 (過去と次の状態の条件つき独立)</strong></span> どの時刻 <span class="math inline">\(t\ge 1\)</span> と、どの状態 <span class="math inline">\(i_0,\dots,i_t,j\)</span> についても、<span class="math inline">\(\Prob(\stateat{t}=i_t)&gt;0\)</span> なら次の式が成り立つとき、いまの状態を与えたときに、過去の状態と次の状態は条件つき独立である、と言います（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>1</span></a>）。</p>
-<p><span id="eq-past-next-independence"><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{t-1}=i_{t-1},\ \stateat{t+1}=j\mid \stateat{t}=i_t)\\
-&amp;=\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{t-1}=i_{t-1}\mid \stateat{t}=i_t)\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
-\end{aligned}
-\tag{2}\]</span></span></p>
-</div>
-<div id="prp-markov-conditional-independence" class="theorem proposition">
-<p><span class="theorem-title"><strong>命題 1 (マルコフ性と条件つき独立は同値)</strong></span> 次の 2 つは同値です（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>1</span></a>）。</p>
-<ol type="1">
-<li>どの時刻 <span class="math inline">\(t\ge 0\)</span> と、どの状態 <span class="math inline">\(i_0,\dots,i_t,j\)</span> についても、<span class="math inline">\(\Prob(\stateat{0}=i_0,\dots,\stateat{t}=i_t)&gt;0\)</span> なら、次の式が成り立つ。この式を仮定として置いたものが、マルコフ性です</li>
-</ol>
-<p><span class="math display">\[
-\Prob(\stateat{t+1}=j\mid \stateat{0}=i_0,\ \dots,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)
-\]</span></p>
-<ol start="2" type="1">
-<li>いまの状態を与えたときに、過去の状態と次の状態は条件つき独立である（<a href="#def-past-next-independence" class="quarto-xref">定義&nbsp;<span>2</span></a>）</li>
-</ol>
-</div>
-<div class="proof">
-<p><span class="proof-title"><em>証明</em>. </span></p>
-<details class="proof-fold"><summary>証明</summary>
-<p>過去と次の状態が同時に起きる確率を、過去の確率と、過去を区別した次の状態の確率の積に直して、2 つの式を比べます。</p>
-<p>時刻 <span class="math inline">\(t\ge 1\)</span> で <span class="math inline">\(\Prob(\stateat{t}=i_t)&gt;0\)</span> とし、<span class="math inline">\(\stateat{0}=i_0,\dots,\stateat{t-1}=i_{t-1}\)</span> という出来事を <span class="math inline">\(A\)</span> とします。</p>
-<p><span class="math inline">\(\Prob(A,\ \stateat{t}=i_t)=0\)</span> のとき、<a href="#eq-past-next-independence" class="quarto-xref">式&nbsp;<span>2</span></a> は両辺とも 0 で成り立ちます。1 は、この場合には何も求めません。</p>
-<p><span class="math inline">\(\Prob(A,\ \stateat{t}=i_t)&gt;0\)</span> のとき、条件つき確率の定義から次のように書けます。</p>
-<p><span class="math display">\[
-\Prob(A,\ \stateat{t+1}=j\mid \stateat{t}=i_t)=\Prob(A\mid \stateat{t}=i_t)\ \Prob(\stateat{t+1}=j\mid A,\ \stateat{t}=i_t)
-\]</span></p>
-<p><span class="math inline">\(\Prob(A\mid \stateat{t}=i_t)&gt;0\)</span> なので、<a href="#eq-past-next-independence" class="quarto-xref">式&nbsp;<span>2</span></a> が成り立つことと、<span class="math inline">\(\Prob(\stateat{t+1}=j\mid A,\ \stateat{t}=i_t)=\Prob(\stateat{t+1}=j\mid \stateat{t}=i_t)\)</span> が成り立つことは同じです。 この式は、1 の式です。<span class="math inline">\(t=0\)</span> では過去が無く、1 の式は両辺が同じなので、いつも成り立ちます。</p>
-</details>
-</div>
-</div>
-</details>
-</section>
-</section>
-<section id="時間的な一様性" class="level2">
-<h2 class="anchored" data-anchor-id="時間的な一様性">時間的な一様性</h2>
-<p>ここまでの計算では、どのステップでも、同じ表の値を使いました。そうしてよいかは、マルコフ性だけでは決まりません。B から F へ移る確率は、どの時刻に測っても同じでしょうか。 時刻によって変わるなら、1 ステップ進むたびに、別の確率を使う必要があります。</p>
-<p>時刻 <span class="math inline">\(t\)</span> に状態 <span class="math inline">\(i\)</span> にいる分子が、時刻 <span class="math inline">\(t+1\)</span> に状態 <span class="math inline">\(j\)</span> にいる確率を、<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への<span id="term-transition-probability" class="term"><strong>遷移確率</strong></span>（<span lang="en">transition probability</span>）と呼びます。過去を調べずに、時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> にいる分子を全部まとめて求めた確率です。</p>
-<p><span class="math display">\[
-\Prob(\stateat{t+1}=j\mid \stateat{t}=i)
-\]</span></p>
-<p>基準の分子では、B から F への遷移確率は、どの時刻でも <span class="math inline">\(0.4\)</span> だとします。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{1}=\mathrm F\mid \stateat{0}=\mathrm B)\\ &amp;=\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)\\ &amp;=\Prob(\stateat{3}=\mathrm F\mid \stateat{2}=\mathrm B)=\cdots=0.4\end{aligned}\]</span></p>
-<p>ほかの遷移確率も、同じように変わらないとします。どの遷移確率も、時刻によって変わらないという性質を、<span id="term-time-homogeneity" class="term"><strong>時間的な一様性</strong></span>（<span lang="en">time homogeneity</span>）と呼びます。</p>
-<p>時間的な一様性は、マルコフ性からは出てきません。分子の動き方について置く、<strong>2 つめの仮定</strong>です。 たとえば、実験の途中で温度を上げるとします。温度によって折りたたまれやすさが変われば、B から F への遷移確率は、温度を上げる前と後で違います。だから、この実験の分子は、時間的な一様性を満たしません。 それでも、どの時刻でも、そのとき同じ状態にいる分子どうしに、過去による違いが無ければ、マルコフ性は満たします。</p>
-<p>マルコフ性と時間的な一様性は、どちらも「次の状態の確率が同じ」と言っています。違うのは、どんな分子どうしを比べるかです。</p>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>性質</th>
-<th>比べる分子で同じもの</th>
-<th>比べる分子で違うもの</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>マルコフ性</td>
-<td>いまの状態と、いまの時刻</td>
-<td>過去の状態</td>
-</tr>
-<tr class="even">
-<td>時間的な一様性</td>
-<td>いまの状態</td>
-<td>いまの時刻</td>
-</tr>
-</tbody>
-</table>
-<p>2 つの性質を両方とも満たす動き方が、<span id="term-markov-chain" class="term"><strong>マルコフ連鎖</strong></span>（<span lang="en">Markov chain</span>）です。基準の分子は、2 つの性質を両方とも満たすと決めます。</p>
-<p>分子の種類によっては、時間的な一様性を満たすかどうかが、時刻 0 に分子をどの状態に置いたかで変わります。そういう分子の例は、あとで計算します。 基準の分子は、時刻 0 にどう置いても、2 つの性質を満たすとします。遷移確率も、どう置いても同じで、はじめの表の値です。</p>
-<p>冒頭で「いまの状態だけから先の確率を計算できる」と言ったのは、過去も、いまの時刻も、調べなくてよいということです。</p>
-<p>マルコフ連鎖では、すべての遷移確率を 1 つの確率行列に並べて、どのステップの計算にも使えます。 この確率行列を<span id="term-transition-matrix" class="term"><strong>遷移行列</strong></span>（<span lang="en">transition matrix</span>）と呼び、<span class="math inline">\(\Pmat\)</span> と書きます。基準の分子の遷移行列は、はじめの表と同じ値です。 U から B への遷移確率 <span class="math inline">\(0.1\)</span> は、<span class="math inline">\(\Pmat_{\mathrm{UB}}\)</span> と書きます。</p>
-<p><span class="math display">\[
-\begin{gathered}
-\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)\\
-\small\text{（どの時刻 }t\text{ でも同じ値）}
-\end{gathered}
-\]</span></p>
-<p>仮定は、マルコフ性と時間的な一様性の 2 つで終わりです。次の節からは、新しい仮定を置かずに、<strong>この 2 つから何が計算できるか</strong>を見ます。</p>
-<details class="claims"><summary>この節の仮定・定義・命題</summary>
-<div class="claims">
 <div id="asm-time-homogeneity" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-asm figure">
 <div aria-describedby="asm-time-homogeneity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<p>どの状態 <span class="math inline">\(i,j\)</span> についても、遷移確率 <span class="math inline">\(\Prob(\stateat{t+1}=j\mid \stateat{t}=i)\)</span> は、<span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> であるすべての時刻 <span class="math inline">\(t\)</span> で同じ値だとします（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>1</span></a>）。</p>
+<p>時刻に依らない確率行列 <span class="math inline">\(\Pmat\)</span>（<a href="../math/vectors-matrices.html#def-stochastic-matrix">『確率行列による時間発展』の定義「確率行列」</a>）があって、<span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> であるどの時刻 <span class="math inline">\(t\)</span> と状態 <span class="math inline">\(i\)</span>、どの状態 <span class="math inline">\(j\)</span> でも、次の式が成り立つとします。</p>
+<p><span id="eq-time-homogeneity"><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{t+1}=j\mid\stateat{t}=i)\\
+&amp;=\Pmat_{ij}
+\end{aligned}
+\tag{2}\]</span></span></p>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-asm" id="asm-time-homogeneity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 仮定&nbsp;2: 時間的な一様性
@@ -1094,17 +916,71 @@ window.Quarto = {
 </figure>
 </div>
 <div id="def-markov-chain" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 3 (マルコフ連鎖)</strong></span> 有限個の状態 <span class="math inline">\(1,\dots,n\)</span> をとる過程 <span class="math inline">\(\stateat{0},\stateat{1},\stateat{2},\dots\)</span> が、<a href="#asm-markov-property" class="quarto-xref">仮定&nbsp;<span>1</span></a> と <a href="#asm-time-homogeneity" class="quarto-xref">仮定&nbsp;<span>2</span></a> の両方を満たすとき、この過程をマルコフ連鎖と呼びます。</p>
+<p><span class="theorem-title"><strong>定義 1 (マルコフ連鎖と遷移行列)</strong></span> 状態が有限個で、マルコフ性（<a href="#asm-markov-property" class="quarto-xref">仮定&nbsp;<span>1</span></a>）と時間的な一様性（<a href="#asm-time-homogeneity" class="quarto-xref">仮定&nbsp;<span>2</span></a>）の両方を満たす確率過程を、マルコフ連鎖と呼びます。 <a href="#eq-time-homogeneity" class="quarto-xref">式&nbsp;<span>2</span></a> の <span class="math inline">\(\Pmat\)</span> を遷移行列、その成分 <span class="math inline">\(\Pmat_{ij}\)</span> を、状態 <span class="math inline">\(i\)</span> から状態 <span class="math inline">\(j\)</span> への遷移確率と呼びます。時刻 <span class="math inline">\(0\)</span> の確率ベクトル <span class="math inline">\(\probvec{0}\)</span>（<a href="../math/vectors-matrices.html#def-probability-vector">『確率行列による時間発展』の定義「確率ベクトル」</a>）を、初期分布と呼びます。</p>
 </div>
-<div id="def-transition-matrix" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 4 (遷移行列)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>3</span></a>）の遷移確率を、今の状態 <span class="math inline">\(i\)</span> を行、次の状態 <span class="math inline">\(j\)</span> を列にして並べた <span class="math inline">\(n\times n\)</span> の行列 <span class="math inline">\(\Pmat\)</span> を、遷移行列と呼びます。</p>
-<p><span id="eq-transition-matrix"><span class="math display">\[
-\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid \stateat{t}=i)
+</div>
+</details>
+</section>
+</section>
+<section id="経路の確率" class="level2">
+<h2 class="anchored" data-anchor-id="経路の確率">経路の確率</h2>
+<p>2 つの仮定があると、なぜ行列を繰り返し掛けてよいのでしょうか。それを確かめるために、分子がどの状態をどの順に通るかごとに、確率を求めます。確率ベクトル <span class="math inline">\(\probvec{t}\)</span> は、時刻ごとにどこにいるかの確率なので、通った順は表しません。</p>
+<p>時刻 <span class="math inline">\(0\)</span> から <span class="math inline">\(k\)</span> までに通った状態を、時刻の順に並べたものを、<span class="math inline">\(k\)</span> ステップの<span id="term-path" class="term"><strong>経路</strong></span>（<span lang="en">path</span>）と呼びます。</p>
+<p>たとえば、U B F は 2 ステップの経路です。時刻 0 に U、時刻 1 に B、時刻 2 に F にいます。この経路の確率を、遷移確率で書きます。</p>
+<p><strong>時刻の順に分けます。</strong> <span class="math inline">\(C\)</span> と <span class="math inline">\(A\)</span> の両方が起きる確率は、<span class="math inline">\(\Prob(C)\,\Prob(A\mid C)\)</span> です。これを 2 回使います。1 回めは、<span class="math inline">\(C\)</span> が「時刻 0 に U」、<span class="math inline">\(A\)</span> が「時刻 1 に B」です。2 回めは、<span class="math inline">\(C\)</span> が「時刻 0 に U、時刻 1 に B」、<span class="math inline">\(A\)</span> が「時刻 2 に F」です。どんな確率過程でも、次の形に書けます。</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B,\,\stateat{2}=\mathrm F)\\
+&amp;=\Prob(\stateat{0}=\mathrm U)\\
+&amp;\;\times\Prob(\stateat{1}=\mathrm B\mid\stateat{0}=\mathrm U)\\
+&amp;\;\times\Prob(\stateat{2}=\mathrm F\mid\stateat{1}=\mathrm B,\,\class{m-accent}{\stateat{0}=\mathrm U})
+\end{aligned}
+\]</span></p>
+<p><strong>マルコフ性を使います。</strong> 最後の条件のうち、いまより前の状態 <span class="math inline">\(\stateat{0}=\mathrm U\)</span> を消せます。</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{2}=\mathrm F\mid\stateat{1}=\mathrm B,\,\class{m-accent}{\stateat{0}=\mathrm U})\\
+&amp;=\Prob(\stateat{2}=\mathrm F\mid\stateat{1}=\mathrm B)
+\end{aligned}
+\]</span></p>
+<p><strong>時間的な一様性を使います。</strong> 時刻 0 から 1 への確率も、時刻 1 から 2 への確率も、同じ <span class="math inline">\(\Pmat\)</span> の成分に置き換えられます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Prob(\stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B,\,\stateat{2}=\mathrm F)\\[4pt] &amp;=\probcomp{\mathrm U}{0}\,\Pmat_{\mathrm{UB}}\,\Pmat_{\mathrm{BF}}\\[4pt] &amp;=1\cdot 0.1\cdot 0.4\\[4pt] &amp;=0.04\end{aligned}\]</span></p>
+<p>経路が長くなっても、1 ステップごとに、同じ置き換えをするだけです。だから、どのマルコフ連鎖の、どの経路 <span class="math inline">\(i_0,i_1,\dots,i_k\)</span> でも、次の式が成り立ちます。</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=i_0,\,\stateat{1}=i_1,\,\dots,\,\stateat{k}=i_k)\\
+&amp;=\class{m-main}{\probcomp{i_0}{0}}\,\Pmat_{i_0i_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}i_k}
+\end{aligned}
+\]</span></p>
+<p><strong>経路の確率は、初期分布の成分に、経路に沿った遷移確率を順に掛けた積です。</strong> マルコフ性と時間的な一様性の、両方から出る結果です。</p>
+<p>初期分布が 1 つの状態に決まっていないときも、使う式は同じです。<strong><span class="math inline">\(\probvec{0}\)</span> の U、B、F の成分が、順に 0.2、0.8、0 のとき、経路 B F F の確率はいくつでしょうか。計算の中で、マルコフ性と時間的な一様性は、それぞれどこで使うでしょうか。</strong></p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>条件つき確率の定義で、時刻の順に分けます。</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=\mathrm B)\\
+&amp;\;\times\Prob(\stateat{1}=\mathrm F\mid\stateat{0}=\mathrm B)\\
+&amp;\;\times\Prob(\stateat{2}=\mathrm F\mid\stateat{1}=\mathrm F,\,\stateat{0}=\mathrm B)
+\end{aligned}
+\]</span></p>
+<p>マルコフ性は、最後の条件から <span class="math inline">\(\stateat{0}=\mathrm B\)</span> を消す所で使います。時間的な一様性は、時刻の違う 2 つの条件つき確率を、同じ行列の成分 <span class="math inline">\(\Pmat_{\mathrm{BF}}\)</span> と <span class="math inline">\(\Pmat_{\mathrm{FF}}\)</span> に置き換える所で使います。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probcomp{\mathrm B}{0}\,\Pmat_{\mathrm{BF}}\,\Pmat_{\mathrm{FF}}\\[4pt] &amp;=0.8\cdot 0.4\cdot 0.9\\[4pt] &amp;=0.288\end{aligned}\]</span></p>
+</div>
+</details>
+<details class="claims"><summary>この節の定義と定理</summary>
+<div class="claims">
+<div id="def-path" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 2 (経路)</strong></span> 時刻 <span class="math inline">\(0\)</span> から <span class="math inline">\(k\)</span> までの状態の並び <span class="math inline">\(i_0,i_1,\dots,i_k\)</span> を、<span class="math inline">\(k\)</span> ステップの経路と呼びます。その確率は <span class="math inline">\(\Prob(\stateat{0}=i_0,\dots,\stateat{k}=i_k)\)</span> です。 始めの時刻が <span class="math inline">\(0\)</span> でなくても、続く <span class="math inline">\(k+1\)</span> 個の時刻の状態の並びを、始めの状態から終わりの状態への <span class="math inline">\(k\)</span> ステップの経路と呼びます。</p>
+</div>
+<div id="thm-path-probability" class="theorem">
+<p><span class="theorem-title"><strong>定理 1 (経路の確率)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>1</span></a>）の、どの経路 <span class="math inline">\(i_0,i_1,\dots,i_k\)</span>（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>2</span></a>）でも、次の式が成り立ちます。</p>
+<p><span id="eq-path-probability"><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=i_0,\dots,\stateat{k}=i_k)\\
+&amp;=\probcomp{i_0}{0}\,\Pmat_{i_0i_1}\cdots\Pmat_{i_{k-1}i_k}
+\end{aligned}
 \tag{3}\]</span></span></p>
-<p>右辺は、<a href="#asm-time-homogeneity" class="quarto-xref">仮定&nbsp;<span>2</span></a> から <span class="math inline">\(t\)</span> に依りません。 どの時刻にも確率 0 でしか現れない状態 <span class="math inline">\(i\)</span> の行は、条件つき確率からは決まりません。その行には、成分が非負で和が 1 の行を 1 つ選んで置きます。どれを選んでも、この過程の初期分布では、経路の確率は変わりません。</p>
-</div>
-<div id="prp-transition-matrix-stochastic" class="theorem proposition">
-<p><span class="theorem-title"><strong>命題 2 (遷移行列は確率行列)</strong></span> 遷移行列 <span class="math inline">\(\Pmat\)</span>（<a href="#def-transition-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）は、確率行列（<a href="../math/vectors-matrices.html#def-stochastic-matrix">『確率行列による時間発展』の定義「確率行列」</a>）です。</p>
 <div class="logic-assumptions">
 <p><em>依る仮定・法則: </em><a href="#asm-markov-property">仮定「マルコフ性」</a>、<a href="#asm-time-homogeneity">仮定「時間的な一様性」</a></p>
 </div>
@@ -1112,53 +988,131 @@ window.Quarto = {
 <div class="proof">
 <p><span class="proof-title"><em>証明</em>. </span></p>
 <details class="proof-fold"><summary>証明</summary>
-<p>行ごとに、条件つき確率が非負で、行き先について足すと 1 になることを確かめます。</p>
-<p><span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> となる時刻 <span class="math inline">\(t\)</span> を取ります。<a href="#eq-transition-matrix" class="quarto-xref">式&nbsp;<span>3</span></a> から <span class="math inline">\(\Pmat_{ij}\)</span> は条件つき確率なので、非負です。 時刻 <span class="math inline">\(t+1\)</span> の状態は <span class="math inline">\(1,\dots,n\)</span> のどれか 1 つなので、<span class="math inline">\(\sum_j\Prob(\stateat{t+1}=j\mid \stateat{t}=i)=1\)</span> です。 そのような時刻が無い行は、<a href="#def-transition-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a> で、非負と和 1 を満たすように選んであります。だから、<a href="../math/vectors-matrices.html#def-stochastic-matrix">『確率行列による時間発展』の定義「確率行列」</a> の 2 つの条件を満たします。</p>
+<p>経路を 1 ステップ伸ばすと、確率に遷移確率が 1 つ掛かることを示します。<span class="math inline">\(k=0\)</span> のとき、両辺は <span class="math inline">\(\probcomp{i_0}{0}\)</span> です。</p>
+<p>時刻 <span class="math inline">\(m\)</span> までの経路で、式が成り立つとします。その経路の確率が正のとき、条件つき確率の定義、<a href="#eq-markov-property" class="quarto-xref">式&nbsp;<span>1</span></a>、<a href="#eq-time-homogeneity" class="quarto-xref">式&nbsp;<span>2</span></a> を順に使うと、</p>
+<p><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{0}=i_0,\,\dots,\,\stateat{m+1}=i_{m+1})\\
+&amp;=\Prob(\stateat{0}=i_0,\,\dots,\,\stateat{m}=i_m)\\
+&amp;\;\times\Prob(\stateat{m+1}=i_{m+1}\mid\stateat{m}=i_m,\\
+&amp;\qquad\qquad\dots,\,\stateat{0}=i_0)\\
+&amp;=\Prob(\stateat{0}=i_0,\,\dots,\,\stateat{m}=i_m)\\
+&amp;\;\times\Pmat_{i_mi_{m+1}}
+\end{aligned}
+\]</span></p>
+<p>となり、時刻 <span class="math inline">\(m+1\)</span> までの経路でも成り立ちます。時刻 <span class="math inline">\(m\)</span> までの経路の確率が <span class="math inline">\(0\)</span> のときは、伸ばした経路の確率も <span class="math inline">\(0\)</span> なので、両辺が <span class="math inline">\(0\)</span> で成り立ちます。</p>
 </details>
 </div>
 </div>
 </details>
 </section>
-<section id="経路の確率" class="level2">
-<h2 class="anchored" data-anchor-id="経路の確率">経路の確率</h2>
-<p>分子がどの経路をたどりやすいかは、経路ごとの確率を比べると分かります。マルコフ連鎖では、どんな経路の確率も、掛け算だけで求まります。これが、2 つの仮定から出る、1 つめの結果です。</p>
-<p>時刻 <span class="math inline">\(t\)</span> に U、B、F にいる確率を横に並べた確率ベクトルを、<span class="math inline">\(\probvec{t}\)</span> と書きます。そのうち、U にいる確率は <span class="math inline">\(\probcomp{\mathrm U}{t}\)</span> です。 時刻 0 の確率ベクトル <span class="math inline">\(\probvec{0}\)</span> を、<span id="term-initial-distribution" class="term"><strong>初期分布</strong></span>（<span lang="en">initial distribution</span>）と呼びます。</p>
-<p>経路 U → B → F の確率を、まず、過去を省かずに書きます。次に、マルコフ性と時間的な一様性を 1 つずつ使って、遷移行列の成分に書き換えます。黄は、書き換えた所です。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\stateat{0}=\mathrm U,\ \stateat{1}=\mathrm B,\ \stateat{2}=\mathrm F)\\[6pt]
-&amp;\qquad\small\text{条件つき確率の定義から}\\
-&amp;=\probcomp{\mathrm U}{0}\ \Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\\
-&amp;\quad\times\Prob(\stateat{2}=\mathrm F\mid \stateat{0}=\mathrm U,\,\stateat{1}=\mathrm B)\\[6pt]
-&amp;\qquad\small\text{マルコフ性から}\\
-&amp;=\probcomp{\mathrm U}{0}\ \Prob(\stateat{1}=\mathrm B\mid \stateat{0}=\mathrm U)\\
-&amp;\quad\times\class{m-accent}{\Prob(\stateat{2}=\mathrm F\mid \stateat{1}=\mathrm B)}\\[6pt]
-&amp;\qquad\small\text{時間的な一様性から}\\
-&amp;=\probcomp{\mathrm U}{0}\ \class{m-accent}{\Pmat_{\mathrm{UB}}\ \Pmat_{\mathrm{BF}}}
-\end{aligned}
-\]</span></p>
+<section id="経路の和と行列の積" class="level2">
+<h2 class="anchored" data-anchor-id="経路の和と行列の積">経路の和と行列の積</h2>
+<p>ある状態にいる確率は、その状態に着くすべての経路の確率の和です。行列を繰り返し掛けると、同じ和が出ます。時刻 0 に U にいた分子が、時刻 3 に F にいる確率を、2 通りに求めて比べます。</p>
+<section id="経路ごとに求めて足す計算" class="level3">
+<h3 class="anchored" data-anchor-id="経路ごとに求めて足す計算">経路ごとに求めて足す計算</h3>
+<p>U から F へは、直接には移れず、必ず B を通ります。だから、確率が 0 でない経路は、次の 3 本だけです。初期分布の成分と遷移確率を、経路に沿って掛けます。</p>
+<p><span class="math display">\[\begin{aligned}\mathrm{U}\,\mathrm{U}\,\mathrm{B}\,\mathrm{F}&amp;:1\cdot 0.9\cdot 0.1\cdot 0.4=0.036\\[4pt] \mathrm{U}\,\mathrm{B}\,\mathrm{B}\,\mathrm{F}&amp;:1\cdot 0.1\cdot 0.3\cdot 0.4=0.012\\[4pt] \mathrm{U}\,\mathrm{B}\,\mathrm{F}\,\mathrm{F}&amp;:1\cdot 0.1\cdot 0.4\cdot 0.9=0.036\end{aligned}\]</span></p>
+<p>1 つの分子が通る経路は、1 本だけです。違う経路が同時に起きることはないので、確率を足せます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probcomp{\mathrm F}{3}\\[4pt] &amp;=0.036+0.012+0.036\\[4pt] &amp;=\class{m-accent}{0.084}\end{aligned}\]</span></p>
+</section>
+<section id="行列を繰り返し掛ける計算" class="level3">
+<h3 class="anchored" data-anchor-id="行列を繰り返し掛ける計算">行列を繰り返し掛ける計算</h3>
+<p>時刻 1 の確率ベクトル <span class="math inline">\(\probvec{1}\)</span> は、もう求めてあります。<span class="math inline">\(\Pmat\)</span> を掛けて、時刻 2 の確率ベクトルを出します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-main}{\probvec{2}}=\class{m-main}{\probvec{1}}\,\Pmat\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\end{pmatrix}}\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}0.84 &amp; 0.12 &amp; 0.04\end{pmatrix}}\end{aligned}\]</span></p>
+<p>これに、<span class="math inline">\(\Pmat\)</span> の「次に F」の列を掛けて足します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probcomp{\mathrm F}{3}\\[4pt] &amp;=0.84\cdot 0+0.12\cdot 0.4+0.04\cdot 0.9\\[4pt] &amp;=\class{m-accent}{0.084}\end{aligned}\]</span></p>
+</section>
+<section id="通りの計算が一致する理由" class="level3">
+<h3 class="anchored" data-anchor-id="通りの計算が一致する理由">2 通りの計算が一致する理由</h3>
+<p>行列の積も、経路の確率を足しています。違うのは、いつ足すかです。経路ごとの計算では、最後の時刻でまとめて足します。行列の積では、1 ステップごとに足します。</p>
+<div id="cell-fig-merge" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div id="fig-merge" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-merge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="markov-chains_files/figure-html/fig-merge-output-1.png" width="557" height="883" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-merge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2: U から始めた 3 ステップの計算です。上は、確率が 0 でない経路のすべてを、着く状態ごとにまとめました。下の丸の中の数は、その時刻にその状態にいる確率です。灰色の矢印は、確率 0 の状態から出るので、足しても 0 です。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>時刻 2 に B にいる確率 0.12 は、U U B と U B B の 2 本の経路の確率の和です。</p>
+<p><span class="math display">\[\begin{aligned}\mathrm{U}\,\mathrm{U}\,\mathrm{B}&amp;:1\cdot 0.9\cdot 0.1=0.09\\[4pt] \mathrm{U}\,\mathrm{B}\,\mathrm{B}&amp;:1\cdot 0.1\cdot 0.3=0.03\end{aligned}\]</span></p>
+<p>B に着いたら、どちらの経路でも、次に F へ進む確率は同じ 0.4 です。だから、別々に掛けてから足しても、足してから 1 回だけ掛けても、同じになります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;0.09\cdot 0.4+0.03\cdot 0.4\\[4pt] &amp;=(0.09+0.03)\cdot 0.4\\[4pt] &amp;=0.12\cdot 0.4\end{aligned}\]</span></p>
+<p>どちらの経路にも同じ 0.4 を掛けてよいのは、B にどこから来たかを問わないから、つまりマルコフ性があるからです。</p>
+</section>
+<section id="計算の量の違い" class="level3">
+<h3 class="anchored" data-anchor-id="計算の量の違い">計算の量の違い</h3>
+<p>値は同じでも、掛け算の回数は違います。1 ステップ進めるときの回数を比べます。</p>
 <ul>
-<li><strong>マルコフ性</strong>を使うと、「時刻 0 に U にいた」という過去を、縦棒の右側から消せます。過去で分けても分けなくても、確率の値が同じだからです</li>
-<li><strong>時間的な一様性</strong>を使うと、時刻 0 から 1 へ移る確率も、時刻 1 から 2 へ移る確率も、同じ遷移行列 <span class="math inline">\(\Pmat\)</span> の成分で書けます</li>
+<li>経路ごとの計算では、前の時刻までの積に、次の遷移確率を 1 回掛けます。延ばした経路 1 本につき 1 回なので、回数は経路の数と同じです</li>
+<li>行列の積では、確率が 0 の状態から出る分も含めて、<span class="math inline">\(\Pmat\)</span> の 0 でない 7 つの成分を、1 回ずつ掛けます</li>
 </ul>
-<p>経路が長くなっても、1 ステップごとに同じ書き換えをします。 時刻 0 の状態の確率に、1 ステップごとの遷移確率を順に掛けると、経路の確率になります。時刻 0 の状態を <span class="math inline">\(i_0\)</span>、時刻 1 の状態を <span class="math inline">\(i_1\)</span>、時刻 <span class="math inline">\(k\)</span> の状態を <span class="math inline">\(i_k\)</span> と書くと、次の式です。</p>
+<div id="cell-fig-growth" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div id="fig-growth" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-growth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="markov-chains_files/figure-html/fig-growth-output-1.png" width="557" height="432" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-growth-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3: U から始めて、そのステップへ 1 つ進めるときの掛け算の回数です。経路は、確率が 0 でないものだけを数えました。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>経路の数は、急に増えます。行列の積は、同じ状態に着いた経路を、そのつど 1 つの数にまとめるので、何ステップめでも、1 ステップ進める計算の量が変わりません。</p>
+<p><strong><span class="math inline">\(\probvec{0}\)</span> の U、B、F の成分が、順に 0.2、0.8、0 のとき、時刻 2 に F にいる確率を、経路の和と行列の積の 2 通りで求めてみてください。</strong></p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>時刻 2 に F に着く、確率が 0 でない経路は、3 本です。</p>
+<p><span class="math display">\[\begin{aligned}\mathrm{U}\,\mathrm{B}\,\mathrm{F}&amp;:0.2\cdot 0.1\cdot 0.4=0.008\\[4pt] \mathrm{B}\,\mathrm{B}\,\mathrm{F}&amp;:0.8\cdot 0.3\cdot 0.4=0.096\\[4pt] \mathrm{B}\,\mathrm{F}\,\mathrm{F}&amp;:0.8\cdot 0.4\cdot 0.9=0.288\end{aligned}\]</span></p>
+<p>和は 0.392 です。行列の積では、まず時刻 1 の確率ベクトルを求めます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\class{m-main}{\probvec{1}}\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}0.2 &amp; 0.8 &amp; 0\end{pmatrix}}\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\\[4pt] &amp;=\class{m-main}{\begin{pmatrix}0.42 &amp; 0.26 &amp; 0.32\end{pmatrix}}\end{aligned}\]</span></p>
+<p>これに、「次に F」の列を掛けて足します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probcomp{\mathrm F}{2}\\[4pt] &amp;=0.42\cdot 0+0.26\cdot 0.4+0.32\cdot 0.9\\[4pt] &amp;=0.392\end{aligned}\]</span></p>
+<p>一致するのは、時刻 1 に同じ状態にいる経路には、次に同じ遷移確率が掛かるからです。行列の積は、それらを先に足しています。</p>
+</div>
+</details>
+</section>
+</section>
+<section id="k-ステップの遷移確率" class="level2">
+<h2 class="anchored" data-anchor-id="k-ステップの遷移確率"><span class="math inline">\(k\)</span> ステップの遷移確率</h2>
+<p>行列を 1 回掛けるたびに、次の遷移確率が掛かり、同じ状態に着いた経路の確率が足されます。この計算は、何回でも同じように繰り返せます。だから、例で見た一致は、どのマルコフ連鎖でも、どのステップ数でも成り立ちます。</p>
+<p>さっき求めたのは、U にいた分子が、3 ステップ後に F にいる確率でした。同じように、状態 <span class="math inline">\(i\)</span> にいた分子が、<span class="math inline">\(k\)</span> ステップ後に状態 <span class="math inline">\(j\)</span> にいる確率を、<span id="term-k-step-transition-probability" class="term"><strong><span class="math inline">\(k\)</span> ステップの遷移確率</strong></span>（<span lang="en">k-step transition probability</span>）と呼びます。</p>
+<p><strong><span class="math inline">\(k\)</span> ステップの遷移確率は、<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への <span class="math inline">\(k\)</span> ステップの経路すべてについて、遷移確率の積を足したものです。それは、<span class="math inline">\(\Pmat\)</span> の <span class="math inline">\(k\)</span> 乗の成分と一致します。</strong></p>
 <p><span class="math display">\[
-\begin{aligned}
-&amp;\Prob(\stateat{0}=i_0,\ \dots,\ \stateat{k}=i_k)\\
-&amp;=\underbrace{\probcomp{i_0}{0}}_{\displaystyle\small\begin{gathered}\text{時刻 0 の}\\ \text{状態の確率}\end{gathered}}\ \underbrace{\Pmat_{i_0i_1}\,\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}i_k}}_{\displaystyle\small\text{1 ステップごとの遷移確率}}
-\end{aligned}
+\Prob(\stateat{t+k}=j\mid\stateat{t}=i)=(\Pmat^k)_{ij}
 \]</span></p>
-<p>下の部品で、経路を変えてみてください。時刻 0 には、必ず U にいるとします（時刻 0 の状態の確率は 1 です）。時刻 1、2、3 の緑の点を上下に引くと、経路が変わります。 緑の棒は、その時刻までの経路の確率です。1 ステップ進むごとに、矢印に書いた遷移確率が掛かり、棒の高さが変わります。</p>
-<div class="widget" id="path-prob"><div class="w-title">経路と、その確率</div></div>
+<p>時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> にいると分かっているので、経路の確率にあった初期分布の成分は、掛かりません。マルコフ性があるので、<span class="math inline">\(t\)</span> より前の状態は、確率を変えません。時間的な一様性があるので、時刻 <span class="math inline">\(t\)</span> は、いつでもかまいません。</p>
+<p>始めの状態が 1 つに決まっていないときは、初期分布の重みを付けて足します。それは、<span class="math inline">\(\probvec{0}\)</span> に <span class="math inline">\(\Pmat^k\)</span> を右から掛けることと同じです。</p>
+<p><span class="math display">\[
+\class{m-main}{\probvec{k}}=\class{m-main}{\probvec{0}}\,\Pmat^k
+\]</span></p>
+<p><strong>初期分布と遷移行列だけで、どの時刻の確率ベクトルも決まります。</strong></p>
+<p>長いステップの遷移確率は、短いステップの遷移確率をつないで求められます。<span class="math inline">\(\mbox{\(k+m\)}\)</span> ステップなら、<span class="math inline">\(k\)</span> ステップ後にいる状態 <span class="math inline">\(l\)</span> で分けて足します。<span class="math inline">\(\mbox{\(\Pmat^{k+m}=\Pmat^{k}\,\Pmat^{m}\)}\)</span> を成分で書いた次の式を、<span id="term-chapman-kolmogorov-equation" class="term"><strong>チャップマン–コルモゴロフの式</strong></span>（<span lang="en">Chapman–Kolmogorov equation</span>）と呼びます。</p>
+<p><span class="math display">\[
+(\Pmat^{k+m})_{ij}=\sum_{l}(\Pmat^{k})_{il}\,(\Pmat^{m})_{lj}
+\]</span></p>
 <details class="claims"><summary>この節の定義と定理</summary>
 <div class="claims">
-<div id="def-initial-distribution" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 5 (時刻 t の確率ベクトルと初期分布)</strong></span> <span class="math inline">\(\probcomp{i}{t}=\Prob(\stateat{t}=i)\)</span> を成分とする確率ベクトル（<a href="../math/vectors-matrices.html#def-probability-vector">『確率行列による時間発展』の定義「確率ベクトル」</a>）<span class="math inline">\(\probvec{t}\)</span> を、時刻 <span class="math inline">\(t\)</span> の確率ベクトルと呼びます。<span class="math inline">\(\stateat{t}\)</span> は、時刻 <span class="math inline">\(t\)</span> の状態（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>1</span></a>）です。 時刻 0 の <span class="math inline">\(\probvec{0}\)</span> を、初期分布と呼びます。</p>
+<div id="def-k-step-transition" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 3 (<span class="math inline">\(k\)</span> ステップの遷移確率)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>1</span></a>）で、<span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> のとき、<span class="math inline">\(\Prob(\stateat{t+k}=j\mid\stateat{t}=i)\)</span> を、状態 <span class="math inline">\(i\)</span> から状態 <span class="math inline">\(j\)</span> への <span class="math inline">\(k\)</span> ステップの遷移確率と呼びます。</p>
 </div>
-<div id="thm-path-probability" class="theorem">
-<p><span class="theorem-title"><strong>定理 1 (経路の確率)</strong></span> 初期分布（<a href="#def-initial-distribution" class="quarto-xref">定義&nbsp;<span>5</span></a>）が <span class="math inline">\(\probvec{0}\)</span>、遷移行列（<a href="#def-transition-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）が <span class="math inline">\(\Pmat\)</span> のマルコフ連鎖では、どの経路 <span class="math inline">\(i_0\to i_1\to\cdots\to i_k\)</span> についても次の式が成り立ちます。</p>
-<p><span id="eq-path-probability"><span class="math display">\[
-\Prob(\stateat{0}=i_0,\ \stateat{1}=i_1,\ \dots,\ \stateat{k}=i_k)=\probcomp{i_0}{0}\prod_{t=0}^{k-1}\Pmat_{i_ti_{t+1}}
+<div id="thm-k-step-transition" class="theorem">
+<p><span class="theorem-title"><strong>定理 2 (<span class="math inline">\(k\)</span> ステップの遷移確率は <span class="math inline">\(k\)</span> 乗の成分)</strong></span> マルコフ連鎖の <span class="math inline">\(k\)</span> ステップの遷移確率（<a href="#def-k-step-transition" class="quarto-xref">定義&nbsp;<span>3</span></a>）は、時刻 <span class="math inline">\(t\)</span> に依らず、次の式で書けます。<span class="math inline">\(k\)</span> は <span class="math inline">\(1\)</span> 以上とします。和は、<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への <span class="math inline">\(k\)</span> ステップの経路（<a href="#def-path" class="quarto-xref">定義&nbsp;<span>2</span></a>）のすべてについてとります。</p>
+<p><span id="eq-k-step-transition"><span class="math display">\[
+\begin{aligned}
+&amp;\Prob(\stateat{t+k}=j\mid\stateat{t}=i)\\
+&amp;=\sum_{l_1,\dots,l_{k-1}}\Pmat_{il_1}\cdots\Pmat_{l_{k-1}j}\\
+&amp;=(\Pmat^k)_{ij}
+\end{aligned}
 \tag{4}\]</span></span></p>
 <div class="logic-assumptions">
 <p><em>依る仮定・法則: </em><a href="#asm-markov-property">仮定「マルコフ性」</a>、<a href="#asm-time-homogeneity">仮定「時間的な一様性」</a></p>
@@ -1167,113 +1121,24 @@ window.Quarto = {
 <div class="proof">
 <p><span class="proof-title"><em>証明</em>. </span></p>
 <details class="proof-fold"><summary>証明</summary>
-<p>経路を 1 ステップ延ばすと因子が 1 つ増えることを、<span class="math inline">\(k\)</span> についての帰納法で示します。</p>
-<p><span class="math inline">\(k=0\)</span> では、<a href="#def-initial-distribution" class="quarto-xref">定義&nbsp;<span>5</span></a> から、両辺とも <span class="math inline">\(\Prob(\stateat{0}=i_0)=\probcomp{i_0}{0}\)</span> です。</p>
-<p>長さ <span class="math inline">\(k\)</span> で成り立つとします。<span class="math inline">\(\stateat{0}=i_0,\dots,\stateat{k}=i_k\)</span> という出来事を <span class="math inline">\(A\)</span> とします。</p>
-<p><span class="math inline">\(\Prob(A)=0\)</span> のとき、延ばした経路の確率も 0 です。右辺も、帰納法の仮定から 0 です。</p>
-<p><span class="math inline">\(\Prob(A)&gt;0\)</span> のとき、次のように書き換えます。</p>
+<p>時刻 <span class="math inline">\(t\)</span> より前の状態について足すと、時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> にいる確率がくくり出せます。<a href="#eq-path-probability" class="quarto-xref">式&nbsp;<span>3</span></a> を、時刻 <span class="math inline">\(0\)</span> から <span class="math inline">\(t-1\)</span> までの状態のすべてについて足すと、</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp;\Prob(A,\ \stateat{k+1}=i_{k+1})\\
-&amp;=\Prob(A)\ \Prob(\stateat{k+1}=i_{k+1}\mid A)&amp;&amp;\small\text{条件つき確率の定義}\\
-&amp;=\Prob(A)\ \Prob(\stateat{k+1}=i_{k+1}\mid \stateat{k}=i_k)&amp;&amp;\small\text{マルコフ性}\\
-&amp;=\Prob(A)\ \Pmat_{i_ki_{k+1}}&amp;&amp;\small\text{時間的な一様性と、遷移行列の定義}
+&amp;\Prob(\stateat{t}=i,\,\stateat{t+1}=l_1,\\
+&amp;\quad\dots,\,\stateat{t+k}=j)\\
+&amp;=\Bigl(\sum_{i_0,\dots,i_{t-1}}\probcomp{i_0}{0}\\
+&amp;\qquad\times\Pmat_{i_0i_1}\cdots\Pmat_{i_{t-1}i}\Bigr)\\
+&amp;\;\times\Pmat_{il_1}\cdots\Pmat_{l_{k-1}j}\\
+&amp;=\Prob(\stateat{t}=i)\,\Pmat_{il_1}\cdots\Pmat_{l_{k-1}j}
 \end{aligned}
 \]</span></p>
-<p>2 つめの等号で <a href="#asm-markov-property" class="quarto-xref">仮定&nbsp;<span>1</span></a> を、3 つめの等号で <a href="#asm-time-homogeneity" class="quarto-xref">仮定&nbsp;<span>2</span></a> と <a href="#eq-transition-matrix" class="quarto-xref">式&nbsp;<span>3</span></a> を使いました。 <span class="math inline">\(\Prob(A)\)</span> に帰納法の仮定を入れると、長さ <span class="math inline">\(k+1\)</span> の式になります。</p>
+<p>です。括弧の中は、<a href="#eq-path-probability" class="quarto-xref">式&nbsp;<span>3</span></a> から、時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> に着く経路の確率の和です。<span class="math inline">\(t=0\)</span> のときは、括弧の中は <span class="math inline">\(\probcomp{i}{0}\)</span> です。両辺を <span class="math inline">\(\Prob(\stateat{t}=i)\)</span> で割り、途中の状態のすべてについて足すと、1 つめの等号が出ます。途中の状態が違う場合は、同時に起きないからです。2 つめの等号は、行列の積の定義を繰り返したものです。</p>
 </details>
 </div>
-</div>
-</details>
-</section>
-<section id="遷移行列の冪" class="level2">
-<h2 class="anchored" data-anchor-id="遷移行列の冪">遷移行列の冪</h2>
-<p>経路の確率を足すと、何ステップも先の確率が求まります。これが、2 つの仮定から出る、2 つめの結果です。</p>
-<p>例として、時刻 0 に U にいる分子が、時刻 3 に F にいる確率を求めます。 時刻 3 に F にいる経路のうち、確率が 0 でないものは、次の 3 つです。1 つの分子がたどる経路は 1 つだけなので、3 つの確率を足せます。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\mathrm{U\to U\to B\to F}\\ &amp;\quad 0.9\cdot0.1\cdot0.4=0.036\\ &amp;\mathrm{U\to B\to B\to F}\\ &amp;\quad 0.1\cdot0.3\cdot0.4=0.012\\ &amp;\mathrm{U\to B\to F\to F}\\ &amp;\quad 0.1\cdot0.4\cdot0.9=0.036\\ &amp;\small\text{3 つの和}\\ &amp;\quad 0.036+0.012+0.036=\class{m-accent}{0.084}\end{aligned}\]</span></p>
-<p>3 ステップなら、経路を 1 つずつ計算できます。ところが、ステップ数が増えると、経路の数は急に増えます。 そこで、時刻が 1 つ進むたびに、その時刻に同じ状態にいる分子がたどった経路の確率を足して、1 つの数にまとめます。次の遷移確率は、その後で掛けます。次の図で、2 つの方法を見比べてください。どちらも、F だけでなく、U、B、F にいる確率を全部求める場合を描いています。</p>
-<div id="cell-fig-paths" class="cell" data-execution_count="3">
-<div class="cell-output cell-output-display">
-<div id="fig-paths" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="markov-chains_files/figure-html/fig-paths-output-1.png" width="787" height="662" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-paths-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;2: 矢印 1 本が、掛け算 1 回です。時刻 0 に U にいる確率 1 に、最初の遷移確率を掛ける分も数えます。右端の「4 ステップ目」は、もう 1 ステップ進めるときの矢印の数です。上の緑は、時刻 3 に F にいる経路です。下の丸の中の緑の高さと、丸のそばの数は、その時刻にその状態にいる確率です。1 つ前の時刻の確率に、矢印の遷移確率を掛けて、足した値です。下の矢印は、その矢印を通る分子が多いほど太く描いています。黄は、時刻 3 に F にいる確率です。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>先に足してよい理由を、時刻 2 に B にいる経路で見ます。 時刻 2 に B にいる経路は、U → U → B と U → B → B の 2 つです。マルコフ性があるので、どちらの経路をたどった分子も、次に F へ移る確率は同じ <span class="math inline">\(0.4\)</span> です。 だから、2 つの経路の確率を足してから、<span class="math inline">\(0.4\)</span> を 1 回だけ掛けられます。</p>
-<p><span class="math display">\[\begin{aligned}&amp;0.9\cdot0.1\cdot0.4+0.1\cdot0.3\cdot0.4\\ &amp;\quad+0.1\cdot0.4\cdot0.9\\[4pt] &amp;=\underbrace{(0.9\cdot0.1+0.1\cdot0.3)}_{\displaystyle\begin{gathered}\probcomp{\mathrm B}{2}\\ =0.12\end{gathered}}\cdot0.4\\ &amp;\quad+\underbrace{(0.1\cdot0.4)}_{\displaystyle\begin{gathered}\probcomp{\mathrm F}{2}\\ =0.04\end{gathered}}\cdot0.9\\ &amp;=\class{m-accent}{0.084}\end{aligned}\]</span></p>
-<p>2 つの方法は、答えが同じで、掛け算の回数が違います。</p>
-<div id="cell-fig-count" class="cell" data-execution_count="4">
-<div class="cell-output cell-output-display">
-<div id="fig-count" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="markov-chains_files/figure-html/fig-count-output-1.png" width="614" height="244" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-count-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;3: 1 ステップ進めるのに要る、掛け算の回数です。時刻 0 に U にいる分子について、次の時刻に U、B、F にいる確率を全部求めるときの回数です。確率が 0 の移り方は数えていません。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>経路を 1 つずつ計算する方法では、1 つの経路を 1 ステップ延ばすたびに、掛け算が 1 回要ります。 U か F にいる経路は 2 通りに、B にいる経路は 3 通りに延びます。時刻 2 には、U、B、U、B、F にいる 5 つの経路があるので、3 ステップ目の掛け算は、<span class="math inline">\(2+3+2+3+2=12\)</span> 回です。 時刻 3 に U にいる経路は、時刻 2 に U にいた 2 つと、B にいた 2 つから延びたもので、<span class="math inline">\(4\)</span> つです。同じように数えると、B にいる経路は <span class="math inline">\(5\)</span> つ、F にいる経路は <span class="math inline">\(3\)</span> つです。だから、4 ステップ目は <span class="math inline">\(2\cdot4+3\cdot5+2\cdot3=29\)</span> 回です。 同じように数えると、5 ステップ目は <span class="math inline">\(70\)</span> 回、6 ステップ目は <span class="math inline">\(169\)</span> 回です。</p>
-<p>先に足す方法では、<a href="#fig-paths" class="quarto-xref">図&nbsp;<span>2</span></a> の下側に描いた矢印 1 本につき、掛け算が 1 回要ります。矢印の数は、遷移行列の 0 でない成分の数 <span class="math inline">\(7\)</span> を超えません。だから、何ステップ目でも、掛け算は <span class="math inline">\(7\)</span> 回までです。</p>
-<p>先に足す方法を、式で書きます。時刻 <span class="math inline">\(t\)</span> に状態 <span class="math inline">\(i\)</span> にいる確率に、<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への遷移確率を掛けて、すべての <span class="math inline">\(i\)</span> について足します。</p>
-<p><span class="math display">\[
-\probcomp{j}{t+1}=\sum_i\probcomp{i}{t}\,\Pmat_{ij}
-\]</span></p>
-<p>右辺は、確率ベクトル <span class="math inline">\(\probvec{t}\)</span> に、右から遷移行列 <span class="math inline">\(\Pmat\)</span> を掛けたときの、<span class="math inline">\(j\)</span> 番目の成分です。だから、先に足す方法は、確率ベクトルに、右から遷移行列を掛ける計算と同じです。 初期分布 <span class="math inline">\(\probvec{0}\)</span> に、右から <span class="math inline">\(\Pmat\)</span> を 1 回掛けると、1 ステップ後の確率ベクトルになります。2 回掛けると、2 ステップ後の確率ベクトルになります。 <span class="math inline">\(k\)</span> 回掛けると、<span class="math inline">\(k\)</span> ステップ後の確率ベクトル <span class="math inline">\(\probvec{k}\)</span> になります。</p>
-<p><span class="math display">\[
+<div id="thm-k-step-distribution" class="theorem">
+<p><span class="theorem-title"><strong>定理 3 (<span class="math inline">\(k\)</span> ステップ後の確率ベクトル)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>1</span></a>）の時刻 <span class="math inline">\(k\)</span> の確率ベクトルは、初期分布に遷移行列を右から <span class="math inline">\(k\)</span> 回掛けたものです。</p>
+<p><span id="eq-k-step-distribution"><span class="math display">\[
 \probvec{k}=\probvec{0}\,\Pmat^k
-\]</span></p>
-<p><span class="math inline">\(\Pmat\)</span> を <span class="math inline">\(k\)</span> 回掛けた行列 <span class="math inline">\(\Pmat^k\)</span> の成分にも、意味があります。 <span class="math inline">\((\Pmat^k)_{ij}\)</span> は、状態 <span class="math inline">\(i\)</span> にいる分子が、<span class="math inline">\(k\)</span> ステップ後に状態 <span class="math inline">\(j\)</span> にいる確率です。この確率を、<span id="term-k-step-transition-probability" class="term"><strong><span class="math inline">\(k\)</span> ステップの遷移確率</strong></span>（<span lang="en">k-step transition probability</span>）と呼びます。 2 ステップで、U から F へ移る場合を見ます。行列の掛け算の決まりから、次のようになります。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;(\Pmat^2)_{\mathrm{UF}}\\
-&amp;=\underbrace{\Pmat_{\mathrm{UU}}\Pmat_{\mathrm{UF}}}_{\displaystyle\small\mathrm{U\to U\to F}}+\underbrace{\Pmat_{\mathrm{UB}}\Pmat_{\mathrm{BF}}}_{\displaystyle\small\mathrm{U\to B\to F}}\\
-&amp;\quad+\underbrace{\Pmat_{\mathrm{UF}}\Pmat_{\mathrm{FF}}}_{\displaystyle\small\mathrm{U\to F\to F}}
-\end{aligned}
-\]</span></p>
-<p>U で始まり F で終わる 2 ステップの経路ごとに、遷移確率の積を作り、全部足しています。 <span class="math inline">\(k\)</span> ステップでも同じです。<span class="math inline">\(i\)</span> で始まり <span class="math inline">\(j\)</span> で終わる <span class="math inline">\(k\)</span> ステップの経路ごとに、遷移確率の積を作り、全部足します。途中の時刻の状態を <span class="math inline">\(i_1,\dots,i_{k-1}\)</span> と書くと、次の式です。</p>
-<p><span class="math display">\[
-(\Pmat^k)_{ij}=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}
-\]</span></p>
-<p>基準の分子は、どの状態から始めても、遷移行列が同じです。だから、<span class="math inline">\(\Pmat^k\)</span> を一度計算しておけば、初期分布を替えても、同じ <span class="math inline">\(\Pmat^k\)</span> を掛けるだけで、<span class="math inline">\(k\)</span> ステップ後の確率が求まります。</p>
-<div class="check">
-<p>今度は、時刻 0 に F にいる分子が、時刻 3 に U にいる確率を求めます。 経路を 1 つずつ計算する方法と、先に足す方法の 2 通りで計算してください。</p>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ヒント</span>答え
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>経路を 1 つずつ計算します。時刻 3 に U に着く経路は、3 つです。</p>
-<p><span class="math display">\[\begin{aligned}\mathrm{F\to F\to B\to U}&amp;:\quad 0.9\cdot0.1\cdot0.3=0.027\\ \mathrm{F\to B\to B\to U}&amp;:\quad 0.1\cdot0.3\cdot0.3=0.009\\ \mathrm{F\to B\to U\to U}&amp;:\quad 0.1\cdot0.3\cdot0.9=0.027\\ \text{和}&amp;:\quad 0.063\end{aligned}\]</span></p>
-<p>先に足す方法では、まず時刻 2 の確率ベクトルを求めます。時刻 1 の確率ベクトルは、遷移行列の F の行です。これに遷移行列をもう 1 回掛けます。次に、U へ移る確率を掛けて足します。</p>
-<p><span class="math display">\[\begin{aligned}\probvec{2}&amp;=(0,\ 0.1,\ 0.9)\,\Pmat=(0.03,\ 0.12,\ 0.85)\\ \probcomp{\mathrm U}{3}&amp;=0.03\cdot0.9+0.12\cdot0.3=0.063\end{aligned}\]</span></p>
-</div>
-</div>
-</div>
-</div>
-<details class="claims"><summary>この節の定理</summary>
-<div class="claims">
-<div id="thm-k-step-transition" class="theorem">
-<p><span class="theorem-title"><strong>定理 2 (k ステップの遷移確率)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>3</span></a>）で <span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> とします。どの <span class="math inline">\(k\ge 1\)</span> と状態 <span class="math inline">\(j\)</span> についても、次の式が成り立ちます。<span class="math inline">\(i\)</span>、<span class="math inline">\(j\)</span>、<span class="math inline">\(k\)</span> を固定すれば、この値はどの時刻 <span class="math inline">\(t\)</span> でも等しくなります。</p>
-<p><span id="eq-k-step-transition"><span class="math display">\[
-\Prob(\stateat{t+k}=j\mid \stateat{t}=i)=\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\Pmat_{i_1i_2}\cdots\Pmat_{i_{k-1}j}=(\Pmat^k)_{ij}
 \tag{5}\]</span></span></p>
 <div class="logic-assumptions">
 <p><em>依る仮定・法則: </em><a href="#asm-markov-property">仮定「マルコフ性」</a>、<a href="#asm-time-homogeneity">仮定「時間的な一様性」</a></p>
@@ -1282,69 +1147,26 @@ window.Quarto = {
 <div class="proof">
 <p><span class="proof-title"><em>証明</em>. </span></p>
 <details class="proof-fold"><summary>証明</summary>
-<p>経路の確率の積を、時刻 <span class="math inline">\(t\)</span> より前の部分と後の部分に分けます。</p>
-<p><a href="#thm-path-probability" class="quarto-xref">定理&nbsp;<span>1</span></a> を、時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> を通る経路 <span class="math inline">\(h_0\to\cdots\to h_{t-1}\to i\to i_1\to\cdots\to i_{k-1}\to j\)</span> に使います。 時刻 <span class="math inline">\(t\)</span> より前の状態 <span class="math inline">\(h_0,\dots,h_{t-1}\)</span> について足すと、次の式になります。</p>
+<p><span class="math inline">\(k=0\)</span> のとき、両辺は <span class="math inline">\(\probvec{0}\)</span> です。<span class="math inline">\(k\)</span> が <span class="math inline">\(1\)</span> 以上のときは、時刻 <span class="math inline">\(0\)</span> の状態で場合を分けます。<a href="#eq-k-step-transition" class="quarto-xref">式&nbsp;<span>4</span></a> を <span class="math inline">\(t=0\)</span> で使うと、</p>
 <p><span class="math display">\[
 \begin{aligned}
-&amp;\Prob(\stateat{t}=i,\ \stateat{t+1}=i_1,\ \dots,\ \stateat{t+k}=j)\\
-&amp;=\Big(\sum_{h_0,\dots,h_{t-1}}\probcomp{h_0}{0}\,\Pmat_{h_0h_1}\cdots\Pmat_{h_{t-1}i}\Big)\,\Pmat_{ii_1}\cdots\Pmat_{i_{k-1}j}\\
-&amp;=\Prob(\stateat{t}=i)\ \Pmat_{ii_1}\cdots\Pmat_{i_{k-1}j}
+&amp;\probcomp{j}{k}\\
+&amp;=\sum_{i}\probcomp{i}{0}\,\Prob(\stateat{k}=j\mid\stateat{0}=i)\\
+&amp;=\sum_{i}\probcomp{i}{0}\,(\Pmat^k)_{ij}
 \end{aligned}
 \]</span></p>
-<p>2 つめの等号では、<a href="#thm-path-probability" class="quarto-xref">定理&nbsp;<span>1</span></a> を長さ <span class="math inline">\(t\)</span> の経路に使いました。括弧の中は、時刻 <span class="math inline">\(t\)</span> に <span class="math inline">\(i\)</span> に着くすべての経路の確率の和です（<span class="math inline">\(t=0\)</span> では <span class="math inline">\(\probcomp{i}{0}\)</span> です）。</p>
-<p>両辺を <span class="math inline">\(\Prob(\stateat{t}=i)\)</span> で割り、<span class="math inline">\(i_1,\dots,i_{k-1}\)</span> について足すと、<a href="#eq-k-step-transition" class="quarto-xref">式&nbsp;<span>5</span></a> の 1 つめの等号が出ます。2 つめの等号は、行列の積の定義を <span class="math inline">\(k-1\)</span> 回使ったものです。</p>
+<p>です。<span class="math inline">\(\probcomp{i}{0}=0\)</span> の項は、<span class="math inline">\(0\)</span> とします。右辺は、<span class="math inline">\(\probvec{0}\,\Pmat^k\)</span> の第 <span class="math inline">\(j\)</span> 成分です。</p>
 </details>
 </div>
-<div id="thm-time-evolution" class="theorem">
-<p><span class="theorem-title"><strong>定理 3 (確率ベクトルの時間発展)</strong></span> マルコフ連鎖（<a href="#def-markov-chain" class="quarto-xref">定義&nbsp;<span>3</span></a>）の時刻 <span class="math inline">\(k\ge 0\)</span> の確率ベクトルは、初期分布（<a href="#def-initial-distribution" class="quarto-xref">定義&nbsp;<span>5</span></a>）に遷移行列を右から <span class="math inline">\(k\)</span> 回掛けたものです。<span class="math inline">\(\Pmat^0\)</span> は単位行列とします。</p>
-<p><span id="eq-time-evolution"><span class="math display">\[
-\probvec{k}=\probvec{0}\,\Pmat^k
-\tag{6}\]</span></span></p>
-<div class="logic-assumptions">
-<p><em>依る仮定・法則: </em><a href="#asm-markov-property">仮定「マルコフ性」</a>、<a href="#asm-time-homogeneity">仮定「時間的な一様性」</a></p>
-</div>
-</div>
-<div class="proof">
-<p><span class="proof-title"><em>証明</em>. </span></p>
-<details class="proof-fold"><summary>証明</summary>
-<p>時刻 <span class="math inline">\(k\)</span> に <span class="math inline">\(j\)</span> に着くすべての経路の確率を足し、途中の状態についての和を行列の積にまとめます。</p>
-<p><span class="math inline">\(k=0\)</span> では、両辺とも <span class="math inline">\(\probvec{0}\)</span> です。<span class="math inline">\(k\ge1\)</span> では、<span class="math inline">\(\probcomp{j}{k}\)</span> は時刻 <span class="math inline">\(k\)</span> に <span class="math inline">\(j\)</span> に着くすべての経路の確率の和なので、<a href="#thm-path-probability" class="quarto-xref">定理&nbsp;<span>1</span></a> から次のように書けます。</p>
-<p><span class="math display">\[
-\probcomp{j}{k}=\sum_{i_0}\probcomp{i_0}{0}\sum_{i_1,\dots,i_{k-1}}\Pmat_{i_0i_1}\cdots\Pmat_{i_{k-1}j}=\sum_{i_0}\probcomp{i_0}{0}\,(\Pmat^k)_{i_0j}=\big(\probvec{0}\,\Pmat^k\big)_j
-\]</span></p>
-<p>2 つめと 3 つめの等号は、行列の積の定義です。</p>
-</details>
-</div>
-</div>
-</details>
-</section>
-<section id="チャップマンコルモゴロフの式" class="level2">
-<h2 class="anchored" data-anchor-id="チャップマンコルモゴロフの式">チャップマン–コルモゴロフの式</h2>
-<p>ある種類の分子について、2 時間後にどの状態にいるかの確率と、3 時間後にどの状態にいるかの確率を、始めの状態ごとに、全部測りました。1 時間後の確率は、測っていません。 このとき、5 時間後にどの状態にいるかの確率を、計算で求められるでしょうか。1 ステップを 1 時間とします。前の節の方法は、1 ステップの遷移行列から始めるので、ここでは使えません。</p>
-<p>答えを言うと、基準の分子のように、時刻 0 にどう置いても、同じ遷移行列のマルコフ連鎖になる分子なら、測った 2 つから求められます。長い時間の後の確率は、途中の時刻で区切ると、前半の確率と後半の確率から計算できるからです。これが、2 つの仮定から出る、3 つめの結果です。</p>
-<p>基準の分子で、区切る計算を見ます。</p>
-<p>時刻 0 に U にいる分子が、時刻 3 に F にいる確率を、時刻 2 で区切って求めます。 まず、時刻 2 に U、B、F にいる確率を求めます。時刻 0 に U にいる分子の、時刻 1 の確率は、遷移行列の U の行に並んでいます。これに、遷移行列をもう 1 回掛けます。</p>
-<p><span class="math display">\[(0.9,\ 0.1,\ 0)\,\Pmat=(0.84,\ 0.12,\ 0.04)\]</span></p>
-<p>たとえば、時刻 2 に U にいる確率は、<span class="math inline">\(0.9\cdot0.9+0.1\cdot0.3=0.84\)</span> です。</p>
-<p>次に、時刻 2 の状態で、3 つの場合に分けます。場合ごとに、時刻 2 にその状態にいる確率と、そこから F へ移る確率を掛けます。最後に、3 つを足します。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{0.84\cdot0}_{\displaystyle\small\text{時刻 2 に U}}+\underbrace{0.12\cdot0.4}_{\displaystyle\small\text{時刻 2 に B}}+\underbrace{0.04\cdot0.9}_{\displaystyle\small\text{時刻 2 に F}}\\ &amp;=0.084\end{aligned}\]</span></p>
-<p>時刻 1 で区切っても、答えは同じです。この場合は、時刻 1 に U、B、F にいる確率と、そこから 2 ステップで F へ移る確率を掛けます。 2 ステップで F へ移る確率 <span class="math inline">\(0.04\)</span>、<span class="math inline">\(0.48\)</span>、<span class="math inline">\(0.85\)</span> は、<a href="#条件つき独立">条件つき独立</a>の節で、時刻 0 から 2 について計算した値です。時間的な一様性があるので、時刻 1 から 3 にも使えます。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{0.9\cdot0.04}_{\displaystyle\small\text{時刻 1 に U}}+\underbrace{0.1\cdot0.48}_{\displaystyle\small\text{時刻 1 に B}}+\underbrace{0\cdot0.85}_{\displaystyle\small\text{時刻 1 に F}}\\ &amp;=0.084\end{aligned}\]</span></p>
-<p><span class="math inline">\(k\)</span> ステップと、その後の <span class="math inline">\(m\)</span> ステップに区切ると、次の式になります。</p>
-<p><span class="math display">\[
-(\Pmat^{k+m})_{ij}=\sum_{l}\ \underbrace{(\Pmat^k)_{il}}_{\displaystyle\small\begin{gathered}i\to l\\ k\text{ ステップ}\end{gathered}}\ \ \underbrace{(\Pmat^m)_{lj}}_{\displaystyle\small\begin{gathered}l\to j\\ m\text{ ステップ}\end{gathered}}
-\]</span></p>
-<p><span class="math inline">\(l\)</span> は、区切った時刻にいる状態です。<span class="math inline">\(l\)</span> ごとに、前半の確率と後半の確率を掛けて、足しています。 途中の時刻の状態ごとに分けて足す、この式を、<span id="term-chapman-kolmogorov-equation" class="term"><strong>チャップマン–コルモゴロフの式</strong></span>（<span lang="en">Chapman–Kolmogorov equation</span>）と呼びます。</p>
-<p>後半の確率には、始めの状態 <span class="math inline">\(i\)</span> が出てきません。区切った時刻に <span class="math inline">\(l\)</span> にいる分子なら、その前にどこにいても、その先の確率は同じだからです。ここでも、マルコフ性を使っています。</p>
-<p>この節の問いに戻ります。基準の分子のように、時刻 0 にどう置いても、遷移行列 <span class="math inline">\(\Pmat\)</span> のマルコフ連鎖になる分子だとします。測った確率は、<span class="math inline">\(\Pmat^2\)</span> の成分と、<span class="math inline">\(\Pmat^3\)</span> の成分です。5 時間での確率は、2 つの行列を掛けた <span class="math inline">\(\Pmat^5=\Pmat^2\,\Pmat^3\)</span> の成分です。時刻 0 から測った 3 時間の確率を、2 時間後からの 3 時間に使えるのは、時間的な一様性があるからです。 <span class="math inline">\(\Pmat\)</span> そのものが分からなくても、求められます。</p>
-<details class="claims"><summary>この節の定理</summary>
-<div class="claims">
 <div id="thm-chapman-kolmogorov" class="theorem">
-<p><span class="theorem-title"><strong>定理 4 (チャップマン–コルモゴロフの式)</strong></span> マルコフ連鎖の遷移行列 <span class="math inline">\(\Pmat\)</span>（<a href="#def-transition-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）と、どの <span class="math inline">\(k,m\ge 1\)</span>、どの状態 <span class="math inline">\(i,j\)</span> についても、次の式が成り立ちます。</p>
+<p><span class="theorem-title"><strong>定理 4 (チャップマン–コルモゴロフの式)</strong></span> マルコフ連鎖の遷移行列 <span class="math inline">\(\Pmat\)</span> と、<span class="math inline">\(1\)</span> 以上のどの <span class="math inline">\(k\)</span>、<span class="math inline">\(m\)</span> でも、次の式が成り立ちます。</p>
 <p><span id="eq-chapman-kolmogorov"><span class="math display">\[
-(\Pmat^{k+m})_{ij}=\sum_{l=1}^{n}(\Pmat^k)_{il}\,(\Pmat^m)_{lj}
-\tag{7}\]</span></span></p>
-<p><span class="math inline">\(\Prob(\stateat{t}=i)&gt;0\)</span> のとき、左辺は <span class="math inline">\(\Prob(\stateat{t+k+m}=j\mid \stateat{t}=i)\)</span>、右辺の <span class="math inline">\((\Pmat^k)_{il}\)</span> は <span class="math inline">\(\Prob(\stateat{t+k}=l\mid \stateat{t}=i)\)</span> です。 この値が正の <span class="math inline">\(l\)</span> では、<span class="math inline">\((\Pmat^m)_{lj}\)</span> は <span class="math inline">\(\Prob(\stateat{t+k+m}=j\mid \stateat{t+k}=l)\)</span> です。</p>
+\begin{aligned}
+&amp;(\Pmat^{k+m})_{ij}\\
+&amp;=\sum_{l}(\Pmat^{k})_{il}\,(\Pmat^{m})_{lj}
+\end{aligned}
+\tag{6}\]</span></span></p>
+<p>条件の確率が正のとき、左辺は <span class="math inline">\(k+m\)</span> ステップの遷移確率、右辺の 2 つの因子は <span class="math inline">\(k\)</span> ステップと <span class="math inline">\(m\)</span> ステップの遷移確率（<a href="#def-k-step-transition" class="quarto-xref">定義&nbsp;<span>3</span></a>）です。</p>
 <div class="logic-assumptions">
 <p><em>依る仮定・法則: </em><a href="#asm-markov-property">仮定「マルコフ性」</a>、<a href="#asm-time-homogeneity">仮定「時間的な一様性」</a></p>
 </div>
@@ -1352,251 +1174,155 @@ window.Quarto = {
 <div class="proof">
 <p><span class="proof-title"><em>証明</em>. </span></p>
 <details class="proof-fold"><summary>証明</summary>
-<p><a href="#eq-k-step-transition" class="quarto-xref">式&nbsp;<span>5</span></a> の和を、時刻 <span class="math inline">\(t+k\)</span> の状態 <span class="math inline">\(l\)</span> で括ります。</p>
-<p><span class="math display">\[
-(\Pmat^{k+m})_{ij}=\sum_{l}\Big(\sum_{i_1,\dots,i_{k-1}}\Pmat_{ii_1}\cdots\Pmat_{i_{k-1}l}\Big)\Big(\sum_{j_1,\dots,j_{m-1}}\Pmat_{lj_1}\cdots\Pmat_{j_{m-1}j}\Big)=\sum_l(\Pmat^k)_{il}(\Pmat^m)_{lj}
-\]</span></p>
-<p>有限個の項の和なので、足す順を変えられます。 <span class="math inline">\((\Pmat^k)_{il}&gt;0\)</span> なら <span class="math inline">\(\Prob(\stateat{t+k}=l)\ge\Prob(\stateat{t}=i)\,(\Pmat^k)_{il}&gt;0\)</span> なので、後半も <a href="#thm-k-step-transition" class="quarto-xref">定理&nbsp;<span>2</span></a> で条件つき確率として読めます。</p>
+<p><span class="math inline">\(\Pmat^{k+m}=\Pmat^{k}\,\Pmat^{m}\)</span> の <span class="math inline">\(ij\)</span> 成分を、行列の積の定義で書いたものです。それぞれの因子が遷移確率であることは、<a href="#thm-k-step-transition" class="quarto-xref">定理&nbsp;<span>2</span></a> から分かります。</p>
 </details>
 </div>
 </div>
 </details>
 </section>
-<section id="マルコフ性を満たさない例" class="level2">
-<h2 class="anchored" data-anchor-id="マルコフ性を満たさない例">マルコフ性を満たさない例</h2>
-<p>ここまでの 3 つの結果は、どれもマルコフ性を使っています。マルコフ性を満たさない分子に使うと、何が起きるでしょうか。冒頭で見た、答えを間違える例を作ります。</p>
-<p>B にいる分子が、1 ステップ前にいた状態へ戻りやすいとします。</p>
-<ul>
-<li>1 ステップ前が U なら、U へ戻る確率は <span class="math inline">\(0.5\)</span> です。基準の分子の <span class="math inline">\(0.3\)</span> より大きくします</li>
-<li>1 ステップ前が F なら、F へ戻る確率は <span class="math inline">\(0.55\)</span> です。基準の分子の <span class="math inline">\(0.4\)</span> より大きくします</li>
-<li>1 ステップ前も B なら、基準の分子と同じです。時刻 0 に B にいる分子は、1 ステップ前が無いので、ここに入れます</li>
-</ul>
-<p>この分子を、<strong>直前へ戻りやすい分子</strong>と呼ぶことにします。B にいる分子が、次に U、B、F にいる確率は、全部、次の図の値に決めます。</p>
-<div id="cell-fig-memory" class="cell" data-execution_count="5">
-<div class="cell-output cell-output-display">
-<div id="fig-memory" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-memory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="markov-chains_files/figure-html/fig-memory-output-1.png" width="614" height="269" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-memory-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;4: 直前へ戻りやすい分子が、いま B にいるとき、次に U、B、F にいる確率です。1 ステップ前の状態ごとに描いています。点線は、基準の分子の確率です。黄は、F へ移る確率のうち、基準の分子と違うものです。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>いまの状態はどれも B なのに、F へ移る確率は、1 ステップ前の状態で分けると <span class="math inline">\(0.2\)</span>、<span class="math inline">\(0.4\)</span>、<span class="math inline">\(0.55\)</span> と違います。だから、直前へ戻りやすい分子は、マルコフ性を満たしません。</p>
-<p>いまの状態が U か F のときの確率は、基準の分子と同じで、過去の状態によって違いません。いまの状態が B のときは、1 ステップ前の状態が同じなら、それより前の状態が違っても、確率は同じです。</p>
-<p>では、直前へ戻りやすい分子が時刻 0 に U にいるとき、時刻 2 に F にいる確率はいくつでしょうか。 この分子が時刻 1 に B にいれば、1 ステップ前は U です。だから、B から F へ移る確率は <span class="math inline">\(0.2\)</span> です。</p>
-<p>ここで、過去を調べない人は、別の値を使ってしまうことがあります。 その人は、U、B、F のどの状態にも分子がいる集まりで、B から F へ移る確率を、前もって測っていました。その集まりで B にいる分子には、U から来た分子だけでなく、B に残っていた分子も、F から来た分子も混ざっています。 まとめて測った値は、3 つの組の確率を、組の大きさに応じて平均した値です。次の小節で計算するように、この平均が、基準の分子と同じ <span class="math inline">\(0.4\)</span> になる集まりがあります。それを、U から始めた分子に使うと、答えを間違えます。</p>
-<p><span class="math display">\[\begin{aligned}\small\text{正しい計算}&amp;:\quad 0.1\cdot\class{m-accent}{0.2}=\class{m-accent}{0.02}\\ \small\text{過去を調べない計算}&amp;:\quad 0.1\cdot0.4=0.04\end{aligned}\]</span></p>
-<p>これが、冒頭で見た <span class="math inline">\(0.02\)</span> と <span class="math inline">\(0.04\)</span> の違いです。</p>
-<section id="過去で平均した遷移確率" class="level3">
-<h3 class="anchored" data-anchor-id="過去で平均した遷移確率">過去で平均した遷移確率</h3>
-<p>1 ステップの遷移確率を測るだけでは、直前へ戻りやすい分子がマルコフ性を満たさないことに、気づけない場合があります。過去によって違う確率が、まとめて測ると、平均されて見えなくなるからです。数で確かめます。</p>
-<p>直前へ戻りやすい分子をたくさん用意して、時刻 0 に、U に <span class="math inline">\(0.375\)</span>、B に <span class="math inline">\(0.125\)</span>、F に <span class="math inline">\(0.5\)</span> の割合で置きます。 時刻 0 の分子には、1 ステップ前がありません。時刻 0 に B にいる分子は、基準の分子と同じ確率で移ると、さきほど決めました。U や F から移る確率は、いつも基準の分子と同じです。だから、時刻 0 から 1 へは、どの分子も、基準の分子と同じ確率で移ります。1 ステップ後の割合は、次のとおりです。</p>
-<p><span class="math display">\[\begin{aligned}&amp;(0.375,\ 0.125,\ 0.5)\,\Pmat\\ &amp;=(0.375,\ 0.125,\ 0.5)\end{aligned}\]</span></p>
-<p>1 ステップ進んでも、割合は変わりません。そうなるように、3 つの数を選びました。この後、時刻 1 から 2 への遷移確率を計算します。割合が変わらなければ、その後の時刻でも、計算は同じになります。</p>
-<p>時刻 1 に B にいる分子を、時刻 0 の状態で 3 つの組に分けます。それぞれの組が、分子の全体に占める割合は、時刻 0 に置いた割合に、B へ移る確率を掛けた値です。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{0.375\cdot0.1}_{\displaystyle\small\begin{gathered}\text{時刻 0 に U}\\ 0.0375\end{gathered}}+\underbrace{0.125\cdot0.3}_{\displaystyle\small\begin{gathered}\text{時刻 0 に B}\\ 0.0375\end{gathered}}+\underbrace{0.5\cdot0.1}_{\displaystyle\small\begin{gathered}\text{時刻 0 に F}\\ 0.05\end{gathered}}\\ &amp;=0.125\end{aligned}\]</span></p>
-<p>合計の <span class="math inline">\(0.125\)</span> で割ると、B にいる分子の内訳が出ます。時刻 0 に U にいた組が <span class="math inline">\(0.3\)</span>、B にいた組が <span class="math inline">\(0.3\)</span>、F にいた組が <span class="math inline">\(0.4\)</span> です。</p>
-<p>B にいる分子を全部まとめて、次に F へ移る確率を測ります。値は、3 つの組の確率を、内訳の割合で平均したものになります。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{0.3\cdot0.2}_{\displaystyle\small\text{時刻 0 に U}}+\underbrace{0.3\cdot0.4}_{\displaystyle\small\text{時刻 0 に B}}+\underbrace{0.4\cdot0.55}_{\displaystyle\small\text{時刻 0 に F}}\\ &amp;=0.4\end{aligned}\]</span></p>
-<p>これが、過去を調べずに測った、B から F への遷移確率です。基準の分子と同じ <span class="math inline">\(0.4\)</span> になりました。 U へ移る確率と、B に残る確率も、同じように平均すると、基準の分子と同じになります。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\small\text{U へ移る}\\ &amp;\ 0.3\cdot0.5+0.3\cdot0.3+0.4\cdot0.15=0.3\\ &amp;\small\text{B に残る}\\ &amp;\ 0.3\cdot0.3+0.3\cdot0.3+0.4\cdot0.3=0.3\end{aligned}\]</span></p>
-<p>時刻 1 から 2 への遷移確率も、全部、基準の分子と同じでした。だから、時刻 2 の割合も変わらず、同じ計算を繰り返せます。どの時刻でも、遷移確率は、基準の分子と同じです。</p>
-<p>つまり、この初期分布では、1 ステップの遷移確率だけを測っても、直前へ戻りやすい分子と、基準の分子は、見分けがつきません。はじめの表も、過去を調べずに測った 1 ステップの確率でした。あの表だけでは、どちらの種類の分子を測ったのか、決められません。 この初期分布では、時間的な一様性の式も成り立っています。成り立っていないのは、マルコフ性だけです。 それでも、この中で、時刻 0 に U にいた分子だけを見ると、2 ステップ後に F にいる確率は、<span class="math inline">\(0.04\)</span> ではなく <span class="math inline">\(0.02\)</span> です。U にいた分子だけを見ることは、全部の分子を U から始めることと同じです。だから、U から始めた分子の計算には、3 つの組が混ざった <span class="math inline">\(0.4\)</span> は使えません。</p>
-<p>違いに気づくには、2 ステップ後の確率も測ります。マルコフ連鎖なら、測った値は <span class="math inline">\(\Pmat^2\)</span> の成分の <span class="math inline">\(0.04\)</span> と一致するはずです。一致しなければ、マルコフ連鎖ではありません。 ただし、一致しただけでは、マルコフ連鎖だとは決まりません。マルコフ性を確かめるには、同じ時刻に同じ状態にいる分子を、過去の状態で分けて比べます。</p>
-<details class="fold"><summary>B にいる分子の内訳が、どの時刻でも変わらない理由</summary>
-<div class="fold" title="B にいる分子の内訳が、どの時刻でも変わらない理由">
-<p>時刻 0 に B にいる分子は、1 ステップ前も B の分子と同じ確率で移ると決めました。これは、基準の分子と同じ確率です。</p>
-<p>時刻 <span class="math inline">\(t\)</span> について、次の 2 つが成り立つとします。時刻 0 では、どちらも成り立っています。</p>
-<ul>
-<li>U、B、F にいる確率は、<span class="math inline">\((0.375,\ 0.125,\ 0.5)\)</span> である</li>
-<li>時刻 <span class="math inline">\(t\)</span> から <span class="math inline">\(t+1\)</span> への遷移確率は、全部 <span class="math inline">\(\Pmat\)</span> の成分と等しい</li>
-</ul>
-<p>時刻 <span class="math inline">\(t+1\)</span> に B にいる確率を、時刻 <span class="math inline">\(t\)</span> の状態で分けます。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\underbrace{0.375\cdot0.1}_{\displaystyle\small\begin{gathered}\text{U から来た}\\ 0.0375\end{gathered}}+\underbrace{0.125\cdot0.3}_{\displaystyle\small\begin{gathered}\text{B に残った}\\ 0.0375\end{gathered}}+\underbrace{0.5\cdot0.1}_{\displaystyle\small\begin{gathered}\text{F から来た}\\ 0.05\end{gathered}}\\ &amp;=0.125\end{aligned}\]</span></p>
-<p>だから、時刻 <span class="math inline">\(t+1\)</span> に B にいる分子のうち、時刻 <span class="math inline">\(t\)</span> の状態が U、B、F である割合は、順に <span class="math inline">\(0.3\)</span>、<span class="math inline">\(0.3\)</span>、<span class="math inline">\(0.4\)</span> です。 この割合で、U、B、F へ移る確率を平均すると、<span class="math inline">\(\Pmat\)</span> の B の行の成分と等しくなります。</p>
-<p><span class="math display">\[0.3\,(0.5,\,0.3,\,0.2)+0.3\,(0.3,\,0.3,\,0.4)+0.4\,(0.15,\,0.3,\,0.55)=(0.3,\,0.3,\,0.4)\]</span></p>
-<p>いまの状態が U か F のときの遷移確率は、始めから <span class="math inline">\(\Pmat\)</span> の成分です。だから、時刻 <span class="math inline">\(t+1\)</span> から <span class="math inline">\(t+2\)</span> への遷移確率も、全部 <span class="math inline">\(\Pmat\)</span> の成分と等しくなります。</p>
-<p>時刻 <span class="math inline">\(t+1\)</span> に U と F にいる確率も、時刻 <span class="math inline">\(t\)</span> の値と等しくなります。</p>
-<p><span class="math display">\[\begin{aligned}0.375\cdot0.9+0.125\cdot0.3&amp;=0.375\\ 0.125\cdot0.4+0.5\cdot0.9&amp;=0.5\end{aligned}\]</span></p>
-<p>時刻 <span class="math inline">\(t+1\)</span> でも始めの 2 つが成り立つので、同じ計算を繰り返せます。だから、2 つはどの時刻でも成り立ちます。</p>
-</div>
-</details>
-</section>
-<section id="初期分布と遷移確率" class="level3">
-<h3 class="anchored" data-anchor-id="初期分布と遷移確率">初期分布と遷移確率</h3>
-<p>前の小節の <span class="math inline">\(0.4\)</span> は、直前へ戻りやすい分子を、U、B、F に <span class="math inline">\(0.375\)</span>、<span class="math inline">\(0.125\)</span>、<span class="math inline">\(0.5\)</span> の割合で置いたときの、B から F への遷移確率です。 同じ種類の分子を、全部 U から始めても、B から F への遷移確率は <span class="math inline">\(0.4\)</span> でしょうか。1 ステップ前の状態ごとの確率は決めてあるので、測る代わりに、内訳で平均して計算できます。</p>
-<p>直前へ戻りやすい分子を、全部 U から始めます。時刻 1 に B にいる分子は、全部、時刻 0 に U にいました。だから、時刻 1 の B から F への遷移確率は <span class="math inline">\(0.2\)</span> です。</p>
-<p>時刻 2 に B にいる分子は、時刻 1 に U にいた組と、時刻 1 も B にいた組に分かれます。U から F へは 1 ステップで移れないので、時刻 1 に F にいる分子はいません。 2 つの組が、分子の全体に占める割合を、それぞれ求めます。時刻 1 に U にいる確率は <span class="math inline">\(0.9\)</span>、B にいる確率は <span class="math inline">\(0.1\)</span> です。どちらの組でも、この確率に、次に B にいる確率を掛けます。U から B へ移る確率は <span class="math inline">\(0.1\)</span> です。B に残る確率は、1 ステップ前がどの状態でも <span class="math inline">\(0.3\)</span> です。 求めた 2 つの割合を足すと <span class="math inline">\(0.12\)</span> です。それぞれを <span class="math inline">\(0.12\)</span> で割ると、B にいる分子の内訳になります。</p>
-<p><span class="math display">\[\begin{aligned}&amp;\small\text{時刻 1 に U}\\ &amp;\quad 0.9\cdot0.1=0.09\\ &amp;\quad 0.09\div0.12=0.75\\ &amp;\small\text{時刻 1 も B}\\ &amp;\quad 0.1\cdot0.3=0.03\\ &amp;\quad 0.03\div0.12=0.25\end{aligned}\]</span></p>
-<p>この内訳で、時刻 1 に U にいた組の <span class="math inline">\(0.2\)</span> と、時刻 1 も B にいた組の <span class="math inline">\(0.4\)</span> を平均します。これが、時刻 2 の B から F への遷移確率です。</p>
-<p><span class="math display">\[0.75\cdot0.2+0.25\cdot0.4=\class{m-accent}{0.25}\]</span></p>
-<p>時刻 1 の <span class="math inline">\(0.2\)</span> から、時刻 2 の <span class="math inline">\(0.25\)</span> に変わりました。 1 ステップ前の状態ごとに決めた確率は、時刻によって変わりません。変わったのは、B にいる分子の内訳です。遷移確率は、B にいる分子を全部まとめて求めた確率なので、内訳が変わると、変わることがあります。</p>
-<p>時間的な一様性は、この遷移確率が、どの時刻でも同じだという性質です。だから、直前へ戻りやすい分子を全部 U から始めると、時間的な一様性を満たしません。 前の小節の初期分布では、満たしていました。<strong>直前へ戻りやすい分子では、時間的な一様性を満たすかどうかが、初期分布によって変わります。</strong></p>
-<p>下の部品で、ほかの初期分布でも確かめられます。緑の棒を上下に引くと、初期分布が変わります。 折れ線は、B から F への遷移確率です。基準の分子と、直前へ戻りやすい分子とで、時刻によって変わるかどうかを見比べてください。</p>
-<div class="widget" id="start-dist"><div class="w-title">初期分布と、B から F への遷移確率</div></div>
-<p>基準の分子では、初期分布を変えても、どの時刻でも <span class="math inline">\(0.4\)</span> です。だから、1 つの遷移行列を使い続けられます。 直前へ戻りやすい分子では、初期分布を変えると、値が変わることがあります。時刻とともに変わることもあります。だから、ある初期分布で測った遷移確率を、別の初期分布で始めた分子に使うと、間違えることがあります。U から始めた分子に <span class="math inline">\(0.4\)</span> を使って、<span class="math inline">\(0.04\)</span> と間違えたのは、その例です。</p>
-</section>
-<section id="時刻ごとの遷移確率" class="level3">
-<h3 class="anchored" data-anchor-id="時刻ごとの遷移確率">時刻ごとの遷移確率</h3>
-<p>遷移確率が初期分布と時刻によって違うなら、計算したい分子と同じ初期分布で始めて、時刻ごとに測り直す方法が考えられます。過去で分けずに、B にいる分子をまとめて測るので、過去は調べずに済みます。 マルコフ性を満たさない分子でも、この方法なら、正しく計算できるでしょうか。答えは、何の確率を計算するかで違います。</p>
-<p><strong>各時刻に、どの状態にいるかの確率は、正しく出ます。</strong> 全部の分子を U から始めた場合なら、時刻 1 の B から F への遷移確率は <span class="math inline">\(0.2\)</span> でした。時刻 2 に F にいる確率は、<span class="math inline">\(0.1\cdot0.2=0.02\)</span> と、正しい値になります。</p>
-<p>どの時刻でも正しく出る理由は、次の式です。時刻 <span class="math inline">\(t+1\)</span> に状態 <span class="math inline">\(j\)</span> にいる確率を、時刻 <span class="math inline">\(t\)</span> にいた状態で場合を分けて足します。</p>
-<p><span class="math display">\[
-\begin{aligned}
-&amp;\probcomp{j}{t+1}\\
-&amp;=\sum_i \probcomp{i}{t}\ \Prob(\stateat{t+1}=j\mid \stateat{t}=i)
-\end{aligned}
-\]</span></p>
-<p>使っているのは、場合分けと、条件つき確率の定義だけです。だから、マルコフ性を満たさない分子でも成り立ちます。</p>
-<p><strong>経路の確率は、間違えることがあります。</strong> 全部の分子を U から始めたときの、経路 U → B → B → F で確かめます。この経路の分子は、時刻 2 に B にいて、1 ステップ前も B でした。だから、次に F へ移る確率は <span class="math inline">\(0.4\)</span> です。時刻 2 の遷移確率 <span class="math inline">\(0.25\)</span> は、時刻 1 に U にいた組も含めた平均なので、この経路には合いません。</p>
-<p><span class="math display">\[\begin{aligned}\small\text{正しい計算}&amp;:\ 0.1\cdot0.3\cdot\class{m-accent}{0.4}=\class{m-accent}{0.012}\\ \small\text{遷移確率の積}&amp;:\ 0.1\cdot0.3\cdot0.25=0.0075\end{aligned}\]</span></p>
-<p>まとめると、次のようになります。</p>
-<table class="caption-top table">
+<section id="マルコフ性と独立の違い" class="level2">
+<h2 class="anchored" data-anchor-id="マルコフ性と独立の違い">マルコフ性と独立の違い</h2>
+<p>マルコフ性があるなら、分子が前にどこにいたかは、次の状態を言い当てる手がかりにならないのでしょうか。時刻 1 を「いま」、時刻 2 を「次」として、はじめの例のマルコフ連鎖で確かめます。</p>
+<p>今度は、時刻 0 に U にいる分子も、F にいる分子もあるとします。時刻 0 に U にいた分子と、F にいた分子で、時刻 2 に F にいる確率を比べます。</p>
+<p><strong>時刻 1 の状態を知らないとき</strong>は、2 ステップの遷移確率です。時刻 0 に U にいた分子では、はじめに求めた 0.04 です。時刻 0 に F にいた分子では、次の値です。</p>
+<p><span class="math display">\[\begin{aligned}&amp;(\Pmat^2)_{\mathrm{FF}}\\[4pt] &amp;=0\cdot 0+0.1\cdot 0.4+0.9\cdot 0.9\\[4pt] &amp;=0.85\end{aligned}\]</span></p>
+<p><strong>時刻 1 に B にいると知っているとき</strong>は、マルコフ連鎖なので、どちらも <span class="math inline">\(\Pmat_{\mathrm{BF}}\)</span> です。</p>
+<div id="a1f5dde1" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
+<table class="caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 53%">
-<col style="width: 23%">
-<col style="width: 23%">
+<col style="width: 52%">
+<col style="width: 24%">
+<col style="width: 24%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>計算</th>
-<th style="text-align: center;">マルコフ連鎖</th>
-<th style="text-align: center;">直前へ戻りやすい分子</th>
+<th style="text-align: left;">時刻 2 に F にいる確率</th>
+<th style="text-align: center;">時刻 0 に U</th>
+<th style="text-align: center;">時刻 0 に F</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>各時刻の確率を、時刻ごとに測り直した遷移確率で計算する</td>
-<td style="text-align: center;">正しい</td>
-<td style="text-align: center;">正しい</td>
+<td style="text-align: left;">時刻 1 の状態を知らない</td>
+<td style="text-align: center;">0.04</td>
+<td style="text-align: center;">0.85</td>
 </tr>
 <tr class="even">
-<td>経路の確率を、時刻ごとに測り直した遷移確率の積で計算する</td>
-<td style="text-align: center;">正しい</td>
-<td style="text-align: center;">間違えることがある</td>
-</tr>
-<tr class="odd">
-<td>各時刻の確率を、1 つの遷移行列を使い続けて計算する</td>
-<td style="text-align: center;">正しい</td>
-<td style="text-align: center;">間違えることがある</td>
+<td style="text-align: left;">時刻 1 に B にいると知っている</td>
+<td style="text-align: center;">0.4</td>
+<td style="text-align: center;">0.4</td>
 </tr>
 </tbody>
 </table>
-<p>時刻ごとに測り直した遷移確率を使えば、各時刻の確率は、マルコフ性を満たさない分子でも正しく出ます。だから、そうして計算した各時刻の確率がデータと合っても、マルコフ性を満たす証拠にはなりません。</p>
+</div>
+</div>
+<p>一方の結果を知っても、もう一方の確率が変わらないことを、<span id="term-independence" class="term"><strong>独立</strong></span>（<span lang="en">independence</span>）と呼びます。表の 1 行めでは、時刻 0 の状態によって、確率が変わります。だから、時刻 0 の状態と時刻 2 の状態は、独立ではありません。この例では、いまの状態を知らなければ、前にいた状態は、手がかりになります。</p>
+<p>2 行めでは、時刻 0 の状態が違っても、確率は同じです。このように、ある条件のもとで比べたときに独立であることを、<span id="term-conditional-independence" class="term"><strong>条件つき独立</strong></span>（<span lang="en">conditional independence</span>）と呼びます。</p>
+<p><strong>マルコフ性は、いまの状態を知ったという条件のもとで、いまより前の状態と次の状態が独立であることの言い換えです。</strong></p>
 </section>
-</section>
-<section id="状態の分け方" class="level2">
-<h2 class="anchored" data-anchor-id="状態の分け方">状態の分け方</h2>
-<p>直前へ戻りやすい分子でも、状態の分け方を変えれば、マルコフ性を満たすようにできます。</p>
-<p>いままでは、B にいる分子を、すべて 1 つの状態として数えました。その中では、1 ステップ前の状態によって、次に F へ移る確率が違いました。 そこで、B にいる分子を、1 ステップ前が U、B、F のどれかで分けて、別々の状態 <span class="math inline">\(\mathrm B_{\mathrm U}\)</span>、<span class="math inline">\(\mathrm B_{\mathrm B}\)</span>、<span class="math inline">\(\mathrm B_{\mathrm F}\)</span> として数えます。分子の形は、どれも境界の状態のままです。変えるのは、数え方だけです。 U と F は、そのままにします。状態は、全部で 5 つになります。</p>
-<p>次が、5 つの状態の間を移る確率です。<span class="math inline">\(\mathrm B_{\mathrm U}\)</span>、<span class="math inline">\(\mathrm B_{\mathrm B}\)</span>、<span class="math inline">\(\mathrm B_{\mathrm F}\)</span> から移る確率は、直前へ戻りやすい分子の図の値です。U と F から移る確率は、基準の分子の値です。 B に残った分子は、次の時刻には「1 ステップ前が B」の分子です。だから、どの B から残っても、行き先は <span class="math inline">\(\mathrm B_{\mathrm B}\)</span> です。</p>
-<p><span class="math display">\[\begin{array}{l|ccccc} &amp; \mathrm U &amp; \mathrm B_{\mathrm U} &amp; \mathrm B_{\mathrm B} &amp; \mathrm B_{\mathrm F} &amp; \mathrm F\\ \hline \mathrm U &amp; 0.9 &amp; 0.1 &amp; 0 &amp; 0 &amp; 0\\ \mathrm B_{\mathrm U} &amp; 0.5 &amp; 0 &amp; 0.3 &amp; 0 &amp; \class{m-accent}{0.2}\\ \mathrm B_{\mathrm B} &amp; 0.3 &amp; 0 &amp; 0.3 &amp; 0 &amp; 0.4\\ \mathrm B_{\mathrm F} &amp; 0.15 &amp; 0 &amp; 0.3 &amp; 0 &amp; \class{m-accent}{0.55}\\ \mathrm F &amp; 0 &amp; 0 &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
-<p>1 ステップ前の状態が、いまの状態の中に入りました。だから、いまの状態だけで、次の状態の確率が決まります。</p>
-<p>この 5 状態の遷移行列で、U から始めた分子が 2 ステップ後に F にいる確率を計算します。2 ステップで F にいる経路は、U → <span class="math inline">\(\mathrm B_{\mathrm U}\)</span> → F だけです。</p>
-<p><span class="math display">\[0.1\cdot0.2=0.02\]</span></p>
-<p>いまの状態だけを使って計算しても、正しい答えになりました。要る過去が、いまの状態の名前に入っているからです。</p>
-<section id="マルコフ性の確かめ方" class="level3">
-<h3 class="anchored" data-anchor-id="マルコフ性の確かめ方">マルコフ性の確かめ方</h3>
-<p>自分の調べたい分子がマルコフ性を満たすかは、次の手順で確かめられます。状態の分け方を変える必要があるかも、これで分かります。</p>
-<ol type="1">
-<li>同じ時刻に、同じ状態にいる分子を集めます</li>
-<li>集めた分子を、過去の状態で分けます</li>
-<li>次の状態の割合を、組どうしで比べます</li>
-<li>ほかの時刻と、ほかの状態でも、同じように比べます</li>
-</ol>
-<p>分子の数は限られているので、割合は、偶然でも少し違います。分子の数を増やすほど、偶然の違いは小さくなります。分子の数を増やしても違いが残るなら、マルコフ性を満たしません。 そのときは、確率を変えていた過去を、状態の分け方に入れます。1 ステップ前の状態で足りなければ、さらに前の状態も入れます。</p>
-<p>時間的な一様性を確かめるときは、いまの状態が同じ分子を、過去でなく時刻で分けて、次の状態の割合を比べます。</p>
-<div class="check">
-<p>U、B、F の 3 状態を移る分子を、4 種類考えます。時刻 0 には、どの状態にも分子がいるとします。書いていない確率は、基準の分子と同じです。 それぞれの分子は、マルコフ性を満たすでしょうか。過去による違いと、時刻による違いを、区別して考えてください。満たさないなら、状態の分け方に何を入れればよいでしょうか。</p>
-<ol type="1">
-<li>B から次の状態へ移る確率が、それまでの経路によらず同じ</li>
-<li>3 つの時刻で続けて B にいたら、次の時刻に、U か F へ半分ずつの確率で移る</li>
-<li>一度でも F にいたことがあると、U から B へ移る確率が大きくなる</li>
-<li>時刻 100 を過ぎると、どの分子も、U から B へ移る確率が大きくなる</li>
-</ol>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ヒント</span>答え
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<table class="caption-top table">
+<section id="マルコフ性を満たさない過程" class="level2">
+<h2 class="anchored" data-anchor-id="マルコフ性を満たさない過程">マルコフ性を満たさない過程</h2>
+<p>マルコフ性が無いと、1 ステップ分の行列を 2 回掛けた値が、本当の確率と違うことがあります。はじめの例の、B からの移り方だけを変えて、確かめます。</p>
+<p>いま U か F にいる分子の移り方は、<span class="math inline">\(\Pmat\)</span> と同じです。いま B にいる分子だけは、次の状態の確率が、1 つ前の時刻にいた状態で変わるとします。それより前にいた状態では、変わりません。次の値は、例として決めました。色の付いた値が、<span class="math inline">\(\Pmat\)</span> と違います。</p>
+<div id="e1f2f76a" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="6">
+<table class="caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th>分子</th>
-<th>マルコフ性</th>
-<th>状態の分け方に入れるもの</th>
+<th style="text-align: left;">いま B の分子の 1 つ前の状態</th>
+<th style="text-align: center;">次に U</th>
+<th style="text-align: center;">次に B</th>
+<th style="text-align: center;">次に F</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>1</td>
-<td>満たす</td>
-<td>無し</td>
+<td style="text-align: left;">U</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-accent}{0.5}\)</span></td>
+<td style="text-align: center;">0.3</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-accent}{0.2}\)</span></td>
 </tr>
 <tr class="even">
-<td>2</td>
-<td>満たさない</td>
-<td>続けて B にいる時刻の数</td>
+<td style="text-align: left;">B、または時刻 0 で 1 つ前が無い</td>
+<td style="text-align: center;">0.3</td>
+<td style="text-align: center;">0.3</td>
+<td style="text-align: center;">0.4</td>
 </tr>
 <tr class="odd">
-<td>3</td>
-<td>満たさない</td>
-<td>F にいたことがあるかどうか</td>
-</tr>
-<tr class="even">
-<td>4</td>
-<td>満たす</td>
-<td>無し</td>
+<td style="text-align: left;">F</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-accent}{0.15}\)</span></td>
+<td style="text-align: center;">0.3</td>
+<td style="text-align: center;"><span class="math inline">\(\class{m-accent}{0.55}\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>分子 2 では、いま B にいる分子でも、1 ステップ前と 2 ステップ前の状態によって、次の状態の確率が違います。1 ステップ前の状態を入れるだけでは足りません。</p>
-<p>分子 3 では、いま U にいる分子でも、F にいたことがあるかどうかで、B へ移る確率が違います。F にいたのは、何ステップも前かもしれません。</p>
-<p>分子 4 では、いまの時刻といまの状態が同じなら、過去の状態が違っても、次の状態の確率は同じです。だから、マルコフ性を満たします。満たさないのは、時間的な一様性です。</p>
 </div>
 </div>
-</div>
-</div>
-</section>
-</section>
-<section id="過去を調べずに計算できる条件" class="level2">
-<h2 class="anchored" data-anchor-id="過去を調べずに計算できる条件">過去を調べずに計算できる条件</h2>
-<p>冒頭の問いに戻ります。境界の状態にいる 2 つの分子が、1 ステップ後に折りたたまれている確率は、同じでしょうか。</p>
-<p>答えは、分子の動き方によります。マルコフ性を満たす種類の分子なら、同じです。直前へ戻りやすい分子なら、<span class="math inline">\(0.2\)</span> と <span class="math inline">\(0.55\)</span> で、違います。</p>
-<p>次の 2 つの仮定が成り立つ分子なら、過去も、いまの時刻も調べずに、同じ遷移行列を使って計算できます。</p>
+<p><span class="math inline">\(\Pmat\)</span> のときと比べて、U から来た分子は U に戻りやすく、F から来た分子は F に戻りやすくなっています。この過程を、ここでは「記憶のある過程」と呼びます。</p>
+<p>時刻 0 から 1 へ移る確率は、どの状態から始めても、<span class="math inline">\(\Pmat\)</span> と同じです。時刻 0 には、1 つ前の状態が無いからです。では、時刻 2 に F にいる確率はどうでしょうか。U から始めると、F に着く経路は U&nbsp;B&nbsp;F だけです。</p>
+<p><span class="math display">\[\begin{aligned}\small\text{マルコフ連鎖}&amp;:1\cdot 0.1\cdot 0.4=0.04\\[4pt] \small\text{記憶のある過程}&amp;:1\cdot 0.1\cdot \class{m-accent}{0.2}=0.02\end{aligned}\]</span></p>
+<p><strong>はじめの 1 ステップの確率がすべて同じでも、2 ステップ後の確率は変わりえます。</strong> <span class="math inline">\(\Pmat\)</span> を 2 回掛けて出る 0.04 は、この過程では、正しい確率ではありません。</p>
+<p>表の値は、いまの状態と 1 つ前の状態の両方を決めたときの確率で、時刻で変わりません。一方、時間的な一様性は、いまの状態だけを決めたときの確率についての仮定です。U から始めて、その時刻に B にいる分子の全体が、次に F へ進む確率を見ます。</p>
 <ul>
-<li><strong>マルコフ性</strong>: 同じ時刻に同じ状態にいる分子なら、過去の状態が違っても、次の状態の確率は同じ。だから、過去を調べずに済みます</li>
-<li><strong>時間的な一様性</strong>: いまの状態が同じなら、時刻が違っても、遷移確率は同じ。だから、どのステップでも同じ遷移行列を使えます</li>
+<li>時刻 1 に B にいる分子は、すべて U から来ているので、0.2 です</li>
+<li>時刻 2 に B にいる分子には、B に残っていて 0.4 で進む分子も混ざるので、0.2 より大きくなります</li>
 </ul>
-<p>初期分布に、右から同じ遷移行列を 1 回、2 回、3 回と掛けていくと、1 ステップ後、2 ステップ後、3 ステップ後の確率が、順に求まります。</p>
-<p>次の図は、このページで置いた仮定と、そこから出た結果の関係です。仮定を満たす分子なら、結果の式を、どれも使えます。</p>
-<div id="cell-fig-assumptions" class="cell" data-execution_count="6">
-<div class="cell-output cell-output-display">
-<div id="fig-assumptions" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-assumptions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="markov-chains_files/figure-html/fig-assumptions-output-1.png" width="787" height="499" class="figure-img">
+<p><strong>U から始めたこの例では、マルコフ性が無いために、表が時刻で変わらなくても、時間的な一様性まで成り立たなくなります。</strong> だから、同じ行列を掛け続けた値が、外れます。</p>
+<p>時刻 3 から先は、次の図で見ます。2 本の棒を上下に引いて、折れ線を見てください。棒を 2 本とも点線にそろえると、いまより前の状態が次の状態の確率を変えなくなり、2 つの折れ線が重なります。</p>
+<div class="widget" id="widget-memory"></div>
+<p>では、<span class="math inline">\(\Pmat\)</span> の代わりに、別の行列を 1 つ選んで、繰り返し掛ければよいのでしょうか。どの状態から始めても、時刻 1 の確率が正しく出る行列は、<span class="math inline">\(\Pmat\)</span> だけです。別の行列に替えると、今度は時刻 1 の確率が合いません。<strong>だから、3 つの状態のままでは、繰り返し掛けて、どの初期分布でも正しい確率が出る行列は、ありません。</strong></p>
+</section>
+<section id="状態の分け直し" class="level2">
+<h2 class="anchored" data-anchor-id="状態の分け直し">状態の分け直し</h2>
+<p>記憶のある過程も、状態を分け直すと、マルコフ性を満たします。足りなかったのは、B にいる分子が、どこから来たかの区別です。3 状態の行列には、B の行が 1 つしかありません。そこで、B を、1 つ前の状態で 3 つに分けます。</p>
+<ul>
+<li><span class="math inline">\(\mathrm{B}_{\mathrm U}\)</span>: 1 つ前が U である B</li>
+<li><span class="math inline">\(\mathrm{B}_{\mathrm B}\)</span>: 1 つ前が B である B。時刻 0 の B も、ここに入れます</li>
+<li><span class="math inline">\(\mathrm{B}_{\mathrm F}\)</span>: 1 つ前が F である B</li>
+</ul>
+<p>状態は 5 つになります。記憶のある過程の表から、1 ステップの確率を書き写します。たとえば、いま U にいる分子が B へ移ると、次の状態は <span class="math inline">\(\mathrm{B}_{\mathrm U}\)</span> です。</p>
+<p><span class="math display">\[\begin{array}{r|ccccc} &amp; \mathrm{U} &amp; \mathrm{B}_{\mathrm U} &amp; \mathrm{B}_{\mathrm B} &amp; \mathrm{B}_{\mathrm F} &amp; \mathrm{F}\\ \hline \mathrm{U} &amp; 0.9 &amp; 0.1 &amp; 0 &amp; 0 &amp; 0\\ \mathrm{B}_{\mathrm U} &amp; 0.5 &amp; 0 &amp; 0.3 &amp; 0 &amp; 0.2\\ \mathrm{B}_{\mathrm B} &amp; 0.3 &amp; 0 &amp; 0.3 &amp; 0 &amp; 0.4\\ \mathrm{B}_{\mathrm F} &amp; 0.15 &amp; 0 &amp; 0.3 &amp; 0 &amp; 0.55\\ \mathrm{F} &amp; 0 &amp; 0 &amp; 0 &amp; 0.1 &amp; 0.9\end{array}\]</span></p>
+<p>行がいまの状態、列が次の状態です。B から F へ進む確率は、0.2、0.4、0.55 の 3 つの行に分かれました。</p>
+<p>5 つのうちのどれにいるかが分かれば、次の状態の確率は、それより前の状態にも、時刻にも依らずに決まります。だから、マルコフ性と時間的な一様性の両方を満たします。5 状態で見れば、マルコフ連鎖です。今度は、この 1 つの行列を繰り返し掛けて、先の確率を求められます。</p>
+<p>ほかの過程でも、次の状態の確率が、いまと 1 つ前の状態だけで決まるなら、1 つ前の状態で分ければ、マルコフ性を満たします。2 つ前の状態まで見て決まるなら、2 つ前の状態でも分けます。</p>
+<p><strong>マルコフ性を満たすかどうかは、系だけでなく、状態の分け方で決まります。</strong></p>
+</section>
+<section id="自分の系での見分け方" class="level2">
+<h2 class="anchored" data-anchor-id="自分の系での見分け方">自分の系での見分け方</h2>
+<p>自分の系でマルコフ性を仮定してよいかは、次の問いで確かめます。</p>
+<p><strong>同じ時刻に同じ状態にいて、いまより前の状態だけが違う 2 つの場合を比べます。次の状態の確率は、同じでしょうか。</strong></p>
+<p>違えば、その状態の分け方では、マルコフ性を仮定できません。状態を粗く分けたときは、違いが出ることがあります。たとえば、1 つにまとめた状態 B の中に、U に近い形と、F に近い形があるとします。U から来たばかりの分子が、U に近い形に偏っていれば、U へ戻りやすくなります。</p>
+<p>時間的な一様性は、いまの状態をそろえ、時刻だけを変えて、次の状態の確率を比べます。</p>
+<p>どちらの比べ方でも、調べられるのは、限られた範囲の、前の状態と時刻だけです。その外でも確率が変わらないことは、仮定として認めます。</p>
+<p><strong>次の過程は、マルコフ性を満たすでしょうか。</strong></p>
+<ul>
+<li>B から F に移ってきた分子は、その次の 1 ステップだけ、0.7 で F に残り、0.3 で B へ移ります</li>
+<li>そのほかは、<span class="math inline">\(\Pmat\)</span> のとおりです。いま B なら、0.3 で B に残り、0.4 で F へ移ります。いま F なら、時刻 0 に F にいた分子も含めて、0.9 で F に残ります</li>
+</ul>
+<p>B から始めて、時刻 2 に F にいる確率を、マルコフ連鎖と比べてください。状態に何を加えれば、マルコフ性を満たすでしょうか。</p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>マルコフ性を満たしません。同じ「いま F」でも、1 つ前が B なら F に残る確率は 0.7、1 つ前が F なら 0.9 だからです。</p>
+<p>B から始めると、時刻 2 に F に着く経路は、B B F と B F F です。順に、確率を足します。</p>
+<p><span class="math display">\[\begin{aligned}\small\text{マルコフ連鎖}&amp;:0.3\cdot 0.4+0.4\cdot 0.9=0.48\\[4pt] \small\text{この過程}&amp;:0.3\cdot 0.4+0.4\cdot \class{m-accent}{0.7}=0.4\end{aligned}\]</span></p>
+<p>F を、「1 つ前が B である F」と「そのほかの F」に分けます。時刻 0 の F は、「そのほかの F」に入れます。4 つの状態のどれにいるかだけで次の状態の確率が決まるので、マルコフ性を満たします。</p>
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-assumptions-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;5: 左が、分子ごとに確かめる仮定です。右が、2 つの仮定から計算で出る結果です。矢印は、何から何が出るかを表します。両向きの矢印は言い換えなので、どちらか一方を確かめれば済みます。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<script type="application/json" id="mc-data">{"states": ["U", "B", "F"], "P": [[0.9, 0.1, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]], "Q": [[0.5, 0.3, 0.2], [0.3, 0.3, 0.4], [0.15, 0.3, 0.55]], "start": [0.375, 0.125, 0.5], "path": [0, 0, 1, 2]}</script>
+</details>
+</section>
+<section id="行列を掛け続けてよい条件" class="level2">
+<h2 class="anchored" data-anchor-id="行列を掛け続けてよい条件">行列を掛け続けてよい条件</h2>
+<p>系が次の 2 つの仮定を満たせば、1 ステップ分の行列を繰り返し掛けて、先の確率を求められます。経路の確率も、初期分布と遷移行列だけで決まります。どの初期分布から始めても、かまいません。</p>
+<ul>
+<li><strong>マルコフ性</strong>: いまの状態が分かっていれば、いまより前の状態は、次の状態の確率を変えない</li>
+<li><strong>時間的な一様性</strong>: 状態から状態へ移る確率が、時刻に依らない</li>
+</ul>
+<p>仮定を満たさない系では、行列を掛けて出した値が正しいとは限りません。そのときは、次のようにします。</p>
+<ul>
+<li>マルコフ性を満たさないなら、次の状態の確率を変えている、前の状態の違いを、状態に加えます。加えた状態で 2 つの仮定が成り立てば、また 1 つの行列を繰り返し掛けられます</li>
+<li>時間的な一様性だけを満たさないなら、時刻ごとに違う行列を、順に掛けます</li>
+</ul>
+<script type="application/json" id="markov-data">{"states": ["U", "B", "F"], "P": [[0.9, 0.1, 0.0], [0.3, 0.3, 0.4], [0.0, 0.1, 0.9]], "fromU": 0.2, "fromF": 0.55}</script>
 <script src="media/markov-chains/widgets.js"></script>
 
 

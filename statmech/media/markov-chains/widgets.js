@@ -1,76 +1,41 @@
-// 「マルコフ連鎖」のページの触れる部品。道具は _theme/widgets.html、値はページのセルが書く #mc-data。
-// 色は役のクラスだけで引く（経路・確率ベクトル・マルコフ連鎖 = r-main、確率 0 の矢印と、直前へ戻りやすい分子 = r-accent）
+// マルコフ連鎖のページの触れる部品（道具は _theme/widgets.html、値はセルが #markov-data に書く）
+// 色の役: マルコフ連鎖 = main、マルコフ性を満たさない過程 = accent
 (() => {
-  const W = window.Widgets;
-  const D = W.data("mc-data");
-  const S = D.states, P = D.P, Q = D.Q;      // Q[h] は、1 ステップ前が h のときの、B の行
-  const B = S.indexOf("B"), F = S.indexOf("F");
+  const W = window.Widgets, d = W.data("markov-data"), P = d.P;
 
-  // ---- 経路の点を動かすと、確率が矢印ごとに何倍になるか ----
-  const path = document.getElementById("path-prob");
-  if (path) {
-    const size = { unit: 36, groupGap: 72 };
-    const grid = W.panel(path, "");
-    const bars = W.panel(path, "その時刻までの経路の確率");
-    const chart = W.chart(bars, { groups: [], min: 0, max: 1, height: 130, digits: 4, fit: true, ...size });
-    const st = W.status(path);
-    const update = (sel) => {
-      const prob = [1];
-      for (let t = 1; t < sel.length; t++) prob.push(prob[t - 1] * P[sel[t - 1]][sel[t]]);
-      chart.set(prob.map((v, t) => ({ items: [{ label: S[sel[t]], v, cls: "r-main" }] })));
-      const total = prob[prob.length - 1];
-      st.set([total > 0
-        ? { ok: true, text: "経路 " + sel.map((i) => S[i]).join(" → ") + " の確率は " + W.fmt(total, 4) }
-        : { ok: false, text: "U と F の間を直接移る確率は 0 なので、経路の確率も 0" }]);
-    };
-    const l = W.lattice(grid, { states: S, sel: D.path, fixed: [0], weight: (i, j) => P[i][j], on: update, ...size });
-    W.presets(path, [["始めの経路に戻す", () => { l.set(D.path); update(D.path); }]]);
-    update(D.path);
-  }
-
-  // ---- 初期分布を変えると、B から F へ移る条件つき確率が動くか ----
-  const start = document.getElementById("start-dist");
-  if (start) {
-    const TOTAL = 40, T = 8;                 // 初期分布は 0.025 刻み
-    let units = [TOTAL, 0, 0];
-    // 時刻 t に B にいる分子が、次に F へ移る確率。row(h, i) は、1 ステップ前が h でいまが i の分子の行。B にいる分子が無い時刻は null
-    const toF = (p0, row) => {
-      const out = [p0[B] > 0 ? P[B][F] : null];
-      let w = P.map((r, h) => r.map((x) => p0[h] * x));      // w[h][i] = 1 つ前が h で、今が i の確率
-      for (let t = 1; t <= T; t++) {
-        const b = w.reduce((a, r) => a + r[B], 0);
-        out.push(b > 1e-12 ? w.reduce((a, r, h) => a + r[B] * row(h, B)[F], 0) / b : null);
-        w = S.map((_, i) => S.map((_, j) => w.reduce((a, r, h) => a + r[i] * row(h, i)[j], 0)));
-      }
+  // 1 つ前の状態ごとの「B から F へ進む確率」を引いて、F にいる確率の時間変化を見る
+  const memory = document.getElementById("widget-memory");
+  if (memory) {
+    const T = 8, p = P[1][2], stay = P[1][1];
+    let x = d.fromU, y = d.fromF;
+    const run = (a, b) => {
+      // 状態を (U, 1 つ前が U の B, 1 つ前が B か時刻 0 の B, 1 つ前が F の B, F) に分けて進める
+      const M = [[P[0][0], P[0][1], 0, 0, 0], [1 - stay - a, 0, stay, 0, a], [P[1][0], 0, stay, 0, p], [1 - stay - b, 0, stay, 0, b], [0, 0, 0, P[2][1], P[2][2]]];
+      let q = [1, 0, 0, 0, 0];
+      const out = [q[4]];
+      for (let t = 0; t < T; t++) { q = W.vecmat(q, M); out.push(q[4]); }
       return out;
     };
-    const box = W.html("div", { class: "w-row" }, start);
-    const left = W.panel(box, "初期分布（棒を上下に引く）");
-    const right = W.panel(box, "B から F への遷移確率");
-    const chart = W.chart(left, {
-      groups: [], min: 0, max: 1, unit: 34, digits: 3,
-      drag: (gi, ii, v) => { units = W.setShare(units, ii, v * TOTAL, TOTAL); update(); },
-    });
-    const graph = W.lines(right, { max: 0.6, ticks: [0, 0.2, 0.4, 0.6], T, width: 400, height: 210 });
-    const st = W.status(start);
-    const set = (p) => () => { units = p.map((x) => Math.round(x * TOTAL)); update(); };
-    W.presets(start, [["時刻 0 に全部 U", set([1, 0, 0])], ["時刻 0 に全部 F", set([0, 0, 1])], ["本文の例の初期分布", set(D.start)]]);
-    const update = () => {
-      const p0 = units.map((u) => u / TOTAL);
-      chart.set([{ items: p0.map((v, i) => ({ label: S[i], v, cls: "r-main" })) }]);
-      const plain = toF(p0, (h, i) => P[i]), memory = toF(p0, (h, i) => (i === B ? Q[h] : P[i]));
-      graph.set([
-        { name: "基準の分子", values: plain, cls: "r-main" },
-        { name: "直前へ戻りやすい分子", values: memory, cls: "r-accent", square: true },
-      ]);
-      const same = (v) => v.every((x) => x === null || Math.abs(x - P[B][F]) < 1e-9);
-      const seen = memory.filter((x) => x !== null), low = W.fmt(Math.min(...seen), 3), high = W.fmt(Math.max(...seen), 3);
-      const range = low === high ? "ほぼ " + low : low + "〜" + high;      // 線が重なって見えるときも、ずれが読めるように
-      st.set([
-        { ok: same(plain), text: "基準の分子: どの時刻でも " + W.fmt(P[B][F]) },
-        { ok: same(memory), text: "直前へ戻りやすい分子: " + (same(memory) ? "この初期分布では、どの時刻でも " + W.fmt(P[B][F]) : range + " で、時刻によって変わる") },
-      ]);
+    const chain = run(p, p);
+    const same = (a, b) => Math.abs(a - b) < 1e-9;
+    const row = W.html("div", { class: "w-row" }, memory);
+    const left = W.panel(row, "いま B の分子が、次に F へ進む確率");
+    const right = W.panel(row, "U から始めて、F にいる確率");
+    const bars = W.chart(left, { groups: [], max: 1 - stay, height: 170, unit: 64, target: p, digits: 2, drag: (g, i, v) => {
+      const u = Math.max(0.05, Math.min(1 - stay, Math.round(v * 20) / 20));
+      if (i === 0) x = u; else y = u;
+      draw();
+    } });
+    const graph = W.lines(right, { max: 0.4, ticks: [0, 0.1, 0.2, 0.3, 0.4], T, width: 310, height: 200 });
+    W.html("div", { class: "w-hint" }, memory, "棒にかかる点線: 遷移行列の値。1 つ前が B の分子は、この値で F へ進む。棒を動かしても、B に残る確率は同じで、残りが U へ戻る確率になる");
+    const mark = W.status(memory);
+    const draw = () => {
+      const m = run(x, y), k = m.findIndex((v, t) => !same(v, chain[t]));
+      bars.set([{ items: [{ label: "1 つ前が U", v: x, cls: same(x, p) ? "r-main" : "r-accent" }, { label: "1 つ前が F", v: y, cls: same(y, p) ? "r-main" : "r-accent" }] }]);
+      graph.set([{ name: "マルコフ連鎖", values: chain, cls: "r-main" }, { name: "記憶のある過程", values: m, cls: "r-accent", square: true }]);
+      mark.set([same(x, p) && same(y, p) ? { ok: true, text: "マルコフ性を満たす。2 つの折れ線が重なる" } : { ok: false, text: `マルコフ性を満たさない。時刻 ${k} から、2 つの折れ線が離れる` }]);
     };
-    update();
+    W.presets(memory, [["2 本を点線にそろえる", () => { x = p; y = p; draw(); }], ["はじめの値に戻す", () => { x = d.fromU; y = d.fromF; draw(); }]]);
+    draw();
   }
 })();
