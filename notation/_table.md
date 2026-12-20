@@ -8,6 +8,8 @@
 | $\stateat{t}$ | 時刻 t の状態（確率変数） | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
 | $\probvec{t}$ | 時刻 t の確率ベクトル | [マルコフ連鎖](../statmech/markov-chains.qmd) | p(0) は初期分布 |
 | $\probcomp{i}{t}$ | 時刻 t に状態 i にいる確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
+| $\Joint$ | 同時分布を並べた行列 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) | 行は時刻 0 の状態、列は k ステップ後の状態 |
+| $\jointcomp{i}{j}$ | 時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) |  |
 
 ## 数学
 

@@ -1,11 +1,11 @@
 # 2 つの時刻の同時分布
 
 > 名前: joint-distribution
-> 状態: 承認
+> 状態: 下書き
 > 部: statmech
 > 段: 1
 > 前提: vectors-matrices、markov-chains
-> 材料: なし
+> 材料: docs/lessons/2026-12-20-joint-distribution
 
 ## 目的
 

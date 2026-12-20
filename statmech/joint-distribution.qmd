@@ -1,0 +1,525 @@
+---
+title: "2 つの時刻の同時分布"
+draft: true
+---
+
+```{python}
+#| include: false
+import json
+from fractions import Fraction as Fr
+import matplotlib.pyplot as plt
+from IPython.display import Markdown
+from matplotlib.patches import PathPatch
+from matplotlib.path import Path as Curve
+from _theme.roles import R
+from examples.ubf import P, STATES, dec, flow, matpow, vecmat
+
+n = len(STATES)
+U, B, F = range(n)
+
+# 例のために決めた値（成分は U・B・F の順）
+p0 = (Fr("0.75"), Fr("0.25"), Fr(0))
+move = Fr("0.06")                                          # 4 つの成分に足し引きする量
+s0 = (Fr("0.2"), Fr("0.3"), Fr("0.5"))                     # 練習の初期分布
+given = ((Fr("0.24"), Fr("0.04"), Fr("0.12")), (Fr("0.03"), Fr("0.02"), Fr("0.05")), (Fr("0.03"), Fr("0.04"), Fr("0.43")))   # 練習の同時分布
+ca, cb, cm = (Fr("0.5"), Fr("0.1"), Fr("0.4")), (Fr("0.3"), Fr("0.2"), Fr("0.5")), Fr("0.1")                                  # 練習の 2 つの確率ベクトルと、足し引きする量
+
+
+def rows(A):
+    return tuple(sum(r) for r in A)
+
+
+def cols(A):
+    return tuple(sum(r[j] for r in A) for j in range(n))
+
+
+def shift(A, i, m, j, l, x):
+    """行 i・m と列 j・l が交わる 4 つの成分に、x を足し引きする（行の和・列の和は変わらない）"""
+    M = [list(r) for r in A]
+    M[i][l] += x
+    M[m][j] += x
+    M[i][j] -= x
+    M[m][l] -= x
+    return tuple(map(tuple, M))
+
+
+def product(a, b):
+    return tuple(tuple(x * y for y in b) for x in a)
+
+
+P2 = matpow(P, 2)
+p2 = vecmat(p0, P2)
+J = flow(P2, p0)
+K = shift(J, U, B, U, F, move)
+Q = product(p0, p2)
+S = flow(P, s0)
+C = product(ca, cb)
+D = shift(C, U, F, U, F, -cm)
+
+assert all(sum(v) == 1 for v in (p0, p2, s0, ca, cb, *P, *P2))
+assert all(rows(A) == p0 and cols(A) == p2 and min(map(min, A)) >= 0 for A in (J, K, Q))
+assert rows(S) == s0 and cols(S) == vecmat(s0, P) and sum(rows(given)) == 1
+assert all(rows(A) == ca and cols(A) == cb and min(map(min, A)) >= 0 for A in (C, D))
+assert p0[U] == 3 * p0[B] and P2[B][F] == 12 * P2[U][F] and P[U][F] == 0
+low, high = max(Fr(0), J[U][F] - J[B][U]), J[U][F] + min(J[B][F], J[U][U])     # 4 つの成分を 0 以上に保つ範囲
+assert J[U][F] < J[B][F] and K[U][F] > K[B][F] and (low, high) == (0, p2[F])
+
+
+def fix(x, k=2):
+    """桁をそろえた小数。k 桁で割り切れないときは dec が止める。0 は 0 のまま"""
+    s = dec(x, k)
+    return s if x == 0 else (s if "." in s else s + ".") + "0" * (k - len(s.partition(".")[2]))
+
+
+def row(v):
+    return r"\begin{pmatrix}" + " & ".join(dec(x) for x in v) + r"\end{pmatrix}"
+
+
+def table(A, left, top, k=None):
+    """行と列に見出しの付いた表。k を渡すと桁をそろえる"""
+    show = dec if k is None else (lambda x: fix(x, k))
+    return (r"\begin{array}{r|" + "c" * n + "} & " + " & ".join(r"\small\text{%s %s}" % (top, s) for s in STATES) + r"\\ \hline "
+            + r"\\ ".join(r"\small\text{%s %s} & " % (left, s) + " & ".join(show(x) for x in r) for s, r in zip(STATES, A)) + r"\end{array}")
+
+
+def summed(A, top, mark=False):
+    """同時分布と、行の和・列の和の表"""
+    a, b = rows(A), cols(A)
+    show = lambda i, j: f"${acc(dec(A[i][j]))}$" if mark and (i, j) == (U, F) else dec(A[i][j])
+    return Markdown("| | " + " | ".join(f"{top} {s}" for s in STATES) + " | 行の和 |\n|:-------|" + ":---:|" * (n + 1) + "\n"
+                    + "\n".join(f"| はじめ {STATES[i]} | " + " | ".join(show(i, j) for j in range(n)) + f" | ${sub(dec(a[i]))}$ |" for i in range(n))
+                    + "\n| 列の和 | " + " | ".join(f"${sub(dec(x))}$" for x in b) + f" | {dec(sum(a))} |\n")
+
+
+def rm(s):
+    return r"\mathrm{%s}" % s
+
+
+def sub(tex):
+    return r"\class{m-sub}{%s}" % tex
+
+
+def acc(tex):
+    return r"\class{m-accent}{%s}" % tex
+
+
+def dm(tex):
+    return Markdown(f"$${tex}$$")
+
+
+def steps(left, *right):
+    """左辺を 1 行めに置き、= を 1 行ずつ続ける（電話の幅に収める）"""
+    return dm(r"\begin{aligned}&" + left + "".join(r"\\[4pt] &=" + x for x in right) + r"\end{aligned}")
+
+
+def rows_of(*lines):
+    return dm(r"\begin{aligned}" + r"\\[4pt] ".join(lines) + r"\end{aligned}")
+
+
+# 図の部品。色の役: 周辺分布（両端の棒）= sub、組の確率（帯）= main、U から F への組 = accent
+def canvas(w, h):
+    """1 目盛りが 1 インチの、軸の無い図"""
+    fig, ax = plt.subplots(figsize=(w, h))
+    ax.set_position([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    return ax
+
+
+def label(ax, x, y, s, size=12.5, role="text", **kw):
+    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=8, **kw)
+
+
+def rect(ax, x, y, w, h, role):
+    ax.add_patch(plt.Rectangle((x, y), w, h, facecolor=R[role], edgecolor=R.line(role), lw=1.2, zorder=6))
+
+
+def pair(ax, A, top, x0, x1, size=2.3, gap=0.24, wide=0.2, filled=True):
+    """2 本の積み上げ棒と、その間の帯。帯の太さと棒の長さは、どちらも確率 1 を size インチとする"""
+    def starts(v):
+        out, y = [], top
+        for x in v:
+            out.append(y)
+            y -= float(x) * size + gap
+        return out
+    a, b = rows(A), cols(A)
+    L, M = starts(a), starts(b)
+    lo, ro = list(L), list(M)
+    for i in range(n):
+        for j in range(n):
+            h, y, z = float(A[i][j]) * size, lo[i], ro[j]
+            lo[i] -= h
+            ro[j] -= h
+            if filled and h:
+                role, l, r, c = "accent" if (i, j) == (U, F) else "main", x0 + wide, x1, (x0 + wide + x1) / 2
+                pts = [(l, y), (c, y), (c, z), (r, z), (r, z - h), (c, z - h), (c, y - h), (l, y - h), (l, y)]
+                code = [Curve.MOVETO, *[Curve.CURVE4] * 3, Curve.LINETO, *[Curve.CURVE4] * 3, Curve.CLOSEPOLY]
+                ax.add_patch(PathPatch(Curve(pts, code), facecolor=R[role], edgecolor=R.line(role), lw=0.9, alpha=0.8, zorder=5 if role == "accent" else 4))
+    for x, ys, v, side in ((x0, L, a, -1), (x1, M, b, 1)):
+        for i in range(n):
+            h = float(v[i]) * size
+            rect(ax, x, ys[i] - h, wide, h, "sub")
+            label(ax, x - 0.1 if side < 0 else x + wide + 0.1, ys[i] - h / 2, f"{STATES[i]}  {dec(v[i])}", 13, ha="right" if side < 0 else "left")
+        label(ax, x + wide / 2, top + 0.24, "はじめ" if side < 0 else "2 ステップ後", 12.5, weight="bold")
+```
+
+タンパク質の分子が、たくさん溶けている溶液があります。はじめ、分子の 4 分の 3 はほどけた状態に、残りの 4 分の 1 は、ほどけた状態と折りたたまれた状態の間の「境界の状態」にいます。折りたたまれた分子は、まだありません。
+
+少し時間がたつと、折りたたまれた分子が見つかりました。
+
+**折りたたまれた分子は、はじめ、どちらの状態にいたのでしょうか。**
+
+ほどけた分子は、はじめに 3 倍も多くいました。一方、境界の状態からのほうが、折りたたまれた状態へ移りやすそうです。どちらから来た分子が多いのかを、計算で確かめます。
+
+## 2 つの時刻の確率ベクトル
+
+ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。時刻 0 を「はじめ」と呼びます。分子を 1 つ無作為に選ぶと、ある状態にいる確率は、その状態にいる分子の割合と同じです。だから、時刻 0 の[確率ベクトル](../math/vectors-matrices.qmd#term-probability-vector)、つまり[初期分布](markov-chains.qmd#term-initial-distribution)は、次のとおりです。成分は、U、B、F の順です。
+
+`{python} steps(sub(r"\probvec{0}"), sub(row(p0)))`
+
+分子は、状態から状態へ、[マルコフ連鎖](markov-chains.qmd#term-markov-chain)に従って移るとします。1 ステップの[遷移行列](markov-chains.qmd#term-transition-matrix) $\Pmat$ は、例として次の値に決めます。行がいまの状態、列が次の状態です。
+
+`{python} dm(table(P, "いま", "次に"))`
+
+「少し時間がたつと」を、2 ステップ後のこととします。[2 ステップの遷移確率](markov-chains.qmd#term-k-step-transition-probability)は、$\Pmat^2$ の成分です。表の「後で」は、はじめから何ステップか進んだ時刻です。次の表では、2 ステップ後です。
+
+`{python} dm(table(P2, "はじめ", "後で", 2))`
+
+初期分布に $\Pmat^2$ を右から掛けると、2 ステップ後の確率ベクトルになります。
+
+`{python} steps(sub(r"\probvec{2}") + "=" + sub(r"\probvec{0}") + r"\,\Pmat^2", sub(row(p2)))`
+
+```{python}
+#| label: fig-two-vectors
+#| echo: false
+#| fig-cap: "棒の長さは、その時刻にその状態にいる確率です。"
+ax = canvas(4.6, 3.35)
+pair(ax, J, 2.95, 1.05, 3.35, filled=False)
+label(ax, 2.3, 1.75, "？", 40, "muted")
+plt.show()
+```
+
+2 ステップ後に F にいる確率は、`{python} dec(p2[F])` です。けれども、その中に、はじめに U にいた分子がどれだけいるかは、2 本の棒のどちらにも書いてありません。左の棒は時刻 0 の状態だけの確率、右の棒は 2 ステップ後の状態だけの確率だからです。
+
+足りないのは、「はじめに U にいて、しかも、2 ステップ後に F にいる」という、2 つの状態の組の確率です。
+
+## 同時分布
+
+組の確率は、はじめの状態にいる確率と、そこから移る確率の積です。U から F への組で計算します。
+
+- はじめに U にいる確率は、`{python} dec(p0[U])` です
+- はじめに U にいた分子が、2 ステップ後に F にいる確率は、$\Pmat^2$ の「はじめ U」の行、「後で F」の列にある `{python} fix(P2[U][F])` です
+
+2 つめは、はじめに U にいることを条件とする[条件つき確率](markov-chains.qmd#term-conditional-probability)です。だから、両方が起きる確率は、2 つの積になります。時刻 $t$ の状態を $\stateat{t}$ と書きます。
+
+`{python} steps(r"\Prob(\stateat{0}=\mathrm U,\,\stateat{2}=\mathrm F)", sub(dec(p0[U])) + r"\cdot " + fix(P2[U][F]), acc(dec(J[U][F])))`
+
+ほかの組も、同じように計算します。$\Pmat^2$ のそれぞれの行に、はじめにその状態にいる確率を掛けます。
+
+`{python} rows_of(*(r"\small\text{はじめ %s}&:\;" % STATES[i] + sub(dec(p0[i])) + r"\cdot(" + ",\\,".join(fix(x) for x in P2[i]) + r")\\ &\;=(" + ",\\,".join(acc(dec(x)) if (i, j) == (U, F) else dec(x) for j, x in enumerate(J[i])) + ")" for i in range(n)))`
+
+**このように、2 つの時刻の状態の、すべての組に付けた確率を、[同時分布]{.term}と呼びます。** 「同時」は、2 つの出来事がどちらも起きるという意味です。時刻が同じという意味ではありません。
+
+遷移行列では、行ごとの和が 1 でした。同時分布では、すべての組の確率の和が 1 です。どの分子も、9 つの組のうち、ちょうど 1 つに当てはまるからです。
+
+2 ステップでないときも、同じように作れます。ステップ数を $k$ とします。はじめに状態 $i$ にいて、$k$ ステップ後に状態 $j$ にいる確率を、$\jointcomp{i}{j}$ と書きます。これを第 $i$ 行、第 $j$ 列に並べた行列が、$\Joint$ です。例では、上の 3 行の計算の結果が、$\Joint$ の 3 つの行です。
+
+$\jointcomp{i}{j}$ は、はじめの確率と、はじめの状態を条件とする確率の積です。はじめの確率は、$\probvec{0}$ の第 $i$ 成分 $\probcomp{i}{0}$ です。マルコフ連鎖では、条件つき確率が、$\Pmat^k$ の第 $i$ 行、第 $j$ 列の成分になります。
+
+$$
+\begin{aligned}
+\jointcomp{i}{j}&=\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&=\class{m-sub}{\probcomp{i}{0}}\,(\Pmat^k)_{ij}
+\end{aligned}
+$$
+
+:::: {.claims}
+::: {#def-joint-distribution}
+## 2 つの時刻の同時分布
+
+状態が有限個の確率過程（時刻ごとの状態が確率で決まるもの）の、時刻 $0$ の状態 $\stateat{0}$ と、時刻 $k$ の状態 $\stateat{k}$ を考えます。$k$ は $1$ 以上とします。すべての状態の組 $i$、$j$ に付けた確率
+
+$$
+\begin{aligned}
+&\jointcomp{i}{j}\\
+&=\Prob(\stateat{0}=i,\,\stateat{k}=j)
+\end{aligned}
+$$ {#eq-joint-distribution}
+
+を、$\stateat{0}$ と $\stateat{k}$ の同時分布と呼びます。$\jointcomp{i}{j}$ を第 $i$ 行、第 $j$ 列に置いた行列を $\Joint$ と書きます。成分はすべて $0$ 以上で、すべての成分の和は $1$ です。
+:::
+
+::: {#thm-joint-from-transition}
+## マルコフ連鎖の同時分布
+
+マルコフ連鎖（@def-markov-chain）の、時刻 $0$ と $k$ の状態の同時分布（@def-joint-distribution）は、初期分布の成分と、$k$ ステップの遷移確率の積です。
+
+$$
+\jointcomp{i}{j}=\probcomp{i}{0}\,(\Pmat^k)_{ij}
+$$ {#eq-joint-from-transition}
+:::
+
+::: {.proof}
+組の確率を、時刻 $0$ の状態を条件とする確率に分けます。$\probcomp{i}{0}>0$ のとき、条件つき確率の定義と、@thm-k-step-transition で $t=0$ とした式から、
+
+$$
+\begin{aligned}
+&\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&=\Prob(\stateat{0}=i)\\
+&\;\times\Prob(\stateat{k}=j\mid\stateat{0}=i)\\
+&=\probcomp{i}{0}\,(\Pmat^k)_{ij}
+\end{aligned}
+$$
+
+です。$\probcomp{i}{0}=0$ のときは、はじめに $i$ にいる組の確率も $0$ なので、両辺が $0$ で成り立ちます。
+:::
+::::
+
+## 周辺分布
+
+冒頭の問いは、折りたたまれた分子の中での割合を尋ねています。だから、U から F への組のほかに、F に着く組の全体も要ります。
+
+組の確率を帯の太さで描くと、「？」だった所がつながり、F に着く組がすべて見えます。
+
+```{python}
+#| label: fig-joint
+#| echo: false
+#| fig-cap: "帯 1 本が、1 つの組です。帯の太さが、その組の確率です。黄色の帯は、U から F への組です。確率が 0 の組には、帯がありません。"
+ax = canvas(4.6, 3.35)
+pair(ax, J, 2.95, 1.05, 3.35)
+plt.show()
+```
+
+左の棒の長さは、そこから出る帯の太さの和です。右の棒の長さは、そこに入る帯の太さの和です。
+
+帯が表すのは、はじめと 2 ステップ後の状態だけです。U から F へは 1 ステップでは移れないので、黄色の帯の分子は、どれも途中で B を通っています。帯には、その途中を描いていません。
+
+同じ足し算を、表でします。
+
+```{python}
+#| echo: false
+summed(J, "後で", mark=True)
+```
+
+- **U の行**には、はじめに U にいた分子が、2 ステップ後にどこにいるかが、もれも重なりもなく並んでいます。だから、行の和は、はじめに U にいる確率 `{python} dec(p0[U])` です
+- **F の列**には、2 ステップ後に F にいる分子が、はじめにどこにいたかが、もれも重なりもなく並んでいます。だから、列の和は、2 ステップ後に F にいる確率 `{python} dec(p2[F])` です
+
+同時分布を、片方の時刻の状態についてすべて足すと、もう片方の時刻の状態だけの確率が残ります。これを、[**周辺分布**]{.term}と呼びます。
+
+もれも重なりもなく並ぶことは、どの同時分布でも同じです。だから、行の和と列の和は、いつも、2 つの時刻の確率ベクトルの成分になります。$\probcomp{j}{k}$ は、$\probvec{k}$ の第 $j$ 成分です。
+
+$$
+\begin{aligned}
+\small\text{行の和：}&\sum_{j}\jointcomp{i}{j}=\class{m-sub}{\probcomp{i}{0}}\\[4pt]
+\small\text{列の和：}&\sum_{i}\jointcomp{i}{j}=\class{m-sub}{\probcomp{j}{k}}
+\end{aligned}
+$$
+
+**$\probvec{0}$ の U、B、F の成分が、順に `{python} dec(s0[U])`、`{python} dec(s0[B])`、`{python} dec(s0[F])` のとき、はじめと 1 ステップ後の同時分布を作ってください。行の和と列の和は、それぞれ何になるでしょうか。** 1 ステップの遷移行列は、次のとおりでした。
+
+`{python} dm(table(P, "いま", "次に"))`
+
+::: {.fold title="答え"}
+1 ステップなので、$\Pmat$ のそれぞれの行に、はじめにその状態にいる確率を掛けます。
+
+```{python}
+#| echo: false
+summed(S, "後で")
+```
+
+行の和は $\probvec{0}$ です。1 つの行には、はじめにその状態にいた分子の行き先が、すべて並ぶからです。列の和は $\probvec{1}$ です。1 つの列には、1 ステップ後にその状態にいる分子の、はじめの状態が、すべて並ぶからです。
+:::
+
+:::: {.claims}
+::: {#def-marginal-distribution}
+## 周辺分布
+
+同時分布（@def-joint-distribution）の成分を、片方の時刻の状態のすべてについて足したものを、もう片方の時刻の状態の周辺分布と呼びます。行の和 $\sum_j\jointcomp{i}{j}$ を並べたものが時刻 $0$ の、列の和 $\sum_i\jointcomp{i}{j}$ を並べたものが時刻 $k$ の状態の周辺分布です。
+:::
+
+::: {#prp-joint-marginals}
+## 行の和と列の和
+
+同時分布の 2 つの周辺分布（@def-marginal-distribution）は、時刻 $0$ と時刻 $k$ の確率ベクトル（@def-probability-vector）です。
+
+$$
+\begin{aligned}
+&\sum_{j}\jointcomp{i}{j}=\probcomp{i}{0}\\
+&\sum_{i}\jointcomp{i}{j}=\probcomp{j}{k}
+\end{aligned}
+$$ {#eq-joint-marginals}
+:::
+
+::: {.proof}
+時刻 $k$ の状態は、どれか 1 つだけです。違う $j$ の出来事は同時に起きず、すべての $j$ を合わせると必ず起きるので、@eq-joint-distribution を $j$ について足すと、
+
+$$
+\begin{aligned}
+&\sum_{j}\Prob(\stateat{0}=i,\,\stateat{k}=j)\\
+&=\Prob(\stateat{0}=i)=\probcomp{i}{0}
+\end{aligned}
+$$
+
+です。時刻 $0$ の状態も、どれか 1 つだけなので、$i$ について足すと、同じ理由で $\Prob(\stateat{k}=j)=\probcomp{j}{k}$ になります。
+:::
+::::
+
+## 条件つき確率の 2 つの向き
+
+冒頭の問いに答えます。知りたいのは、2 ステップ後に F にいる分子だけを集めたとき、その中で、はじめに U にいた分子が占める割合です。
+
+条件つき確率は、組の確率を、条件にした出来事の確率で割った値です。U から F への組の確率は、`{python} dec(J[U][F])` でした。この同じ値を、はじめに U にいる確率で割るか、2 ステップ後に F にいる確率で割るかで、答える問いが変わります。
+
+```{python}
+#| label: fig-two-directions
+#| echo: false
+#| fig-cap: "黄色の部分は、どちらの棒でも、U から F へ移った同じ分子です。上の棒は行き先で、下の棒ははじめの状態で、区切っています。どちらの棒も、全体の長さを 1 として描いています。"
+ax = canvas(4.6, 3.3)
+wide = 4.2
+for y, title, whole, parts in ((2.3, f"はじめに U にいた分子（確率 {dec(p0[U])}）", p0[U], [(f"{STATES[j]} へ", J[U][j], j == F) for j in range(n)]),
+                               (0.5, f"2 ステップ後に F にいる分子（確率 {dec(p2[F])}）", p2[F], [(f"{STATES[i]} から", J[i][F], i == U) for i in range(n) if J[i][F]])):
+    label(ax, 0.2, y + 0.72, title, 12.5, ha="left", weight="bold")
+    x, down = 0.2, 0
+    for name, v, hit in parts:
+        w = float(v / whole) * wide
+        rect(ax, x, y, w, 0.42, "accent" if hit else "main")
+        fits = w > 0.8                                # 狭い区画の名前は、右端にそろえて 1 行ずつ下げる
+        label(ax, x + w / 2 if fits else x + w, y - 0.2 - 0.24 * down, f"{name} {dec(v / whole)}", 12.5, ha="center" if fits else "right")
+        down += not fits
+        x += w
+plt.show()
+```
+
+はじめに U にいた分子が、2 ステップ後に F にいる確率は、組の確率を、U の行の和で割った値です。
+
+`{python} steps(r"\Prob(\stateat{2}=\mathrm F\mid\stateat{0}=\mathrm U)", r"\frac{%s}{%s}=%s" % (acc(dec(J[U][F])), sub(dec(p0[U])), dec(J[U][F] / p0[U])))`
+
+2 ステップ後に F にいる分子が、はじめに U にいた確率は、同じ組の確率を、F の列の和で割った値です。冒頭の問いに答えるのは、こちらです。
+
+`{python} steps(r"\Prob(\stateat{0}=\mathrm U\mid\stateat{2}=\mathrm F)", r"\frac{%s}{%s}=%s" % (acc(dec(J[U][F])), sub(dec(p2[F])), dec(J[U][F] / p2[F])))`
+
+割る値が `{python} dec(p0[U])` から `{python} dec(p2[F])` に減るので、同じ `{python} dec(J[U][F])` の占める割合は、大きくなります。はじめに F にいた分子はいないので、残りの `{python} dec(J[B][F] / p2[F])` は、はじめに B にいた分子です。
+
+**この例では、2 ステップ後に折りたたまれている分子の 8 割が、はじめ、境界の状態にいました。** はじめにいた分子は、U が B の 3 倍です。けれども、2 ステップで F へ移る確率は、B からの `{python} fix(P2[B][F])` が、U からの `{python} fix(P2[U][F])` の 12 倍です。12 を 3 で割ると 4 なので、F に着く分子のうち、B から来た分子は、U から来た分子の 4 倍になります。
+
+どの同時分布でも、割る和が正なら、2 つの向きの条件つき確率を取り出せます。行の和で割ると、はじめの状態を条件とする確率になります。列の和で割ると、$k$ ステップ後の状態を条件とする確率になります。
+
+$$
+\begin{aligned}
+&\Prob(\stateat{k}=j\mid\stateat{0}=i)=\frac{\jointcomp{i}{j}}{\class{m-sub}{\probcomp{i}{0}}}\\[6pt]
+&\Prob(\stateat{0}=i\mid\stateat{k}=j)=\frac{\jointcomp{i}{j}}{\class{m-sub}{\probcomp{j}{k}}}
+\end{aligned}
+$$
+
+例の F の行は、和が 0 なので割れません。はじめに F にいた分子がいないので、F から移る確率は、同時分布だけからは分かりません。
+
+**ある同時分布が、次の表で与えられました。はじめに U にいた分子が、$k$ ステップ後に F にいる確率はいくつでしょうか。$k$ ステップ後に F にいる分子が、はじめに U にいた確率はいくつでしょうか。**
+
+`{python} dm(table(given, "はじめ", "後で", 2))`
+
+::: {.fold title="答え"}
+どちらも、U の行と F の列が交わる `{python} dec(given[U][F])` を割ります。
+
+`{python} rows_of(r"\small\text{U の行の和}&:" + "+".join(dec(x) for x in given[U]) + "=" + dec(rows(given)[U]), r"\small\text{F の列の和}&:" + "+".join(dec(r[F]) for r in given) + "=" + dec(cols(given)[F]))`
+
+`{python} rows_of(r"&\small\text{はじめ U の分子が、後で F：}\\ &\frac{%s}{%s}=%s" % (dec(given[U][F]), dec(rows(given)[U]), dec(given[U][F] / rows(given)[U])), r"&\small\text{後で F の分子が、はじめ U：}\\ &\frac{%s}{%s}=%s" % (dec(given[U][F]), dec(cols(given)[F]), dec(given[U][F] / cols(given)[F])))`
+
+2 つの値が違うのは、割る値が違うからです。1 つめは、はじめに U にいた分子の全体で割ります。2 つめは、$k$ ステップ後に F にいる分子の全体で割ります。
+:::
+
+## 周辺分布が同じ同時分布
+
+例では、遷移行列を使って、同時分布を求めました。遷移行列が分からず、2 つの時刻の確率ベクトルだけが分かっているときも、同時分布を求められるでしょうか。
+
+例では、求められません。行の和と列の和を変えずに、同時分布の成分を変えられるからです。U と B の行と、U と F の列が交わる、4 つの成分を選びます。そこに、同じ量を足し引きします。量は、例として `{python} dec(move)` に決めます。
+
+`{python} dm(r"\begin{array}{r|cc} & \small\text{後で U} & \small\text{後で F}\\ \hline \small\text{はじめ U} & %s-%s & %s\\ \small\text{はじめ B} & %s+%s & %s-%s\end{array}" % (dec(J[U][U]), dec(move), acc(dec(J[U][F]) + "+" + dec(move)), dec(J[B][U]), dec(move), dec(J[B][F]), dec(move)))`
+
+この表では、どの行にも、どの列にも、足した所と引いた所が 1 つずつあります。だから、行の和も列の和も変わりません。計算した後の成分も、どれも 0 以上なので、これも同時分布です。
+
+```{python}
+#| label: fig-same-marginals
+#| echo: false
+#| fig-cap: "両端の棒は、上と下で同じです。違うのは、間の帯だけです。黄色の帯は、U から F への組です。"
+ax = canvas(4.6, 7.1)
+for base, title, A in ((3.65, "遷移行列から求めた同時分布", J), (0, "4 つの成分を変えた同時分布", K)):
+    label(ax, 0.2, base + 3.3, title, 13, ha="left", weight="bold")
+    pair(ax, A, base + 2.75, 1.05, 3.35, size=2.15, gap=0.2)
+plt.show()
+```
+
+F にいる分子のうち、はじめに U にいた分子の割合を比べます。F の列の和は、どちらも `{python} dec(p2[F])` です。遷移行列から求めた同時分布では、割合は `{python} dec(J[U][F] / p2[F])` でした。4 つの成分を変えた同時分布では、次のとおりです。
+
+`{python} dm(r"\frac{%s}{%s}=%s" % (acc(dec(K[U][F])), sub(dec(p2[F])), dec(K[U][F] / p2[F])))`
+
+**2 つの時刻の確率ベクトルだけでは、冒頭の問いの答えは 1 つに決まりません。** 変えた後の同時分布では、折りたたまれた分子の半分より多くが、はじめに U にいたことになります。同時分布を行や列について足すと、どの状態からどの状態へ移ったかが消えます。だから、2 つの時刻の確率ベクトルをどれだけ正確に測っても、どちらの同時分布なのかは分かりません。
+
+次の図で、「U から F への組の確率」の黄色の棒を、上下に引いてみてください。組の確率を変えても、両端の水色の棒は変わらず、間の帯だけが変わります。
+
+```{=html}
+<div class="widget" id="widget-coupling"></div>
+```
+
+この例では、U から F への組の確率を、`{python} dec(low)` から `{python} dec(high)` までの、どの値にもできます。この範囲なら、ほかの 3 つの成分も 0 以上のままです。`{python} dec(high)` は、F の列の和です。これを超えると、列の和を変えないために、B から F への組の確率が負になります。折りたたまれた分子が、すべて B から来ていても、すべて U から来ていても、2 つの時刻の確率ベクトルは同じです。
+
+## カップリング
+
+2 つの時刻の確率ベクトルだけから言えるのは、同時分布が、その 2 つを周辺分布に持つ候補のどれかだ、ということまでです。この候補に、名前を付けます。
+
+決められた 2 つの確率ベクトルを周辺分布に持つ同時分布を、その 2 つの確率ベクトルの[**カップリング**]{.term}と呼びます。前の節で見た同時分布は、どれも、$\probvec{0}$ と $\probvec{2}$ のカップリングです。
+
+どんなときに何通りもあるかを調べるために、まず、2 つの確率ベクトルだけから 1 つ作ります。状態 $i$ から $j$ への組に、それぞれの成分の積を付けます。
+
+$$
+\class{m-sub}{\probcomp{i}{0}}\,\class{m-sub}{\probcomp{j}{k}}
+$$
+
+例の $\probvec{0}$ と $\probvec{2}$ でこの積を作ると、U の行は、`{python} dec(p0[U])` に $\probvec{2}$ の 3 つの成分を掛けたものになります。$\probvec{2}$ の成分の和は 1 なので、行の和は `{python} dec(p0[U])` に戻ります。ほかの行も列も、同じ理由で、決められた確率に戻ります。
+
+この積は、はじめの状態と $k$ ステップ後の状態が[独立](markov-chains.qmd#term-independence)なときの同時分布です。はじめにどの状態にいた分子を選んでも、$k$ ステップ後に状態 $j$ にいる確率は、同じ $\probcomp{j}{k}$ です。
+
+別のカップリングは、前の節と同じように、4 つの成分に同じ量を足し引きして作ります。**どちらの確率ベクトルにも、0 でない成分が 2 つ以上あれば、カップリングは何通りもあります。** 成分の積で作ったカップリングから、0 でない成分の行を 2 つ、列を 2 つ選びます。交わる 4 つの成分は、どれも正です。だから、小さな量なら、引いても 0 以上のままです。
+
+どちらかの時刻に、すべての分子が 1 つの状態にいるなら、カップリングは 1 つに決まります。たとえば、はじめにすべての分子が U にいるなら、後でどの状態にいる分子も、U から来ています。
+
+**はじめの確率ベクトルの U、B、F の成分が、順に `{python} dec(ca[U])`、`{python} dec(ca[B])`、`{python} dec(ca[F])` で、$k$ ステップ後の成分が、順に `{python} dec(cb[U])`、`{python} dec(cb[B])`、`{python} dec(cb[F])` です。カップリングを 2 つ作り、移り方の違いを言ってください。**
+
+::: {.fold title="答えの例"}
+1 つめは、成分の積です。
+
+```{python}
+#| echo: false
+summed(C, "後で")
+```
+
+2 つめは、U と F の行と、U と F の列が交わる 4 つの成分に、`{python} dec(cm)` を足し引きして作ります。
+
+```{python}
+#| echo: false
+summed(D, "後で")
+```
+
+行の和と列の和は、どちらの表でも同じです。はじめと同じ状態にいる確率は、左上から右下へ並ぶ 3 つの成分の和です。1 つめは `{python} dec(sum(C[i][i] for i in range(n)))`、2 つめは `{python} dec(sum(D[i][i] for i in range(n)))` なので、2 つめのほうが、はじめと同じ状態にいる分子が多くなります。
+:::
+
+:::: {.claims}
+::: {#def-coupling}
+## カップリング
+
+2 つの確率ベクトル（@def-probability-vector）を決めます。それを 2 つの周辺分布（@def-marginal-distribution）に持つ同時分布を、その 2 つの確率ベクトルのカップリングと呼びます。行列で書くと、成分がすべて $0$ 以上で、行の和が 1 つめの確率ベクトルの成分、列の和が 2 つめの確率ベクトルの成分になる行列です。
+:::
+::::
+
+## 移り方を知るための情報
+
+冒頭の問いの答えは、2 つの時刻の確率ベクトルだけでは決まりません。この 2 つの確率ベクトルのカップリングは何通りもあり、U から F への組の確率も、1 つに決まらないからです。
+
+答えるには、U から F への組の確率を決める情報が要ります。分子を 1 つずつ、両方の時刻で調べられるなら、組ごとの割合を、そのまま数えられます。例では、遷移行列を使って、組の確率を求めました。だから、折りたたまれた分子の 8 割は、はじめ、境界の状態にいたと言えました。
+
+```{python}
+#| echo: false
+#| output: asis
+data = {"states": list(STATES), "J": [[float(x) for x in r] for r in J]}
+print('```{=html}\n<script type="application/json" id="joint-data">' + json.dumps(data) + '</script>\n<script src="media/joint-distribution/widgets.js"></script>\n```')
+```

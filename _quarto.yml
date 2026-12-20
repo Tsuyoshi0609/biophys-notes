@@ -41,6 +41,7 @@ book:
     - part: statmech/index.qmd
       chapters:
         - statmech/markov-chains.qmd
+        - statmech/joint-distribution.qmd
     - thermo/index.qmd
     - quantum/index.qmd
     - part: math/index.qmd

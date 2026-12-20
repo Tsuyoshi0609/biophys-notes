@@ -68,3 +68,18 @@ args = 2
 meaning = "時刻 t に状態 i にいる確率"
 domain = "stochastic"
 example = ["i", "t"]
+
+[[symbol]]
+name = "Joint"
+tex = '\mathbf{J}'
+meaning = "同時分布を並べた行列"
+note = "行は時刻 0 の状態、列は k ステップ後の状態"
+domain = "stochastic"
+
+[[symbol]]
+name = "jointcomp"
+tex = 'J_{#1#2}'
+args = 2
+meaning = "時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率"
+domain = "stochastic"
+example = ["i", "j"]
