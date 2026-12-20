@@ -9,7 +9,7 @@ biophys-notes/
 ├── README.md               サイトの説明と準備
 ├── CLAUDE.md・.claude/     Claude の入口、ルール・スキル・スクリプト
 ├── docs/                   plans/ は構成案（git に載る）、reports/ は Claude の報告、notes/ は人のメモ、lessons/ は経過ファイル（learn-it の材料と依頼文）。plans/ のほかは git に載らない
-├── statmech/・quantum/・math/・advanced/・logic/・notation/   サイトのページ（部ごと）
+├── statmech/・thermo/・mechanics/・quantum/・ml/・math/・terms/・logic/・notation/   サイトのページ（部ごと）
 ├── examples/               例に使う系の値
 ├── _theme/・_filters/・_quarto.yml   見た目と組み立て
 ├── scripts/                作り直す・見る入口

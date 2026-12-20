@@ -2,7 +2,7 @@
 
 > 名前: <英小文字とハイフン。ページのファイル名になる>
 > 状態: 案
-> 部: <statmech・thermo・quantum・math・advanced>
+> 部: <statmech・thermo・mechanics・quantum・ml・math>
 > 段: <1・2・3>
 > 前提: <先に読むページの名前。読点で並べる。無ければ「なし」>
 > 材料: なし

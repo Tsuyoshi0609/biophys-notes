@@ -9,7 +9,7 @@
 | `README.md` | サイトの説明と準備 |
 | `index.qmd` | サイトのトップ（導入と、全ページの目次） |
 | `about.qmd` | 「このサイトについて」（GitHub での連絡の方法） |
-| `statmech/`・`thermo/`・`quantum/`・`math/`・`advanced/` | 部ごとのページ。`index.qmd` は部の入口、`media/` は動画・触れるページ・ページの部品（`<ページ名>/widgets.js`）・描けない画像 |
+| `statmech/`・`thermo/`・`mechanics/`・`quantum/`・`ml/`・`math/` | 部ごとのページ。`index.qmd` は部の入口、`media/` は動画・触れるページ・ページの部品（`<ページ名>/widgets.js`）・描けない画像 |
 | `terms/` | 専門用語の索引のページ（中身は印と辞書から自動で入る） |
 | `notation/` | 文字の正本（`notation.toml`）と、文字の表のページ |
 | `logic/` | 論理グラフのページ |

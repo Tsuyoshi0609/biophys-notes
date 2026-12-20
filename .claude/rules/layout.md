@@ -6,7 +6,7 @@
 
 | 場所 | 置くもの | git |
 |---|---|---|
-| `<部>/`（`statmech/`・`thermo/`・`quantum/`・`math/`・`advanced/`） | サイトのページ（`page.md`）。`<部>/media/` に動画・触れるページ・描けない画像（`media.md`） | 載せる |
+| `<部>/`（`statmech/`・`thermo/`・`mechanics/`・`quantum/`・`ml/`・`math/`） | サイトのページ（`page.md`）。`<部>/media/` に動画・触れるページ・描けない画像（`media.md`） | 載せる |
 | `terms/`・`notation/`・`logic/` | 索引のページ、文字の正本と表のページ、論理グラフのページ | 載せる |
 | `examples/` | 例に使う系の値。ページの数はここから計算する | 載せる |
 | `_theme/`・`_filters/`・`_quarto.yml` | 見た目と組み立て | 載せる |

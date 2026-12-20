@@ -1,6 +1,6 @@
 # 生物物理の基礎ノート
 
-統計力学・熱力学・量子力学・数学・発展を定義と導出でつなぐノートのサイト（Quarto の book）。公開先: https://tsuyoshi0609.github.io/biophys-notes/
+統計力学・熱力学・解析力学・量子力学・機械学習・数学を定義と導出でつなぐノートのサイト（Quarto の book）。公開先: https://tsuyoshi0609.github.io/biophys-notes/
 
 サイトの進め方（人と Claude Code でどう作るか）は [progress/README.md](progress/README.md)、Claude が従う決まりは [CLAUDE.md](CLAUDE.md) にある。
 

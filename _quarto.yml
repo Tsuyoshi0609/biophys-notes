@@ -28,7 +28,7 @@ book:
     location: navbar
     type: overlay
   # 部とページは左の目次にだけ出す。部は畳んでおき、今いる部だけが開く。
-  # 並びは、題の部（統計力学・熱力学・量子力学・数学・発展）と、道具と案内をまとめた「その他」の 6 つだけ（.claude/rules/page.md）
+  # 並びは、題の部（統計力学・熱力学・解析力学・量子力学・機械学習・数学）と、道具と案内をまとめた「その他」の 7 つだけ（.claude/rules/page.md）
   sidebar:
     style: docked
     collapse-level: 1
@@ -43,11 +43,12 @@ book:
         - statmech/markov-chains.qmd
         - statmech/joint-distribution.qmd
     - thermo/index.qmd
+    - mechanics/index.qmd
     - quantum/index.qmd
+    - ml/index.qmd
     - part: math/index.qmd
       chapters:
         - math/vectors-matrices.qmd
-    - advanced/index.qmd
     - part: "その他"
       chapters:
         - terms/index.qmd

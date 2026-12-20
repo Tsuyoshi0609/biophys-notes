@@ -1,6 +1,6 @@
 # CLAUDE.md — biophys-notes
 
-**ここは、統計力学・熱力学・量子力学・数学・発展を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
+**ここは、統計力学・熱力学・解析力学・量子力学・機械学習・数学を定義と導出でつなぐノートのサイトを、人と Claude が協力して作るリポジトリである。**
 サイト（Quarto の book）のページ・テーマ・例のコードはルートに置き、`progress/` がそれを導き、記録する。`progress/` は、目的と扱う範囲（`progress/policy/`）・
 サイトの仕組み（`progress/method.md`）・ページの並び（`progress/plans/series.md`）・いまの状態と案内（`progress/docs/`）を持つ。
 ページごとの構成案は `docs/plans/`、会話でできた報告は `docs/reports/`、人のメモは `docs/notes/`、経過ファイル（learn-it の材料と依頼文）は `docs/lessons/` に置く。
