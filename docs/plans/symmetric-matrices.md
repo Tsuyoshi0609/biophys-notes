@@ -1,11 +1,11 @@
 # 対称行列のスペクトル分解
 
 > 名前: symmetric-matrices
-> 状態: 承認
+> 状態: 下書き
 > 部: math
 > 段: 1
 > 前提: eigenvectors
-> 材料: なし
+> 材料: docs/lessons/2026-12-20-symmetric-matrices
 
 ## 目的
 

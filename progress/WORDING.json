@@ -379,6 +379,46 @@
                 "ja": [],
                 "en": []
             }
+        },
+        {
+            "ja": "対称行列",
+            "yomi": "たいしょうぎょうれつ",
+            "en": "symmetric matrix",
+            "description": "行と列を入れ替えても変わらない正方行列",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "内積",
+            "yomi": "ないせき",
+            "en": "inner product",
+            "description": "2 つの列ベクトルの、同じ番号の成分どうしを掛けて足した数",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "直交",
+            "yomi": "ちょっこう",
+            "en": "orthogonality",
+            "description": "2 つの列ベクトルの内積が 0 であること",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "スペクトル定理",
+            "yomi": "すぺくとるていり",
+            "en": "spectral theorem",
+            "description": "対称行列には、長さ 1 で互いに直交する右固有ベクトルが、行の数だけあるという定理",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
         }
     ]
 }
