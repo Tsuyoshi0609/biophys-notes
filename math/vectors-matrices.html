@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../terms/index.html" rel="next">
+<link href="../math/eigenvectors.html" rel="next">
 <link href="../math/index.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-5fc0d24a8c7af18873fda0037c2d022f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-72f5c9fdba4b1eb4b9d60e31cd2fe65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -102,7 +102,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     "jointcomp": [
         "J_{#1#2}",
         2
-    ]
+    ],
+    "sqmat": "\\mathbf{A}",
+    "eigval": "\\lambda",
+    "righteig": "\\psi",
+    "lefteig": "\\varphi"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -364,7 +368,7 @@ window.Widgets = (() => {
   };
 
   // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
-  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height, every（横の目盛りの間隔。既定 1）, r（点の半径。既定 4.5）, xname（横軸の名前。既定「時刻」）, target（点線の値）}、set([{name, values, cls, square（点を四角・線を破線に）}])
   const lines = (host, o) => {
     const svg = el("svg", { class: "w-fit" }, host);
     const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
@@ -373,7 +377,7 @@ window.Widgets = (() => {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const mark = (x, y, s) => (s.square
       ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
-      : el("circle", { cx: x, cy: y, r: 4.5, class: s.cls }, svg));
+      : el("circle", { cx: x, cy: y, r: o.r || 4.5, class: s.cls }, svg));
     return {
       set(series) {
         svg.replaceChildren();
@@ -384,8 +388,9 @@ window.Widgets = (() => {
           el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
           el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
         }
-        for (let t = 0; t <= o.T; t++) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
-        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, "時刻");
+        for (let t = 0; t <= o.T; t += o.every || 1) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, o.xname || "時刻");
+        if (o.target !== undefined) el("line", { x1: left, x2: W, y1: Y(o.target), y2: Y(o.target), class: "w-target" }, svg);
         for (const s of series) {
           const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
           el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
@@ -761,6 +766,11 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">確率行列による時間発展</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/eigenvectors.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">行列のスペクトル分解</span></a>
   </div>
 </li>
       </ul>
@@ -1730,8 +1740,8 @@ window.Quarto = {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../terms/index.html" class="pagination-link" aria-label="索引">
-        <span class="nav-page-text">索引</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../math/eigenvectors.html" class="pagination-link" aria-label="行列のスペクトル分解">
+        <span class="nav-page-text"><span class="chapter-title">行列のスペクトル分解</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

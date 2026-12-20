@@ -37,7 +37,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../notation/index.html" rel="next">
-<link href="../math/vectors-matrices.html" rel="prev">
+<link href="../math/eigenvectors.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-5fc0d24a8c7af18873fda0037c2d022f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ecd32ea1bc1754224978ea1db33d77da.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-72f5c9fdba4b1eb4b9d60e31cd2fe65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -102,7 +102,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     "jointcomp": [
         "J_{#1#2}",
         2
-    ]
+    ],
+    "sqmat": "\\mathbf{A}",
+    "eigval": "\\lambda",
+    "righteig": "\\psi",
+    "lefteig": "\\varphi"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -364,7 +368,7 @@ window.Widgets = (() => {
   };
 
   // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
-  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height, every（横の目盛りの間隔。既定 1）, r（点の半径。既定 4.5）, xname（横軸の名前。既定「時刻」）, target（点線の値）}、set([{name, values, cls, square（点を四角・線を破線に）}])
   const lines = (host, o) => {
     const svg = el("svg", { class: "w-fit" }, host);
     const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
@@ -373,7 +377,7 @@ window.Widgets = (() => {
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const mark = (x, y, s) => (s.square
       ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
-      : el("circle", { cx: x, cy: y, r: 4.5, class: s.cls }, svg));
+      : el("circle", { cx: x, cy: y, r: o.r || 4.5, class: s.cls }, svg));
     return {
       set(series) {
         svg.replaceChildren();
@@ -384,8 +388,9 @@ window.Widgets = (() => {
           el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
           el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
         }
-        for (let t = 0; t <= o.T; t++) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
-        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, "時刻");
+        for (let t = 0; t <= o.T; t += o.every || 1) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, o.xname || "時刻");
+        if (o.target !== undefined) el("line", { x1: left, x2: W, y1: Y(o.target), y2: Y(o.target), class: "w-target" }, svg);
         for (const s of series) {
           const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
           el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
@@ -734,6 +739,11 @@ window.Widgets = (() => {
   <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/eigenvectors.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">行列のスペクトル分解</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item sidebar-item-section">
@@ -820,6 +830,7 @@ window.Widgets = (() => {
 <li data-key="経路|けいろ|path"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-path">経路</a><span lang="en">path</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-path">マルコフ連鎖</a></span></li>
 <li data-key="k ステップの遷移確率|けーすてっぷのせんいかくりつ|k-step transition probability"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-k-step-transition-probability">k ステップの遷移確率</a><span lang="en">k-step transition probability</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-k-step-transition-probability">マルコフ連鎖</a></span></li>
 <li data-key="結合法則|けつごうほうそく|associativity"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-associativity">結合法則</a><span lang="en">associativity</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-associativity">確率行列による時間発展</a></span></li>
+<li data-key="固有値|こゆうち|eigenvalue"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-eigenvalue">固有値</a><span lang="en">eigenvalue</span><span class="terms-page"><a href="../math/eigenvectors.html#term-eigenvalue">行列のスペクトル分解</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">さ行</h2><ul>
 <li data-key="時間的な一様性|じかんてきないちようせい|time homogeneity"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-time-homogeneity">時間的な一様性</a><span lang="en">time homogeneity</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-time-homogeneity">マルコフ連鎖</a></span></li>
@@ -829,18 +840,25 @@ window.Widgets = (() => {
 <li data-key="条件つき期待値|じょうけんつききたいち|conditional expectation"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-conditional-expectation">条件つき期待値</a><span lang="en">conditional expectation</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-conditional-expectation">確率行列による時間発展</a></span></li>
 <li data-key="条件つき独立|じょうけんつきどくりつ|conditional independence"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-conditional-independence">条件つき独立</a><span lang="en">conditional independence</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-conditional-independence">マルコフ連鎖</a></span></li>
 <li data-key="初期分布|しょきぶんぷ|initial distribution"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-initial-distribution">初期分布</a><span lang="en">initial distribution</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-initial-distribution">マルコフ連鎖</a></span></li>
+<li data-key="スペクトル分解|すぺくとるぶんかい|spectral decomposition"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-spectral-decomposition">スペクトル分解</a><span lang="en">spectral decomposition</span><span class="terms-page"><a href="../math/eigenvectors.html#term-spectral-decomposition">行列のスペクトル分解</a></span></li>
 <li data-key="遷移確率|せんいかくりつ|transition probability"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-transition-probability">遷移確率</a><span lang="en">transition probability</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-transition-probability">マルコフ連鎖</a></span></li>
 <li data-key="遷移行列|せんいぎょうれつ|transition matrix"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-transition-matrix">遷移行列</a><span lang="en">transition matrix</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-transition-matrix">マルコフ連鎖</a></span></li>
+<li data-key="線形独立|せんけいどくりつ|linear independence"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-linear-independence">線形独立</a><span lang="en">linear independence</span><span class="terms-page"><a href="../math/eigenvectors.html#term-linear-independence">行列のスペクトル分解</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">た行</h2><ul>
+<li data-key="単位行列|たんいぎょうれつ|identity matrix"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-identity-matrix">単位行列</a><span lang="en">identity matrix</span><span class="terms-page"><a href="../math/eigenvectors.html#term-identity-matrix">行列のスペクトル分解</a></span></li>
 <li data-key="チャップマン–コルモゴロフの式|ちゃっぷまんこるもごろふのしき|Chapman–Kolmogorov equation"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-chapman-kolmogorov-equation">チャップマン–コルモゴロフの式</a><span lang="en">Chapman–Kolmogorov equation</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-chapman-kolmogorov-equation">マルコフ連鎖</a></span></li>
 <li data-key="転置|てんち|transpose"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-transpose">転置</a><span lang="en">transpose</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-transpose">確率行列による時間発展</a></span></li>
 <li data-key="同時分布|どうじぶんぷ|joint distribution"><a class="terms-name" lang="ja" href="../statmech/joint-distribution.html#term-joint-distribution">同時分布</a><span lang="en">joint distribution</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-joint-distribution">2 つの時刻の同時分布</a></span></li>
 <li data-key="独立|どくりつ|independence"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-independence">独立</a><span lang="en">independence</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-independence">マルコフ連鎖</a></span></li>
 </ul></section>
+<section><h2 class="terms-head no-anchor">は行</h2><ul>
+<li data-key="左固有ベクトル|ひだりこゆうべくとる|left eigenvector"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-left-eigenvector">左固有ベクトル</a><span lang="en">left eigenvector</span><span class="terms-page"><a href="../math/eigenvectors.html#term-left-eigenvector">行列のスペクトル分解</a></span></li>
+</ul></section>
 <section><h2 class="terms-head no-anchor">ま行</h2><ul>
 <li data-key="マルコフ性|まるこふせい|Markov property"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-markov-property">マルコフ性</a><span lang="en">Markov property</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-markov-property">マルコフ連鎖</a></span></li>
 <li data-key="マルコフ連鎖|まるこふれんさ|Markov chain"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-markov-chain">マルコフ連鎖</a><span lang="en">Markov chain</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-markov-chain">マルコフ連鎖</a></span></li>
+<li data-key="右固有ベクトル|みぎこゆうべくとる|right eigenvector"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-right-eigenvector">右固有ベクトル</a><span lang="en">right eigenvector</span><span class="terms-page"><a href="../math/eigenvectors.html#term-right-eigenvector">行列のスペクトル分解</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">ら行</h2><ul>
 <li data-key="列ベクトル|れつべくとる|column vector"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-column-vector">列ベクトル</a><span lang="en">column vector</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-column-vector">確率行列による時間発展</a></span></li>
@@ -860,9 +878,11 @@ window.Widgets = (() => {
 <li data-key="カップリング|かっぷりんぐ|coupling"><a class="terms-name" lang="en" href="../statmech/joint-distribution.html#term-coupling">coupling</a><span lang="ja">カップリング</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-coupling">2 つの時刻の同時分布</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">E</h2><ul>
+<li data-key="固有値|こゆうち|eigenvalue"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-eigenvalue">eigenvalue</a><span lang="ja">固有値</span><span class="terms-page"><a href="../math/eigenvectors.html#term-eigenvalue">行列のスペクトル分解</a></span></li>
 <li data-key="期待値|きたいち|expectation value"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-expectation-value">expectation value</a><span lang="ja">期待値</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-expectation-value">確率行列による時間発展</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">I</h2><ul>
+<li data-key="単位行列|たんいぎょうれつ|identity matrix"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-identity-matrix">identity matrix</a><span lang="ja">単位行列</span><span class="terms-page"><a href="../math/eigenvectors.html#term-identity-matrix">行列のスペクトル分解</a></span></li>
 <li data-key="独立|どくりつ|independence"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-independence">independence</a><span lang="ja">独立</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-independence">マルコフ連鎖</a></span></li>
 <li data-key="初期分布|しょきぶんぷ|initial distribution"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-initial-distribution">initial distribution</a><span lang="ja">初期分布</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-initial-distribution">マルコフ連鎖</a></span></li>
 </ul></section>
@@ -871,6 +891,10 @@ window.Widgets = (() => {
 </ul></section>
 <section><h2 class="terms-head no-anchor">K</h2><ul>
 <li data-key="k ステップの遷移確率|けーすてっぷのせんいかくりつ|k-step transition probability"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-k-step-transition-probability">k-step transition probability</a><span lang="ja">k ステップの遷移確率</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-k-step-transition-probability">マルコフ連鎖</a></span></li>
+</ul></section>
+<section><h2 class="terms-head no-anchor">L</h2><ul>
+<li data-key="左固有ベクトル|ひだりこゆうべくとる|left eigenvector"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-left-eigenvector">left eigenvector</a><span lang="ja">左固有ベクトル</span><span class="terms-page"><a href="../math/eigenvectors.html#term-left-eigenvector">行列のスペクトル分解</a></span></li>
+<li data-key="線形独立|せんけいどくりつ|linear independence"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-linear-independence">linear independence</a><span lang="ja">線形独立</span><span class="terms-page"><a href="../math/eigenvectors.html#term-linear-independence">行列のスペクトル分解</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">M</h2><ul>
 <li data-key="周辺分布|しゅうへんぶんぷ|marginal distribution"><a class="terms-name" lang="en" href="../statmech/joint-distribution.html#term-marginal-distribution">marginal distribution</a><span lang="ja">周辺分布</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-marginal-distribution">2 つの時刻の同時分布</a></span></li>
@@ -885,9 +909,11 @@ window.Widgets = (() => {
 <li data-key="確率ベクトル|かくりつべくとる|probability vector"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-probability-vector">probability vector</a><span lang="ja">確率ベクトル</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-probability-vector">確率行列による時間発展</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">R</h2><ul>
+<li data-key="右固有ベクトル|みぎこゆうべくとる|right eigenvector"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-right-eigenvector">right eigenvector</a><span lang="ja">右固有ベクトル</span><span class="terms-page"><a href="../math/eigenvectors.html#term-right-eigenvector">行列のスペクトル分解</a></span></li>
 <li data-key="行ベクトル|ぎょうべくとる|row vector"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-row-vector">row vector</a><span lang="ja">行ベクトル</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-row-vector">確率行列による時間発展</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">S</h2><ul>
+<li data-key="スペクトル分解|すぺくとるぶんかい|spectral decomposition"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-spectral-decomposition">spectral decomposition</a><span lang="ja">スペクトル分解</span><span class="terms-page"><a href="../math/eigenvectors.html#term-spectral-decomposition">行列のスペクトル分解</a></span></li>
 <li data-key="確率行列|かくりつぎょうれつ|stochastic matrix"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-stochastic-matrix">stochastic matrix</a><span lang="ja">確率行列</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-stochastic-matrix">確率行列による時間発展</a></span></li>
 <li data-key="確率過程|かくりつかてい|stochastic process"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-stochastic-process">stochastic process</a><span lang="ja">確率過程</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-stochastic-process">マルコフ連鎖</a></span></li>
 </ul></section>
@@ -1458,8 +1484,8 @@ window.Widgets = (() => {
   </script>
 <nav class="page-navigation" aria-label="ページ">
   <div class="nav-page nav-page-previous">
-      <a href="../math/vectors-matrices.html" class="pagination-link" aria-label="確率行列による時間発展">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">確率行列による時間発展</span></span>
+      <a href="../math/eigenvectors.html" class="pagination-link" aria-label="行列のスペクトル分解">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">行列のスペクトル分解</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

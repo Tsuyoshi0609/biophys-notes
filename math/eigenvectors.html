@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>行列のスペクトル分解 – 生物物理の基礎ノート</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../terms/index.html" rel="next">
+<link href="../math/vectors-matrices.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-904f27466caf17abe370fcbf2ec83c6b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-72f5c9fdba4b1eb4b9d60e31cd2fe65a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-ff62cc6119971132b4d246e3dffce9ce.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "一致なし",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<!-- notation_build.py が notation/notation.toml から作る。手で直さない -->
+<script>
+window.MathJax = window.MathJax || {};
+window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
+    "Pmat": "\\mathbf{P}",
+    "Expect": "\\mathbb{E}",
+    "Prob": "\\Pr",
+    "stateat": [
+        "X_{#1}",
+        1
+    ],
+    "probvec": [
+        "p(#1)",
+        1
+    ],
+    "probcomp": [
+        "p_{#1}(#2)",
+        2
+    ],
+    "Joint": "\\mathbf{J}",
+    "jointcomp": [
+        "J_{#1#2}",
+        2
+    ],
+    "sqmat": "\\mathbf{A}",
+    "eigval": "\\lambda",
+    "righteig": "\\psi",
+    "lefteig": "\\varphi"
+}});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<script>
+// 折りたたみ（節の終わりの定義と定理・証明・途中の式。_filters/logic.lua が <details> にする）の中を指すリンクで来たら、開いてから見せる
+(() => {
+  const reveal = (id) => {
+    const el = id && document.getElementById(decodeURIComponent(id));
+    if (!el) return;
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+    el.scrollIntoView();
+  };
+  const fromHash = () => reveal(location.hash.slice(1));
+  window.addEventListener("hashchange", fromHash);
+  document.addEventListener("DOMContentLoaded", fromHash);
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) setTimeout(() => reveal(a.getAttribute("href").slice(1)), 0);
+  });
+})();
+</script>
+<script>
+// 触れるページの部品を、ページの流れの中に、その部品だけで見せる。
+// 触れるページ（learn-it の index.html）は説明の本文ごと 1 枚なので、そのまま埋めると、枠の中を送った読む人が
+// 別の説明（違う題・違う番号）に出会う。そこで data-anchor の部品と、それを包む要素だけを残してほかを隠し、
+// 枠の高さを部品に合わせる（同じ源のページなので中を触れる）。
+// src に #部品 を付けないのは、ブラウザが外のページごとその位置へ動かし、読む人が開いた途端に下へ飛ばされるため
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("iframe[data-anchor]").forEach((frame) => {
+    const show = () => {
+      let w, d, el;
+      try {
+        w = frame.contentWindow;
+        d = frame.contentDocument;
+        el = d && d.getElementById(frame.dataset.anchor);
+      } catch (e) { return; }   // 別の源のページは触れない。枠はそのまま全体を見せる
+      if (!el) return;
+      for (let n = el; n !== d.body && n.parentElement; n = n.parentElement) {
+        for (const s of n.parentElement.children) if (s !== n) s.style.display = "none";
+      }
+      d.documentElement.style.overflow = "hidden";
+      const fit = () => {
+        frame.style.height = Math.ceil(el.getBoundingClientRect().bottom + w.scrollY + 16) + "px";
+      };
+      w.scrollTo(0, 0);
+      fit();
+      // 部品は、操作や式の描画で高さが変わる。そのたびに枠を合わせる
+      if (!frame.dataset.fitted && w.ResizeObserver) {
+        new w.ResizeObserver(fit).observe(el);
+        frame.dataset.fitted = "1";
+      }
+    };
+    // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
+    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+  });
+});
+</script>
+<script>
+// 触れる部品の道具（.claude/rules/media.md の「触れる部品」）。ページの部品はこれを組んで作る。
+// - 値は数を打たせず、棒を上下に引いて変える。結果も数の列でなく棒で見せる
+// - 色は値でなく役のクラス（r-main・r-sub・r-accent・r-data-3…、濃さは w-shade-1〜3）で引く。値はテーマにだけある（.claude/rules/style.md）
+// - 数の表示は小数（fmt）。分数にしない
+// 道具: chart（引ける棒グラフ）・lattice（点を引いて作る経路）・lines（時刻ごとの折れ線）・ribbons（2 本の棒をつなぐ帯）・status（✓ と ✗ の一覧）・choice（選ぶボタン）・presets（値を戻すボタン）
+window.Widgets = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const html = (tag, attrs = {}, parent = null, text = null) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text !== null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+
+  // 小数の文字。digits 桁で丸め、末尾の 0 を落とす（0.50 → 0.5、1.00 → 1）
+  const fmt = (x, digits = 2) => {
+    let s = (Math.round(x * 10 ** digits) / 10 ** digits).toFixed(digits);
+    if (s.includes(".")) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s;
+  };
+
+  // 行列の計算
+  const vecmat = (p, M) => M[0].map((_, j) => p.reduce((a, pi, i) => a + pi * M[i][j], 0));
+  const matvec = (M, f) => M.map((row) => row.reduce((a, m, j) => a + m * f[j], 0));
+  const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+
+  // 合計の決まった配分（確率ベクトル）を、整数の刻みで持つ。i 番を u 刻みにし、残りをほかへ今の比で配り直す（最大剰余で整数に）
+  const setShare = (units, i, u, total) => {
+    u = Math.max(0, Math.min(total, Math.round(u)));
+    const rest = total - u;
+    const others = units.map((x, j) => (j === i ? 0 : x));
+    const sumO = others.reduce((a, b) => a + b, 0);
+    const n = units.length - 1;
+    const share = others.map((x, j) => (j === i ? 0 : sumO > 0 ? (x * rest) / sumO : rest / n));
+    const out = share.map(Math.floor);
+    let left = rest - out.reduce((a, b) => a + b, 0);
+    const order = share.map((x, j) => [x - Math.floor(x), j]).filter(([, j]) => j !== i).sort((a, b) => b[0] - a[0]);
+    for (const [, j] of order) { if (left <= 0) break; out[j] += 1; left -= 1; }
+    out[i] = u;
+    return out;
+  };
+
+  // 棒グラフ。groups: [{label, items: [{label, v, cls} | {label, segs: [{v, cls}]}]}]。
+  // o: {min, max, height, unit（棒 1 本の幅）, groupGap（組の間。既定 18）, fit（狭い画面で縮める）, target（点線の値）, targetGroup（点線を引く組。無ければ全体）, digits, drag(gi, ii, v)（あれば棒を引ける）}
+  const chart = (host, o) => {
+    const svg = el("svg", o.fit ? { class: "w-fit" } : {}, host);
+    let groups = o.groups;
+    const bottom = 22, inner = (o.height || 150) - 16 - bottom;
+    let H, top;                        // 組の見出しがあるときは、棒の上の数と重ならないように、上を 1 行ぶん空ける
+    const unit = o.unit || 30, gap = 6, ggap = o.groupGap ?? 18, left = 4;
+    const lo = o.min ?? 0, hi = o.max ?? 1;
+    const y = (v) => top + ((hi - Math.max(lo, Math.min(hi, v))) / (hi - lo)) * inner;
+    let slots = [];
+    const draw = () => {
+      svg.replaceChildren();
+      slots = [];
+      top = groups.some((g) => g.label) ? 29 : 16;
+      H = top + inner + bottom;
+      if (!groups.length) return;      // 値が set で来る前は、幅が決まらない
+      let x = left;
+      const spans = [];
+      groups.forEach((g, gi) => {
+        const x0 = x;
+        g.items.forEach((it, ii) => {
+          slots.push({ gi, ii, x, w: unit });
+          const segs = it.segs || [{ v: it.v, cls: it.cls }];
+          let up = 0, down = 0;
+          for (const s of segs) {
+            const a = s.v >= 0 ? up : down, b = a + s.v;
+            if (s.v >= 0) up = b; else down = b;
+            const y1 = y(Math.max(a, b)), y2 = y(Math.min(a, b));
+            el("rect", { x, y: y1, width: unit, height: Math.max(0, y2 - y1), class: s.cls || it.cls || "r-main" }, svg);
+          }
+          const total = segs.reduce((a, s) => a + s.v, 0);
+          if (o.drag) el("rect", { x: x + 3, y: y(total) - 2, width: unit - 6, height: 4, rx: 2, class: "w-handle " + (it.cls || "r-main") }, svg);
+          el("text", { x: x + unit / 2, y: (total >= 0 ? y(total) : y(0)) - 4, "text-anchor": "middle" }, svg, fmt(total, o.digits ?? 2));
+          if (it.label) el("text", { x: x + unit / 2, y: H - 8, "text-anchor": "middle", class: "w-muted" }, svg, it.label);
+          x += unit + gap;
+        });
+        x -= gap;
+        spans.push([x0, x]);
+        if (g.label) el("text", { x: (x0 + x) / 2, y: 9, "text-anchor": "middle" }, svg, g.label);
+        x += ggap;
+      });
+      const tlabel = o.target !== undefined ? 14 : 0;
+      const width = x - ggap + 4 + tlabel;
+      el("line", { x1: 0, x2: width - tlabel, y1: y(0), y2: y(0), class: "w-axis" }, svg);
+      const span = o.targetGroup !== undefined ? spans[o.targetGroup] : [0, width - tlabel];
+      if (o.target !== undefined && span) {
+        const [a, b] = span;
+        el("line", { x1: a - 4, x2: b + 4, y1: y(o.target), y2: y(o.target), class: "w-target" }, svg);
+        el("text", { x: b + 6, y: y(o.target) + 4, class: "w-muted" }, svg, fmt(o.target));
+      }
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", H);
+      svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+      if (o.drag) svg.classList.add("w-grab");
+    };
+    if (o.drag) {
+      let active = null;
+      const valueAt = (ev) => {
+        const r = svg.getBoundingClientRect();
+        const py = ((ev.clientY - r.top) / r.height) * H;
+        return hi - ((py - top) / inner) * (hi - lo);
+      };
+      svg.addEventListener("pointerdown", (ev) => {
+        const r = svg.getBoundingClientRect();
+        const px = ((ev.clientX - r.left) / r.width) * parseFloat(svg.getAttribute("width"));
+        active = slots.find((s) => px >= s.x - 3 && px <= s.x + s.w + 3) || null;
+        if (!active) return;
+        svg.setPointerCapture(ev.pointerId);
+        o.drag(active.gi, active.ii, valueAt(ev));
+        ev.preventDefault();
+      });
+      svg.addEventListener("pointermove", (ev) => { if (active) o.drag(active.gi, active.ii, valueAt(ev)); });
+      const stop = () => { active = null; };
+      svg.addEventListener("pointerup", stop);
+      svg.addEventListener("pointercancel", stop);
+    }
+    draw();
+    return { set(g) { groups = g; draw(); } };
+  };
+
+  // 経路の格子。横に時刻、縦に状態を並べ、時刻ごとの点を上下に引いて経路を変える（矢印キーでも動く）。
+  // o: {states, sel（時刻ごとの状態の番号）, fixed（動かさない時刻）, weight(i, j)（矢印の遷移確率。0 なら破線のアクセント）, unit, groupGap（chart と同じ値なら、棒と縦にそろう）, on(sel)}
+  const lattice = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const S = o.states, sel = o.sel.slice(), T = sel.length - 1, fixed = o.fixed || [];
+    const r = 14, x0 = 4 + o.unit / 2, dx = o.unit + o.groupGap, top = 36, dy = 50;
+    const W = 2 * x0 + T * dx, H = top + (S.length - 1) * dy + r + 6;
+    const X = (t) => x0 + t * dx, Y = (i) => top + i * dy;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const arrow = (a, b, cls) => {
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      const p = [a[0] + ux * (r + 2), a[1] + uy * (r + 2)], q = [b[0] - ux * (r + 3), b[1] - uy * (r + 3)], h = 9;
+      el("line", { x1: p[0], y1: p[1], x2: q[0] - ux * h, y2: q[1] - uy * h, class: "w-arrow " + cls }, svg);
+      el("path", { d: `M${q[0]} ${q[1]} L${q[0] - ux * h - uy * 5} ${q[1] - uy * h + ux * 5} L${q[0] - ux * h + uy * 5} ${q[1] - uy * h - ux * 5} Z`, class: "w-arrowhead " + cls }, svg);
+    };
+    const draw = () => {
+      const held = svg.contains(document.activeElement) ? document.activeElement.dataset.t : null;
+      svg.replaceChildren();
+      for (let t = 0; t <= T; t++) {
+        el("text", { x: X(t), y: 11, "text-anchor": "middle", class: "w-muted" }, svg, "時刻 " + t);
+        S.forEach((s, i) => {
+          el("circle", { cx: X(t), cy: Y(i), r, class: i === sel[t] ? "w-node r-main" : "w-node" }, svg);
+          el("text", { x: X(t), y: Y(i) + 4, "text-anchor": "middle", class: i === sel[t] ? "w-on" : "w-muted" }, svg, s);
+        });
+      }
+      for (let t = 0; t < T; t++) {
+        const w = o.weight(sel[t], sel[t + 1]), a = [X(t), Y(sel[t])], b = [X(t + 1), Y(sel[t + 1])];
+        arrow(a, b, w > 0 ? "r-main" : "r-accent");
+        el("text", { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 - 8, "text-anchor": "middle", class: "w-halo" }, svg, "× " + fmt(w));
+      }
+      for (let t = 0; t <= T; t++) {
+        if (fixed.includes(t)) continue;
+        const hit = el("circle", { cx: X(t), cy: Y(sel[t]), r: r + 8, class: "w-hit w-grab", tabindex: 0, role: "slider", "data-t": t,
+          "aria-label": "時刻 " + t + " の状態", "aria-valuemin": 1, "aria-valuemax": S.length, "aria-valuenow": sel[t] + 1, "aria-valuetext": S[sel[t]] }, svg);
+        hit.addEventListener("keydown", (ev) => {
+          const d = { ArrowUp: -1, ArrowDown: 1 }[ev.key];
+          if (d) { ev.preventDefault(); move(t, sel[t] + d); }
+        });
+        if (held === String(t)) hit.focus();
+      }
+    };
+    const move = (t, i) => {
+      i = Math.max(0, Math.min(S.length - 1, i));
+      if (i === sel[t]) return;
+      sel[t] = i;
+      draw();
+      o.on(sel);
+    };
+    let active = null;
+    const at = (ev) => { const b = svg.getBoundingClientRect(); return [((ev.clientX - b.left) / b.width) * W, ((ev.clientY - b.top) / b.height) * H]; };
+    const row = (y) => Math.round((y - top) / dy);
+    svg.addEventListener("pointerdown", (ev) => {
+      const [x, y] = at(ev), t = Math.round((x - x0) / dx);
+      if (t < 0 || t > T || fixed.includes(t) || Math.abs(X(t) - x) > r + 10) return;
+      active = t;
+      svg.setPointerCapture(ev.pointerId);
+      move(t, row(y));
+      ev.preventDefault();
+    });
+    svg.addEventListener("pointermove", (ev) => { if (active !== null) move(active, row(at(ev)[1])); });
+    const stop = () => { active = null; };
+    svg.addEventListener("pointerup", stop);
+    svg.addEventListener("pointercancel", stop);
+    draw();
+    return { set(s) { sel.splice(0, sel.length, ...s); draw(); } };
+  };
+
+  // 時刻ごとの値の折れ線。値が無い時刻（null）は点を描かない。
+  // o: {max, ticks（縦の目盛り）, T（最後の時刻）, width, height, every（横の目盛りの間隔。既定 1）, r（点の半径。既定 4.5）, xname（横軸の名前。既定「時刻」）, target（点線の値）}、set([{name, values, cls, square（点を四角・線を破線に）}])
+  const lines = (host, o) => {
+    const svg = el("svg", { class: "w-fit" }, host);
+    const W = o.width || 420, H = o.height || 200, left = 30, right = 10, bottom = 34;
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const mark = (x, y, s) => (s.square
+      ? el("rect", { x: x - 4, y: y - 4, width: 8, height: 8, class: s.cls }, svg)
+      : el("circle", { cx: x, cy: y, r: o.r || 4.5, class: s.cls }, svg));
+    return {
+      set(series) {
+        svg.replaceChildren();
+        const top = 12 + 17 * series.length;
+        const X = (t) => left + 6 + (t * (W - left - right - 6)) / o.T, Y = (v) => H - bottom - (v / o.max) * (H - bottom - top);
+        series.forEach((s, k) => { mark(8, 8 + 17 * k, s); el("text", { x: 18, y: 12 + 17 * k }, svg, s.name); });
+        for (const v of o.ticks) {
+          el("line", { x1: left, x2: W, y1: Y(v), y2: Y(v), class: v === 0 ? "w-axis" : "w-gridline" }, svg);
+          el("text", { x: left - 6, y: Y(v) + 4, "text-anchor": "end", class: "w-muted" }, svg, fmt(v));
+        }
+        for (let t = 0; t <= o.T; t += o.every || 1) el("text", { x: X(t), y: H - bottom + 15, "text-anchor": "middle", class: "w-muted" }, svg, String(t));
+        el("text", { x: (left + W) / 2, y: H - 4, "text-anchor": "middle", class: "w-muted" }, svg, o.xname || "時刻");
+        if (o.target !== undefined) el("line", { x1: left, x2: W, y1: Y(o.target), y2: Y(o.target), class: "w-target" }, svg);
+        for (const s of series) {
+          const pts = s.values.map((v, t) => [v, t]).filter(([v]) => v !== null);
+          el("polyline", { points: pts.map(([v, t]) => `${X(t)},${Y(v)}`).join(" "), class: "w-line " + s.cls + (s.square ? " w-dash" : "") }, svg);
+          for (const [v, t] of pts) mark(X(t), Y(v), s);
+        }
+      },
+    };
+  };
+
+  // 2 本の積み上げ棒（周辺分布）を、組ごとの帯（同時分布）でつなぐ絵。帯の太さが組の確率、棒の長さが行の和と列の和。
+  // o: {states, titles（左右の見出し）, size（確率 1 の長さ）}、set(M, cls(i, j))。M は行が左の状態、列が右の状態
+  const ribbons = (host, o) => {
+    const W = 330, gap = 20, top = 26, size = o.size || 220, xl = 66, xr = 246, w = 18;
+    const H = top + size + gap * (o.states.length - 1) + 12;
+    const svg = el("svg", { class: "w-fit", width: W, height: H, viewBox: `0 0 ${W} ${H}` }, host);
+    return {
+      set(M, cls) {
+        svg.replaceChildren();
+        const a = M.map((r) => r.reduce((s, x) => s + x, 0)), b = M[0].map((_, j) => M.reduce((s, r) => s + r[j], 0));
+        const tops = (v) => { let y = top; return v.map((x) => { const s = y; y += x * size + gap; return s; }); };
+        const L = tops(a), R = tops(b), lo = L.slice(), ro = R.slice();
+        M.forEach((r, i) => r.forEach((x, j) => {
+          const h = x * size, y = lo[i], z = ro[j], x1 = xl + w, m = (x1 + xr) / 2;
+          lo[i] += h; ro[j] += h;
+          if (x > 1e-9) el("path", { d: `M${x1} ${y}C${m} ${y} ${m} ${z} ${xr} ${z}V${z + h}C${m} ${z + h} ${m} ${y + h} ${x1} ${y + h}Z`, class: "w-ribbon " + cls(i, j) }, svg);
+        }));
+        o.states.forEach((s, i) => {
+          for (const [x, y, v, tx, anchor] of [[xl, L[i], a[i], xl - 7, "end"], [xr, R[i], b[i], xr + w + 7, "start"]]) {
+            el("rect", { x, y, width: w, height: Math.max(v * size, 1), class: "r-sub" }, svg);
+            el("text", { x: tx, y: y + (v * size) / 2 + 4, "text-anchor": anchor }, svg, `${s}  ${fmt(v)}`);
+          }
+        });
+        el("text", { x: xl + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[0]);
+        el("text", { x: xr + w / 2, y: 12, "text-anchor": "middle", class: "w-muted" }, svg, o.titles[1]);
+      },
+    };
+  };
+
+  // 状態の一覧（✓・✗ と短い日本語）。items: [{ok, text}]
+  const status = (host) => {
+    const ul = html("ul", { class: "w-status" }, host);
+    return {
+      set(items) {
+        ul.replaceChildren();
+        for (const it of items) html("li", { class: it.ok ? "w-ok" : "w-ng" }, ul, it.text);
+      },
+    };
+  };
+
+  // 押して選ぶボタンの列。names: [文字]、on(i)
+  const choice = (host, names, on, start = 0) => {
+    const box = html("div", { class: "w-buttons", role: "group" }, host);
+    const bs = names.map((n, i) => {
+      const b = html("button", { type: "button", class: "w-btn", "aria-pressed": i === start ? "true" : "false" }, box, n);
+      b.addEventListener("click", () => { bs.forEach((x, j) => x.setAttribute("aria-pressed", j === i ? "true" : "false")); on(i); });
+      return b;
+    });
+    return box;
+  };
+
+  // 決まった値に戻すボタンの列（選んだ印を残さない）。items: [[文字, 押したときの関数]]
+  const presets = (host, items) => {
+    const box = html("div", { class: "w-buttons" }, host);
+    for (const [name, on] of items) html("button", { type: "button", class: "w-btn" }, box, name).addEventListener("click", on);
+    return box;
+  };
+
+  const panel = (host, title) => {
+    const p = html("div", { class: "w-panel" }, host);
+    if (title) html("div", { class: "w-panel-title" }, p, title);
+    return p;
+  };
+
+  // ページのセルが書いた値（<script type="application/json" id="…">）を読む。例の値はセルから来る（.claude/rules/writing.md）
+  const data = (id) => JSON.parse(document.getElementById(id).textContent);
+
+  return { el, html, fmt, vecmat, matvec, dot, setShare, chart, lattice, lines, ribbons, status, choice, presets, panel, data };
+})();
+</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="ウェブサイト">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">生物物理の基礎ノート</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+    <a href="https://github.com/Tsuyoshi0609/biophys-notes" title="ソースコード" class="quarto-navigation-tool px-1" aria-label="ソースコード"><i class="bi bi-github"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="ダークモードの切り替え" aria-label="ダークモードの切り替え"><i class="bi"></i></button>
+</div>
+          <div id="quarto-search" class="" title="サーチ"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../math/index.html">数学</a></li><li class="breadcrumb-item"><a href="../math/eigenvectors.html"><span class="chapter-title">行列のスペクトル分解</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="セクション">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">生物物理の基礎ノート</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../statmech/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">統計力学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false" aria-label="セクションを切り替え: 統計力学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/markov-chains.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">マルコフ連鎖</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/joint-distribution.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2 つの時刻の同時分布</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../thermo/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">熱力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../mechanics/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">解析力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../quantum/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">量子力学</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../ml/index.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">機械学習</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../math/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">数学</span></a>
+            <button type="button" class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true" aria-label="セクションを切り替え: 数学">
+              <i class="bi bi-chevron-right ms-2" aria-hidden="true"></i>
+            </button> 
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/vectors-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">確率行列による時間発展</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/eigenvectors.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">行列のスペクトル分解</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">その他</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../terms/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">索引</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../notation/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文字の表</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../logic/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">論理グラフ</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">このサイトについて</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#k-ステップ後の期待値" id="toc-k-ステップ後の期待値" class="nav-link active" data-scroll-target="#k-ステップ後の期待値"><span class="math inline">\(k\)</span> ステップ後の期待値</a></li>
+  <li><a href="#固有値と固有ベクトル" id="toc-固有値と固有ベクトル" class="nav-link" data-scroll-target="#固有値と固有ベクトル">固有値と固有ベクトル</a>
+  <ul class="collapse">
+  <li><a href="#例の固有値と固有ベクトル" id="toc-例の固有値と固有ベクトル" class="nav-link" data-scroll-target="#例の固有値と固有ベクトル">例の固有値と固有ベクトル</a></li>
+  </ul></li>
+  <li><a href="#観測量の分解" id="toc-観測量の分解" class="nav-link" data-scroll-target="#観測量の分解">観測量の分解</a></li>
+  <li><a href="#スペクトル分解" id="toc-スペクトル分解" class="nav-link" data-scroll-target="#スペクトル分解">スペクトル分解</a></li>
+  <li><a href="#期待値の分解" id="toc-期待値の分解" class="nav-link" data-scroll-target="#期待値の分解">期待値の分解</a>
+  <ul class="collapse">
+  <li><a href="#係数が-0-の項" id="toc-係数が-0-の項" class="nav-link" data-scroll-target="#係数が-0-の項">係数が 0 の項</a></li>
+  </ul></li>
+  <li><a href="#ほかの行列での分解" id="toc-ほかの行列での分解" class="nav-link" data-scroll-target="#ほかの行列での分解">ほかの行列での分解</a>
+  <ul class="collapse">
+  <li><a href="#固有値と固有ベクトルの求め方" id="toc-固有値と固有ベクトルの求め方" class="nav-link" data-scroll-target="#固有値と固有ベクトルの求め方">固有値と固有ベクトルの求め方</a></li>
+  <li><a href="#分解が使える条件" id="toc-分解が使える条件" class="nav-link" data-scroll-target="#分解が使える条件">分解が使える条件</a></li>
+  </ul></li>
+  <li><a href="#ステップ後に残るもの" id="toc-ステップ後に残るもの" class="nav-link" data-scroll-target="#ステップ後に残るもの">30 ステップ後に残るもの</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/math/eigenvectors.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../math/index.html">数学</a></li><li class="breadcrumb-item"><a href="../math/eigenvectors.html"><span class="chapter-title">行列のスペクトル分解</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-title">行列のスペクトル分解</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>タンパク質の分子は、ほどけた状態、折りたたまれた状態、その間の境界の状態を移っていきます。1 ステップの間に移る確率が分かっていれば、分子の両端の間の距離のような量の、1 ステップ後の<a href="../math/vectors-matrices.html#term-expectation-value">期待値</a>は、<a href="../math/vectors-matrices.html#term-stochastic-matrix">確率行列</a>を 1 回掛けると求まります。</p>
+<p>では、30 ステップ後はどうでしょうか。30 回掛ければ、答えの数は出ます。けれども、その数を見ても、どの状態から始めたかの影響が、まだ残っているのか、もう消えたのかは分かりません。</p>
+<p><strong>30 回掛けずに、30 ステップ後の期待値を求められるでしょうか。そのとき、何が残り、何が消えたかも言えるでしょうか。</strong></p>
+<section id="k-ステップ後の期待値" class="level2">
+<h2 class="anchored" data-anchor-id="k-ステップ後の期待値"><span class="math inline">\(k\)</span> ステップ後の期待値</h2>
+<p>まず、<span class="math inline">\(k\)</span> ステップ後の期待値を、1 つの式で書きます。分子の状態は、3 つに粗く分けます。ほどけた状態を U、折りたたまれた状態を F、その間の境界の状態を B と書きます。</p>
+<p>1 ステップの間に移る確率を、確率行列 <span class="math inline">\(\Pmat\)</span> に並べます。行がいまの状態、列が 1 ステップ後の状態で、どちらも U、B、F の順です。</p>
+<p><span class="math display">\[\Pmat=\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\]</span></p>
+<p>期待値を求める<a href="../math/vectors-matrices.html#term-observable">観測量</a>は、分子の両端の間の距離（nm）にします。ほどけた分子ほど長いとします。はじめの時刻 0 の<a href="../math/vectors-matrices.html#term-probability-vector">確率ベクトル</a> <span class="math inline">\(\probvec{0}\)</span> も決めます。成分は、どちらも U、B、F の順です。</p>
+<p><span class="math display">\[\probvec{0}=\begin{pmatrix}0.7 &amp; 0.3 &amp; 0\end{pmatrix},\quad \text{距離}=\begin{pmatrix}8\\ 6\\ 1\end{pmatrix}\]</span></p>
+<p><span class="math inline">\(\Pmat\)</span>、<span class="math inline">\(\probvec{0}\)</span>、距離は、どれも例として決めた値です。もう 1 つ、<strong>どのステップでも、移る確率は同じ <span class="math inline">\(\Pmat\)</span> のとおりだとします。</strong></p>
+<p>すると、確率ベクトルに <span class="math inline">\(\Pmat\)</span> を右から 1 回掛けるごとに、時刻が 1 ステップ進みます。確率ベクトルに距離を右から掛けると、その時刻の距離の期待値になります。まず、2 ステップ後まで求めます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probvec{1}=\probvec{0}\,\Pmat\\[4pt] &amp;\quad =\begin{pmatrix}0.72 &amp; 0.16 &amp; 0.12\end{pmatrix}\\[4pt] &amp;\probvec{1}\,\text{距離}\\[4pt] &amp;\quad =0.72\cdot 8+0.16\cdot 6+0.12\cdot 1\\[4pt] &amp;\quad =6.84\end{aligned}\]</span></p>
+<p><span class="math display">\[\begin{aligned}&amp;\probvec{2}=\probvec{1}\,\Pmat\\[4pt] &amp;\quad =\begin{pmatrix}0.696 &amp; 0.132 &amp; 0.172\end{pmatrix}\\[4pt] &amp;\probvec{2}\,\text{距離}=6.532\end{aligned}\]</span></p>
+<p>同じ <span class="math inline">\(\Pmat\)</span> を掛け続けるので、<span class="math inline">\(k\)</span> ステップ後の期待値は、次の式になります。</p>
+<p><span class="math display">\[\probvec{k}\,\text{距離}=\probvec{0}\,\Pmat^k\,\text{距離}\]</span></p>
+<p>右辺で <span class="math inline">\(k\)</span> とともに変わるのは、<span class="math inline">\(\Pmat^k\)</span> だけです。だから、<span class="math inline">\(k\)</span> を増やすと <span class="math inline">\(\Pmat^k\)</span> がどう変わるかが分かればよいのです。</p>
+</section>
+<section id="固有値と固有ベクトル" class="level2">
+<h2 class="anchored" data-anchor-id="固有値と固有ベクトル">固有値と固有ベクトル</h2>
+<p>行列を掛けた結果が、もとのベクトルの定数倍になるなら、何回掛けた結果もすぐに分かります。1 回で 0.9 倍になるなら、<span class="math inline">\(k\)</span> 回で <span class="math inline">\(0.9^k\)</span> 倍です。</p>
+<p>期待値の式では、<span class="math inline">\(\Pmat^k\)</span> を、先に距離に掛けてもかまいません（<a href="../math/vectors-matrices.html#term-associativity">結合法則</a>）。そこで、<span class="math inline">\(\Pmat\)</span> を左から掛けると定数倍になる列ベクトルを探します。計算機で見つけた、成分が 4、0、−3 の列ベクトルは、その 1 つです。この列ベクトルと距離に、<span class="math inline">\(\Pmat\)</span> を 0 回、1 回、5 回掛けて、比べます。</p>
+<div id="cell-fig-repeated" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div id="fig-repeated" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-repeated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eigenvectors_files/figure-html/fig-repeated-output-1.png" width="557" height="432" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-repeated-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1: 列ベクトルに、確率行列を左から 0 回、1 回、5 回掛けた結果です。棒は、U、B、F の成分です。上の列ベクトルでは、成分どうしの比が変わりません。距離では、比が変わります。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>成分が 4、0、−3 の列ベクトルは、1 回掛けるごとに、どの成分も 0.9 倍になります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\begin{pmatrix}4\\ 0\\ -3\end{pmatrix}\\[4pt] &amp;=\begin{pmatrix}3.6\\ 0\\ -2.7\end{pmatrix}=0.9\begin{pmatrix}4\\ 0\\ -3\end{pmatrix}\end{aligned}\]</span></p>
+<p>確率行列に限らず、どの正方行列でも、同じことを考えられます。そこで、行列を <span class="math inline">\(\sqmat\)</span> と書きます。正方行列を左から掛けると、自分の定数倍になる、0 でない列ベクトルを、その行列の<span id="term-right-eigenvector" class="term"><strong>右固有ベクトル</strong></span>（<span lang="en">right eigenvector</span>）と呼びます。何倍になるかを表す数を、<span id="term-eigenvalue" class="term"><strong>固有値</strong></span>（<span lang="en">eigenvalue</span>）と呼びます。</p>
+<p><span class="math display">\[
+\sqmat\,\righteig=\eigval\,\righteig
+\]</span></p>
+<p>行ベクトルの側にも、定数倍になるものがあります。こちらは、次の節で、距離の中から、1 ステップごとに 0.9 倍になる部分を取り出すのに使います。行ベクトルには、確率ベクトルと同じように、行列を右から掛けます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\\[4pt] &amp;=\begin{pmatrix}0.9 &amp; 0 &amp; -0.9\end{pmatrix}\\[4pt] &amp;=0.9\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\end{aligned}\]</span></p>
+<p>正方行列を右から掛けると、自分の定数倍になる、0 でない行ベクトルを、<span id="term-left-eigenvector" class="term"><strong>左固有ベクトル</strong></span>（<span lang="en">left eigenvector</span>）と呼びます。「右」と「左」は、固有ベクトルを、行列のどちら側に置くかを表します。</p>
+<p><span class="math display">\[
+\lefteig\,\sqmat=\eigval\,\lefteig
+\]</span></p>
+<p>上の 2 つは、成分は違いますが、固有値はどちらも 0.9 です。どの正方行列でも、右固有ベクトルの固有値の全体と、左固有ベクトルの固有値の全体は、一致します。理由は、後の「固有値と固有ベクトルの求め方」で見ます。</p>
+<section id="例の固有値と固有ベクトル" class="level3">
+<h3 class="anchored" data-anchor-id="例の固有値と固有ベクトル">例の固有値と固有ベクトル</h3>
+<p><span class="math inline">\(\Pmat\)</span> の固有値は、計算機で求めると、1、0.9、0.2 の 3 つです。固有値には、絶対値が大きい順に、1 から番号 <span class="math inline">\(a\)</span> を付けます。<span class="math inline">\(a\)</span> 番の固有値を <span class="math inline">\(\eigval_a\)</span>、右固有ベクトルを <span class="math inline">\(\righteig_a\)</span> と書きます。</p>
+<p><span class="math display">\[\begin{array}{ccc}\righteig_1 &amp; \righteig_2 &amp; \righteig_3\\[2pt] \begin{pmatrix}1\\ 1\\ 1\end{pmatrix} &amp; \begin{pmatrix}4\\ 0\\ -3\end{pmatrix} &amp; \begin{pmatrix}1\\ -7\\ 1\end{pmatrix}\end{array}\]</span></p>
+<p>計算機の答えが正しいかは、行列を掛けて、固有値倍になるかを見れば分かります。<span class="math inline">\(\righteig_2\)</span> は、もう確かめました。<span class="math inline">\(\righteig_1\)</span> は、<span class="math inline">\(\Pmat\)</span> を掛けても変わりません。どの行も、和が 1 だからです。<span class="math inline">\(\righteig_3\)</span> は、0.2 倍になります。</p>
+<p><span class="math display">\[\Pmat\,\righteig_3=\begin{pmatrix}0.2\\ -1.4\\ 0.2\end{pmatrix}=0.2\,\righteig_3\]</span></p>
+<p>左固有ベクトルは、次の 3 つです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\small\text{固有値 1：}\normalsize\quad \begin{pmatrix}0.375 &amp; 0.125 &amp; 0.5\end{pmatrix}\\[4pt] &amp;\small\text{固有値 0.9：}\normalsize\quad \begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\\[4pt] &amp;\small\text{固有値 0.2：}\normalsize\quad \begin{pmatrix}3 &amp; -7 &amp; 4\end{pmatrix}\end{aligned}\]</span></p>
+<p>固有値 0.9 のものは、もう確かめました。残りの 2 つも、<span class="math inline">\(\Pmat\)</span> を右から掛けると、1 倍と 0.2 倍になります。固有ベクトルは、0 でない数で何倍しても、同じ固有値の固有ベクトルです。そこで、固有値 1 の左固有ベクトルは、確率ベクトルと同じように、成分の和が 1 になる倍数を選びました。</p>
+<details class="claims"><summary>この節の定義</summary>
+<div class="claims">
+<div id="def-eigenvalue" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 1 (固有値と右固有ベクトル)</strong></span> <span class="math inline">\(\sqmat\)</span> を、実数の成分を持つ正方行列とします。数 <span class="math inline">\(\eigval\)</span> と、<span class="math inline">\(0\)</span> でない列ベクトル <span class="math inline">\(\righteig\)</span> が</p>
+<p><span id="eq-right-eigenvector"><span class="math display">\[
+\sqmat\,\righteig=\eigval\,\righteig
+\tag{1}\]</span></span></p>
+<p>を満たすとき、<span class="math inline">\(\eigval\)</span> を <span class="math inline">\(\sqmat\)</span> の固有値、<span class="math inline">\(\righteig\)</span> を、固有値 <span class="math inline">\(\eigval\)</span> に対応する <span class="math inline">\(\sqmat\)</span> の右固有ベクトルと呼びます。<span class="math inline">\(\eigval\)</span> も、<span class="math inline">\(\righteig\)</span> の成分も、複素数でかまいません。</p>
+</div>
+<div id="def-left-eigenvector" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 2 (左固有ベクトル)</strong></span> <span class="math inline">\(\sqmat\)</span> を、実数の成分を持つ正方行列とします。数 <span class="math inline">\(\eigval\)</span> と、<span class="math inline">\(0\)</span> でない行ベクトル <span class="math inline">\(\lefteig\)</span> が</p>
+<p><span id="eq-left-eigenvector"><span class="math display">\[
+\lefteig\,\sqmat=\eigval\,\lefteig
+\tag{2}\]</span></span></p>
+<p>を満たすとき、<span class="math inline">\(\lefteig\)</span> を、<span class="math inline">\(\eigval\)</span> に対応する <span class="math inline">\(\sqmat\)</span> の左固有ベクトルと呼びます。<span class="math inline">\(\eigval\)</span> も、<span class="math inline">\(\lefteig\)</span> の成分も、複素数でかまいません。</p>
+</div>
+</div>
+</details>
+</section>
+</section>
+<section id="観測量の分解" class="level2">
+<h2 class="anchored" data-anchor-id="観測量の分解">観測量の分解</h2>
+<p>距離は、固有ベクトルではありません。それでも、右固有ベクトルに係数を掛けて足した和に分ければ、固有値を使えます。</p>
+<p>まず、距離を、次の和に分けられるとします。</p>
+<p><span class="math display">\[\text{距離}=\text{係数}_1\,\righteig_1+\text{係数}_2\,\righteig_2+\text{係数}_3\,\righteig_3\]</span></p>
+<p><span class="math inline">\(\Pmat\)</span> を <span class="math inline">\(k\)</span> 回掛けると、<span class="math inline">\(\righteig_a\)</span> は、どれも、固有値の <span class="math inline">\(k\)</span> 乗倍になります。<span class="math inline">\(k\)</span> が入っているのは、緑の印を付けた、固有値の <span class="math inline">\(k\)</span> 乗だけです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Pmat^k\,\text{距離}\\[4pt] &amp;=\class{m-main}{1^k}\,\text{係数}_1\,\righteig_1+\class{m-main}{0.9^k}\,\text{係数}_2\,\righteig_2\\[4pt] &amp;\quad +\class{m-main}{0.2^k}\,\text{係数}_3\,\righteig_3\end{aligned}\]</span></p>
+<p>では、係数はどう求めればよいでしょうか。たとえば、<span class="math inline">\(\righteig_2\)</span> の係数だけを取り出すには、<span class="math inline">\(\righteig_1\)</span> と <span class="math inline">\(\righteig_3\)</span> に掛けると 0 になり、<span class="math inline">\(\righteig_2\)</span> に掛けると 0 にならない行ベクトルがあればよいのです。</p>
+<p>左固有ベクトルが、その行ベクトルです。例の左固有ベクトルと右固有ベクトルの積を、すべて計算します。</p>
+<div id="8695efa1" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="3">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">左固有ベクトル</th>
+<th style="text-align: center;"><span class="math inline">\(\righteig_1\)</span> との積</th>
+<th style="text-align: center;"><span class="math inline">\(\righteig_2\)</span> との積</th>
+<th style="text-align: center;"><span class="math inline">\(\righteig_3\)</span> との積</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1 番（固有値 1）</td>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 番（固有値 0.9）</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><strong>7</strong></td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3 番（固有値 0.2）</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;"><strong>56</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>違う固有値の組では、積がどれも 0 です。理由は、左固有ベクトル、<span class="math inline">\(\Pmat\)</span>、右固有ベクトルの 3 つの積を、2 通りに計算すると分かります。固有値 0.9 の左固有ベクトルと、固有値 0.2 の右固有ベクトル <span class="math inline">\(\righteig_3\)</span> の組で見ます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Bigl(\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\,\Pmat\Bigr)\righteig_3\\[4pt] &amp;\quad =0.9\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\,\righteig_3\\[4pt] &amp;\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\Bigl(\Pmat\,\righteig_3\Bigr)\\[4pt] &amp;\quad =0.2\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\,\righteig_3\end{aligned}\]</span></p>
+<p>行列の積は、並びの順を変えなければ、どこから先に掛けても同じです。だから、左固有ベクトルと右固有ベクトルの積は、0.9 倍しても 0.2 倍しても同じ値になる数、つまり 0 です。使ったのは、2 つの固有値が違うことだけです。<strong>どの正方行列でも、違う固有値に対応する左固有ベクトルと右固有ベクトルの積は、0 です。</strong></p>
+<p>これで、係数を取り出せます。距離を分けた式の両辺に、固有値 0.9 の左固有ベクトルを、左から掛けます。<span class="math inline">\(\righteig_1\)</span> と <span class="math inline">\(\righteig_3\)</span> の分は、0 になって消えます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\,\text{距離}\\[4pt] &amp;\quad =\text{係数}_2\,\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\,\righteig_2\\[4pt] &amp;1\cdot 8+0\cdot 6-1\cdot 1=\text{係数}_2\cdot 7\\[4pt] &amp;\text{係数}_2=1\end{aligned}\]</span></p>
+<p>割り算は、先に済ませておけます。同じ番号の右固有ベクトルとの積が 1 になるように、左固有ベクトルを、表の太字の数で割っておきます。これを <span class="math inline">\(\lefteig_a\)</span> と書きます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\lefteig_1=\begin{pmatrix}0.375 &amp; 0.125 &amp; 0.5\end{pmatrix}\\[4pt] &amp;\lefteig_2=\tfrac{1}{7}\begin{pmatrix}1 &amp; 0 &amp; -1\end{pmatrix}\\[4pt] &amp;\lefteig_3=\tfrac{1}{56}\begin{pmatrix}3 &amp; -7 &amp; 4\end{pmatrix}\end{aligned}\]</span></p>
+<p>すると、<span class="math inline">\(\righteig_a\)</span> の係数は、<span class="math inline">\(\lefteig_a\)</span> と距離の積そのものになります。<span class="math inline">\(\righteig_2\)</span> の係数は、いま求めた 1 です。残りの 2 つも求めます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\lefteig_1\,\text{距離}\\[4pt] &amp;\quad =0.375\cdot 8+0.125\cdot 6+0.5\cdot 1\\[4pt] &amp;\quad =4.25\\[4pt] &amp;\lefteig_3\,\text{距離}\\[4pt] &amp;\quad =\tfrac{1}{56}(3\cdot 8-7\cdot 6+4\cdot 1)\\[4pt] &amp;\quad =-0.25\end{aligned}\]</span></p>
+<p>この 3 つの係数で足すと、もとの距離に戻ります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\text{距離}\\[4pt] &amp;\quad =4.25\begin{pmatrix}1\\ 1\\ 1\end{pmatrix}+1\begin{pmatrix}4\\ 0\\ -3\end{pmatrix}\\[4pt] &amp;\qquad {}-0.25\begin{pmatrix}1\\ -7\\ 1\end{pmatrix}\\[4pt] &amp;\quad =\begin{pmatrix}8\\ 6\\ 1\end{pmatrix}\end{aligned}\]</span></p>
+<p>距離だけでなく、どの観測量も、同じように分けられます。<span class="math inline">\(\righteig_1\)</span>、<span class="math inline">\(\righteig_2\)</span>、<span class="math inline">\(\righteig_3\)</span> に定数を掛けて足した和が 0 になるのは、定数がすべて 0 のときだけだからです。この性質を、<span id="term-linear-independence" class="term"><strong>線形独立</strong></span>（<span lang="en">linear independence</span>）と呼びます。3 つの成分を持つ列ベクトルは、線形独立な列ベクトルが 3 つあれば、それに係数を掛けて足した和で書けます。線形独立とは、3 つを列に並べた行列を、0 でない列ベクトルに掛けても、0 にならないことです。だから、この行列には逆行列があり、それを、分けたい列ベクトルに左から掛ければ、係数が求まります。</p>
+<p>例の 3 つが線形独立であることは、和を 0 と置いた式に、左固有ベクトルを 1 つずつ左から掛けると分かります。距離の係数を取り出したときと同じように、定数が 1 つずつ取り出されて、どれも 0 になります。</p>
+<details class="claims"><summary>この節の命題</summary>
+<div class="claims">
+<div id="prp-left-right-product" class="theorem proposition">
+<p><span class="theorem-title"><strong>命題 1 (違う固有値の固有ベクトルの積)</strong></span> <span class="math inline">\(\sqmat\)</span> を、実数の成分を持つ正方行列、<span class="math inline">\(\eigval_a\)</span> と <span class="math inline">\(\eigval_b\)</span> をその固有値とし、<span class="math inline">\(\eigval_a\ne\eigval_b\)</span> とします。<span class="math inline">\(\eigval_a\)</span> に対応する左固有ベクトル <span class="math inline">\(\lefteig_a\)</span>（<a href="#def-left-eigenvector" class="quarto-xref">定義&nbsp;<span>2</span></a>）と、<span class="math inline">\(\eigval_b\)</span> に対応する右固有ベクトル <span class="math inline">\(\righteig_b\)</span>（<a href="#def-eigenvalue" class="quarto-xref">定義&nbsp;<span>1</span></a>）の積は、<span class="math inline">\(0\)</span> です。</p>
+<p><span id="eq-left-right-product"><span class="math display">\[
+\lefteig_a\,\righteig_b=0
+\tag{3}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><span class="math inline">\(\lefteig_a\,\sqmat\,\righteig_b\)</span> を 2 通りに計算します。<a href="#eq-left-eigenvector" class="quarto-xref">式&nbsp;<span>2</span></a> から <span class="math inline">\(\eigval_a\,\lefteig_a\righteig_b\)</span>、<a href="#eq-right-eigenvector" class="quarto-xref">式&nbsp;<span>1</span></a> から <span class="math inline">\(\eigval_b\,\lefteig_a\righteig_b\)</span> です。2 つは等しいので、<span class="math inline">\((\eigval_a-\eigval_b)\,\lefteig_a\righteig_b=0\)</span> です。<span class="math inline">\(\eigval_a\ne\eigval_b\)</span> なので、<span class="math inline">\(\lefteig_a\righteig_b=0\)</span> です。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+<section id="スペクトル分解" class="level2">
+<h2 class="anchored" data-anchor-id="スペクトル分解">スペクトル分解</h2>
+<p>今度は、<span class="math inline">\(\Pmat^k\)</span> そのものを、観測量によらない和に分けます。この和は、はじめの確率ベクトルと観測量に何を選んでも、同じものを使えます。距離の係数を <span class="math inline">\(\lefteig_a\,\text{距離}\)</span> と書いて、<span class="math inline">\(\Pmat^k\)</span> を掛けた式を書き直します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\Pmat^k\,\text{距離}\\[4pt] &amp;=\sum_{a}\class{m-main}{\eigval_a^k}\,\righteig_a\,(\lefteig_a\,\text{距離})\\[4pt] &amp;=\Bigl(\sum_{a}\class{m-main}{\eigval_a^k}\,\class{m-sub}{\righteig_a\lefteig_a}\Bigr)\,\text{距離}\end{aligned}\]</span></p>
+<p>最後の行では、先に掛ける組を替えました。<span class="math inline">\(\lefteig_a\righteig_a\)</span> は、行ベクトルと列ベクトルをこの順に掛けた、1 つの数でした。順を逆にした <span class="math inline">\(\righteig_a\lefteig_a\)</span> は、列ベクトルと行ベクトルの積なので、行列になります。だから、かっこの中は行列で、距離を別の観測量に替えても変わりません。</p>
+<p>このかっこの中の行列は、<span class="math inline">\(\Pmat^k\)</span> と同じ行列です。それを、列ごとに確かめます。観測量を、1 つの成分だけが 1 で、ほかが 0 の列ベクトルにします。行列にこれを掛けると、行列の列が 1 本取り出されます。たとえば、上の成分だけが 1 なら、1 列めです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\begin{pmatrix}1\\ 0\\ 0\end{pmatrix}\\[4pt] &amp;=\begin{pmatrix}0.9\\ 0.3\\ 0\end{pmatrix}\end{aligned}\]</span></p>
+<p>上の式は、どの観測量でも成り立ちます。だから、<span class="math inline">\(\Pmat^k\)</span> とかっこの中の行列は、どの列も等しく、同じ行列です。</p>
+<p><span class="math display">\[\Pmat^k=\sum_{a}\class{m-main}{\eigval_a^k}\,\class{m-sub}{\righteig_a\lefteig_a}\]</span></p>
+<p><strong><span class="math inline">\(\Pmat^k\)</span> は、<span class="math inline">\(k\)</span> で変わらない行列（水色）に、固有値の <span class="math inline">\(k\)</span> 乗（緑）を掛けた項の和です。</strong> <span class="math inline">\(\mbox{\(\eigval_a^k\,\righteig_a\lefteig_a\)}\)</span> を、<span class="math inline">\(\Pmat^k\)</span> の項 <span class="math inline">\(a\)</span> と呼びます。</p>
+<div id="cell-fig-decomposition" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div id="fig-decomposition" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-decomposition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="eigenvectors_files/figure-html/fig-decomposition-output-1.png" width="557" height="797" class="figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-decomposition-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2: 四角の面積は、成分の絶対値です。塗った四角は正の成分、水色の枠だけの四角は負の成分で、四角の無い所は 0 です。水色の行列は、ステップ数で変わりません。緑の棒は、固有値の k 乗です。
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>項 <span class="math inline">\(a\)</span> の大きさは、1 ステップごとに、固有値の絶対値 <span class="math inline">\(|\eigval_a|\)</span> 倍になります。絶対値が 1 なら変わりません。1 より小さければ消えていき、0 に近いほど、少ないステップで消えます。</p>
+<p>例では、項 1 は変わりません。3 ステップ後に、項 2 は、まだはじめの 0.729 倍あり、項 3 は、はじめの 0.008 倍で、ほとんど消えています。30 ステップ後には、項 2 も、はじめの約 0.042 倍になります。だから、<span class="math inline">\(\Pmat^{30}\)</span> は、項 1 に近い行列です。</p>
+<p>確率行列でなくても、<span class="math inline">\(n\)</span> 行 <span class="math inline">\(n\)</span> 列の行列に、線形独立な右固有ベクトルが <span class="math inline">\(n\)</span> 個あれば、同じ形に分けられます。左固有ベクトルは、同じ番号の右固有ベクトルとの積が 1、違う番号の右固有ベクトルとの積が 0 になるものを使います。このとき、行列を、固有値に、同じ番号の右固有ベクトルと左固有ベクトルの積を掛けて足した和で書いたものを、その行列の<span id="term-spectral-decomposition" class="term"><strong>スペクトル分解</strong></span>（<span lang="en">spectral decomposition</span>）と呼びます。</p>
+<p><span class="math display">\[
+\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\lefteig_a
+\]</span></p>
+<p>この両辺に <span class="math inline">\(\sqmat\)</span> を左から掛けるたびに、<span class="math inline">\(\righteig_a\)</span> は <span class="math inline">\(\eigval_a\)</span> 倍になります。だから、<span class="math inline">\(\sqmat^k\)</span> は、<span class="math inline">\(\eigval_a\)</span> を <span class="math inline">\(\eigval_a^k\)</span> に替えただけの和です。上の <span class="math inline">\(\Pmat^k\)</span> の式は、<span class="math inline">\(\sqmat\)</span> が <span class="math inline">\(\Pmat\)</span> のときです。</p>
+<p>スペクトルとは、行列の固有値の全体を指す言葉です。教科書によっては、転置しても変わらない行列などに限って、スペクトル分解という名前を使います。</p>
+<details class="claims"><summary>この節の定理と定義</summary>
+<div class="claims">
+<div id="thm-spectral-decomposition" class="theorem">
+<p><span class="theorem-title"><strong>定理 1 (行列の冪と固有値の冪)</strong></span> <span class="math inline">\(\sqmat\)</span> を、実数の成分を持つ <span class="math inline">\(n\)</span> 行 <span class="math inline">\(n\)</span> 列の行列とします。<span class="math inline">\(\sqmat\)</span> に、線形独立な右固有ベクトル <span class="math inline">\(\righteig_1,\dots,\righteig_n\)</span>（<a href="#def-eigenvalue" class="quarto-xref">定義&nbsp;<span>1</span></a>）があるとし、対応する固有値を <span class="math inline">\(\eigval_1,\dots,\eigval_n\)</span> とします。線形独立とは、定数を掛けて足した和が <span class="math inline">\(0\)</span> になるのが、定数がすべて <span class="math inline">\(0\)</span> のときだけであることです。</p>
+<p>このとき、左固有ベクトル <span class="math inline">\(\lefteig_1,\dots,\lefteig_n\)</span>（<a href="#def-left-eigenvector" class="quarto-xref">定義&nbsp;<span>2</span></a>）を、次の条件を満たすように、ただ 1 通りに選べます。<span class="math inline">\(\lefteig_a\)</span> に対応する固有値は、<span class="math inline">\(\eigval_a\)</span> です。</p>
+<p><span id="eq-biorthogonal"><span class="math display">\[
+\begin{aligned}
+&amp;\lefteig_a\,\righteig_a=1\\
+&amp;\lefteig_a\,\righteig_b=0\quad(a\ne b)
+\end{aligned}
+\tag{4}\]</span></span></p>
+<p>この <span class="math inline">\(\lefteig_a\)</span> を使うと、<span class="math inline">\(1\)</span> 以上のどの整数 <span class="math inline">\(k\)</span> でも、次の式が成り立ちます。単位行列は、対角成分が <span class="math inline">\(1\)</span> で、ほかの成分が <span class="math inline">\(0\)</span> の正方行列です。</p>
+<p><span id="eq-matrix-power"><span class="math display">\[
+\begin{aligned}
+&amp;\text{単位行列}=\sum_{a=1}^{n}\righteig_a\lefteig_a\\
+&amp;\sqmat^k=\sum_{a=1}^{n}\eigval_a^k\,\righteig_a\lefteig_a
+\end{aligned}
+\tag{5}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><span class="math inline">\(\righteig_1,\dots,\righteig_n\)</span> を列に並べた行列の、逆行列の行が、求める左固有ベクトルになります。</p>
+<p>列が線形独立なので、並べた行列には逆行列があります。逆行列の第 <span class="math inline">\(a\)</span> 行を <span class="math inline">\(\lefteig_a\)</span> とします。逆行列を左から掛けた積の、<span class="math inline">\(a\)</span> 行 <span class="math inline">\(b\)</span> 列の成分は <span class="math inline">\(\lefteig_a\righteig_b\)</span> で、積は単位行列なので、<a href="#eq-biorthogonal" class="quarto-xref">式&nbsp;<span>4</span></a> が成り立ちます。逆に、<a href="#eq-biorthogonal" class="quarto-xref">式&nbsp;<span>4</span></a> を満たす行ベクトルを並べたものは逆行列になるので、選び方は 1 通りです。</p>
+<p>逆行列を右から掛けた積も、単位行列です。この積の <span class="math inline">\(i\)</span> 行 <span class="math inline">\(j\)</span> 列の成分は、<span class="math inline">\(\righteig_a\)</span> の第 <span class="math inline">\(i\)</span> 成分と <span class="math inline">\(\lefteig_a\)</span> の第 <span class="math inline">\(j\)</span> 成分の積を、<span class="math inline">\(a\)</span> について足したものです。これは、<span class="math inline">\(\sum_a\righteig_a\lefteig_a\)</span> の <span class="math inline">\(i\)</span> 行 <span class="math inline">\(j\)</span> 列の成分と同じなので、<a href="#eq-matrix-power" class="quarto-xref">式&nbsp;<span>5</span></a> の 1 つめの式が成り立ちます。</p>
+<p>両辺に <span class="math inline">\(\sqmat^k\)</span> を左から掛けます。<a href="#eq-right-eigenvector" class="quarto-xref">式&nbsp;<span>1</span></a> を <span class="math inline">\(k\)</span> 回使うと <span class="math inline">\(\sqmat^k\righteig_a=\eigval_a^k\righteig_a\)</span> なので、2 つめの式になります。</p>
+<p><span class="math inline">\(k=1\)</span> の式に <span class="math inline">\(\lefteig_a\)</span> を左から掛けると、<a href="#eq-biorthogonal" class="quarto-xref">式&nbsp;<span>4</span></a> から、<span class="math inline">\(\lefteig_a\,\sqmat=\eigval_a\,\lefteig_a\)</span> です。<span class="math inline">\(\lefteig_a\righteig_a=1\)</span> なので、<span class="math inline">\(\lefteig_a\)</span> は <span class="math inline">\(0\)</span> ではありません。だから、<span class="math inline">\(\lefteig_a\)</span> は、<span class="math inline">\(\eigval_a\)</span> に対応する左固有ベクトル（<a href="#eq-left-eigenvector" class="quarto-xref">式&nbsp;<span>2</span></a>）です。</p>
+</details>
+</div>
+<div id="def-spectral-decomposition" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 3 (スペクトル分解)</strong></span> <span class="math inline">\(n\)</span> 行 <span class="math inline">\(n\)</span> 列の行列 <span class="math inline">\(\sqmat\)</span> に、線形独立な右固有ベクトル <span class="math inline">\(\righteig_1,\dots,\righteig_n\)</span>（<a href="#def-eigenvalue" class="quarto-xref">定義&nbsp;<span>1</span></a>）があるとし、<span class="math inline">\(\righteig_a\)</span> に対応する固有値を <span class="math inline">\(\eigval_a\)</span> とします。左固有ベクトル <span class="math inline">\(\lefteig_1,\dots,\lefteig_n\)</span>（<a href="#def-left-eigenvector" class="quarto-xref">定義&nbsp;<span>2</span></a>）が、<span class="math inline">\(\lefteig_a\righteig_a=1\)</span> と、<span class="math inline">\(a\ne b\)</span> なら <span class="math inline">\(\lefteig_a\righteig_b=0\)</span> を満たすとき、<span class="math inline">\(\sqmat\)</span> を次の形に書いたものを、<span class="math inline">\(\sqmat\)</span> のスペクトル分解と呼びます。<span class="math inline">\(\sqmat\)</span> は、対称な行列に限りません。</p>
+<p><span id="eq-spectral-decomposition"><span class="math display">\[
+\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\lefteig_a
+\tag{6}\]</span></span></p>
+</div>
+</div>
+</details>
+</section>
+<section id="期待値の分解" class="level2">
+<h2 class="anchored" data-anchor-id="期待値の分解">期待値の分解</h2>
+<p><span class="math inline">\(\Pmat^k\)</span> の式を、<span class="math inline">\(\probvec{0}\)</span> と距離ではさむと、<span class="math inline">\(k\)</span> ステップ後の期待値も、3 つの項の和になります。<span class="math inline">\(\Pmat^k\)</span> の項 <span class="math inline">\(a\)</span> から出る数を、期待値の項 <span class="math inline">\(a\)</span> と呼びます。</p>
+<p><span class="math display">\[\probvec{k}\,\text{距離}=\sum_{a}\class{m-main}{\eigval_a^k}\,\class{m-sub}{(\probvec{0}\,\righteig_a)(\lefteig_a\,\text{距離})}\]</span></p>
+<p>行列の計算は消えて、数の積と和だけが残りました。<span class="math inline">\(\lefteig_a\,\text{距離}\)</span> は、距離を分けたときの係数でした。<span class="math inline">\(\probvec{0}\,\righteig_a\)</span> は、確率ベクトルを分けたときの係数です。<span class="math inline">\(\Pmat^k\)</span> の式は、1 回も掛けない <span class="math inline">\(k=0\)</span> でも成り立ちます。これを <span class="math inline">\(\probvec{0}\)</span> に右から掛けると、確率ベクトルを、左固有ベクトルに係数を掛けて足した和に分ける式になります。</p>
+<p><span class="math display">\[
+\probvec{0}=\sum_a(\probvec{0}\,\righteig_a)\,\lefteig_a
+\]</span></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">分けるもの</th>
+<th style="text-align: left;">何の和に分けるか</th>
+<th style="text-align: left;"><span class="math inline">\(a\)</span> 番の係数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">観測量</td>
+<td style="text-align: left;">右固有ベクトル <span class="math inline">\(\righteig_a\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\lefteig_a\,\text{観測量}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">確率ベクトル</td>
+<td style="text-align: left;">左固有ベクトル <span class="math inline">\(\lefteig_a\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\probvec{0}\,\righteig_a\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><strong>期待値の項 <span class="math inline">\(a\)</span> を求めるには、<span class="math inline">\(\righteig_a\)</span> と <span class="math inline">\(\lefteig_a\)</span> の両方が要ります。</strong> <span class="math inline">\(\righteig_a\)</span> の 1 本だけを知っていても、観測量の係数は出ません。<span class="math inline">\(\lefteig_a\)</span> の 1 本だけを知っていても、確率ベクトルの係数は出ません。</p>
+<p>例の値で計算します。距離の係数は、<span class="math inline">\(\mbox{\(4.25\)}\)</span>、<span class="math inline">\(\mbox{\(1\)}\)</span>、<span class="math inline">\(\mbox{\(-0.25\)}\)</span> でした。確率ベクトルの係数は、次のとおりです。<span class="math inline">\(\probvec{0}\)</span> の F の成分は 0 なので、U と B の分だけを書きます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probvec{0}\,\righteig_1=0.7\cdot 1+0.3\cdot 1=1\\[4pt] &amp;\probvec{0}\,\righteig_2=0.7\cdot 4+0.3\cdot 0=2.8\\[4pt] &amp;\probvec{0}\,\righteig_3=0.7\cdot 1+0.3\cdot (-7)=-1.4\end{aligned}\]</span></p>
+<p>番号ごとに 2 つの係数を掛けると、<span class="math inline">\(k\)</span> ステップ後の期待値の式ができます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\probvec{k}\,\text{距離}\\[4pt] &amp;=\class{m-sub}{4.25}+\class{m-sub}{2.8}\cdot \class{m-main}{0.9^k}+\class{m-sub}{0.35}\cdot \class{m-main}{0.2^k}\end{aligned}\]</span></p>
+<p>「<span class="math inline">\(k\)</span> ステップ後の期待値」の節で、<span class="math inline">\(\Pmat\)</span> を 1 回ずつ掛けて求めた値と比べます。表の項 1、項 2、項 3 は、期待値の項（nm）です。</p>
+<div id="046e1852" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: center;">ステップ数</th>
+<th style="text-align: center;">項 1</th>
+<th style="text-align: center;">項 2</th>
+<th style="text-align: center;">項 3</th>
+<th style="text-align: center;">3 つの項の和</th>
+<th style="text-align: center;">1 回ずつ掛けた値</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">4.25</td>
+<td style="text-align: center;">2.52</td>
+<td style="text-align: center;">0.07</td>
+<td style="text-align: center;">6.84</td>
+<td style="text-align: center;">6.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">4.25</td>
+<td style="text-align: center;">2.268</td>
+<td style="text-align: center;">0.014</td>
+<td style="text-align: center;">6.532</td>
+<td style="text-align: center;">6.532</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>一致するのは、スペクトル分解が、近似ではなく等式だからです。30 ステップ後も、同じ式で求まります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;4.25+2.8\cdot 0.9^{30}+0.35\cdot 0.2^{30}\\[4pt] &amp;=\small\text{約 }\normalsize \class{m-accent}{4.37}\ \text{nm}\end{aligned}\]</span></p>
+<p>どの状態から始めたかの影響は、どこに残っているでしょうか。期待値の項 1 の 4.25 nm は、どの確率ベクトルから始めても同じです。<span class="math inline">\(\righteig_1\)</span> の成分はすべて 1 なので、<span class="math inline">\(\probvec{0}\,\righteig_1\)</span> は確率の和で、いつも 1 だからです。だから、影響は、期待値の項 2 と項 3 にだけ入ります。30 ステップ後には、項 2 の約 0.12 nm が残り、項 3 は、ほとんど消えています。</p>
+<section id="係数が-0-の項" class="level3">
+<h3 class="anchored" data-anchor-id="係数が-0-の項">係数が 0 の項</h3>
+<p><span class="math inline">\(\probvec{0}\,\righteig_a\)</span> と <span class="math inline">\(\lefteig_a\,\text{観測量}\)</span> のどちらかが 0 なら、期待値の項 <span class="math inline">\(a\)</span> は、はじめから 0 で、何ステップ進んでも 0 のままです。</p>
+<p><strong>はじめの確率ベクトルの棒を上下に引いて、期待値の項 2 を 0 にしてください。</strong> 項 2 があるときと無いときで、10 ステップ後の期待値が、点線の 4.25 nm にどれだけ近いかを比べます。</p>
+<div class="widget" id="widget-terms"></div>
+<p>はじめの値では項 2 があり、10 ステップ後でも、点線との差が約 0.98 nm あります。<span class="math inline">\(0.9^k\)</span> が、ゆっくり小さくなるからです。<span class="math inline">\(\righteig_2\)</span> の成分は 4、0、−3 なので、項 2 が 0 になるのは、U の確率の 4 倍と、F の確率の 3 倍が等しいときです。このとき、残りは、変わらない項 1 と、すぐ消える項 3 だけなので、数ステップで、点線とほとんど重なります。たとえば、U、B、F の確率を 0.3、0.3、0.4 にすると、点線との差は、2 ステップ後に、もう 0.014 nm です。</p>
+<p><strong>次は、図を使わずに、計算で答えてください。</strong> はじめの確率ベクトルは <span class="math inline">\(\mbox{\(\begin{pmatrix}0.7 &amp; 0.3 &amp; 0\end{pmatrix}\)}\)</span> のままで、観測量を、距離から、「分子が B にいれば 1、いなければ 0」に替えます。この観測量の期待値は、分子が B にいる確率です。この確率は、数ステップでほとんど変わらなくなるでしょうか。それとも、何十ステップもかかるでしょうか。</p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>数ステップで、ほとんど変わらなくなります。観測量の係数を計算すると、<span class="math inline">\(\righteig_2\)</span> の係数が 0 だからです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\lefteig_1\begin{pmatrix}0\\ 1\\ 0\end{pmatrix}=0.125\\[4pt] &amp;\lefteig_2\begin{pmatrix}0\\ 1\\ 0\end{pmatrix}=\tfrac{1}{7}\cdot 0=0\\[4pt] &amp;\lefteig_3\begin{pmatrix}0\\ 1\\ 0\end{pmatrix}=\tfrac{1}{56}\cdot (-7)=-0.125\end{aligned}\]</span></p>
+<p>確率ベクトルの係数 <span class="math inline">\(\mbox{\(1\)}\)</span>、<span class="math inline">\(\mbox{\(2.8\)}\)</span>、<span class="math inline">\(\mbox{\(-1.4\)}\)</span> を掛けると、B にいる確率の式ができます。</p>
+<p><span class="math display">\[\class{m-sub}{0.125}+\class{m-sub}{0.175}\cdot \class{m-main}{0.2^k}\]</span></p>
+<p>1 ステップ後は 0.16、2 ステップ後は 0.132 で、もう 0.125 に近い値です。はじめの確率ベクトルは同じでも、ほとんど変わらなくなるまでに、距離の期待値は何十ステップもかかり、B にいる確率は数ステップで済みます。</p>
+</div>
+</details>
+</section>
+</section>
+<section id="ほかの行列での分解" class="level2">
+<h2 class="anchored" data-anchor-id="ほかの行列での分解">ほかの行列での分解</h2>
+<p>自分の行列で同じことをするには、固有値と左右の固有ベクトルを求めることと、分解が使えるかを確かめることが要ります。</p>
+<section id="固有値と固有ベクトルの求め方" class="level3">
+<h3 class="anchored" data-anchor-id="固有値と固有ベクトルの求め方">固有値と固有ベクトルの求め方</h3>
+<p>2 行 2 列なら、固有値も固有ベクトルも、手で求められます。<span id="term-identity-matrix" class="term"><strong>単位行列</strong></span>（<span lang="en">identity matrix</span>）を、対角成分が 1 で、ほかの成分が 0 の正方行列とします。固有値は、次の式を満たす数 <span class="math inline">\(\eigval\)</span> です。</p>
+<p><span class="math display">\[
+\det(\sqmat-\eigval\,\text{単位行列})=0
+\]</span></p>
+<p>右固有ベクトルは、<span class="math inline">\(\sqmat-\eigval\,\text{単位行列}\)</span> を左から掛けると 0 になる、0 でない列ベクトルです。そのような列ベクトルは、この行列の行列式が 0 なら必ずあり、0 でなければありません。左固有ベクトルの条件は、<a href="../math/vectors-matrices.html#term-transpose">転置</a>した行列についての、同じ条件です。転置しても、行列式は変わりません。だから、右と左で、固有値は同じです。</p>
+<p>練習のために決めた、次の行列を分解します。</p>
+<p><span class="math display">\[\sqmat=\begin{pmatrix}0.5 &amp; 0.2\\ 0.3 &amp; 0.6\end{pmatrix}\]</span></p>
+<ol type="1">
+<li><p><strong>固有値を求めます。</strong> 対角成分から <span class="math inline">\(\eigval\)</span> を引いた行列の行列式を、0 と置きます。</p>
+<p><span class="math display">\[\begin{aligned}&amp;(0.5-\eigval)(0.6-\eigval)-0.2\cdot 0.3\\[4pt] &amp;=\eigval^2-1.1\,\eigval+0.24\\[4pt] &amp;=(\eigval-0.8)(\eigval-0.3)=0\end{aligned}\]</span></p>
+<p>固有値は、0.8 と 0.3 です。</p></li>
+<li><p><strong>固有値ごとに、左右の固有ベクトルを求めます。</strong> 対角成分から 0.8 を引いた行列を掛けると、0 になるベクトルを探します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}-0.3 &amp; 0.2\\ 0.3 &amp; -0.2\end{pmatrix}\begin{pmatrix}2\\ 3\end{pmatrix}=\begin{pmatrix}0\\ 0\end{pmatrix}\\[4pt] &amp;\begin{pmatrix}1 &amp; 1\end{pmatrix}\begin{pmatrix}-0.3 &amp; 0.2\\ 0.3 &amp; -0.2\end{pmatrix}=\begin{pmatrix}0 &amp; 0\end{pmatrix}\end{aligned}\]</span></p>
+<p>列ベクトルは、上の成分の 0.3 倍と、下の成分の 0.2 倍が等しければよいので、2 と 3 を選びました。行ベクトルは、左の成分と右の成分が等しければよいので、1 と 1 を選びました。0.3 でも、同じように探します。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\begin{pmatrix}0.2 &amp; 0.2\\ 0.3 &amp; 0.3\end{pmatrix}\begin{pmatrix}1\\ -1\end{pmatrix}=\begin{pmatrix}0\\ 0\end{pmatrix}\\[4pt] &amp;\begin{pmatrix}3 &amp; -2\end{pmatrix}\begin{pmatrix}0.2 &amp; 0.2\\ 0.3 &amp; 0.3\end{pmatrix}=\begin{pmatrix}0 &amp; 0\end{pmatrix}\end{aligned}\]</span></p></li>
+<li><p><strong>同じ固有値の、左右の積を 1 にします。</strong> 違う固有値の左右の積は、もう 0 です。同じ固有値の左右の積は、どちらの固有値でも 5 なので、左固有ベクトルを 5 で割ります。</p>
+<p><span class="math display">\[\begin{aligned}&amp;1\cdot 2+1\cdot 3=5\\[4pt] &amp;3\cdot 1-2\cdot (-1)=5\end{aligned}\]</span></p></li>
+<li><p><strong>足して、もとの行列に戻るかを確かめます。</strong></p>
+<p><span class="math display">\[\begin{aligned}&amp;0.8\begin{pmatrix}2\\ 3\end{pmatrix}\begin{pmatrix}0.2 &amp; 0.2\end{pmatrix}\\[4pt] &amp;\quad +0.3\begin{pmatrix}1\\ -1\end{pmatrix}\begin{pmatrix}0.6 &amp; -0.4\end{pmatrix}\\[4pt] &amp;=0.8\begin{pmatrix}0.4 &amp; 0.4\\ 0.6 &amp; 0.6\end{pmatrix}\\[4pt] &amp;\quad +0.3\begin{pmatrix}0.6 &amp; -0.4\\ -0.6 &amp; 0.4\end{pmatrix}\\[4pt] &amp;=\begin{pmatrix}0.5 &amp; 0.2\\ 0.3 &amp; 0.6\end{pmatrix}=\sqmat\end{aligned}\]</span></p></li>
+</ol>
+<p>3 行 3 列以上では、固有値と固有ベクトルを計算機に求めさせます。答えは、例の <span class="math inline">\(\Pmat\)</span> と同じように、行列を掛けて確かめます。固有値がすべて違えば、そのあと、手順 3 と 4 のとおりに、左右の積を 1 にして、足すともとの行列に戻るかを確かめます。固有値が重なるときの、左固有ベクトルの選び方は、次の「分解が使える条件」で見ます。</p>
+<p><strong>次の行列の固有値と、左右の固有ベクトルを求めてください。</strong></p>
+<p><span class="math display">\[\begin{pmatrix}0.7 &amp; 0.2\\ 0.1 &amp; 0.6\end{pmatrix}\]</span></p>
+<details class="fold"><summary>答え</summary>
+<div class="fold" title="答え">
+<p>行列式を 0 と置くと、固有値は 0.8 と 0.5 です。</p>
+<p><span class="math display">\[\begin{aligned}&amp;(0.7-\eigval)(0.6-\eigval)-0.2\cdot 0.1\\[4pt] &amp;=\eigval^2-1.3\,\eigval+0.4\\[4pt] &amp;=(\eigval-0.8)(\eigval-0.5)=0\end{aligned}\]</span></p>
+<p>固有ベクトルは、次のとおりです。これを 0 でない数で何倍かしたものも、正しい答えです。</p>
+<p><span class="math display">\[\begin{aligned}&amp;\small\text{固有値 0.8：}\quad \begin{pmatrix}2\\ 1\end{pmatrix},\quad \begin{pmatrix}1 &amp; 1\end{pmatrix}\\[4pt] &amp;\small\text{固有値 0.5：}\quad \begin{pmatrix}1\\ -1\end{pmatrix},\quad \begin{pmatrix}1 &amp; -2\end{pmatrix}\end{aligned}\]</span></p>
+<p>もとの行列を掛けて、0.8 倍と 0.5 倍になれば、正しいと確かめられます。</p>
+</div>
+</details>
+</section>
+<section id="分解が使える条件" class="level3">
+<h3 class="anchored" data-anchor-id="分解が使える条件">分解が使える条件</h3>
+<p><span class="math inline">\(n\)</span> 行 <span class="math inline">\(n\)</span> 列の行列 <span class="math inline">\(\sqmat\)</span> で、スペクトル分解が使えるのは、線形独立な右固有ベクトルが <span class="math inline">\(n\)</span> 個あるときです。</p>
+<ul>
+<li><strong>固有値が <span class="math inline">\(n\)</span> 個とも違えば、使えます。</strong> 違う固有値の右固有ベクトルは、必ず線形独立だからです。例の <span class="math inline">\(\Pmat\)</span> も、練習の 2 行 2 列の行列も、この場合です</li>
+<li><strong>固有値に重なりがあれば、線形独立な右固有ベクトルが、合わせて <span class="math inline">\(n\)</span> 個そろうかを調べます。</strong> 重なりとは、行列式を 0 と置いた式が、重解を持つことです。<span class="math inline">\(n\)</span> 個を列に並べた行列の行列式が 0 でなければ、線形独立です。そろわなければ、使えません</li>
+</ul>
+<p>どちらの場合も、<span class="math inline">\(\lefteig_a\)</span> は、右固有ベクトルを番号順に列に並べた行列の、逆行列の第 <span class="math inline">\(a\)</span> 行です。逆行列の第 <span class="math inline">\(a\)</span> 行と、並べた行列の第 <span class="math inline">\(b\)</span> 列 <span class="math inline">\(\righteig_b\)</span> の積は、<span class="math inline">\(a=b\)</span> なら 1、違えば 0 だからです。この行は、<span class="math inline">\(\sqmat\)</span> の左固有ベクトルになっています。</p>
+<details class="fold"><summary>逆行列の行が左固有ベクトルになる理由</summary>
+<div class="fold" title="逆行列の行が左固有ベクトルになる理由">
+<p>逆行列の第 <span class="math inline">\(a\)</span> 行 <span class="math inline">\(\lefteig_a\)</span> に、<span class="math inline">\(\sqmat\)</span> を右から掛けます。その結果と <span class="math inline">\(\righteig_b\)</span> の積は、次のとおりです。</p>
+<p><span class="math display">\[
+\lefteig_a\,\sqmat\,\righteig_b=\eigval_b\,\lefteig_a\righteig_b
+\]</span></p>
+<p><span class="math inline">\(\lefteig_a\righteig_b\)</span> は、<span class="math inline">\(a=b\)</span> なら 1、違えば 0 です。だから、右辺は、どの番号 <span class="math inline">\(b\)</span> でも <span class="math inline">\(\eigval_a\,\lefteig_a\righteig_b\)</span> と同じです。</p>
+<p>2 つの行ベクトル <span class="math inline">\(\lefteig_a\,\sqmat\)</span> と <span class="math inline">\(\eigval_a\,\lefteig_a\)</span> は、線形独立な <span class="math inline">\(n\)</span> 個の <span class="math inline">\(\righteig_b\)</span> の、どれとの積も等しくなりました。どの列ベクトルも、<span class="math inline">\(\righteig_b\)</span> に係数を掛けて足した和で書けるので、どの列ベクトルとの積も等しくなります。だから、<span class="math inline">\(\lefteig_a\,\sqmat=\eigval_a\,\lefteig_a\)</span> です。</p>
+</div>
+</details>
+<p>固有値が負の数や複素数でも、使えます。</p>
+<p>そろわない行列もあります。</p>
+<p><span class="math display">\[\begin{pmatrix}0.5 &amp; 1\\ 0 &amp; 0.5\end{pmatrix}\]</span></p>
+<p>固有値は、0.5 だけです。対角成分から 0.5 を引いた行列を掛けて、0 になる列ベクトルを探します。</p>
+<p><span class="math display">\[\begin{pmatrix}0 &amp; 1\\ 0 &amp; 0\end{pmatrix}\begin{pmatrix}\small\text{上の成分}\\ \small\text{下の成分}\end{pmatrix}=\begin{pmatrix}\small\text{下の成分}\\ 0\end{pmatrix}\]</span></p>
+<p>0 になるのは、下の成分が 0 の列ベクトルだけです。どれも、上の成分が 1、下の成分が 0 の列ベクトルの定数倍なので、線形独立な右固有ベクトルは 1 個しかありません。この行列を、2 回掛けます。</p>
+<p><span class="math display">\[\begin{pmatrix}0.5 &amp; 1\\ 0 &amp; 0.5\end{pmatrix}^2=\begin{pmatrix}0.25 &amp; 1\\ 0 &amp; 0.25\end{pmatrix}\]</span></p>
+<p>右上の成分は、1 回でも 2 回でも 1 です。<span class="math inline">\(k\)</span> で変わらない行列に <span class="math inline">\(0.5^k\)</span> を掛けたものなら、2 回では、1 回の 0.5 倍になるはずです。だから、この行列の <span class="math inline">\(k\)</span> 乗は、その形には書けません。</p>
+<p>確率行列の中にも、そろわないものがあります。次の行列が、その例です。</p>
+<p><span class="math display">\[\begin{pmatrix}0.5 &amp; 0.5 &amp; 0\\ 0 &amp; 0.5 &amp; 0.5\\ 0 &amp; 0 &amp; 1\end{pmatrix}\]</span></p>
+<p>固有値を求める式は <span class="math inline">\(\mbox{\((0.5-\eigval)^2(1-\eigval)=0\)}\)</span> なので、固有値 0.5 が重なります。ところが、対応する右固有ベクトルは、成分が 1、0、0 の列ベクトルの定数倍だけです。固有値 1 の右固有ベクトルも、成分が 1、1、1 の列ベクトルの定数倍だけなので、線形独立な右固有ベクトルは、合わせて 2 個です。3 個には足りません。</p>
+<details class="claims"><summary>この節の命題</summary>
+<div class="claims">
+<div id="prp-left-right-eigenvalues" class="theorem proposition">
+<p><span class="theorem-title"><strong>命題 2 (左右の固有値の一致)</strong></span> 実数の成分を持つ正方行列 <span class="math inline">\(\sqmat\)</span> と数 <span class="math inline">\(\eigval\)</span> について、次の 3 つは同値です。</p>
+<ul>
+<li><span class="math inline">\(\eigval\)</span> を固有値とする右固有ベクトル（<a href="#def-eigenvalue" class="quarto-xref">定義&nbsp;<span>1</span></a>）がある</li>
+<li><span class="math inline">\(\eigval\)</span> を固有値とする左固有ベクトル（<a href="#def-left-eigenvector" class="quarto-xref">定義&nbsp;<span>2</span></a>）がある</li>
+<li><span class="math inline">\(\det(\sqmat-\eigval\,\text{単位行列})=0\)</span></li>
+</ul>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><a href="#eq-right-eigenvector" class="quarto-xref">式&nbsp;<span>1</span></a> は、<span class="math inline">\((\sqmat-\eigval\,\text{単位行列})\,\righteig=0\)</span> と同じです。正方行列を左から掛けると <span class="math inline">\(0\)</span> になる、<span class="math inline">\(0\)</span> でない列ベクトルがあることは、その行列の行列式が <span class="math inline">\(0\)</span> であることと同値です。だから、1 つめと 3 つめは同値です。</p>
+<p><a href="#eq-left-eigenvector" class="quarto-xref">式&nbsp;<span>2</span></a> は、<span class="math inline">\(\lefteig\,(\sqmat-\eigval\,\text{単位行列})=0\)</span> と同じです。両辺を転置すると、転置した行列を、列ベクトル <span class="math inline">\(\lefteig^{\mathsf T}\)</span> に左から掛けると <span class="math inline">\(0\)</span> になる、という条件になります。そのような <span class="math inline">\(0\)</span> でない列ベクトルがあることは、転置した行列の行列式が <span class="math inline">\(0\)</span> であることと同値です。行列式は転置しても変わらないので、2 つめと 3 つめも同値です。複素数でも、同じ計算が成り立ちます。</p>
+</details>
+</div>
+<div id="prp-distinct-eigenvalues" class="theorem proposition">
+<p><span class="theorem-title"><strong>命題 3 (固有値がすべて違う行列)</strong></span> 実数の成分を持つ <span class="math inline">\(n\)</span> 行 <span class="math inline">\(n\)</span> 列の行列 <span class="math inline">\(\sqmat\)</span> に、<span class="math inline">\(n\)</span> 個の違う固有値 <span class="math inline">\(\eigval_1,\dots,\eigval_n\)</span> があるとします。対応する右固有ベクトル <span class="math inline">\(\righteig_1,\dots,\righteig_n\)</span>（<a href="#def-eigenvalue" class="quarto-xref">定義&nbsp;<span>1</span></a>）は、線形独立です。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p>定数を掛けて足した和 <span class="math inline">\(\sum_b\text{定数}_b\,\righteig_b\)</span> が <span class="math inline">\(0\)</span> だとします。1 つの番号 <span class="math inline">\(a\)</span> を選び、<span class="math inline">\(a\)</span> 以外のすべての番号 <span class="math inline">\(b\)</span> について、<span class="math inline">\(\sqmat-\eigval_b\,\text{単位行列}\)</span> を左から掛けます。<a href="#eq-right-eigenvector" class="quarto-xref">式&nbsp;<span>1</span></a> から、<span class="math inline">\(\righteig_b\)</span> の項は <span class="math inline">\(0\)</span> になり、<span class="math inline">\(\righteig_a\)</span> の項は <span class="math inline">\(\eigval_a-\eigval_b\)</span> 倍になります。だから、<span class="math inline">\(\text{定数}_a\,\righteig_a\)</span> に、<span class="math inline">\(0\)</span> でない数を掛けたものが、<span class="math inline">\(0\)</span> です。<span class="math inline">\(\righteig_a\)</span> は <span class="math inline">\(0\)</span> でないので、<span class="math inline">\(\text{定数}_a=0\)</span> です。どの <span class="math inline">\(a\)</span> でも同じなので、定数はすべて <span class="math inline">\(0\)</span> です。</p>
+</details>
+</div>
+</div>
+</details>
+</section>
+</section>
+<section id="ステップ後に残るもの" class="level2">
+<h2 class="anchored" data-anchor-id="ステップ後に残るもの">30 ステップ後に残るもの</h2>
+<p>どのステップでも同じ確率行列に従い、その行列をスペクトル分解できるなら、30 回掛けなくても、30 ステップ後の期待値は求まります。期待値が、固有値の <span class="math inline">\(k\)</span> 乗に、はじめに 1 度だけ計算する数を掛けた項の和になるからです。</p>
+<p>何が残り、何が消えたかも、期待値の項ごとに言えます。<span class="math inline">\(\mbox{\(\probvec{0}=\begin{pmatrix}0.7 &amp; 0.3 &amp; 0\end{pmatrix}\)}\)</span> から始めた例では、30 ステップ後の距離の期待値は、約 4.37 nm でした。</p>
+<ul>
+<li>項 1（固有値 1）の 4.25 nm は、どの確率ベクトルから始めても、何ステップ進んでも、変わりません</li>
+<li>項 2（固有値 0.9）は、はじめの 2.8 nm から、約 0.12 nm まで小さくなりました。どの状態から始めたかの影響は、まだこれだけ残っています</li>
+<li>項 3（固有値 0.2）は、ほとんど消えました</li>
+</ul>
+<script type="application/json" id="eigen-data">{"states": ["U", "B", "F"], "p0": [0.7, 0.3, 0.0], "lam": [1.0, 0.9, 0.2], "right": [[1.0, 1.0, 1.0], [4.0, 0.0, -3.0], [1.0, -7.0, 1.0]], "obs": [4.25, 1.0, -0.25]}</script>
+<script src="media/eigenvectors/widgets.js"></script>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "ダークモードの切り替え");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "ダークモードの切り替え");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tsuyoshi0609\.github\.io\/biophys-notes\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="../math/vectors-matrices.html" class="pagination-link" aria-label="確率行列による時間発展">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">確率行列による時間発展</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../terms/index.html" class="pagination-link" aria-label="索引">
+        <span class="nav-page-text">索引</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/math/eigenvectors.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
