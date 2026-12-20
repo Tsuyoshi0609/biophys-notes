@@ -1,6 +1,7 @@
 // ページを、読む人が見る見た目のまま画像にする（スキル lesson-review の読み手に渡す）。
 //   node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>
 // _site/ を読むので、先に ./scripts/render.sh を打つ。本文の列だけを、段落・式・図の途中で切らずに、上から順に分ける。
+// 図と部品のすぐ後では必ず切る。1 画面ずつ読む人に、図の後の説明を見せる前に、図だけで何が読めたかを書かせるため。
 // 出力: pc-01.png…（幅 1280 の画面の本文）、phone-01.png…（幅 390）。式の誤り・console の誤り・横のはみ出しも報告する。
 // Chrome の場所が違うときは、環境変数 CHROME で渡す。Node 22 以上・依存なし。
 import { spawn } from "node:child_process";
@@ -62,12 +63,13 @@ try {
         .filter((e) => e.offsetParent && !e.parentElement.closest("table, .cell, .widget, figure, .quarto-figure, mjx-container")).map(top);
       const last = main.querySelector(".page-navigation, nav.page-navigation") || null;
       return { left: Math.max(0, box.left - 16), right: Math.min(innerWidth, box.right + 16), top: top(main), bottom: last ? top(last) : box.bottom + scrollY,
-               cuts: cuts.sort((a, b) => a - b), bad: document.querySelectorAll("mjx-merror").length, wide: document.documentElement.scrollWidth };
+               cuts: cuts.sort((a, b) => a - b), after: [...main.querySelectorAll("figure, .widget")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().bottom + scrollY).map((b) => cuts.find((c) => c >= b - 2)).filter(Boolean), bad: document.querySelectorAll("mjx-merror").length, wide: document.documentElement.scrollWidth };
     })()`);
     let y = Math.max(0, at.top - 8), n = 0;
     while (y < at.bottom - 1) {
       const limit = y + tall, cut = at.cuts.filter((c) => c > y + tall * 0.4 && c <= limit).at(-1);
-      const end = at.bottom <= limit ? at.bottom : (cut ? cut - 6 : limit);
+      const stop = at.after.find((c) => c > y + 40 && c <= limit);
+      const end = stop ? stop - 6 : at.bottom <= limit ? at.bottom : (cut ? cut - 6 : limit);
       const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: at.left, y, width: at.right - at.left, height: end - y, scale: 1 } });
       writeFileSync(join(out, `${name}-${String(++n).padStart(2, "0")}.png`), Buffer.from(shot.data, "base64"));
       y = end;

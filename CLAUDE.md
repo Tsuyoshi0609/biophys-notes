@@ -40,7 +40,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
 3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
 4. `progress/plans/series.md` と、いま作っているページの構成案
-5. ページを書く・直すときだけ: `readability.md`・`selection.md`・`cognitive-load.md`・`dependency.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`notation.md`・`style.md`
+5. ページを書く・直すときだけ: `readability.md`・`severity.md`・`selection.md`・`cognitive-load.md`・`dependency.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`notation.md`・`style.md`
 6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
 7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
 
@@ -63,6 +63,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 | [page.md](.claude/rules/page.md) | ページのファイルの形・ファイル名・目次（題の部と「その他」）・番号・下書き。前提・文字・演習・関連する話題の節は置かない |
 | [writing.md](.claude/rules/writing.md) | ページの文体（です・ます）・例・図。**専門用語は、本文で意味を定義した所に印を付けて英語を添える（索引に載る）。** learn-it の説明の筋と順をそのまま使う。演習・否定の囲みは置かない |
 | [readability.md](.claude/rules/readability.md) | **ページの読みやすさ: 読む人の思考の流れを切らない。** どの文も、それより前の文だけで分かるように・1 文に新しいことは 1 つ・問いが先・入口のページは読む人の疑問と行き先から・役割の対比 → 呼び名 → 記号・具体が先・数は大きさが見える小数・境目の例は条件だけを壊す・地の文は因果を運ぶ所だけ・図は足場・証明と形式は畳む・否定でなく視点の切り替え・見出しは索引のラベル・書き手の帳簿と先の話題を本文に出さない・learn-it の順を守る |
+| [severity.md](.claude/rules/severity.md) | **見つかった問題がどれだけ深刻か。** いちばん悪いのは、読む人が途中でやめること。なぜやめるか・なぜ始めが怖いか・頼まれて読む人はやめないこと。足りないものは、骨組み（対象・操作・結果・読み方）の穴か、持って進める余白か。図に渡す読み方、埋めすぎると失うもの |
 | [selection.md](.claude/rules/selection.md) | **何を載せ、何を外すか。** 説明のまとまりごとに、役割・呼んだ言葉・済んでいること・いちばん小さい形・跡を問う。要らない節は、はじめから無かったとして周りごと書き直す。短い文に役割を渡すとき・問いを呼ぶ言葉を消すときの注意、外しすぎると失うものとその見分け方 |
 | [dependency.md](.claude/rules/dependency.md) | **ページどうしの依存を、輪の無い一方向に保つ。** 依存か参照かの判断基準（骨格か・誰が確立したか。推し量って読めるかでは決めない）、判定は読み手（LLM）がして記録する、前のページが説明している言葉にはリンク、予告には要らない |
 | [cognitive-load.md](.claude/rules/cognitive-load.md) | **視認性と認知負荷: 役と重さを形で見せる。** 読む人が、読む前に、どれを覚え・追い・飛ばしてよいかを受け取れるか。何が達成された状態か・なぜ要るか・軽くすると失うもの（つながり・条件・要・理解）とその見分け方 |
@@ -77,7 +78,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 |---|---|---|
 | スキル | `lesson-plan` | 説明を作る LLM に渡す「目的・完成像・条件」（構成案）を書く。具体の構成は決めない。人が承認する |
 | スキル | `lesson-draft` | 承認された構成案から、learn-it に説明を作らせて、下書きのページにする |
-| スキル | `lesson-review` | ページを見た目のまま、文脈を持たない読み手に読ませ、見やすく軽く読めるかと、意味が欠けていないか・要らない説明が残っていないか・ほかのページに輪になって依存していないかを確かめる（点数を付けない） |
+| スキル | `lesson-review` | ページを見た目のまま、文脈を持たない読み手に読ませ、見やすく軽く読めるかと、意味が欠けていないか・要らない説明が残っていないか・ほかのページに輪になって依存していないかを確かめる。どこを直すかは、書いた人でない人が求める（点数を付けない） |
 | スキル | `lesson-untangle` | ページどうしの依存の輪を、輪に入ったページ全体を見て、いちばん小さい直しで切る。ほかのページの直しは、予定として見せて了承を待つ |
 | スキル | `lesson-publish` | 下書きのページを公開する（頼まれたときだけ。push を兼ねる） |
 | スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
