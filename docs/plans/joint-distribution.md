@@ -1,7 +1,7 @@
 # 2 つの時刻の同時分布
 
 > 名前: joint-distribution
-> 状態: 下書き
+> 状態: 公開
 > 部: statmech
 > 段: 1
 > 前提: vectors-matrices、markov-chains
