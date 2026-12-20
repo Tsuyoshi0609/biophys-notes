@@ -55,6 +55,6 @@
 | `CLAUDE.md` | Claude の入口 |
 | `.claude/rules/` | 決まり |
 | `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-untangle`・`lesson-publish`・`show-md`・`show-pdf`） |
-| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませて深刻さを決めさせる（`read_along.py`）スクリプトと、そのテスト |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませる・余分を見させる・深刻さを決めさせる・版を読み比べさせる（`read_along.py`）スクリプトと、そのテスト |
 | `.claude/reader.json` | 文脈を持たない読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
 | `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作） |

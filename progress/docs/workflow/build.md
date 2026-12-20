@@ -16,7 +16,10 @@
 .venv/bin/python .claude/scripts/notation_build.py              # notation.toml を直したあと、文字の表を作り直す
 .venv/bin/python .claude/scripts/check.py                       # 決まりを確かめる
 .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd   # 1 行 1 文にして、2 つの意味に読めるかを見る言葉と、印の無い用語の候補を並べる
-node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>   # ページを見た目のまま画像にする（読み手に渡す。式と console の誤り・横のはみ出しも出す）
+.venv/bin/python .claude/scripts/reader.py size <部>/<名前>.qmd --against <前の版の qmd>   # 節ごとの字数と式の数の増減を並べる（合否は出さない）
+node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>   # ページを見た目のまま画像にする（読み手に渡す。式と console の誤り・枠の右で切れて見えない式・横のはみ出しも出す）
+.venv/bin/python .claude/scripts/read_along.py judge <画像> <出力> "<読む人が知っていること>" docs/plans/<名前>.md <報告>...   # 読み手の報告から、直すこと・外すことを求めるものを決めさせる
+.venv/bin/python .claude/scripts/read_along.py pair <前の版の画像> <直した版の画像> <出力> "<知っていること>" "<受け取りたいこと>"   # 2 人に、順を入れ替えて、伏せて読み比べさせる
 .venv/bin/python -m unittest discover -s .claude/scripts/tests  # スクリプトのテスト
 ```
 

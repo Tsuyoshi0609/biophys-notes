@@ -2,7 +2,7 @@
 //   node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>
 // _site/ を読むので、先に ./scripts/render.sh を打つ。本文の列だけを、段落・式・図の途中で切らずに、上から順に分ける。
 // 図と部品のすぐ後では必ず切る。1 画面ずつ読む人に、図の後の説明を見せる前に、図だけで何が読めたかを書かせるため。
-// 出力: pc-01.png…（幅 1280 の画面の本文）、phone-01.png…（幅 390）。式の誤り・console の誤り・横のはみ出しも報告する。
+// 出力: pc-01.png…（幅 1280 の画面の本文）、phone-01.png…（幅 390）。式の誤り・枠の右で切れて見えない式・console の誤り・横のはみ出しも報告する。
 // Chrome の場所が違うときは、環境変数 CHROME で渡す。Node 22 以上・依存なし。
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -45,36 +45,42 @@ sock.addEventListener("message", (e) => {
 });
 const send = (method, params = {}) => new Promise((ok, ng) => { waiting.set(++id, (m) => m.error ? ng(new Error(`${method}: ${m.error.message}`)) : ok(m.result)); sock.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
+// 画面の外まで一度に撮ると、描き終えていない所が白く欠けることがある。画面の高さを 1 枚の高さの上限に合わせ、撮る所を画面の中に入れてから撮る
+const shoot = async (clip) => {
+  await js(`new Promise((ok) => { scrollTo(0, ${clip.y}); requestAnimationFrame(() => requestAnimationFrame(() => ok(true))); })`);
+  return (await send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } })).data;
+};
 
 try {
   for (const m of ["Page.enable", "Runtime.enable", "Log.enable"]) await send(m);
-  for (const [name, width, high, tall] of [["pc", 1280, 900, 1300], ["phone", 390, 844, 1500]]) {
+  for (const [name, width, high, tall] of [["pc", 1280, 1300, 1300], ["phone", 390, 1500, 1500]]) {
     errors = [];
     await send("Emulation.setDeviceMetricsOverride", { width, height: high, deviceScaleFactor: name === "pc" ? 1 : 1.5, mobile: name === "phone" });
     const loaded = new Promise((ok) => events.set("Page.loadEventFired", ok));
     await send("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/${page}` });
     await loaded;
+    await js("Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => 0); }))");
     await js("Promise.all([document.fonts.ready, window.MathJax?.startup?.promise]).then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))");
     // 上に貼り付く帯を外し、切ってよい高さ（段落・項目・式・図・表・見出し・部品の頭）を集める
     const at = await js(`(() => {
       document.querySelectorAll("#quarto-header").forEach((e) => { e.style.position = "absolute"; });
       const main = document.querySelector("main"), box = main.getBoundingClientRect(), top = (e) => e.getBoundingClientRect().top + scrollY;
       const cuts = [...main.querySelectorAll("p, li, h1, h2, h3, table, .cell, .widget, iframe, details, mjx-container[display], div[class*=callout]")]
-        .filter((e) => e.offsetParent && !e.parentElement.closest("table, .cell, .widget, figure, .quarto-figure, mjx-container")).map(top);
+        .filter((e) => e.offsetParent && !e.parentElement.closest("table, .cell, .widget, figure, .quarto-figure, mjx-container, details:not([open])")).map(top);
       const last = main.querySelector(".page-navigation, nav.page-navigation") || null;
       return { left: Math.max(0, box.left - 16), right: Math.min(innerWidth, box.right + 16), top: top(main), bottom: last ? top(last) : box.bottom + scrollY,
-               cuts: cuts.sort((a, b) => a - b), after: [...main.querySelectorAll("figure, .widget")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().bottom + scrollY).map((b) => cuts.find((c) => c >= b - 2)).filter(Boolean), bad: document.querySelectorAll("mjx-merror").length, wide: document.documentElement.scrollWidth };
+               cuts: cuts.sort((a, b) => a - b), after: [...main.querySelectorAll("figure, .widget")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().bottom + scrollY).map((b) => cuts.find((c) => c >= b - 2)).filter(Boolean), whole: [...main.querySelectorAll("figure, .widget")].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect()).map((b) => [b.top + scrollY, b.bottom + scrollY]), bad: document.querySelectorAll("mjx-merror").length,
+               cutoff: [...main.querySelectorAll("mjx-container[display]")].filter((e) => { if (!e.offsetParent) return false; let b = e; while (b !== main && !/auto|scroll|hidden/.test(getComputedStyle(b).overflowX)) b = b.parentElement; return b.scrollWidth > b.clientWidth + 1; }).map((e) => Math.round(top(e))), wide: document.documentElement.scrollWidth };
     })()`);
     let y = Math.max(0, at.top - 8), n = 0;
     while (y < at.bottom - 1) {
-      const limit = y + tall, cut = at.cuts.filter((c) => c > y + tall * 0.4 && c <= limit).at(-1);
+      const limit = y + tall, cut = at.cuts.filter((c) => c > y + 40 && c - 6 <= limit && !at.whole.some(([a, b]) => c > a + 8 && c < b - 8)).at(-1);
       const stop = at.after.find((c) => c > y + 40 && c <= limit);
       const end = stop ? stop - 6 : at.bottom <= limit ? at.bottom : (cut ? cut - 6 : limit);
-      const shot = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: at.left, y, width: at.right - at.left, height: end - y, scale: 1 } });
-      writeFileSync(join(out, `${name}-${String(++n).padStart(2, "0")}.png`), Buffer.from(shot.data, "base64"));
+      writeFileSync(join(out, `${name}-${String(++n).padStart(2, "0")}.png`), Buffer.from(await shoot({ x: at.left, y, width: at.right - at.left, height: end - y }), "base64"));
       y = end;
     }
-    console.log(`${name}: ${n} 枚、高さ ${Math.round(at.bottom - at.top)} px、式の誤り ${at.bad}、横のはみ出し ${Math.max(0, at.wide - width)} px、console の誤り ${errors.length}${errors.length ? "\n  " + errors.join("\n  ") : ""}`);
+    console.log(`${name}: ${n} 枚、高さ ${Math.round(at.bottom - at.top)} px、式の誤り ${at.bad}、右で切れた式 ${at.cutoff.length}${at.cutoff.length ? `（上から ${at.cutoff.join("・")} px）` : ""}、横のはみ出し ${Math.max(0, at.wide - width)} px、console の誤り ${errors.length}${errors.length ? "\n  " + errors.join("\n  ") : ""}`);
   }
   await finish(0);
 } catch (e) { console.error(e); await finish(1); }

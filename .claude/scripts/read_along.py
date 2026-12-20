@@ -1,19 +1,25 @@
-"""まっさらな LLM に、ページを 1 画面ずつ読ませ、別のまっさらな LLM に、直すことを求めるものを決めさせる（スキル lesson-review）。
+"""まっさらな LLM に、ページを読ませ、直すことを求めるものを決めさせ、直す前と後の版を読み比べさせる（スキル lesson-review）。
 
     .venv/bin/python .claude/scripts/read_along.py read  <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>"
-    .venv/bin/python .claude/scripts/read_along.py judge <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <報告>...
+    .venv/bin/python .claude/scripts/read_along.py trim  <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <ページの qmd> <構成案>
+    .venv/bin/python .claude/scripts/read_along.py judge <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <構成案> <報告>...
+    .venv/bin/python .claude/scripts/read_along.py pair  <前の版の画像> <直した版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"
 
 read:  page_images.mjs が作った pc-*.png を 1 枚ずつフォルダに置き、その画面について書き終えてから次を渡す。出力は <出力>/report.md
-judge: severity.md・報告・全部の画面だけを渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
-依頼文は .claude/skills/lesson-review/ の brief-along.md と brief-judge.md。会話・決まり・メモリは渡らない（--safe-mode）。
+trim:  要らない説明・小さくできる説明だけを見させる。渡すのは selection.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
+judge: severity.md・selection.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
+pair:  2 人に、版の順を入れ替えて、どちらが新しいかを言わずに読み比べさせる。出力は <出力>/1.md（A が前の版）と 2.md（A が直した版）
+依頼文は .claude/skills/lesson-review/ の brief-*.md。会話・決まり・メモリは渡らない（--safe-mode）。
 claude が誤りを返したら、そこで止まる。依頼が届いていない相手に続きを読ませると、読んだ人の記録に見える別のものができるので、始めからやり直す。
 """
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +33,32 @@ def empty(folder: Path) -> Path:
         sys.exit(f"空でないフォルダ: {folder}（前の記録と混ざるので、新しいフォルダを使う）")
     folder.mkdir(parents=True, exist_ok=True)
     return folder
+
+
+def screens(folder: str) -> list[Path]:
+    shots = sorted(Path(folder).glob("pc-*.png"))
+    if not shots:
+        sys.exit(f"pc-*.png が無い: {folder}（先に page_images.mjs を打つ）")
+    return shots
+
+
+def span(shots: list[Path], folder: str = "") -> str:
+    return f"`{folder}{shots[0].name}` から `{folder}{shots[-1].name}`"
+
+
+def goal(plan: Path) -> str:
+    """構成案の目的・完成像・条件。説明の良し悪しを決めるのに要る所だけを渡す。"""
+    parts = re.findall(r"^## (?:目的|完成像|条件)\n.*?(?=^## |\Z)", plan.read_text(encoding="utf-8"), re.S | re.M)
+    if not parts:
+        sys.exit(f"目的・完成像・条件が無い: {plan}")
+    return "".join(parts)
+
+
+def brief(name: str, **slots: str) -> str:
+    text = (BRIEFS / f"brief-{name}.md").read_text(encoding="utf-8")
+    for slot, value in slots.items():
+        text = text.replace(f"@{slot}@", value)
+    return text
 
 
 class Reader:
@@ -53,44 +85,77 @@ class Reader:
         self.p.wait()
 
 
-def read(shots: list[Path], out: Path, known: str) -> None:
+def once(room: Path, text: str, report: Path) -> Path:
+    reader = Reader(room, report.with_suffix(".err.txt"))
+    report.write_text(reader.ask(text) + "\n", encoding="utf-8")
+    reader.close()
+    return report
+
+
+def read(shots: list[Path], out: Path, known: str) -> Path:
     room = empty(out) / "room"
     room.mkdir()
     reader = Reader(room, out / "err.txt")
     with open(out / "report.md", "w", encoding="utf-8") as f:
         for i, shot in enumerate(shots):
             shutil.copy(shot, room)
-            text = (BRIEFS / "brief-along.md").read_text(encoding="utf-8").replace("@KNOWN@", known) + "\n\n最初" if i == 0 else "次"
+            text = brief("along", KNOWN=known) + "\n\n最初" if i == 0 else "次"
             last = "これが最後の画面です。" if i == len(shots) - 1 else ""
             f.write(f"# {shot.name}\n\n{reader.ask(f'{text}の画面は `{shot.name}` です。{last}')}\n\n")
             f.flush()
     reader.close()
+    return out / "report.md"
 
 
-def judge(shots: list[Path], out: Path, known: str, reports: list[Path]) -> None:
+def trim(shots: list[Path], out: Path, known: str, page: Path, plan: Path) -> Path:
+    empty(out)
+    for source, name in [(ROOT / ".claude/rules/selection.md", "selection.md"), (page, "page.qmd.txt"), *((s, s.name) for s in shots)]:
+        shutil.copy(source, out / name)
+    (out / "goal.md").write_text(goal(plan), encoding="utf-8")
+    return once(out, brief("trim", KNOWN=known, SHOTS=span(shots)), out / "report.md")
+
+
+def judge(shots: list[Path], out: Path, known: str, plan: Path, reports: list[Path]) -> Path:
     names = [f"report-{i}.md" for i in range(1, len(reports) + 1)]
     empty(out)
-    for source, name in [(ROOT / ".claude/rules/severity.md", "severity.md"), *zip(reports, names), *((s, s.name) for s in shots)]:
+    rules = [(ROOT / ".claude/rules" / n, n) for n in ("severity.md", "selection.md")]
+    for source, name in [*rules, *zip(reports, names), *((s, s.name) for s in shots)]:
         shutil.copy(source, out / name)
-    brief = (BRIEFS / "brief-judge.md").read_text(encoding="utf-8").replace("@KNOWN@", known)
-    brief = brief.replace("@REPORTS@", "・".join(f"`{n}`" for n in names)).replace("@SHOTS@", f"`{shots[0].name}` から `{shots[-1].name}`")
-    reader = Reader(out, out / "err.txt")
-    (out / "verdict.md").write_text(reader.ask(brief) + "\n", encoding="utf-8")
-    reader.close()
+    (out / "goal.md").write_text(goal(plan), encoding="utf-8")
+    return once(out, brief("judge", KNOWN=known, REPORTS="・".join(f"`{n}`" for n in names), SHOTS=span(shots)), out / "verdict.md")
+
+
+def pair(before: list[Path], after: list[Path], out: Path, known: str, want: str) -> Path:
+    empty(out)
+
+    def one(name: str, a: list[Path], b: list[Path]) -> Path:
+        room = out / f"room-{name}"
+        for label, shots in (("A", a), ("B", b)):
+            (room / label).mkdir(parents=True)
+            for s in shots:
+                shutil.copy(s, room / label)
+        return once(room, brief("pair", KNOWN=known, GOAL=want, A=span(a, "A/"), B=span(b, "B/")), out / f"{name}.md")
+
+    with ThreadPoolExecutor(2) as pool:
+        for job in [pool.submit(one, "1", before, after), pool.submit(one, "2", after, before)]:
+            job.result()
+    return out
 
 
 def main(argv: list[str]) -> None:
-    if len(argv) < 4 or argv[0] not in ("read", "judge") or (argv[0] == "judge") != (len(argv) > 4):
+    sizes = {"read": range(4, 5), "trim": range(6, 7), "judge": range(6, 99), "pair": range(6, 7)}
+    if not argv or len(argv) not in sizes.get(argv[0], ()):
         sys.exit(__doc__)
-    shots = sorted(Path(argv[1]).glob("pc-*.png"))
-    if not shots:
-        sys.exit(f"pc-*.png が無い: {argv[1]}（先に page_images.mjs を打つ）")
-    out = Path(argv[2])
-    if argv[0] == "read":
-        read(shots, out, argv[3])
+    cmd, shots = argv[0], screens(argv[1])
+    if cmd == "read":
+        done = read(shots, Path(argv[2]), argv[3])
+    elif cmd == "trim":
+        done = trim(shots, Path(argv[2]), argv[3], Path(argv[4]), Path(argv[5]))
+    elif cmd == "judge":
+        done = judge(shots, Path(argv[2]), argv[3], Path(argv[4]), [Path(a) for a in argv[5:]])
     else:
-        judge(shots, out, argv[3], [Path(a) for a in argv[4:]])
-    print(out / ("report.md" if argv[0] == "read" else "verdict.md"))
+        done = pair(shots, screens(argv[2]), Path(argv[3]), argv[4], argv[5])
+    print(done)
 
 
 if __name__ == "__main__":

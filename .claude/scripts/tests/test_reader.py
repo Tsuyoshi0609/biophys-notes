@@ -75,6 +75,16 @@ class Lines(unittest.TestCase):
         self.assertEqual(reader.expand(r"\at{t+1} \P", {"at": (1, "X_{#1}"), "P": (0, r"\mathbf{P}")}), r"X_{t+1} \mathbf{P}")
 
 
+class Size(unittest.TestCase):
+    def test_counts_only_what_the_reader_sees(self):
+        self.assertEqual(reader.size(PAGE), [("（冒頭）", 22, 0), ("見出し", 31, 1)])
+        self.assertEqual(reader.size("1. 段。\n\n   $$\n   a=b\n   $$\n\n値は `{python} f(1)` と $x+y$ です。\n\n`{python} g(2)`\n"), [("（冒頭）", 10, 2)])
+
+    def test_sections_side_by_side(self):
+        self.assertEqual(reader.grown([("甲", 3, 1), ("乙", 2, 0)], [("甲", 1, 1), ("丙", 4, 2)]),
+                         [("甲", 1, 3, 1, 1), ("乙", None, 2, None, 0), ("丙", 4, None, 2, None)])
+
+
 class Gate(unittest.TestCase):
     """公開済みの文章から変わったページだけを、読ませた記録が無ければ止める。"""
 

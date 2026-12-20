@@ -5,6 +5,9 @@
         書いた人が見るためのもの。見た目が消えるので、読み手にはこれでなく page_images.mjs の画像を渡す。
         セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない。
         呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
+    .venv/bin/python .claude/scripts/reader.py size <部>/<名前>.qmd --against <前の版の qmd>
+        読む人の目に入る字数（式・畳まれて出るもの・セルを除く）と別行の式の数を、節ごとに、前の版と並べる。合否は出さない。
+        長さは読む人全員が払う代価なので、増えた所ごとに何を得たかを言うために見る（.claude/rules/selection.md）
     .venv/bin/python .claude/scripts/reader.py done <部>/<名前>.qmd
         読み手が挙げた所を直し、今の文章を読ませ終えたことを .claude/reader.json に記録する。
         ほかのページへのリンクを足した・外しただけなら、読む文章は同じなので、記録はそのまま使える
@@ -165,6 +168,30 @@ def numbers(text: list) -> list:
     return out
 
 
+def size(text: str) -> list:
+    """節ごとの (見出し, 字数, 別行の式の数)。セルの数に左右されないように、render の前の qmd で数える。"""
+    out = [["（冒頭）", 0, 0]]
+    text = re.sub(r"^[ \t]*(\$\$.*?\$\$[^\n]*|`\{python\}[^`]*`[ \t]*)$", "（式）", text, flags=re.S | re.M)   # 番号の中の、字下げした式も
+    for s in lines(text):
+        s = re.sub(r"`\{python\}[^`]*`", "0", s)
+        if s.startswith("（見出し）"):
+            out.append([s[len("（見出し）"):], 0, 0])
+        elif s.startswith("（式）"):
+            out[-1][2] += 1
+        else:
+            s = re.sub(r"^(（(題|図|図の説明|表|畳まれている|確かめの問い|この節の結果)）|([-*]|\d+\.)\s)", "", s)
+            s = re.sub(r"\$[^$]*\$", "x", re.sub(r"\]\([^)]*\)|\{[.#][^}]*\}|[\[\]*|]", "", s))
+            out[-1][1] += len(re.sub(r"\s", "", s))
+    return [tuple(x) for x in out]
+
+
+def grown(now: list, before: list) -> list:
+    """今の版の節の順に、(見出し, 前の字数, 今の字数, 前の式, 今の式)。前の版にだけある節は終わりに置く。無い側は None。"""
+    old, new = {h: (c, e) for h, c, e in before}, {h: (c, e) for h, c, e in now}
+    none = (None, None)
+    return [(h, old.get(h, none)[0], new.get(h, none)[0], old.get(h, none)[1], new.get(h, none)[1]) for h in [*new, *(h for h in old if h not in new)]]
+
+
 def unlinked(text: str) -> str:
     """ほかのページへのリンクを外し、文字だけを残す。"""
     return PAGE_LINK.sub(r"\1", text)
@@ -207,11 +234,13 @@ def gate(base: str) -> list:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("lines", "done"):
+    for c in ("lines", "size", "done"):
         q = sub.add_parser(c)
         q.add_argument("page")
         if c == "lines":
             q.add_argument("--out")
+        if c == "size":
+            q.add_argument("--against", required=True)
     sub.add_parser("gate").add_argument("--base", default="origin/main")
     a = ap.parse_args(argv)
     if a.cmd == "gate":
@@ -225,6 +254,12 @@ def main(argv=None) -> int:
     if a.cmd == "done":
         RECORD.write_text(json.dumps({**record(), a.page: digest(page.read_text(encoding="utf-8"))}, indent=4, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
         print(f"記録した: {a.page}")
+        return 0
+    if a.cmd == "size":
+        rows = grown(size(page.read_text(encoding="utf-8")), size(Path(a.against).read_text(encoding="utf-8")))
+        show = lambda b, n: f"{'無し' if b is None else b} → {'無し' if n is None else n}（{(n or 0) - (b or 0):+d}）"
+        for h, cb, cn, eb, en in [("全体", *(sum(r[i] or 0 for r in rows) for i in (1, 2, 3, 4))), *rows]:
+            print(f"{h}: 字 {show(cb, cn)}・式 {show(eb, en)}")
         return 0
     table = macros()
     text = [re.sub(r"\$[^$]*\$|^（式）.*", lambda m: expand(m.group(0), table), s) for s in lines(rendered(page))]
