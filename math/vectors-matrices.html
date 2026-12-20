@@ -50,9 +50,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-75c916ecd7079005f9d1022e328a3b33.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-dbf2b19cc05792e939d85f5f7d87dab8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-75c916ecd7079005f9d1022e328a3b33.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-62578f1ac09af506b607f317548c9622.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-c1a5d4edbbf0b58e48876f3dc67fb6e6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -817,7 +817,7 @@ window.Quarto = {
 <section id="確率ベクトルと観測量の役" class="level2">
 <h2 class="anchored" data-anchor-id="確率ベクトルと観測量の役">確率ベクトルと観測量の役</h2>
 <p>ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。はじめの溶液では、状態ごとの割合と明るさが、次のとおりだとします。どちらも、例として決めた値です。</p>
-<div id="db6a8050" class="cell" data-execution_count="3">
+<div id="e29329bb" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="3">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -918,7 +918,7 @@ window.Quarto = {
 <p><span class="theorem-title"><strong>定義 4 (確率行列)</strong></span> 成分がどれも <span class="math inline">\(0\)</span> 以上で、各行の和が <span class="math inline">\(1\)</span> の正方行列を、確率行列と呼びます。 状態の移り方を表すときは、行の番号をいまの状態、列の番号を 1 ステップ後の状態とします。</p>
 </div>
 <div id="prp-one-step-probability" class="theorem proposition">
-<p><span class="theorem-title"><strong>命題 1 (1 ステップ後の確率ベクトル)</strong></span> <span class="math inline">\(\probvec{t}\)</span> を時刻 <span class="math inline">\(t\)</span> の確率ベクトル（<a href="#def-probability-vector" class="quarto-xref">定義&nbsp;<span>1</span></a>）、<span class="math inline">\(\Pmat\)</span> を確率行列（<a href="#def-stochastic-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）とします。 <span class="math inline">\(\probcomp{i}{t}&gt;0\)</span> であるどの状態 <span class="math inline">\(i\)</span> と、どの状態 <span class="math inline">\(j\)</span> についても、<span class="math inline">\(\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)\)</span> とします。このとき、次の式が成り立ちます。</p>
+<p><span class="theorem-title"><strong>命題 1 (1 ステップ後の確率ベクトル)</strong></span> <span class="math inline">\(\probvec{t}\)</span> を時刻 <span class="math inline">\(t\)</span> の確率ベクトル（<a href="#def-probability-vector" class="quarto-xref">定義&nbsp;<span>1</span></a>）、<span class="math inline">\(\Pmat\)</span> を確率行列（<a href="#def-stochastic-matrix" class="quarto-xref">定義&nbsp;<span>4</span></a>）とします。 <span class="math inline">\(\Prob(\stateat{t+1}=j\mid\stateat{t}=i)\)</span> は、時刻 <span class="math inline">\(t\)</span> に状態 <span class="math inline">\(i\)</span> にいるときに、時刻 <span class="math inline">\(t+1\)</span> に状態 <span class="math inline">\(j\)</span> にいる条件つき確率です。縦棒の右に、条件を書きます。 <span class="math inline">\(\probcomp{i}{t}&gt;0\)</span> であるどの状態 <span class="math inline">\(i\)</span> と、どの状態 <span class="math inline">\(j\)</span> についても、<span class="math inline">\(\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)\)</span> とします。このとき、次の式が成り立ちます。</p>
 <p><span id="eq-one-step-probability"><span class="math display">\[
 \probvec{t+1}=\probvec{t}\,\Pmat
 \tag{2}\]</span></span></p>
@@ -948,7 +948,7 @@ window.Quarto = {
 <p>このように、条件に合うもの（ここでは、いま B にいる分子）だけで求めた期待値を、<span id="term-conditional-expectation" class="term"><strong>条件つき期待値</strong></span>（<span lang="en">conditional expectation</span>）と呼びます。 いま U、F にいる分子でも、使う行を替えるだけです。だから、明るさの列ベクトルに、<span class="math inline">\(\Pmat\)</span> を左から掛ければ、3 つとも求まります。</p>
 <p><span class="math display">\[\begin{aligned}&amp;\Pmat\,\class{m-sub}{\text{明るさ}}\\[4pt] &amp;=\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\class{m-sub}{\begin{pmatrix}2\\ 3\\ 5\end{pmatrix}}\\[4pt] &amp;=\class{m-sub}{\begin{pmatrix}2.1\\ 3.5\\ 4.8\end{pmatrix}}\end{aligned}\]</span></p>
 <p>分子 1 つの、いまの明るさと比べます。</p>
-<div id="b7dcd5d7" class="cell" data-execution_count="5">
+<div id="b64541a3" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
 <table class="caption-top table table-sm table-striped small">
 <thead>
