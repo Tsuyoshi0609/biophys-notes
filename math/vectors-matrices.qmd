@@ -303,6 +303,7 @@ $\Pmat$ のように、どの成分も 0 以上で、どの行の和も 1 であ
 ## 1 ステップ後の確率ベクトル
 
 $\probvec{t}$ を時刻 $t$ の確率ベクトル（@def-probability-vector）、$\Pmat$ を確率行列（@def-stochastic-matrix）とします。
+$\Prob(\stateat{t+1}=j\mid\stateat{t}=i)$ は、時刻 $t$ に状態 $i$ にいるときに、時刻 $t+1$ に状態 $j$ にいる条件つき確率です。縦棒の右に、条件を書きます。
 $\probcomp{i}{t}>0$ であるどの状態 $i$ と、どの状態 $j$ についても、$\Pmat_{ij}=\Prob(\stateat{t+1}=j\mid\stateat{t}=i)$ とします。このとき、次の式が成り立ちます。
 
 $$
