@@ -2,6 +2,7 @@
 //   node .claude/scripts/page_images.mjs <部>/<名前>.html <出力のフォルダ>
 // _site/ を読むので、先に ./scripts/render.sh を打つ。本文の列だけを、段落・式・図の途中で切らずに、上から順に分ける。
 // 図と部品のすぐ後では必ず切る。1 画面ずつ読む人に、図の後の説明を見せる前に、図だけで何が読めたかを書かせるため。
+// 埋めた図（iframe）は、読み込みと、部品だけを残して高さを合わせる処理（_theme/frames.html）が終わるまで待つ。30 秒で終わらなければ、撮らずに 1 で終わる。
 // 出力: pc-01.png…（幅 1280 の画面の本文）、phone-01.png…（幅 390）。式の誤り・枠の右で切れて見えない式・console の誤り・横のはみ出しも報告する。
 // Chrome の場所が違うときは、環境変数 CHROME で渡す。Node 22 以上・依存なし。
 import { spawn } from "node:child_process";
@@ -46,6 +47,36 @@ sock.addEventListener("message", (e) => {
 const send = (method, params = {}) => new Promise((ok, ng) => { waiting.set(++id, (m) => m.error ? ng(new Error(`${method}: ${m.error.message}`)) : ok(m.result)); sock.send(JSON.stringify({ id, method, params })); });
 const js = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
 // 画面の外まで一度に撮ると、描き終えていない所が白く欠けることがある。画面の高さを 1 枚の高さの上限に合わせ、撮る所を画面の中に入れてから撮る
+// 埋めた図は、画面に近づくまで読み込まれず（loading="lazy"）、読み込みの後に、部品だけを残して高さが変わる（_theme/frames.html）。
+// 待たずに測ると、部品の元のページの冒頭が写り、後の図の高さもずれる。全部を読み込ませ、本文と図の高さが 0.5 秒変わらなくなるまで待つ
+const framesSettled = `(async () => {
+  const frames = [...document.querySelectorAll("main iframe")], began = performance.now();
+  frames.forEach((f) => { f.loading = "eager"; });
+  const state = (f) => {
+    let d; try { d = f.contentDocument; } catch (e) { d = null; }
+    if (!d) return "";                                       // 別の源のページは、中を確かめられない
+    if (d.URL === "about:blank" && f.src) return "読み込んでいない";
+    if (d.readyState !== "complete") return "読み込みの途中";
+    if (!f.dataset.anchor) return "";
+    const part = d.getElementById(f.dataset.anchor);
+    if (!part) return "部品 " + f.dataset.anchor + " が無い";
+    if (!f.dataset.fitted) return "部品だけの表示になっていない";
+    if (d.fonts.status !== "loaded") return "字体の読み込みの途中";
+    if (f.contentWindow.MathJax?.startup?.promise && !f.dataset.typeset) { f.contentWindow.MathJax.startup.promise.then(() => { f.dataset.typeset = "1"; }); return "式の途中"; }
+    return Math.abs(f.offsetHeight - Math.ceil(part.getBoundingClientRect().bottom + f.contentWindow.scrollY + 16)) > 2 ? "高さが合っていない" : "";
+  };
+  let last = "", since = began;
+  for (;;) {
+    const now = performance.now(), bad = frames.map((f) => [f.getAttribute("src") + "#" + (f.dataset.anchor || ""), state(f)]).filter((x) => x[1]);
+    if (document.fonts.status !== "loaded") bad.push(["本文", "字体の読み込みの途中"]);
+    const heights = [document.querySelector("main"), ...frames].map((e) => e.offsetHeight).join();
+    if (bad.length || heights !== last) { last = heights; since = now; }
+    else if (now - since >= 500) break;
+    if (now - began > 30000) return bad.map((x) => x.join(": ")).join("、") || "高さが変わり続けている";
+    await new Promise((ok) => setTimeout(ok, 50));
+  }
+  return "";
+})()`;
 const shoot = async (clip) => {
   await js(`new Promise((ok) => { scrollTo(0, ${clip.y}); requestAnimationFrame(() => requestAnimationFrame(() => ok(true))); })`);
   return (await send("Page.captureScreenshot", { format: "png", clip: { ...clip, scale: 1 } })).data;
@@ -61,6 +92,8 @@ try {
     await loaded;
     await js("Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => 0); }))");
     await js("Promise.all([document.fonts.ready, window.MathJax?.startup?.promise]).then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(true)))))");
+    const unsettled = await js(framesSettled);
+    if (unsettled) throw new Error(`ページと埋めた図が、30 秒で描き終わらなかった（${unsettled}）`);
     // 上に貼り付く帯を外し、切ってよい高さ（段落・項目・式・図・表・見出し・部品の頭）を集める
     const at = await js(`(() => {
       document.querySelectorAll("#quarto-header").forEach((e) => { e.style.position = "absolute"; });
