@@ -1,273 +1,93 @@
 # 目的ごとの読む順。「このサイトについて」（about.qmd）の「読み進め方」に、この順で出る。仕組みは progress/method.md の「読み進め方」
 #
-# [titles]          まだ公開していないページの、仮の題（名前 = "題"）。公開すると、ページの題とリンクに替わるので、行を消す（check.py の path が知らせる）
-# [[path]]          道 1 本。name = 関心の名前、goal = 終わりまで読むと答えられる問い
-# [[path.part]]     区間。ask = 区間が答える問い、pages = 通るページの名前（前提が先に来る順）
+# 道は、終わりのページを理解するための一本の物語である。網羅より、テンポと納得感を優先し、次のどちらかに当たるページだけを入れる。
+#   - コア: それを知らないと、終わりのページの意味が通じないか、論理が飛躍する
+#   - ブリッジ: 核心との因果は薄くても、なぜ問題なのか（背景）か、どう繋がっていくのか（文脈）が見えて、間に挟むと次へ進みやすくなる
+# 重要でも、物語を一時停止させるページは入れない（基礎の基礎・用語の厳密な定義・成り立つことの保証）。読む人は、分からないと感じた時点で、本文のリンクから戻れる。
+# 前提だからという理由で足さない。前提をさかのぼって集めると、その道に要らないページで埋まる。
+#
+# 見分け方: 問い（ask）だけを上から読むと、1 つの話になる。そのページを外しても次の問いが立つなら、外す。
+# 決まらないとき: 外す。足りなければ読む人が本文のリンクで戻れるが、余分なページは、読む人をそこで止める。
+#
+# [titles]   まだ公開していないページの、仮の題（名前 = "題"）。公開すると、ページの題とリンクに替わるので、行を消す（check.py の path が知らせる）
+# [[path]]   道 1 本。name = 関心の名前、goal = 終わりに答えられる問い、steps = [ページの名前, そこで答える問い] の並び
 #
 # 公開のページだけを書く。非公開のページの名前と題は書かない（.claude/rules/git-workflow.md の「公開しないもの」）
 
 [titles]
-detailed-balance = "詳細つり合い"
+md-integration = "運動方程式の数値積分"
 spectrum-timescales = "固有値と緩和の時間尺度"
-committor = "コミッター"
-first-passage-rates = "初到達時間と速度定数"
-lagrange-multipliers = "ラグランジュの未定乗数法"
-legendre-transform = "ルジャンドル変換"
-relative-entropy = "相対エントロピー"
-cumulants = "キュムラント"
-max-entropy = "最大エントロピー原理"
-optimal-transport = "最適輸送"
-function-spaces = "関数空間"
-transition-kernels = "遷移核"
-overdamped-langevin = "過減衰ランジュバン方程式"
-transfer-operators = "転送作用素"
-double-well-coarse-graining = "二重井戸の粗視化"
-partial-derivatives = "偏微分"
-molecular-geometry = "分子の内部座標"
-taylor-hessian = "テイラー展開とヘッセ行列"
-gaussian-distribution = "多次元のガウス分布"
-central-limit-theorem = "中心極限定理"
-bayes-likelihood = "ベイズの定理と尤度"
-linear-odes = "線形の微分方程式"
-calculus-of-variations = "変分法"
-complex-vectors = "複素ベクトル"
-generalized-eigenproblem = "一般化固有値問題"
-rotations-equivariance = "回転と同変性"
-lagrangian = "ラグランジアン"
-constraints = "拘束と SHAKE"
-hamiltonian-phase-space = "ハミルトニアンと位相空間"
-liouville-theorem = "リウビルの定理"
-symplectic-integrators = "シンプレクティック積分"
-state-functions = "状態量"
-first-law = "熱力学第一法則"
+markov-state-models = "マルコフ状態モデル"
+force-fields = "力場"
+canonical = "カノニカル分布"
+thermostats-barostats = "温度と圧力の制御"
+potential-of-mean-force = "平均力ポテンシャル"
+umbrella-sampling = "アンブレラサンプリング"
 second-law-entropy = "第二法則とエントロピー"
 thermodynamic-potentials = "熱力学ポテンシャル"
 gibbs-helmholtz = "ギブズ–ヘルムホルツの式"
-chemical-potential = "化学ポテンシャル"
 hydrophobic-effect = "疎水効果"
-microcanonical = "ミクロカノニカル分布"
-canonical = "カノニカル分布"
-fluctuations-equipartition = "ゆらぎと等分配則"
-potential-of-mean-force = "平均力ポテンシャル"
-npt-grand-canonical = "定圧と開いた系の分布"
 transition-state-theory = "遷移状態理論"
-fluctuation-dissipation = "揺動散逸関係"
-fokker-planck = "フォッカー–プランク方程式"
-kramers-rate = "クラマースの速度"
-polymer-chains = "高分子の鎖"
-ising-helix-coil = "ヘリックス–コイル転移"
-wave-function = "波動関数"
-schrodinger-equation = "シュレーディンガー方程式"
-observables-commutators = "演算子と交換関係"
-classical-limit = "古典極限"
-hydrogen-atom = "水素原子"
-spin = "スピン"
-identical-particles = "同種粒子"
 born-oppenheimer = "ボルン–オッペンハイマー近似"
-variational-lcao = "変分法と分子軌道"
-hartree-fock = "ハートリー–フォック法"
 density-functional = "密度汎関数法"
-force-fields = "力場"
-md-integration = "運動方程式の数値積分"
-thermostats-barostats = "温度と圧力の制御"
-sampling-error = "標本平均の誤差"
-umbrella-sampling = "アンブレラサンプリング"
-free-energy-perturbation = "自由エネルギー摂動法"
-binding-free-energy = "結合自由エネルギー"
-markov-state-models = "マルコフ状態モデル"
 qmmm = "QM/MM 法"
 enzyme-reaction-qmmm = "酵素反応の QM/MM"
-regression-likelihood = "回帰と最尤推定"
-gradient-descent = "勾配降下法"
-backpropagation = "誤差逆伝播法"
-evaluation-leakage = "データの漏れと評価"
-equivariant-networks = "同変ニューラルネットワーク"
-ml-potentials = "機械学習ポテンシャル"
 attention-language-models = "注意機構と言語モデル"
+equivariant-networks = "同変ニューラルネットワーク"
 structure-prediction = "構造予測"
-normalizing-flows = "正規化フロー"
-diffusion-models = "拡散モデル"
 
 [[path]]
-name = "最適輸送"
-goal = "ある分布の確率を、いちばん少ないコストで、別の分布へどう移すか"
-
-[[path.part]]
-ask = "2 つの時刻の確率は、どう結び付いているか"
-pages = ["vectors-matrices", "markov-chains", "joint-distribution"]
-
-[[path.part]]
-ask = "分かっている条件だけから、分布をどう選ぶか"
-pages = ["lagrange-multipliers", "legendre-transform", "relative-entropy", "max-entropy"]
-
-[[path.part]]
-ask = "2 つの分布をつなぐ輸送を、どう計算するか"
-pages = ["optimal-transport"]
+name = "タンパク質の遅い動き"
+goal = "短いシミュレーションを集めて、遅い動きをどう推定するか"
+steps = [
+    ["md-integration", "原子の動きを計算しても、遅い動きまでなかなか届かないのはなぜか"],      # ブリッジ（背景）
+    ["vectors-matrices", "遅い動きを丸ごと計算する代わりに、状態の間の移り変わりとして見ると、少し先に各状態にいる確率をどう求めるか"],
+    ["markov-chains", "短い時間の移り変わりを繰り返せば、ずっと先の確率まで求まるか"],
+    ["eigenvectors", "先へ進むほど、はじめの状態の影響は薄れていく。速く消える影響と、長く残る影響をどう分けるか"],
+    ["spectrum-timescales", "長く残る影響から、遅い動きにかかる時間をどう読むか"],
+    ["markov-state-models", "移り変わりの確率を短いシミュレーションから数えて、遅い動きにかかる時間をどう推定するか"],
+]
 
 [[path]]
-name = "構造予測"
-goal = "アミノ酸の配列から、立体構造をどう予測するか"
-
-[[path.part]]
-ask = "学習は何を小さくし、成績をどう確かめるのか"
-pages = ["bayes-likelihood", "regression-likelihood", "evaluation-leakage"]
-
-[[path.part]]
-ask = "多くのパラメータを、どう調整するのか"
-pages = ["vectors-matrices", "eigenvectors", "symmetric-matrices", "partial-derivatives", "taylor-hessian", "gradient-descent", "backpropagation"]
-
-[[path.part]]
-ask = "配列の情報から、立体構造をどう組み立てるのか"
-pages = ["attention-language-models", "rotations-equivariance", "equivariant-networks", "structure-prediction"]
+name = "分子動力学シミュレーション"
+goal = "原子の動きの計算から、自由エネルギーの地形をどう求めるか"
+steps = [
+    ["force-fields", "原子にはたらく力を、どう計算するか"],
+    ["md-integration", "その力から、原子の動きをどう追うか"],
+    ["canonical", "動きを追うと立体構造は次々に変わる。決まった温度では、どの立体構造がどれだけの確率で現れるか"],
+    ["thermostats-barostats", "温度を保ち、その確率のとおりに立体構造が現れるようにするには、動きの計算をどう直すか"],      # ブリッジ（文脈）
+    ["potential-of-mean-force", "現れやすい立体構造ほど自由エネルギーが低い。確率から、自由エネルギーの地形をどう描くか"],
+    ["umbrella-sampling", "地形の高い所にはめったに訪れないのに、その高さをどう求めるか"],
+]
 
 [[path]]
-name = "機械学習ポテンシャル"
-goal = "量子化学の計算結果から、速く計算できる力場をどう学ぶか"
-
-[[path.part]]
-ask = "モデルは、データからどう学ぶのか"
-pages = ["bayes-likelihood", "regression-likelihood", "vectors-matrices", "eigenvectors", "symmetric-matrices", "partial-derivatives", "taylor-hessian", "gradient-descent", "backpropagation"]
-
-[[path.part]]
-ask = "原子の間の力を、古典力学ではどう表すのか"
-pages = ["molecular-geometry", "force-fields"]
-
-[[path.part]]
-ask = "学ばせるエネルギーは、どこから来るのか"
-pages = ["complex-vectors", "function-spaces", "wave-function", "schrodinger-equation", "observables-commutators", "born-oppenheimer"]
-
-[[path.part]]
-ask = "分子を回しても食い違わないモデルを、どう作るのか"
-pages = ["rotations-equivariance", "equivariant-networks", "ml-potentials"]
-
-[[path]]
-name = "折りたたみの熱力学"
+name = "タンパク質の安定性"
 goal = "タンパク質の安定性は何で決まり、温度でどう変わるか"
-
-[[path.part]]
-ask = "どの状態が安定かは、何で決まるのか"
-pages = ["partial-derivatives", "state-functions", "first-law", "second-law-entropy", "legendre-transform", "thermodynamic-potentials"]
-
-[[path.part]]
-ask = "安定性と疎水効果は、温度でどう変わるのか"
-pages = ["gibbs-helmholtz", "hydrophobic-effect", "chemical-potential"]
-
-[[path.part]]
-ask = "分子の状態の数から、自由エネルギーをどう求めるのか"
-pages = ["microcanonical", "canonical"]
-
-[[path.part]]
-ask = "鎖の広がりとヘリックスの割合は、どう決まるのか"
-pages = ["vectors-matrices", "eigenvectors", "symmetric-matrices", "gaussian-distribution", "cumulants", "central-limit-theorem", "polymer-chains", "markov-chains", "perron-frobenius", "ising-helix-coil"]
-
-[[path]]
-name = "生成モデル"
-goal = "学習したモデルから、分子の構造をどう作り出すか"
-
-[[path.part]]
-ask = "モデルは、データからどう学ぶのか"
-pages = ["bayes-likelihood", "regression-likelihood", "vectors-matrices", "eigenvectors", "symmetric-matrices", "partial-derivatives", "taylor-hessian", "gradient-descent", "backpropagation"]
-
-[[path.part]]
-ask = "ノイズから、構造をどう作り出すのか"
-pages = ["markov-chains", "function-spaces", "transition-kernels", "overdamped-langevin", "fokker-planck", "gaussian-distribution", "diffusion-models"]
-
-[[path.part]]
-ask = "温度を決めた分子の状態の確率は、どう決まるのか"
-pages = ["state-functions", "first-law", "second-law-entropy", "legendre-transform", "thermodynamic-potentials", "microcanonical", "canonical"]
-
-[[path.part]]
-ask = "その確率に従う構造を、直接作れるか"
-pages = ["relative-entropy", "normalizing-flows"]
-
-[[path]]
-name = "結合自由エネルギー"
-goal = "薬がタンパク質に結合する強さを、どう計算するか"
-
-[[path.part]]
-ask = "原子の間の力を、どう表すのか"
-pages = ["vectors-matrices", "eigenvectors", "symmetric-matrices", "partial-derivatives", "taylor-hessian", "molecular-geometry", "force-fields"]
-
-[[path.part]]
-ask = "分子の動きを、長く計算しても崩れないのはなぜか"
-pages = ["calculus-of-variations", "lagrangian", "legendre-transform", "hamiltonian-phase-space", "liouville-theorem", "linear-odes", "symplectic-integrators", "md-integration"]
-
-[[path.part]]
-ask = "自由エネルギーは、分子の状態からどう決まるのか"
-pages = ["state-functions", "first-law", "second-law-entropy", "thermodynamic-potentials", "microcanonical", "canonical"]
-
-[[path.part]]
-ask = "計算した平均の誤差は、どれだけか"
-pages = ["markov-chains", "joint-distribution", "perron-frobenius", "detailed-balance", "spectrum-timescales", "cumulants", "gaussian-distribution", "central-limit-theorem", "sampling-error"]
-
-[[path.part]]
-ask = "結合の強さを、標準状態まで含めてどう求めるのか"
-pages = ["free-energy-perturbation", "chemical-potential", "npt-grand-canonical", "binding-free-energy"]
-
-[[path]]
-name = "遅い動きの解析（MSM）"
-goal = "短い軌道を集めて、タンパク質の遅い動きをどう推定するか"
-
-[[path.part]]
-ask = "遅い動きは、遷移行列のどこに現れるのか"
-pages = ["vectors-matrices", "markov-chains", "joint-distribution", "eigenvectors", "symmetric-matrices", "perron-frobenius", "detailed-balance", "spectrum-timescales"]
-
-[[path.part]]
-ask = "連続な動きを、少数の状態にどうまとめるのか"
-pages = ["function-spaces", "transition-kernels", "overdamped-langevin", "transfer-operators", "double-well-coarse-graining"]
-
-[[path.part]]
-ask = "解析する軌道は、どう計算するのか"
-pages = ["partial-derivatives", "taylor-hessian", "molecular-geometry", "force-fields", "calculus-of-variations", "lagrangian", "legendre-transform", "hamiltonian-phase-space", "liouville-theorem", "linear-odes", "symplectic-integrators", "md-integration"]
-
-[[path.part]]
-ask = "短い軌道から、長い時間の動きをどう推定するのか"
-pages = ["cumulants", "gaussian-distribution", "central-limit-theorem", "sampling-error", "markov-state-models"]
-
-[[path.part]]
-ask = "障壁を越える速さは、何で決まるのか"
-pages = ["committor", "first-passage-rates", "fokker-planck", "state-functions", "first-law", "second-law-entropy", "thermodynamic-potentials", "microcanonical", "canonical", "potential-of-mean-force", "kramers-rate"]
-
-[[path]]
-name = "タンパク質の分子動力学（MD）"
-goal = "原子の動きの計算から、自由エネルギーをどう求めるか"
-
-[[path.part]]
-ask = "MD は、何を計算しているのか"
-pages = ["partial-derivatives", "molecular-geometry", "vectors-matrices", "eigenvectors", "symmetric-matrices", "taylor-hessian", "force-fields", "calculus-of-variations", "lagrangian", "lagrange-multipliers", "constraints", "legendre-transform"]
-
-[[path.part]]
-ask = "長く計算しても壊れないのはなぜか"
-pages = ["hamiltonian-phase-space", "liouville-theorem", "linear-odes", "symplectic-integrators", "md-integration"]
-
-[[path.part]]
-ask = "軌道から、自由エネルギーがなぜ分かるのか"
-pages = ["state-functions", "first-law", "second-law-entropy", "thermodynamic-potentials", "microcanonical", "canonical", "potential-of-mean-force"]
-
-[[path.part]]
-ask = "計算した平均の誤差は、どれだけか"
-pages = ["markov-chains", "joint-distribution", "perron-frobenius", "detailed-balance", "spectrum-timescales", "cumulants", "gaussian-distribution", "central-limit-theorem", "sampling-error"]
-
-[[path.part]]
-ask = "めったに訪れない状態をどう調べ、温度と圧力をどう保つのか"
-pages = ["umbrella-sampling", "function-spaces", "transition-kernels", "overdamped-langevin", "fluctuations-equipartition", "fluctuation-dissipation", "chemical-potential", "npt-grand-canonical", "thermostats-barostats"]
+steps = [
+    ["second-law-entropy", "高温のタンパク質は、熱を吸ってでもひとりでにほどける。それはなぜか"],
+    ["thermodynamic-potentials", "吸う熱とエントロピーのどちらが勝つかを、1 つの量でどう比べるか"],
+    ["gibbs-helmholtz", "熱とエントロピーを比べるその量は、温度でどう変わり、低温でもほどけうるのはなぜか"],
+    ["hydrophobic-effect", "その温度による変わり方は、周りの水のどんな性質から来るか"],
+]
 
 [[path]]
 name = "酵素反応の計算（QM/MM）"
 goal = "酵素が反応を速くする効果を、量子力学からどう見積もるか"
+steps = [
+    ["transition-state-theory", "反応の速さは、何で決まるか"],      # ブリッジ（背景）。何を計算すればよいかが、ここで決まる
+    ["force-fields", "速さを決めるエネルギーの山の高さを、原子の動きの計算に使う、ふつうの力場で求められないのはなぜか"],      # ブリッジ（文脈）。量子力学が要る理由
+    ["born-oppenheimer", "ふつうの力場では表せない結合の組み替えまで含むエネルギーは、電子の状態からどう決まるか"],
+    ["density-functional", "電子の多い分子で、そのエネルギーをどう計算するか"],
+    ["qmmm", "大きな酵素の中で、反応する所だけを量子力学で計算し、残りとどうつなぐか"],
+    ["potential-of-mean-force", "原子が絶えず動く酵素の中で、山の高さを自由エネルギーとしてどう求めるか"],
+    ["enzyme-reaction-qmmm", "酵素の無い水の中での反応と山の高さを比べると、酵素の中の反応はどれだけ速くなるか"],
+]
 
-[[path.part]]
-ask = "原子が動くエネルギーの地形は、どこから来るのか"
-pages = ["vectors-matrices", "eigenvectors", "symmetric-matrices", "complex-vectors", "function-spaces", "wave-function", "schrodinger-equation", "observables-commutators", "born-oppenheimer", "classical-limit", "hydrogen-atom"]
-
-[[path.part]]
-ask = "化学結合のエネルギーを、どう計算するのか"
-pages = ["lagrange-multipliers", "generalized-eigenproblem", "variational-lcao", "spin", "identical-particles", "hartree-fock", "partial-derivatives", "calculus-of-variations", "density-functional"]
-
-[[path.part]]
-ask = "量子力学で扱う領域を、古典力学の分子にどう埋めるのか"
-pages = ["molecular-geometry", "taylor-hessian", "force-fields", "lagrangian", "legendre-transform", "hamiltonian-phase-space", "liouville-theorem", "linear-odes", "symplectic-integrators", "md-integration", "qmmm"]
-
-[[path.part]]
-ask = "反応の速さを、どう見積もるのか"
-pages = ["state-functions", "first-law", "second-law-entropy", "thermodynamic-potentials", "microcanonical", "canonical", "potential-of-mean-force", "transition-state-theory", "markov-chains", "joint-distribution", "perron-frobenius", "detailed-balance", "spectrum-timescales", "cumulants", "gaussian-distribution", "central-limit-theorem", "sampling-error", "umbrella-sampling", "enzyme-reaction-qmmm"]
+[[path]]
+name = "立体構造の予測"
+goal = "アミノ酸の配列から、立体構造をどう予測するか"
+steps = [
+    ["attention-language-models", "配列の中で離れていても、立体構造では近くにあるアミノ酸を、配列からどう読み取るか"],
+    ["equivariant-networks", "近いアミノ酸の組から立体構造を組み立てるとき、置いた向きが違うだけの分子を、別の形と予測しないようにするにはどうするか"],
+    ["structure-prediction", "近い組の読み取りと立体構造の組み立てをつなぐと、何が予測でき、何がまだ予測できないか"],
+]

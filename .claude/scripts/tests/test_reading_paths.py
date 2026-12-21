@@ -35,27 +35,32 @@ class ReadingPathsTest(unittest.TestCase):
         (self.root / name).write_text(text, encoding="utf-8")
 
     def paths(self, titles, order):
-        self.write("paths.toml", f"[titles]\n{titles}\n[[path]]\nname = \"道\"\ngoal = \"何か\"\n\n[[path.part]]\nask = \"なぜか\"\npages = {order}\n")
+        self.write("paths.toml", f"[titles]\n{titles}\n[[path]]\nname = \"道\"\ngoal = \"何か\"\nsteps = {[[n, 'なぜか'] for n in order]}\n")
 
     def test_only_published_pages_are_linked(self):
-        self.paths('two = "仮の題"\nthree = "三つめ"\n', '["one", "two", "three"]')
+        self.paths('two = "仮の題"\nthree = "三つめ"\n', ["one", "two", "three"])
         self.assertEqual(reading_paths.problems(), [])
         got = reading_paths.index()[0]
-        self.assertEqual((got["total"], got["done"]), (3, 1))
-        self.assertEqual(got["parts"][0]["pages"], [{"title": "一つめ", "page": "a/one.qmd"}, {"title": "仮の題"}, {"title": "三つめ"}])
+        self.assertEqual((len(got["steps"]), got["done"]), (3, 1))
+        self.assertEqual([(x["title"], x.get("page")) for x in got["steps"]], [("一つめ", "a/one.qmd"), ("仮の題", None), ("三つめ", None)])
 
     def test_publishing_a_page_asks_to_drop_its_title(self):
-        self.paths('two = "仮の題"\n', '["one", "two"]')
+        self.paths('two = "仮の題"\n', ["one", "two"])
         self.write("a/two.qmd", '---\ntitle: "二つめ"\n---\n')
         self.assertEqual(len(reading_paths.problems()), 1)
         self.assertIn("[titles] の two は公開した", reading_paths.problems()[0])
-        self.assertEqual(reading_paths.index()[0]["parts"][0]["pages"][1], {"title": "二つめ", "page": "a/two.qmd"})
+        self.assertEqual(reading_paths.index()[0]["steps"][1], {"ask": "なぜか", "title": "二つめ", "page": "a/two.qmd"})
 
     def test_wrong_order_missing_title_and_repeats_are_found(self):
-        self.paths('two = "仮の題"\nfour = "使わない"\n', '["two", "one", "one", "three"]')
+        self.paths('two = "仮の題"\nfour = "使わない"\n', ["two", "one", "one", "three"])
         found = "\n".join(reading_paths.problems())
         for part in ("two の前に、それが依る one", "one が 2 回ある", "three は公開したページでなく", "four は、どの道にも無い"):
             self.assertIn(part, found)
+
+    def test_a_need_outside_the_path_is_not_asked_for(self):
+        # 前提をさかのぼって足させると、道が、その道に要らないページで埋まる
+        self.paths('two = "仮の題"\n', ["two"])
+        self.assertEqual(reading_paths.problems(), [])
 
     def test_no_file_means_no_paths(self):
         self.assertEqual((reading_paths.index(), reading_paths.problems()), ([], []))

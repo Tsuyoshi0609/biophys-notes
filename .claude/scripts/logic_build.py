@@ -12,7 +12,7 @@ PCA: 主張 i の特徴を「主張 j が i の祖先・i 自身・i の子孫�
 前提と帰結を多く共有する主張ほど近くに置かれる。
   pages    ページ → {title, url, private}
   parts    部の一覧（目次の順）            入口のページ・その部のページ（トップの目次 ::: {.site-contents} が使う）
-  paths    目的ごとの読む順（reading_paths.py）   区間の問い・ページの題とリンク（「このサイトについて」の ::: {.reading-paths} が使う）
+  paths    目的ごとの読む順（reading_paths.py）   ページごとの問い・題・リンク（「このサイトについて」の ::: {.reading-paths} が使う）
   terms    専門用語の索引（terms.py）      英語と行き先の id・五十音順とアルファベット順の並び（::: {.term-index} と用語の印が使う）
 
 非公開のページ（_quarto-private.yml の目次）は、QUARTO_PROFILE に private があるときだけ入れる。

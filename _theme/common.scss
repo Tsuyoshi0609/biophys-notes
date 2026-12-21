@@ -136,7 +136,7 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 @media (max-width: 600px) { .contents-part { grid-template-columns: 1fr; } .contents .contents-pages a, .contents .contents-empty { padding-left: 0; } }
 .home #title-block-header { display: none; }
 
-// ---- 読み進め方（about.qmd。_filters/logic.lua が並べる）。閉じた行は関心と問い、開くと区間ごとのページ。塗った番号 = いま読める ----
+// ---- 読み進め方（about.qmd。_filters/logic.lua が並べる）。閉じた行は関心と問い、開くとページごとの題と問い。塗った番号 = いま読める ----
 .paths { margin: 1.4rem 0 2.5rem; border-top: 1px solid $rule; }
 .paths .path { margin: 0; border-bottom: 1px solid $rule; }
 .path > summary {
@@ -156,22 +156,24 @@ details.proof-fold { margin: .2rem 0 .8rem; }
 .path-count { grid-area: count; justify-self: end; color: $text-muted; font-size: .82rem; font-variant-numeric: tabular-nums; }
 .path-bar { grid-area: bar; width: 8.5rem; height: 6px; border-radius: 999px; background: $rule; overflow: hidden; }
 .path-bar i { display: block; height: 100%; border-radius: 999px; background: $main-strong; }
-.path-body { padding: .3rem .8rem 1.6rem; }
-.path-part { margin-top: 1.1rem; }
-.path-part .path-ask { margin: 0 0 .5rem; font-weight: 600; line-height: 1.6; }
-.path-part ol { list-style: none; margin: 0; padding: 0; }
-.path-part li { position: relative; display: grid; grid-template-columns: 1.8rem 1fr auto; gap: 0 .8rem; align-items: center; padding: .28rem 0; line-height: 1.5; color: $text-muted; }
-.path-part li:not(:last-child)::before { content: ""; position: absolute; left: calc(.9rem - .75px); top: 50%; height: 100%; width: 1.5px; background: $rule; }   // 番号をつなぐ線
+.path-steps { list-style: none; margin: 0; padding: .4rem .8rem 1.5rem; }
+.path-steps li { position: relative; display: grid; grid-template-columns: 1.8rem 1fr; gap: 0 .9rem; padding: 0 0 1.05rem; }
+.path-steps li:last-child { padding-bottom: 0; }
+.path-steps li:not(:last-child)::before { content: ""; position: absolute; left: calc(.9rem - .75px); top: 1.8rem; bottom: 0; width: 1.5px; background: $rule; }   // 番号をつなぐ線
+.path-title { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-weight: 600; line-height: 1.8rem; }
+.path-title a { font-weight: 600; }
+.path-title > span:first-child { font-weight: 400; color: $text-muted; }
+.path-ask { grid-column: 2; line-height: 1.6; font-size: .95rem; }
 .path-dot {
-  position: relative; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1.5px solid $rule; background: $body-bg;
+  display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 1.5px solid $rule; background: $body-bg;
   color: $text-muted; font-size: .75rem; font-variant-numeric: tabular-nums;
 }
-.path-part .is-ready .path-dot { background: $main; border-color: $main-strong; color: $on-role; font-weight: 700; }
-.path-later { font-size: .78rem; }
+.path-steps .is-ready .path-dot { background: $main; border-color: $main-strong; color: $on-role; font-weight: 700; }
+.path-later { flex: none; color: $text-muted; font-size: .78rem; font-weight: 400; }
 @media (max-width: 600px) {
   .path > summary { grid-template-columns: 1fr 1.1rem; grid-template-areas: "name mark" "goal mark" "count mark" "bar mark"; gap: .2rem .8rem; padding: .9rem .2rem; }
   .path-count { justify-self: start; } .path-bar { width: 100%; }
-  .path-body { padding-left: .2rem; padding-right: .2rem; }
+  .path-steps { padding-left: .2rem; padding-right: .2rem; }
 }
 
 // ---- 索引（terms/index.qmd。_filters/logic.lua が並べる）と、索引から来た用語 ----

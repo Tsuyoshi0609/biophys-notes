@@ -16,7 +16,7 @@ description: このサイトの下書きのページを公開するとき（/les
 - `check.py` が 0 件で、`_freeze/` が今のページと合っている
 - 公開する文章が、文脈を持たない読み手に読ませた文章と同じ（`reader.py gate` が 0 で終わる。読ませた後に直したなら、もう一度読ませる。スキル `lesson-review`）
 - ページどうしの依存に輪が無く、依存しているページへのリンクが本文にある（`check.py` の `graph`。下書きの間は知らせるだけで、公開すると止まる。スキル `lesson-untangle`）
-- 「このサイトについて」（`about.qmd`）の「読み進め方」で、そのページが通る道のすべてに、題とリンクが出ている。どの道にも無いページなら、どの道のどこに入れるか、入れないかを、案と理由で報告してある
+- 「このサイトについて」（`about.qmd`）の「読み進め方」で、そのページが通る道のすべてに、題とリンクが出ている。どの道にも無いページは、無いままでよい。道の問いのつながりに要るときだけ、入れる案を報告してある（判断基準は `progress/plans/reading-paths.toml` の頭）
 - 頼まれたページ以外に、意図しない変更が公開されていない
 
 ## 越えてはいけない線
@@ -33,7 +33,7 @@ description: このサイトの下書きのページを公開するとき（/les
 | したいこと | コマンド |
 |---|---|
 | 下書きの印を外す（TODO が残っていれば止まる） | `.venv/bin/python .claude/scripts/publish_page.py <部>/<名前>.qmd` |
-| 「読み進め方」を「作成予定」からリンクに替える | `progress/plans/reading-paths.toml` の `[titles]` から、公開するページの行を消す。題とリンクは、下書きの印を外したページから自動で入る。`check.py` の `path` が、消し忘れと、判定した依存（`page-graph.toml`）に合わない順を知らせる。順は、そのページが依るページが先に来るように直す |
+| 「読み進め方」を「作成予定」からリンクに替える | `progress/plans/reading-paths.toml` の `[titles]` から、公開するページの行を消す。題とリンクは、下書きの印を外したページから自動で入る。`check.py` の `path` が、消し忘れと、判定した依存（`page-graph.toml`）に合わない順を知らせる。できたページの中身が、道に書いた問いに答えているかを見て、違えば問いを直す |
 | 作り直して確かめる | `./scripts/render.sh` → `.venv/bin/python .claude/scripts/check.py` |
 | 状態を記録する | `.venv/bin/python .claude/scripts/plans.py set <名前> 公開` |
 | 公開する | コミット → `git push origin main` → `gh run watch` → `curl -s -o /dev/null -w "%{http_code}" <URL>` |

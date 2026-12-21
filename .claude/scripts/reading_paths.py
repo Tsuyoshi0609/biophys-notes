@@ -31,12 +31,9 @@ def index() -> list:
     data, done = load(), published()
     out = []
     for path in data["path"]:
-        parts = [{"ask": part["ask"], "pages": [
-            {"title": pages.title_of(pages.ROOT / done[n]), "page": done[n]} if n in done else {"title": data["titles"].get(n, n)}
-            for n in part["pages"]]} for part in path["part"]]
-        every = [x for part in parts for x in part["pages"]]
-        out.append({"name": path["name"], "goal": path["goal"], "parts": parts,
-                    "total": len(every), "done": sum("page" in x for x in every)})
+        steps = [{"ask": ask, **({"title": pages.title_of(pages.ROOT / done[n]), "page": done[n]} if n in done else {"title": data["titles"].get(n, n)})}
+                 for n, ask in path["steps"]]
+        out.append({"name": path["name"], "goal": path["goal"], "steps": steps, "done": sum("page" in x for x in steps)})
     return out
 
 
@@ -53,16 +50,17 @@ def problems() -> list:
     used = set()
     for path in data["path"]:
         name = path.get("name", "（名前の無い道）")
-        if not path.get("name") or not path.get("goal") or not path.get("part") or any(not q.get("ask") or not q.get("pages") for q in path["part"]):
-            out.append(f"{name}: name・goal・part（ask と pages）のどれかが無い")
+        steps = path.get("steps")
+        if not path.get("name") or not path.get("goal") or not steps or any(len(x) != 2 or not all(x) for x in steps):
+            out.append(f"{name}: name・goal・steps（[ページの名前, 問い] の並び）のどれかが無い")
             continue
-        seen = set()
-        for n in (n for q in path["part"] for n in q["pages"]):
+        seen, here = set(), {n for n, _ in steps}
+        for n, _ in steps:
             if n in seen:
                 out.append(f"{name}: {n} が 2 回ある")
             if n not in done and n not in data["titles"]:
                 out.append(f"{name}: {n} は公開したページでなく、[titles] に題も無い")
-            late = sorted(needs.get(n, set()) - seen)
+            late = sorted(needs.get(n, set()) & here - seen)      # 道に無い前提は、本文のリンクから戻れるので、足させない
             if late:
                 out.append(f"{name}: {n} の前に、それが依る {'・'.join(late)} を置く（page-graph.toml）")
             seen.add(n)
