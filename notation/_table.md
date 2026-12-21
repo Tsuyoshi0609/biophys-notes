@@ -21,3 +21,7 @@
 | $\eigval$ | 固有値 | [行列のスペクトル分解](../math/eigenvectors.qmd) | 番号 a は、絶対値が大きい順に 1 から付ける |
 | $\righteig$ | 右固有ベクトル（列ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
 | $\lefteig$ | 左固有ベクトル（行ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
+| $\trans{\sqmat}$ | 転置 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
+| $\colvec$ | 一般の列ベクトル | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
+| $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) | 番号 a は、固有値の番号と同じ |
+| $\idmat$ | 単位行列 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |

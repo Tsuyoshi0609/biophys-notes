@@ -1,7 +1,7 @@
 # 対称行列のスペクトル分解
 
 > 名前: symmetric-matrices
-> 状態: 下書き
+> 状態: 公開
 > 部: math
 > 段: 1
 > 前提: eigenvectors

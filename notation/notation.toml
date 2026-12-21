@@ -108,3 +108,34 @@ name = "lefteig"
 tex = '\varphi'
 meaning = "左固有ベクトル（行ベクトル）"
 domain = "math"
+
+
+[[symbol]]
+name = "trans"
+tex = '#1^{\mathsf T}'
+args = 1
+meaning = "転置"
+domain = "math"
+lint = false
+example = ['\sqmat']
+
+[[symbol]]
+name = "colvec"
+tex = 'x'
+meaning = "一般の列ベクトル"
+domain = "math"
+
+[[symbol]]
+name = "coef"
+tex = 'c_{#1}'
+args = 1
+meaning = "列ベクトルを右固有ベクトルの和に分けたときの係数"
+note = "番号 a は、固有値の番号と同じ"
+domain = "math"
+example = ["a"]
+
+[[symbol]]
+name = "idmat"
+tex = '\mathbf{I}'
+meaning = "単位行列"
+domain = "math"

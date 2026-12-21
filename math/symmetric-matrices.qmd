@@ -1,33 +1,20 @@
 ---
 title: "対称行列のスペクトル分解"
-draft: true
 ---
 
 ```{python}
 #| include: false
 import json
 from fractions import Fraction as Fr
+from math import acos, degrees
 import matplotlib.pyplot as plt
 from IPython.display import Markdown
 from _theme.roles import R
-from examples.ubf import approx, char_value, dec, matmul, matpow
+from examples.ubf import approx, char_value, dec, matpow
 
-F = lambda *v: tuple(Fr(x) for x in v)
 
-# 例のために決めた値
-S = (F("1.14", "0.48"), F("0.48", "0.86"))                  # 図の対称行列
-N = (F("1.5", "0"), F("0.75", "0.5"))                       # 図の対称でない行列（固有値は S と同じ）
-S_eig = ((Fr("1.5"), F("0.8", "0.6")), (Fr("0.5"), F("-0.6", "0.8")))      # (固有値, 長さ 1 の右固有ベクトル)
-N_eig = ((Fr("1.5"), F("0.8", "0.6")), (Fr("0.5"), F("0", "1")))
-other = F("0.8", "-0.6")                                    # 図の、右固有ベクトルでない列ベクトル
-Q = (F("1.1", "1.2"), F("1.2", "0.4"))                      # 2 行 2 列の問い
-Q_eig = ((Fr(2), F(4, 3)), (Fr("-0.5"), F(-3, 4)))
-T = (F("0.2", 0, "0.6"), F(0, "0.5", 0), F("0.6", 0, "0.55"))   # 3 行 3 列の例
-T_eig = ((Fr(1), F("0.6", 0, "0.8")), (Fr("0.5"), F(0, 1, 0)), (Fr("-0.25"), F("-0.8", 0, "0.6")))
-v, w = F(10, 4, 0), F(0, 4, 5)                              # 3 行 3 列の例と問いで、分ける列ベクトル
-turn = (F(0, -1), F(1, 0))                                  # 矢印を 90 度回す行列
-few = (F("0.5", 1), F(0, "0.5"))                             # 右固有ベクトルが 1 個しかそろわない行列
-ask = ((F("0.2", "0.5", 0), F("0.5", "-0.3", "0.4"), F(0, "0.4", "0.1")), (F("0.9", "0.1"), F("0.3", "0.7")), (F("0.6", "-0.8"), F("0.8", "0.6")))
+def v(*xs):
+    return tuple(Fr(x) for x in xs)
 
 
 def dot(a, b):
@@ -46,26 +33,42 @@ def times(c, x):
     return tuple(c * t for t in x)
 
 
-def add(*xs):
-    return tuple(map(sum, zip(*xs)))
+def check(A, eig, unit=False, symmetric=True):
+    """固有値と右固有ベクトル（unit なら、長さ 1 と直交も）を確かめる"""
+    assert (A == tuple(zip(*A))) == symmetric
+    for l, r in eig:
+        assert char_value(A, l) == 0 and matvec(A, r) == times(l, r)
+    if unit:
+        assert all(dot(p, q) == (i == j) for i, (_, p) in enumerate(eig) for j, (_, q) in enumerate(eig))
 
 
-symmetric = lambda A: tuple(zip(*A)) == A
-assert all(symmetric(A) for A in (S, Q, T, ask[0])) and not any(symmetric(A) for A in (N, turn, few, ask[1], ask[2]))
-for A, eig in ((S, S_eig), (N, N_eig), (Q, Q_eig), (T, T_eig)):
-    for l, x in eig:
-        assert char_value(A, l) == 0 and matvec(A, x) == times(l, x)
-assert all(dot(x, x) == 1 for eig in (S_eig, N_eig, T_eig) for _, x in eig)
-assert all(dot(T_eig[a][1], T_eig[b][1]) == (a == b) for a in range(3) for b in range(3))
-coef = lambda x: tuple(dot(p, x) for _, p in T_eig)
-power = lambda k, x: add(*(times(l ** k * c, p) for (l, p), c in zip(T_eig, coef(x))))
-assert all(power(k, x) == matvec(matpow(T, k), x) for k in (1, 2, 10) for x in (v, w))
-assert matmul(turn, turn) == (F(-1, 0), F(0, -1))           # 2 回で -1 倍。だから固有値は i と -i
-assert matvec(few, F(1, 0)) == F("0.5", 0) and few[0][0] == few[1][1] and few[1][0] == 0 != few[0][1]   # 固有値は 0.5 だけで、右固有ベクトルは成分が 1 と 0 の列ベクトルの定数倍だけ
-left = vecmat(N_eig[0][1], N)                               # 対称でない行列に、右固有ベクトルの転置を左から掛けた結果
-assert char_value(ask[1], 1) == 0 == char_value(ask[1], Fr("0.6"))      # イの固有値
-(re_, _), (im_, _) = ask[2]                                 # ウは (c, -s; s, c) の形なので、固有値は c+si と c-si
-assert ask[2] == ((re_, -im_), (im_, re_)) and im_ != 0
+# 例のために決めた行列と、その固有値・右固有ベクトル
+S = (v("1.14", "0.48"), v("0.48", "0.86"))                 # 対称
+S_eig = ((Fr("1.5"), v("0.8", "0.6")), (Fr("0.5"), v("-0.6", "0.8")))
+N = (v("1.5", "0"), v("0.75", "0.5"))                      # 対称でない。固有値は S と同じ
+N_eig = ((Fr("1.5"), v("0.8", "0.6")), (Fr("0.5"), v("0", "1")))
+Q = (v("1.7", "0.6"), v("0.6", "0.8"))                     # 問い
+Q_eig = ((Fr(2), v(2, 1)), (Fr("0.5"), v(-1, 2)))
+D = (v("0.46", "0.48", "0.72"), v("0.48", "0.74", "0.96"), v("0.72", "0.96", "0.4"))     # 問い
+D_eig = ((Fr(2), v("0.48", "0.64", "0.6")), (Fr("-0.5"), v("-0.36", "-0.48", "0.8")), (Fr("0.1"), v("-0.8", "0.6", 0)))
+J = (v(0, -1), v(1, 0))                                    # 固有値が実数でない
+check(S, S_eig, True)
+check(N, N_eig, symmetric=False)
+check(Q, Q_eig)
+check(D, D_eig, True)
+assert J[0][0] + J[1][1] == 0 and J[0][0] * J[1][1] - J[0][1] * J[1][0] == 1      # 固有値の方程式は λ^2 + 1 = 0
+
+xS, xD = v(1, 2), v(0, 0, 5)
+cS, cD = (tuple(dot(r, x) for _, r in eig) for eig, x in ((S_eig, xS), (D_eig, xD)))
+two = lambda A, x: matvec(A, matvec(A, x))
+for k, y, eig, c in ((2, two(S, xS), S_eig, cS), (4, two(D, two(D, xD)), D_eig, cD)):
+    assert tuple(sum(l ** k * q * r[i] for (l, r), q in zip(eig, c)) for i in range(len(y))) == y
+
+# 問い: 固有値が実数だと言い切れる行列を選ぶ
+pick = ((v("0.2", "0.5", 0), v("0.5", "-0.3", "0.4"), v(0, "0.4", "0.1")), (v("0.9", "0.1"), v("0.3", "0.7")), (v("0.6", "-0.8"), v("0.8", "0.6")))
+assert [A == tuple(zip(*A)) for A in pick] == [True, False, False]
+gap = lambda A: (A[0][0] - A[1][1]) ** 2 + 4 * A[0][1] * A[1][0]                   # 固有値の方程式の判別式
+assert gap(pick[1]) > 0 > gap(pick[2])
 
 
 def row(x):
@@ -85,187 +88,168 @@ def par(x):
 
 
 def terms(a, b):
-    """成分どうしの積の和。左の数の符号は、+ と - でつなぐ"""
-    s = "".join(("-" if x < 0 else "+") + rf"{dec(abs(x))}\cdot {par(y)}" for x, y in zip(a, b))
+    """成分どうしの積の和"""
+    return "+".join(rf"{par(x)}\cdot {par(y)}" for x, y in zip(a, b))
+
+
+def plus(cs, tails):
+    s = "".join(("+" if c > 0 else "-") + (dec(abs(c)) if abs(c) != 1 else "") + t for c, t in zip(cs, tails) if c)
     return s.lstrip("+")
 
 
-def mark(role, tex):
-    return r"\class{m-%s}{%s}" % (role, tex)
+PSI = [r"\,\righteig_%d" % a for a in (1, 2, 3)]
+
+
+def powers(eig, c, k):
+    """固有値の k 乗と係数の積を、0 でない項だけ、1 行に 1 項ずつ足す"""
+    ts = [par(l) + r"^%d\cdot " % k + par(q) + t for (l, _), q, t in zip(eig, c, PSI) if q]
+    return r"\\ &\quad +".join(ts)
+
+
+def m(tex):
+    return Markdown(r"$\mbox{\(" + tex + r"\)}$")
 
 
 def dm(tex):
     return Markdown(f"$${tex}$$")
 
 
-def m(tex):
-    return Markdown(r"$\mbox{\(" + tex + r"\)}$")      # 行の途中で式を切らない
-
-
-def steps(left, *right):
-    """左辺を 1 行めに置き、= を 1 行ずつ続ける（電話の幅に収める）"""
-    return dm(r"\begin{aligned}&" + left + "".join(r"\\[4pt] &=" + x for x in right) + r"\end{aligned}")
-
-
 def rows(*lines):
     return dm(r"\begin{aligned}" + r"\\[4pt] ".join("&" + x for x in lines) + r"\end{aligned}")
 
 
-def pair(x):
-    """列ベクトルの成分を、上から順に"""
-    return Markdown("、".join(dec(t).replace("-", "−") for t in x))
+def eigen(A, l, r):
+    """行列を掛けると固有値倍になることを見せる 2 行（rows の中で使う）"""
+    return mat(A) + col(r) + r"\\[4pt] &\quad =" + col(matvec(A, r)) + "=" + dec(l) + col(r)
 
 
-def eig_steps(A, l, x):
-    """行列を右固有ベクトルに掛けると、固有値倍になる"""
-    return steps(mat(A) + col(x), col(matvec(A, x)) + "=" + mark("main", dec(l)) + col(x))
-
-
-V = r"\text{列ベクトル}"
-
-
-def coefs(x):
-    """係数 = 右固有ベクトルとの内積"""
-    return dm(r"\begin{aligned}" + r"\\[6pt] ".join(r"\text{係数}_%d&=" % (a + 1) + terms(p, x) + r"\\ &=" + dec(c) for a, ((_, p), c) in enumerate(zip(T_eig, coef(x)))) + r"\end{aligned}")
-
-
-# 図の部品
-def canvas(wd, h):
-    """1 目盛りが 1 インチの、軸の無い図"""
-    fig, ax = plt.subplots(figsize=(wd, h))
-    ax.set_position([0, 0, 1, 1])
-    ax.set_xlim(0, wd)
-    ax.set_ylim(0, h)
-    ax.axis("off")
-    return ax
+def vectors(eig):
+    """右固有ベクトルを、番号の下に並べる"""
+    return dm(r"\begin{array}{ccc}" + " & ".join(r"\righteig_%d" % (a + 1) for a in range(3)) + r"\\[2pt] " + " & ".join(col(r) for _, r in eig) + r"\end{array}")
 
 
 def label(ax, x, y, s, size=12, role="text", **kw):
-    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=9, **kw)
+    ax.text(x, y, s, size=size, color=R[role], ha=kw.pop("ha", "center"), va=kw.pop("va", "center"), zorder=8, **kw)
 
 
-def arrow(ax, o, tip, role, wide, z):
-    ax.add_patch(plt.matplotlib.patches.FancyArrow(o[0], o[1], tip[0] - o[0], tip[1] - o[1], width=wide, head_width=wide * 2.6 + 0.04, head_length=0.15,
-                                                   length_includes_head=True, facecolor=R[role], edgecolor=R.line(role), lw=1.1, zorder=z))
+def entries(ax, x, y, M, size=12.5):
+    """行列か列ベクトルの成分を、点 (x, y) を中心に、丸いかっこで囲んで書く"""
+    dx, dy, k = 0.044 * size, 0.0185 * size, len(M[0])
+    for i, line in enumerate(M):
+        for j, t in enumerate(line):
+            label(ax, x + dx * (j - (k - 1) / 2), y + dy * ((len(M) - 1) / 2 - i), dec(t), size)
+    half, h = dx * k / 2 - 0.02, dy * len(M) / 2
+    for side in (-1, 1):
+        ts = [i / 12 - 1 for i in range(25)]
+        ax.plot([x + side * (half + 0.07 * (1 - t * t)) for t in ts], [y + h * t for t in ts], color=R.text, lw=1.1, ls="-", zorder=8)
+
+
+def arrow(ax, o, w, role, wide, z, strong=False):
+    """点 o から、ベクトル w の矢印を塗りで描く"""
+    L = (w[0] ** 2 + w[1] ** 2) ** 0.5
+    e, f, h, b = (w[0] / L, w[1] / L), (-w[1] / L, w[0] / L), min(L, 0.2), wide / 2
+    at = lambda t, s: (o[0] + e[0] * t + f[0] * s, o[1] + e[1] * t + f[1] * s)
+    ax.add_patch(plt.Polygon([at(0, b), at(L - h, b), at(L - h, b + 0.05), at(L, 0), at(L - h, -b - 0.05), at(L - h, -b), at(0, -b)], facecolor=R.line(role) if strong else R[role], edgecolor=R.line(role), lw=1, zorder=z))
 ```
 
-行列を何回も掛けた結果は、行列を[スペクトル分解](eigenvectors.qmd#term-spectral-decomposition)できれば、[固有値](eigenvectors.qmd#term-eigenvalue)の累乗から求まります。ところが、[右固有ベクトル](eigenvectors.qmd#term-right-eigenvector)が足りなくて、[分解できない行列](eigenvectors.qmd#分解が使える条件)があります。固有値が実数でない複素数になり、伸び縮みの倍率として読めない行列もあります。
+同じ行列を列ベクトルに何回も掛けた結果は、スペクトル分解ができれば、固有値の累乗を使って求まります。けれども、分解できない行列もあります。
 
-**行列ごとに計算してみなくても、分解できることと、固有値が実数であることを、見ただけで言い切れる行列はあるのでしょうか。**
+**固有値も固有ベクトルも計算しないうちに、行列を見ただけで「必ず分解できる」と言い切れる行列はあるでしょうか。**
 
-あります。成分が実数で、行と列を入れ替えても変わらない行列です。
+あります。転置しても変わらない行列です。互いに直角な右固有ベクトルを、行の数と同じだけ選べるので、必ず分解できます。固有値も、すべて実数になります。なぜそう言い切れるのかを、順に確かめます。
 
 ## 対称行列
 
-成分がすべて実数で、行と列を入れ替えても、つまり[転置](vectors-matrices.qmd#term-transpose)しても変わらない正方行列を、[**対称行列**]{.term}と呼びます。行列を $\sqmat$ と書くと、次の式を満たす行列です。
+[転置](vectors-matrices.qmd#term-transpose)しても変わらない正方行列を、[**対称行列**]{.term}と呼びます。
 
 $$
-\sqmat^{\mathsf T}=\sqmat
+\trans{\sqmat}=\sqmat
 $$
 
-対称行列と、対称でない行列を、1 つずつ比べます。左の行列では、右上の成分と左下の成分が同じです。
+1 行 2 列の成分と 2 行 1 列の成分のように、行と列の番号を入れ替えた 2 つの成分が、いつも等しい行列です。このページの行列の成分は、すべて実数とします。
 
-`{python} dm(r"\begin{array}{cc}\small\text{対称行列} & \small\text{対称でない行列}\\[4pt] " + mat(S) + r" & \quad " + mat(N) + r"\end{array}")`
-
-どちらも、固有値が `{python} dec(S_eig[0][0])` と `{python} dec(S_eig[1][0])` になるように選んだ行列です。成分が 2 つの列ベクトルを矢印で描いて、行列を左から掛ける前と後を比べます。
+対称な行列と対称でない行列で、[右固有ベクトル](eigenvectors.qmd#term-right-eigenvector)の向きを比べます。次の図の 2 つの行列は、[固有値](eigenvectors.qmd#term-eigenvalue)がどちらも 1.5 と 0.5 になるように決めた例です。右固有ベクトルの矢印は、行列を掛けると、同じ直線の上で固有値倍になります。その直線を、点線で描きました。
 
 ```{python}
 #| label: fig-directions
 #| echo: false
-#| fig-cap: "長さ 1 の 3 本の矢印に、行列を左から掛けた結果です。太い水色が掛ける前、細い緑が掛けた後です。点線は、掛けても矢印が残る直線です。"
-# 色の役: 掛ける前の列ベクトル = sub、掛けた後の列ベクトル = main、2 本の直線の間の角（対称かどうかで違う所）= accent
-ax = canvas(4.9, 3.15)
-size = 0.82
-for x0, name, A, eig in ((1.2, "対称行列", S, S_eig), (3.6, "対称でない行列", N, N_eig)):
-    o = (x0, 1.12)
-    at = lambda x, s=1.0: (o[0] + float(x[0]) * size * s, o[1] + float(x[1]) * size * s)
-    label(ax, x0, 2.98, name, 13, weight="bold")
-    for l, x in eig:
-        a, b = at(x, -0.75), at(x, 1.72 if l > 1 else 1.4)
-        ax.plot([a[0], b[0]], [a[1], b[1]], color=R.muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
-    for x in (eig[0][1], eig[1][1], other):
-        arrow(ax, o, at(x), "sub", 0.09, 4)
-        arrow(ax, o, at(matvec(A, x)), "main", 0.022, 6)
-    (_, x), (_, y) = eig
-    label(ax, *at(x, 1.97), f"{dec(eig[0][0])} 倍", 12)
-    label(ax, at(y, 1.62)[0], at(y, 1.62)[1], f"{dec(eig[1][0])} 倍", 12)
-    if dot(x, y) == 0:
-        p, q, r = at(x, 0.2), at(add(x, y), 0.2), at(y, 0.2)
-        ax.plot([p[0], q[0], r[0]], [p[1], q[1], r[1]], color=R.line("accent"), lw=2.2, zorder=8)
+#| fig-cap: "固有値が 1.5 と 0.5 の、2 つの行列の右固有ベクトルです。水色の矢印のそばに、その成分を書きました。"
+# 色の役: 掛ける前の矢印 = sub、掛けた後の矢印 = main、2 つの直線のなす角 = accent
+fig, ax = plt.subplots(figsize=(6.4, 4.75))
+ax.set_position([0, 0, 1, 1])
+ax.set_xlim(0, 6.4)
+ax.set_ylim(0, 4.75)
+ax.axis("off")
+arrow(ax, (0.5, 4.55), (0.5, 0), "sub", 0.17, 4)
+label(ax, 1.1, 4.55, "掛ける前（長さ 1）", 13, ha="left")
+arrow(ax, (3.6, 4.55), (0.5, 0), "main", 0.045, 5, strong=True)
+label(ax, 4.2, 4.55, "行列を掛けた後", 13, ha="left")
+for x0, title, A, eig in ((1.55, "対称な行列", S, S_eig), (4.75, "対称でない行列", N, N_eig)):
+    o, u = (x0, 0.85), 1.15
+    label(ax, x0, 4.14, title, 14, weight="bold")
+    entries(ax, x0, 3.68, A)
+    p, q = ([float(t) for t in r] for _, r in eig)
+    for (l, r), side in zip(eig, (1, -1)):
+        w = [float(t) * u for t in r]
+        ax.plot([o[0] - 0.45 * w[0], o[0] + 1.75 * w[0]], [o[1] - 0.45 * w[1], o[1] + 1.75 * w[1]], color=R.muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
+        arrow(ax, o, w, "sub", 0.17, 4)
+        arrow(ax, o, [float(l) * t for t in w], "main", 0.045, 5, strong=True)
+        end = [o[0] + 1.75 * w[0], o[1] + 1.75 * w[1]]
+        label(ax, end[0], end[1] + 0.17, f"{dec(l)} 倍", 12.5)
+        entries(ax, o[0] + w[0] + (0.36 if side > 0 else -0.46 if r[0] else -0.56), o[1] + w[1] - 0.2, [(t,) for t in r], 11)
+    if dot(eig[0][1], eig[1][1]) == 0:
+        s = 0.24
+        ax.plot([o[0] + s * p[0], o[0] + s * (p[0] + q[0]), o[0] + s * q[0]], [o[1] + s * p[1], o[1] + s * (p[1] + q[1]), o[1] + s * q[1]], color=R.line("accent"), lw=2.2, ls="-", zorder=6)
+        text = "2 本の点線は、直角に交わる"
     else:
-        ax.add_patch(plt.matplotlib.patches.Arc(o, 0.5, 0.5, theta1=36.87, theta2=90, color=R.line("accent"), lw=2.2, zorder=8))
-    label(ax, x0 - 0.05, 0.2, "直交する" if dot(x, y) == 0 else "直交しない", 12.5, bbox=dict(facecolor=R.accent, edgecolor=R.accent, boxstyle="round,pad=0.25"))
+        a = degrees(acos(float(dot(eig[0][1], eig[1][1]))))
+        ax.add_patch(plt.matplotlib.patches.Arc(o, 0.62, 0.62, theta1=90 - a, theta2=90, color=R.line("accent"), lw=2.2, zorder=6))
+        text = f"2 本の点線は、約 {approx(a, 0)} 度で交わる"
+    label(ax, x0, 0.16, text, 13)
 plt.show()
 ```
 
-右固有ベクトルは、行列を左から掛けると固有値倍になります。だから、掛けた後の矢印も、もとと同じ直線の上に残ります。右下を向く矢印は、成分が `{python} dec(other[0])` と `{python} m(dec(other[1]))` で、右固有ベクトルではありません。どちらの行列を掛けても、もとの直線から外れます。
+図の直角は、数で確かめられます。成分が実数の 2 つの列ベクトルの、同じ番号の成分どうしを掛けて足した数を、[**内積**]{.term}と呼びます。行ベクトルと列ベクトルの積で書くと、$\trans{\colvec}y$ です。**内積が 0 のとき、2 つの列ベクトルは[直交]{.term}すると言います。** 成分が 2 つか 3 つなら、矢印が直角に交わることと同じです。成分が 4 つ以上でも、同じ計算で決めます。
 
-残る直線は、どちらの行列でも、固有値 1.5 の向きと、固有値 0.5 の向きの 2 本です。長さ 1 の右固有ベクトルの成分は、上から順に、次のとおりです。
+図の対称な行列では、2 つの右固有ベクトルの内積は 0 です。
 
-| | 対称行列 | 対称でない行列 |
-|---|---|---|
-| 固有値 1.5 | `{python} pair(S_eig[0][1])` | `{python} pair(N_eig[0][1])` |
-| 固有値 0.5 | `{python} pair(S_eig[1][1])` | `{python} pair(N_eig[1][1])` |
+`{python} dm(terms(S_eig[0][1], S_eig[1][1]) + "=" + dec(dot(S_eig[0][1], S_eig[1][1])))`
 
-::: {.fold title="4 つとも、掛けて確かめる"}
-対称行列に掛けます。
-
-`{python} eig_steps(S, *S_eig[0])`
-
-`{python} eig_steps(S, *S_eig[1])`
-
-対称でない行列に掛けます。
-
-`{python} eig_steps(N, *N_eig[0])`
-
-`{python} eig_steps(N, *N_eig[1])`
-:::
-
-固有値は同じなのに、2 本の直線の間の角が違います。対称行列では直角に、対称でない行列では直角より狭く見えます。数で確かめるために、内積を使います。**成分が実数の 2 つの列ベクトルの、同じ番号の成分どうしを掛けて足した数を、[内積]{.term}と呼びます。** 一方を転置して行ベクトルにし、もう一方に左から掛けた積と同じです。
-
-2 つの列ベクトルの内積が 0 であることを、[**直交**]{.term}と呼びます。矢印で描けば、直角に交わることです。自分自身との内積の平方根は、矢印の長さです。成分が 4 つ以上で、矢印を描けないときも、直交と長さを、同じ計算で決めます。
-
-固有値 1.5 と 0.5 の右固有ベクトルの内積を、行列ごとに計算します。
-
-`{python} rows(r"\small\text{対称：}\normalsize\ " + terms(S_eig[0][1], S_eig[1][1]) + "=" + dec(dot(S_eig[0][1], S_eig[1][1])), r"\small\text{対称でない：}\normalsize\ " + terms(N_eig[0][1], N_eig[1][1]) + "=" + dec(dot(N_eig[0][1], N_eig[1][1])))`
-
-図の対称行列では直交し、対称でない行列では直交しません。
-
-どの対称行列でも、固有値の違う右固有ベクトルは、直交するのでしょうか。その理由が分かると、冒頭の問いにも、同じ理由を使って答えられます。
+直交したのは、この例だけの偶然でしょうか。
 
 :::: {.claims}
 ::: {#def-symmetric-matrix}
 ## 対称行列
 
-成分が実数の正方行列 $\sqmat$ が、次の式を満たすとき、$\sqmat$ を対称行列と呼びます。$\sqmat^{\mathsf T}$ は、$\sqmat$ の行と列を入れ替えた行列です。
+実数の成分を持つ正方行列 $\sqmat$ が
 
 $$
-\sqmat^{\mathsf T}=\sqmat
-$$ {#eq-symmetric-matrix}
+\trans{\sqmat}=\sqmat
+$$ {#eq-symmetric}
+
+を満たすとき、$\sqmat$ を対称行列と呼びます。
 :::
 
 ::: {#def-inner-product}
-## 内積・直交・長さ
+## 内積と直交
 
-成分が実数で、成分の数が同じ 2 つの列ベクトルについて、同じ番号の成分どうしを掛けて足した数を、2 つの列ベクトルの内積と呼びます。内積は、一方を転置した行ベクトルを、もう一方に左から掛けた積です。どちらを転置しても、同じ数になります。
+$n$ 個の実数の成分を持つ列ベクトル $\colvec$ と $y$ の内積を、次の数とします。
 
-内積が $0$ のとき、2 つの列ベクトルは直交すると言います。1 つの列ベクトルの、自分自身との内積の平方根を、その列ベクトルの長さと呼びます。
+$$
+\trans{\colvec}y=\colvec_1y_1+\cdots+\colvec_ny_n
+$$ {#eq-inner-product}
+
+内積が $0$ のとき、$\colvec$ と $y$ は直交すると言います。$\trans{\colvec}\colvec$ の平方根を、$\colvec$ の長さと呼びます。
 :::
 ::::
 
-## 右固有ベクトルの転置
+## 転置と左固有ベクトル
 
-手がかりは、[どの正方行列でも成り立つ事実](eigenvectors.qmd#prp-left-right-product)です。違う固有値 $\eigval_a$ と $\eigval_b$ に対応する、[左固有ベクトル](eigenvectors.qmd#term-left-eigenvector) $\lefteig_a$ と右固有ベクトル $\righteig_b$ の積は、0 です。
+偶然ではありません。理由のもとになるのは、次の事実です。**対称行列では、右固有ベクトルを転置すると、そのまま[左固有ベクトル](eigenvectors.qmd#term-left-eigenvector)になります。** 右固有ベクトルの定義の式を転置して、確かめます。
 
-$$
-\lefteig_a\,\righteig_b=0
-$$
+$\sqmat$ を対称行列、$\righteig$ をその右固有ベクトル、$\eigval$ を固有値とします。
 
-知りたいのは、右固有ベクトルどうしの内積 $\righteig_a^{\mathsf T}\,\righteig_b$ です。$\lefteig_a$ の所に $\righteig_a^{\mathsf T}$ を入れてよいなら、この内積も 0 だと言えます。
-
-**対称行列では、入れられます。右固有ベクトルを転置すると、同じ固有値の左固有ベクトルになるからです。** 3 段で分かります。
-
-1. 対称行列 $\sqmat$ の固有値 $\eigval$ と、対応する右固有ベクトル $\righteig$ は、次の式を満たします。
+1. 右固有ベクトルの定義の式から始めます。
 
    $$
    \sqmat\,\righteig=\eigval\,\righteig
@@ -274,444 +258,346 @@ $$
 2. 両辺を転置します。積を転置すると、掛ける順が逆になります。
 
    $$
-   \righteig^{\mathsf T}\,\sqmat^{\mathsf T}=\eigval\,\righteig^{\mathsf T}
+   \trans{\righteig}\trans{\sqmat}=\eigval\,\trans{\righteig}
    $$
 
-3. 対称なので、$\sqmat^{\mathsf T}$ を $\sqmat$ に置き換えます。
+3. **対称なので、$\trans{\sqmat}$ を $\sqmat$ に置き換えられます。**
 
    $$
-   \righteig^{\mathsf T}\,\class{m-accent}{\sqmat}=\eigval\,\righteig^{\mathsf T}
+   \trans{\righteig}\class{m-accent}{\sqmat}=\eigval\,\trans{\righteig}
    $$
 
-最後の式は、行ベクトル $\righteig^{\mathsf T}$ が、固有値 $\eigval$ の左固有ベクトルだという式です。この 3 段で、対称であることを使ったのは、黄色の印を付けた所だけです。
+最後の式は、行ベクトル $\trans{\righteig}$ が、同じ固有値 $\eigval$ の左固有ベクトルだという式です。
 
-対称でない行列では、3 段めの置き換えができません。図の対称でない行列で、固有値 1.5 の右固有ベクトルを転置して、左から掛けます。左固有ベクトルなら、1.5 倍と同じになるはずですが、違う行ベクトルになります。
+対称でない行列では、3 番目の置き換えができません。さきほどの対称でない行列で、固有値 0.5 の右固有ベクトルを転置して、左から掛けてみます。
 
-`{python} rows(row(N_eig[0][1]) + mat(N), r"\quad =" + row(left), dec(N_eig[0][0]) + row(N_eig[0][1]) + "=" + row(times(*N_eig[0])))`
+`{python} dm(row(N_eig[1][1]) + mat(N) + "=" + row(vecmat(N_eig[1][1], N)))`
+
+0 だった 1 番目の成分が、0 でなくなりました。もとの定数倍ではないので、左固有ベクトルではありません。
 
 :::: {.claims}
-::: {#lem-transposed-eigenvector}
-## 右固有ベクトルの転置
+::: {#prp-transposed-eigenvector}
+## 対称行列の左固有ベクトル
 
-対称行列 $\sqmat$（@def-symmetric-matrix）の固有値を $\eigval$、対応する右固有ベクトルを $\righteig$（@def-eigenvalue）とします。$\righteig^{\mathsf T}$ は、$\eigval$ に対応する $\sqmat$ の左固有ベクトル（@def-left-eigenvector）です。$\eigval$ も、$\righteig$ の成分も、複素数でかまいません。
+$\sqmat$ を対称行列（@def-symmetric-matrix）とします。$\righteig$ が固有値 $\eigval$ に対応する $\sqmat$ の右固有ベクトル（@def-eigenvalue）なら、$\trans{\righteig}$ は、$\eigval$ に対応する $\sqmat$ の左固有ベクトル（@def-left-eigenvector）です。$\eigval$ も $\righteig$ の成分も、複素数でかまいません。
 
 $$
-\righteig^{\mathsf T}\,\sqmat=\eigval\,\righteig^{\mathsf T}
+\trans{\righteig}\sqmat=\eigval\,\trans{\righteig}
 $$ {#eq-transposed-eigenvector}
 :::
 
 ::: {.proof}
-$\sqmat\,\righteig=\eigval\,\righteig$（@def-eigenvalue）の両辺を転置すると、$\righteig^{\mathsf T}\sqmat^{\mathsf T}=\eigval\,\righteig^{\mathsf T}$ です。@eq-symmetric-matrix から、$\sqmat^{\mathsf T}$ を $\sqmat$ に置き換えると、@eq-transposed-eigenvector になります。$\righteig$ は $0$ でないので、$\righteig^{\mathsf T}$ も $0$ ではありません。
+@def-eigenvalue の式 の両辺を転置すると、$\trans{\righteig}\trans{\sqmat}=\eigval\,\trans{\righteig}$ です。@eq-symmetric から、$\trans{\sqmat}$ を $\sqmat$ に置き換えられます。$\righteig$ は $0$ でないので、$\trans{\righteig}$ も $0$ ではありません。
 :::
 ::::
 
 ## 右固有ベクトルの直交
 
-**対称行列では、違う固有値に対応する右固有ベクトルは、直交します。** $\righteig_a^{\mathsf T}$ は、$\eigval_a$ の左固有ベクトルなので、違う固有値 $\eigval_b$ の右固有ベクトル $\righteig_b$ との積は 0 です。
+どの正方行列でも、**[違う固有値に対応する左固有ベクトルと右固有ベクトルの積は、0 です。](eigenvectors.qmd#prp-left-right-product)**
+
+対称行列の、違う固有値 $\eigval_a$ と $\eigval_b$ を選び、成分が実数の右固有ベクトルを $\righteig_a$、$\righteig_b$ とします。$\trans{\righteig_a}$ は、$\eigval_a$ の左固有ベクトルです。だから、$\eigval_b$ の右固有ベクトル $\righteig_b$ との積は、0 です。
 
 $$
-\righteig_a^{\mathsf T}\,\righteig_b=0
+\eigval_a\ne\eigval_b\quad\text{なら}\quad\trans{\righteig_a}\righteig_b=0
 $$
 
-内積は、成分が実数の列ベクトルどうしで決めました。右固有ベクトルの成分が実数なら、この積は、$\righteig_a$ と $\righteig_b$ の内積です。成分が実数のものを選べることは、次の節で確かめます。
-
-固有値が違うだけでは、直交するとは言えません。図の対称でない行列は、固有値が 1.5 と 0.5 で違いますが、直交しませんでした。
+左辺は、$\righteig_a$ と $\righteig_b$ の内積です。つまり、**対称行列の、違う固有値に対応する右固有ベクトルは、必ず直交します。**
 
 :::: {.claims}
 ::: {#prp-orthogonal-eigenvectors}
-## 違う固有値の右固有ベクトルの直交
+## 対称行列の右固有ベクトルの直交
 
-対称行列 $\sqmat$（@def-symmetric-matrix）の固有値を $\eigval_a$ と $\eigval_b$ とし、$\eigval_a\ne\eigval_b$ とします。対応する、成分が実数の右固有ベクトル $\righteig_a$ と $\righteig_b$ は、直交します（@def-inner-product）。
+$\sqmat$ を対称行列（@def-symmetric-matrix）、$\eigval_a$ と $\eigval_b$ をその固有値とし、$\eigval_a\ne\eigval_b$ とします。それぞれに対応する、成分が実数の右固有ベクトル $\righteig_a$ と $\righteig_b$ は、直交します（@def-inner-product）。
 
 $$
-\righteig_a^{\mathsf T}\,\righteig_b=0
+\trans{\righteig_a}\righteig_b=0
 $$ {#eq-orthogonal-eigenvectors}
 :::
 
 ::: {.proof}
-@lem-transposed-eigenvector から、$\righteig_a^{\mathsf T}$ は $\eigval_a$ に対応する左固有ベクトルです。$\righteig_b$ は、違う固有値 $\eigval_b$ に対応する右固有ベクトルなので、@prp-left-right-product から、積は $0$ です。
+@prp-transposed-eigenvector から、$\trans{\righteig_a}$ は $\eigval_a$ に対応する左固有ベクトルです。@prp-left-right-product から、$\eigval_b$ に対応する右固有ベクトル $\righteig_b$ との積は $0$ です。
 :::
 ::::
 
 ## 実数の固有値
 
-**対称行列の固有値は、すべて実数です。** 理由に使うのは、直交のときにも使った 2 つのことです。転置すると左固有ベクトルになることと、違う固有値なら積が 0 になることです。
+直交の説明では、成分が実数の右固有ベクトルを選びました。いつも選べるのは、**対称行列の固有値が、すべて実数だからです。**
 
-固有値 $\eigval$ も、右固有ベクトル $\righteig$ の成分も、複素数かもしれないとします。共役な複素数を、上の線で表します。$\overline{\righteig}$ は、成分ごとに共役をとった列ベクトルです。
+$\trans{\righteig}$ が左固有ベクトルになることも、違う固有値の左右の固有ベクトルの積が 0 になることも、固有値や成分が実数でなくても成り立ちます。そこで、固有値 $\eigval$ も $\righteig$ の成分も、複素数かもしれないとして、$\eigval$ と、その共役な複素数 $\overline{\eigval}$ が等しいことを示します。
 
-示したいのは、$\eigval$ と $\overline{\eigval}$ が同じ数であることです。共役と等しい複素数は、実数だからです。そこで、もし違う数なら何が起きるかを調べます。
-
-1. $\overline{\righteig}$ は、$\overline{\eigval}$ に対応する右固有ベクトルです。$\sqmat\,\righteig=\eigval\,\righteig$ の両辺の共役をとっても、成分が実数の $\sqmat$ は変わらないからです。
+1. $\sqmat\,\righteig=\eigval\,\righteig$ の両辺を、共役な複素数に替えます。$\sqmat$ の成分は実数なので、変わりません。だから、$\overline{\righteig}$ は、固有値 $\overline{\eigval}$ の右固有ベクトルです。
 
    $$
    \sqmat\,\overline{\righteig}=\overline{\eigval}\;\overline{\righteig}
    $$
 
-2. $\righteig^{\mathsf T}$ は、$\eigval$ に対応する左固有ベクトルです。$\sqmat$ が対称だからです。転置の計算は、複素数でも変わりません。
+2. **対称なので、$\trans{\righteig}$ は、固有値 $\eigval$ の左固有ベクトルです。**
 
    $$
-   \righteig^{\mathsf T}\,\class{m-accent}{\sqmat}=\eigval\,\righteig^{\mathsf T}
+   \trans{\righteig}\sqmat=\eigval\,\trans{\righteig}
    $$
 
-3. 違う固有値の左固有ベクトルと右固有ベクトルの積は、複素数でも 0 です。だから、$\eigval$ と $\overline{\eigval}$ が違う数なら、積 `{python} m(r"\righteig^{\mathsf T}\,\overline{\righteig}")` は 0 のはずです。
+3. もし $\eigval$ と $\overline{\eigval}$ が違えば、違う固有値の左右の固有ベクトルなので、積 $\trans{\righteig}\,\overline{\righteig}$ は 0 になるはずです。
 
-ところが、この積は正の数です。
+4. ところが、この積は、0 になりません。$\righteig$ の成分を $z_1,\dots,z_n$ と書きます。$\righteig$ は 0 でないので、積は正の数です。
 
-$$
-\righteig^{\mathsf T}\,\overline{\righteig}>0
-$$
+   $$
+   \begin{aligned}
+   \trans{\righteig}\,\overline{\righteig}&=z_1\overline{z_1}+\cdots+z_n\overline{z_n}\\
+   &=|z_1|^2+\cdots+|z_n|^2>0
+   \end{aligned}
+   $$
 
-積は、成分ごとに、複素数とその共役を掛けて、足した和です。複素数とその共役の積は、絶対値の 2 乗です。$\righteig$ には 0 でない成分があるので、和は正の数になります。だから、$\eigval$ と $\overline{\eigval}$ は同じ数で、$\eigval$ は実数です。
+3 と 4 が食い違うので、$\eigval$ と $\overline{\eigval}$ は等しく、$\eigval$ は実数です。
 
-右固有ベクトルも、成分が実数のものを選べます。固有値が実数なら、$\sqmat\,\righteig=\eigval\,\righteig$ は、係数がすべて実数の連立一次方程式です。$\righteig$ の成分の実部を並べた列ベクトルも、虚部を並べた列ベクトルも、この式を満たします。少なくとも一方は 0 でないので、それが、成分が実数の右固有ベクトルです。ここから先は、成分が実数の右固有ベクトルを使います。
+固有値が実数なら、右固有ベクトルも、成分が実数のものを選べます。$\sqmat\,\righteig=\eigval\,\righteig$ の係数はすべて実数なので、実数の計算だけで解けるからです。この先の右固有ベクトルは、成分が実数のものにします。
+
+対称でないことだけからは、固有値が実数かどうかを決められません。最初の節の対称でない行列では、固有値は 1.5 と 0.5 で、実数でした。次の行列では、固有値を求める式が $\eigval^2+1=0$ なので、固有値は $i$ と $-i$ です。
+
+`{python} dm(mat(J))`
+
+**次の 3 つのうち、対称かどうかを見るだけで、固有値がすべて実数だと言い切れるのはどれでしょうか。残りの行列では、上の説明は、1 から 4 のどこで初めて通らなくなるでしょうか。**
+
+`{python} dm(r"\small\text{ア}\ " + mat(pick[0]))`
+
+`{python} dm(r"\small\text{イ}\ " + mat(pick[1]) + r"\qquad\small\text{ウ}\ " + mat(pick[2]))`
+
+::: {.fold title="答え"}
+言い切れるのは、対称行列のアだけです。イとウは、対称でないことだけからは決められません。
+
+初めて通らなくなるのは 2 です。$\trans{\sqmat}$ を $\sqmat$ に置き換えられないので、$\trans{\righteig}$ が左固有ベクトルだと言えません。右固有ベクトルが直交する理由も、同じ所で通らなくなります。
+:::
 
 :::: {.claims}
-::: {#thm-real-eigenvalues}
-## 対称行列の固有値は実数
+::: {#prp-real-eigenvalues}
+## 対称行列の固有値
 
-対称行列 $\sqmat$（@def-symmetric-matrix）の固有値（@def-eigenvalue）は、すべて実数です。どの固有値にも、成分が実数の右固有ベクトルがあります。
+対称行列（@def-symmetric-matrix）の固有値（@def-eigenvalue）は、すべて実数です。それぞれの固有値に対応する右固有ベクトルには、成分がすべて実数のものがあります。
 :::
 
 ::: {.proof}
-$\sqmat$ の固有値を $\eigval$、対応する右固有ベクトルを $\righteig$ とします。$\sqmat$ の成分は実数なので、$\sqmat\,\righteig=\eigval\,\righteig$ の共役をとると、$\sqmat\,\overline{\righteig}=\overline{\eigval}\,\overline{\righteig}$ です。だから、$\overline{\righteig}$ は、$\overline{\eigval}$ に対応する右固有ベクトルです。@lem-transposed-eigenvector から、$\righteig^{\mathsf T}$ は、$\eigval$ に対応する左固有ベクトルです。
+$\sqmat$ を対称行列、$\eigval$ を固有値、$\righteig$ を対応する右固有ベクトルとします。$\sqmat$ の成分は実数なので、@def-eigenvalue の式 の両辺の共役をとると $\sqmat\,\overline{\righteig}=\overline{\eigval}\,\overline{\righteig}$ で、$\overline{\righteig}$ は $\overline{\eigval}$ に対応する右固有ベクトルです。@prp-transposed-eigenvector から、$\trans{\righteig}$ は $\eigval$ に対応する左固有ベクトルです。$\eigval\ne\overline{\eigval}$ なら、@prp-left-right-product から $\trans{\righteig}\,\overline{\righteig}=0$ です。しかし、この積は $\righteig$ の成分の絶対値の 2 乗の和で、$\righteig\ne0$ なので正の数です。だから $\eigval=\overline{\eigval}$ で、$\eigval$ は実数です。
 
-$\eigval\ne\overline{\eigval}$ なら、@prp-left-right-product から、$\righteig^{\mathsf T}\,\overline{\righteig}=0$ です。けれども、$\righteig^{\mathsf T}\,\overline{\righteig}$ は、$\righteig$ の成分の絶対値の 2 乗の和で、$\righteig$ は $0$ でないので、正の数です。だから、$\eigval=\overline{\eigval}$ で、$\eigval$ は実数です。
-
-$\sqmat$ の成分も $\eigval$ も実数なので、$\righteig$ の成分の実部を並べた列ベクトルも、虚部を並べた列ベクトルも、$\sqmat$ を左から掛けると $\eigval$ 倍になります。少なくとも一方は $0$ でないので、それが、成分が実数の右固有ベクトルです。
+$\eigval$ が実数なら、$\righteig$ の成分の実部を並べた列ベクトルも、虚部を並べた列ベクトルも、@def-eigenvalue の式 を満たします。少なくとも一方は $0$ でないので、それが、成分が実数の右固有ベクトルです。
 :::
 ::::
 
-## スペクトル定理
+## 直交する右固有ベクトルの個数
 
-$n$ 行 $n$ 列の行列は、[線形独立](eigenvectors.qmd#term-linear-independence)な右固有ベクトルが $n$ 個あればスペクトル分解でき、足りなければ分解できません。固有値が $n$ 個とも違えば、違う固有値の右固有ベクトルは線形独立なので、そろいます。固有値に重なりがあると、そろわない行列があります。
+スペクトル分解には、[線形独立](eigenvectors.qmd#term-linear-independence)な右固有ベクトルが、行の数と同じだけ要ります。互いに直交する右固有ベクトルは、線形独立です。だから、固有値がどれも違う対称行列では、もうそろっています。
 
-**どの対称行列でも、固有値に重なりがあっても、互いに直交する右固有ベクトルを $n$ 個選べます。** このことを、[**スペクトル定理**]{.term}と呼びます。たとえば[単位行列](eigenvectors.qmd#term-identity-matrix)は、固有値が 1 だけの対称行列です。0 でないどの列ベクトルも右固有ベクトルなので、直交するものを $n$ 個選べます。
-
-1 つめは、いつも見つかります。固有値は $n$ 次方程式の解なので、複素数の範囲に必ずあり、対称行列では、それが実数だからです。残りは、1 つめと直交する列ベクトルの中から探します。
+残るのは、固有値に重なりがある場合です。どの対称行列でもそろうことを、右固有ベクトルを 1 つずつ見つけて確かめます。
 
 ### 2 行 2 列の場合
 
-**2 行 2 列なら、1 つめと直交する向きも、右固有ベクトルの向きです。** 1 つめを $\righteig$、その固有値を $\eigval$ とします。$\righteig$ と直交する、0 でない列ベクトルを 1 つ選んで、$\sqmat$ を左から掛けます。その結果と $\righteig$ の内積は、$\righteig^{\mathsf T}$ を左から掛けた積で、0 です。
+1 つめは、必ずあります。固有値を求める方程式には、複素数の範囲で必ず解があり、対称行列ではその解が実数になるからです。その固有値の右固有ベクトルを $\righteig$ とします。
+
+2 つめは、$\righteig$ と直交する向きにあります。$\righteig$ と直交する、0 でない列ベクトル $\colvec$ に、$\sqmat$ を掛けます。その結果と $\righteig$ の内積を求めます。
 
 $$
-\begin{aligned}
-&\class{m-accent}{\righteig^{\mathsf T}\sqmat}\;\text{選んだ列ベクトル}\\[4pt]
-&=\eigval\;\righteig^{\mathsf T}\;\text{選んだ列ベクトル}\\[4pt]
-&=0
-\end{aligned}
+\trans{\righteig}(\sqmat\,\colvec)=(\trans{\righteig}\sqmat)\,\colvec=\eigval\,\trans{\righteig}\colvec=0
 $$
 
-黄色の印の所で、$\righteig^{\mathsf T}$ が左固有ベクトルであることを使いました。最後が 0 なのは、$\righteig$ と直交するように選んだからです。
+2 つめの等号で、$\trans{\righteig}$ が左固有ベクトルであることを使いました。
 
-だから、$\sqmat$ を掛けた後も、$\righteig$ と直交したままです。平面では、$\righteig$ と直交する矢印は、1 本の直線の上にしかありません。掛ける前と後が同じ直線の上にあるので、選んだ列ベクトルも右固有ベクトルです。
+だから、**$\colvec$ が $\righteig$ と直交すれば、$\sqmat\,\colvec$ も $\righteig$ と直交します。** 平面の中で、$\righteig$ と直交する向きは、1 本の直線だけです。$\sqmat\,\colvec$ は $\colvec$ の定数倍になるので、$\colvec$ も右固有ベクトルです。
 
-図の対称行列で、確かめます。固有値 1.5 の右固有ベクトルは、成分が 0.8 と 0.6 でした。直交する列ベクトルは、成分を入れ替えて、片方の符号を変えると作れます。内積は `{python} m(terms(S_eig[0][1], S_eig[1][1]) + "=0")` です。行列を掛けると、固有値 0.5 の右固有ベクトルだと分かります。
+成分が 2 つなら、入れ替えて片方の符号を変えると、直交する列ベクトルになります。最初の図の対称な行列でも、1 つめの右固有ベクトルから、もう 1 つの矢印の向きが出ます。
 
-`{python} eig_steps(S, *S_eig[1])`
+`{python} dm(col(S_eig[0][1]) + r"\ \to\ " + col(S_eig[1][1]))`
 
-**次の対称行列の右固有ベクトルの 1 つは、成分が 4 と 3 の列ベクトルです。もう 1 つの右固有ベクトルの向きを、行列式を計算せずに答えてください。**
+**次の対称行列の右固有ベクトルの 1 つは、成分が 2 と 1 の列ベクトルです。もう 1 つの右固有ベクトルの向きを、行列式を計算せずに答え、行列を掛けて確かめてください。**
 
 `{python} dm(mat(Q))`
 
 ::: {.fold title="答え"}
-成分が −3 と 4 の列ベクトルの向きです。3 と −4 でも、同じ直線の上なので、正しい答えです。成分が 4 と 3 の列ベクトルと、直交するからです。行列を掛けると、確かめられます。
+成分が 2 と 1 の列ベクトルと、直交する向きです。成分を入れ替えて、片方の符号を変えます。
 
-`{python} eig_steps(Q, *Q_eig[1])`
+`{python} rows(terms(Q_eig[0][1], Q_eig[1][1]) + "=0", eigen(Q, *Q_eig[1]))`
 
-固有値が負なので、矢印は逆を向きますが、同じ直線の上に残ります。
 :::
 
-### 3 行 3 列以上の場合
+### $n$ 行 $n$ 列の場合
 
-3 行 3 列なら、1 つめの右固有ベクトルと直交する矢印は、1 枚の平面に広がります。
+3 行 3 列なら、1 つめの $\righteig$ と直交する向きは、1 枚の平面に広がります。$\colvec$ がその平面にあれば、2 行 2 列のときと同じ理由で、$\sqmat\,\colvec$ もその平面にあります。
 
-```{python}
-#| label: fig-plane
-#| echo: false
-#| fig-cap: "3 行 3 列の対称行列の、1 つめの右固有ベクトルと、それに直交する平面です。平面の中の 3 本の矢印に、行列を左から掛けました。太い水色が掛ける前、細い緑が掛けた後です。点線は、掛けても矢印が残る直線です。"
-# 色の役: 1 つめと直交する平面（探す範囲）と、掛ける前の列ベクトル = sub、掛けた後の列ベクトル = main、直角 = accent。平面の中は、図 1 の対称行列と同じ働き
-ax = canvas(4.9, 2.95)
-o = (2.35, 1.3)
-at = lambda x, up=0.0: (o[0] + 1.1 * float(x[0]) + 0.45 * float(x[1]), o[1] - 0.14 * float(x[0]) + 0.55 * float(x[1]) + up)
-ax.add_patch(plt.Polygon([at(c) for c in ((-1.4, -1.2), (1.4, -1.2), (1.4, 1.2), (-1.4, 1.2))], facecolor=R.tint("sub"), edgecolor=R.line("sub"), lw=1, zorder=1))
-(_, x), (_, y) = S_eig
-for d in (x, y):
-    a, b = at(times(Fr("-1.15"), d)), at(times(Fr("1.35"), d))
-    ax.plot([a[0], b[0]], [a[1], b[1]], color=R.muted, lw=1.1, ls=(0, (4, 3)), zorder=2)
-for d in (x, y, other):
-    arrow(ax, o, at(d), "sub", 0.08, 4)
-    arrow(ax, o, at(matvec(S, d)), "main", 0.022, 6)
-arrow(ax, o, (o[0], o[1] + 1.3), "sub", 0.08, 4)
-near = times(Fr("0.26"), x)
-for pts in ((at(near), at(near, 0.26), at((0, 0), 0.26)), (at(times(Fr("-0.26"), x)), at(times(Fr("-0.26"), add(x, y))), at(times(Fr("-0.26"), y)))):
-    ax.plot([t[0] for t in pts], [t[1] for t in pts], color=R.line("accent"), lw=1.8, ls="-", zorder=8)
-label(ax, o[0] + 0.14, o[1] + 1.22, "1 つめの右固有ベクトル", 12, ha="left")
-label(ax, at((0, -1.2))[0], 0.22, "1 つめと直交する平面", 12)
-plt.show()
-```
+**この平面の中に、残りの 2 つが必ずあります。**
 
-平面の中の矢印に $\sqmat$ を掛けても、平面から出ません。2 行 2 列の場合と同じ計算で、1 つめと直交したままだからです。
+1. 平面から、長さが 1 で互いに直交する列ベクトル $u$ と $v$ を選びます。$\sqmat\,u$ と $\sqmat\,v$ も平面の中にあるので、係数を掛けた $u$ と $v$ の和です。
 
-そこで、残りの 2 つを、平面の中で探します。平面の中で $\sqmat$ を掛けることが、2 行 2 列の対称行列を掛けることと同じなら、2 行 2 列の場合の結果を使えます。
+   $$
+   \begin{aligned}
+   \sqmat\,u&=pu+qv\\
+   \sqmat\,v&=qu+wv
+   \end{aligned}
+   $$
 
-平面の中から、長さが 1 で互いに直交する矢印を 2 本選んで、$\text{横}$ と $\text{縦}$ と書きます。図の点線と違う向きでもかまいません。平面の中のどの矢印も、この 2 本に係数を掛けて足した和です。係数は、$\text{横}$ との内積と、$\text{縦}$ との内積です。2 本は長さが 1 で直交するので、内積をとると、その係数だけが残るからです。
+   2 つの式の $q$ が等しいのは、$\sqmat$ が対称だからです。1 つめの $q$ は $\trans{v}\sqmat\,u$、2 つめの $q$ は $\trans{u}\sqmat\,v$ で、転置すると互いに入れ替わります。
 
-$\text{横}$ に $\sqmat$ を掛けた結果も、$\text{縦}$ に掛けた結果も、平面の中にあります。だから、次のように書けます。
+2. だから、平面の中の列ベクトル $su+tv$ に $\sqmat$ を掛けると、係数 $s$ と $t$ の組には、2 行 2 列の対称行列が掛かります。
+
+   $$
+   \begin{pmatrix}s\\t\end{pmatrix}\to\begin{pmatrix}p&q\\q&w\end{pmatrix}\begin{pmatrix}s\\t\end{pmatrix}
+   $$
+
+3. 2 行 2 列の場合の結論から、この行列には、互いに直交する右固有ベクトルが 2 つあります。その成分を $s$ と $t$ にした $su+tv$ が、$\sqmat$ の右固有ベクトルです。$u$ と $v$ は長さが 1 で直交するので、こうして作った 2 つも、互いに直交します。
+
+3 行 3 列の話が、1 つ小さい対称行列の話になりました。4 行 4 列なら、1 つめと直交する列ベクトルの中で、3 行 3 列の対称行列の話になります。$n$ が大きくても、同じように 1 つずつ小さくできます。
+
+**$n$ 行 $n$ 列の対称行列には、互いに直交する右固有ベクトルが、必ず $n$ 個あります。** 長さは 1 にそろえられます。
 
 $$
-\begin{aligned}
-&\sqmat\;\text{横}\\
-&=(\text{横}^{\mathsf T}\sqmat\,\text{横})\;\text{横}+\class{m-accent}{(\text{縦}^{\mathsf T}\sqmat\,\text{横})}\;\text{縦}\\[8pt]
-&\sqmat\;\text{縦}\\
-&=\class{m-accent}{(\text{横}^{\mathsf T}\sqmat\,\text{縦})}\;\text{横}+(\text{縦}^{\mathsf T}\sqmat\,\text{縦})\;\text{縦}
-\end{aligned}
+\trans{\righteig_a}\righteig_b=\begin{cases}1&(a=b)\\0&(a\ne b)\end{cases}
 $$
 
-黄色の印を付けた 2 つの係数は、同じ数です。一方を転置すると、$\sqmat^{\mathsf T}=\sqmat$ なので、もう一方になります。数は、転置しても変わりません。
+番号は、固有値の絶対値が大きい順に、1 から付けます。
 
-平面の中のどの矢印でも、$\sqmat$ を掛けた結果は、この 2 本の式に、矢印の 2 つの係数を掛けて足した和です。だから、掛けた後の 2 つの係数は、掛ける前の 2 つの係数に、次の 2 行 2 列の行列を掛けると求まります。左の列は $\text{横}$ の式の 2 つの係数、右の列は $\text{縦}$ の式の 2 つの係数です。
+見つけるときに、固有値どうしが違うことは使っていません。だから、固有値に重なりがあっても、$n$ 個そろいます。ただし、同じ固有値の右固有ベクトルどうしは、選び方によっては直交しないので、直交するように選びます。
 
-$$
-\begin{pmatrix}
-\text{横}^{\mathsf T}\sqmat\,\text{横} & \class{m-accent}{\text{横}^{\mathsf T}\sqmat\,\text{縦}}\\[6pt]
-\class{m-accent}{\text{縦}^{\mathsf T}\sqmat\,\text{横}} & \text{縦}^{\mathsf T}\sqmat\,\text{縦}
-\end{pmatrix}
-$$
-
-黄色の 2 つが同じ数なので、**この 2 行 2 列の行列も、対称です。**
-
-2 行 2 列の場合の結果から、この行列には、直交する 2 つの右固有ベクトルがあります。どちらも、上の成分を $\text{横}$ の係数、下の成分を $\text{縦}$ の係数にすると、$\sqmat$ の右固有ベクトルになります。$\text{横}$ と $\text{縦}$ は長さが 1 で直交するので、矢印に戻した 2 つも直交します。図の 2 本の点線の向きが、この 2 つです。これが、2 つめと 3 つめになります。
-
-行の数がもっと多くても、同じことを繰り返せます。1 つ見つけるたびに、それと直交する列ベクトルだけを見れば、行の数が 1 つ少ない対称行列の話になるからです。この繰り返しで、固有値どうしが違うことは使っていません。だから、固有値に重なりがあっても成り立ちます。
-
-### 長さが 1 の右固有ベクトル
-
-見つけた $n$ 個を、それぞれの長さで割って、長さを 1 にそろえます。これを $\righteig_1,\dots,\righteig_n$ とします。長さの 2 乗は、自分自身との内積なので、内積は次のようになります。
-
-$$
-\righteig_a^{\mathsf T}\,\righteig_b=
-\begin{cases}
-1 & (a=b)\\
-0 & (a\ne b)
-\end{cases}
-$$
-
-この $n$ 個は、線形独立です。係数を掛けて足した和が 0 なら、$\righteig_a^{\mathsf T}$ を左から掛けると $a$ 番の係数だけが残り、どの係数も 0 だと分かるからです。**だから、対称行列は、必ずスペクトル分解できます。**
-
-::: {.fold title="教科書の「直交行列による対角化」との対応"}
-長さが 1 で互いに直交する列を並べた正方行列は、直交行列と呼ばれます。$\righteig_1,\dots,\righteig_n$ を列に並べた行列が、その例です。
-
-この直交行列の転置、$\sqmat$、この直交行列を、この順に掛けます。結果の $a$ 行 $b$ 列の成分は $\righteig_a^{\mathsf T}\sqmat\,\righteig_b=\eigval_b\,\righteig_a^{\mathsf T}\righteig_b$ です。だから、対角成分が固有値で、ほかの成分が 0 の行列になります。教科書の「対称行列は直交行列で対角化できる」は、このことを指します。
-:::
+授業で「対称行列は直交行列で対角化できる」と聞いたことがあれば、その[**直交行列**]{.term}は、長さが 1 で互いに直交するこの $n$ 個を、列に並べた行列です。
 
 :::: {.claims}
 ::: {#thm-orthonormal-eigenvectors}
-## スペクトル定理
+## 互いに直交する n 個の右固有ベクトル
 
-$n$ 行 $n$ 列の対称行列 $\sqmat$（@def-symmetric-matrix）には、長さが $1$ で互いに直交する（@def-inner-product）、成分が実数の右固有ベクトル $\righteig_1,\dots,\righteig_n$（@def-eigenvalue）があります。固有値に重なりがあっても成り立ちます。
+$\sqmat$ を $n$ 行 $n$ 列の対称行列（@def-symmetric-matrix）とします。固有値に重なりがあっても、$\sqmat$ には、成分が実数の右固有ベクトル（@def-eigenvalue） $\righteig_1,\dots,\righteig_n$ で、長さが $1$ で互いに直交する（@def-inner-product）ものがあります。
 
 $$
-\begin{aligned}
-&\righteig_a^{\mathsf T}\,\righteig_a=1\\
-&\righteig_a^{\mathsf T}\,\righteig_b=0\quad(a\ne b)
-\end{aligned}
-$$ {#eq-orthonormal-eigenvectors}
+\trans{\righteig_a}\righteig_b=\begin{cases}1&(a=b)\\0&(a\ne b)\end{cases}
+$$ {#eq-orthonormal}
 :::
 
 ::: {.proof}
-本文と同じように、1 つめと直交する列ベクトルだけを見て、行の数が 1 つ少ない対称行列の話にします。$n=1$ なら、成分が $1$ の列ベクトルが、その 1 個です。$n$ が $2$ 以上のとき、$n-1$ 行 $n-1$ 列の対称行列では成り立つとします。
+行と列が 1 つ少ない対称行列の話に置き換えます。$1$ 行 $1$ 列なら、成分が $1$ の列ベクトルが、求める右固有ベクトルです。$n\ge2$ とし、$n-1$ 行 $n-1$ 列の対称行列では成り立つとします。
 
-**1 つめ。** 固有値は $n$ 次方程式の解なので、複素数の範囲に必ずあります。@thm-real-eigenvalues から、その固有値は実数で、成分が実数の右固有ベクトルがあります。長さを $1$ にそろえて $\righteig_1$、固有値を $\eigval_1$ とします。
+固有値を求める方程式には、複素数の範囲で必ず解があります。@prp-real-eigenvalues から、その固有値 $\eigval_1$ は実数で、成分が実数の右固有ベクトル $\righteig_1$ があります。長さは、定数を掛けて $1$ にします。
 
-**1 つめと直交する列ベクトル。** $\righteig_1$ と直交し、長さが $1$ で互いに直交する、成分が実数の列ベクトルを、$n-1$ 個選びます。1 個ずつ選べます。$\righteig_1$ と、既に選んだものが、合わせて $n$ 個より少なければ、それらと直交する条件の式も $n$ 本より少ないので、$0$ でない解があるからです。その長さを $1$ にそろえます。選んだ $n-1$ 個を列に並べた行列を、$\text{並べた行列}$ と書きます。列の長さは $1$ で、互いに直交するので、次の式が成り立ちます。
+$\righteig_1$ と直交し、長さが $1$ で互いに直交する、成分が実数の列ベクトル $w_1,\dots,w_{n-1}$ を選びます。選べるのは、選んだものが $\righteig_1$ を含めて $n$ 個より少ないうちは、そのすべてと直交するという条件の数が、成分の数 $n$ より少なく、$0$ でない実数の解があるからです。$\righteig_1,w_1,\dots,w_{n-1}$ は、$0$ でなく互いに直交するので線形独立で、$n$ 個あります。だから、どの列ベクトルも、これらに係数を掛けて足した和です。
 
-$$
-\text{並べた行列}^{\mathsf T}\;\text{並べた行列}=\text{単位行列}
-$$
-
-$\righteig_1$ と、選んだ $n-1$ 個は、長さが $1$ で互いに直交する $n$ 個です。この $n$ 個に係数を掛けて足した和に、そのうちの 1 つを転置して左から掛けると、その係数だけが残ります。和が $0$ なら、どの係数も $0$ なので、この $n$ 個は線形独立です。だから、どの列ベクトルも、この $n$ 個に係数を掛けて足した和に分けられ、係数は内積です。$\righteig_1$ と直交する列ベクトルでは、$\righteig_1$ の係数が $0$ なので、次の式が成り立ちます。
+@eq-transposed-eigenvector から $\trans{\righteig_1}\sqmat\,w_j=\eigval_1\,\trans{\righteig_1}w_j=0$ なので、$\sqmat\,w_j$ を和で書くと、$\righteig_1$ の係数は $0$ です。$w_i$ の係数を $h_{ij}$ と書くと、$h_{ij}=\trans{w_i}\sqmat\,w_j$ で、
 
 $$
-\begin{aligned}
-&\text{並べた行列}\;\text{並べた行列}^{\mathsf T}\;\text{列ベクトル}\\
-&=\text{列ベクトル}
-\end{aligned}
+\sqmat\,w_j=\sum_{i=1}^{n-1}h_{ij}\,w_i
 $$
 
-**行の数を 1 つ減らす。** 次の行列は、$n-1$ 行 $n-1$ 列で、成分は実数です。
+です。@eq-symmetric から、$h_{ij}=\trans{w_i}\sqmat\,w_j=\trans{w_j}\sqmat\,w_i=h_{ji}$ です。だから、$h_{ij}$ を $i$ 行 $j$ 列に並べた行列は、$n-1$ 行 $n-1$ 列の対称行列で、長さが $1$ で互いに直交する、成分が実数の右固有ベクトルが $n-1$ 個あります。その 1 つの成分を $s_1,\dots,s_{n-1}$、固有値を $\eigval$ とし、$\righteig=\sum_js_jw_j$ とおくと、
 
 $$
-\begin{aligned}
-&\text{小さい行列}\\
-&=\text{並べた行列}^{\mathsf T}\;\sqmat\;\text{並べた行列}
-\end{aligned}
+\sqmat\,\righteig=\sum_i\Bigl(\sum_jh_{ij}s_j\Bigr)w_i=\eigval\,\righteig
 $$
 
-@eq-symmetric-matrix から、転置しても変わらないので、対称行列です。だから、長さが $1$ で互いに直交する、成分が実数の右固有ベクトルが $n-1$ 個あります。その 1 つを $\text{小さい列ベクトル}$、固有値を $\eigval$ とします。
+です。$w_1,\dots,w_{n-1}$ は長さが $1$ で互いに直交するので、$\righteig=\sum_js_jw_j$ と $\righteig'=\sum_js'_jw_j$ の内積は、$s_1s'_1+\cdots+s_{n-1}s'_{n-1}$ です。だから、こうして作った $n-1$ 個も、長さが $1$ で互いに直交し、$\righteig_1$ とも直交します。$\righteig_1$ と合わせて、$n$ 個です。
 
-**もとの行列に戻す。** $\text{並べた行列}$ を、$\text{小さい列ベクトル}$ に左から掛けた結果を、$\text{戻した列ベクトル}$ とします。$\text{並べた行列}$ の列に係数を掛けて足した和なので、$\righteig_1$ と直交します。$\sqmat$ を掛けた後も、$\righteig_1$ と直交します。@eq-transposed-eigenvector から、$\righteig_1^{\mathsf T}\sqmat=\eigval_1\righteig_1^{\mathsf T}$ だからです。そこで、上の 2 つめの式を使えます。
-
-$$
-\begin{aligned}
-&\sqmat\;\text{戻した列ベクトル}\\
-&=\text{並べた行列}\;\text{並べた行列}^{\mathsf T}\\
-&\quad\;\sqmat\;\text{並べた行列}\;\text{小さい列ベクトル}\\
-&=\text{並べた行列}\;\text{小さい行列}\\
-&\quad\;\text{小さい列ベクトル}\\
-&=\eigval\;\text{戻した列ベクトル}
-\end{aligned}
-$$
-
-上の 1 つめの式から、戻した列ベクトルどうしの内積は、戻す前の内積と同じです。だから、$\text{戻した列ベクトル}$ は、長さが $1$ なので $0$ でなく、$\sqmat$ の右固有ベクトルです。戻した $n-1$ 個は、互いに直交し、$\righteig_1$ とも直交するので、合わせて $n$ 個になります。どの段でも、固有値どうしが違うことは使っていません。
+最後に番号を付け直します。固有値どうしが違うことは、使っていません。
 :::
 ::::
 
-## 内積による列ベクトルの分解
+## 対称行列のスペクトル分解
 
-行列を何回も掛けた結果を求めるために、列ベクトルを、右固有ベクトルに係数を掛けて足した和に分けます。線形独立な右固有ベクトルが $n$ 個そろったので、成分が $n$ 個のどの列ベクトルも、分けられます。**長さが 1 で互いに直交するものを選んだので、係数は、右固有ベクトルとの内積で求まります。**
+$n$ 個そろったので、冒頭の問いに答えられます。**対称行列は、固有値も固有ベクトルも計算しないうちに、必ず[スペクトル分解](eigenvectors.qmd#term-spectral-decomposition)できると言い切れます。固有値は、すべて実数です。**
 
-$$
-\text{列ベクトル}=\sum_{a=1}^{n}\text{係数}_a\,\righteig_a
-$$
+どちらの理由も、対称なので $\trans{\righteig}$ が左固有ベクトルになることから出ました。
 
-この式に、$\righteig_a^{\mathsf T}$ を左から掛けます。違う番号の右固有ベクトルとの内積は 0、自分自身との内積は 1 なので、$a$ 番の係数だけが残ります。
+スペクトル分解 $\sqmat=\sum_a\eigval_a\,\righteig_a\lefteig_a$ の左固有ベクトル $\lefteig_a$ には、右固有ベクトルとの積が、違う番号なら 0、同じ番号なら 1 になるものを使います。$\trans{\righteig_a}$ は左固有ベクトルで、長さが 1 で互いに直交するように選んだので、この条件を満たします。
 
 $$
-\righteig_a^{\mathsf T}\;\text{列ベクトル}=\text{係数}_a
+\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\trans{\righteig_a}
 $$
 
-分けた列ベクトルに $\sqmat$ を左から掛けると、それぞれの右固有ベクトルが固有値倍になります。
+### 列ベクトルの分解
+
+行列を何回も掛けた結果を求めるために、列ベクトルを、右固有ベクトルに係数を掛けて足した和に分けます。$n$ 個の右固有ベクトルは線形独立なので、どの列ベクトル $\colvec$ も分けられます。
 
 $$
-\sqmat\;\text{列ベクトル}=\sum_{a=1}^{n}\class{m-main}{\eigval_a}\,\text{係数}_a\,\righteig_a
+\colvec=\coef{1}\righteig_1+\cdots+\coef{n}\righteig_n
 $$
 
-@fig-directions の対称行列で、$\righteig_1$ を固有値 1.5 の、$\righteig_2$ を固有値 0.5 の右固有ベクトルとします。はじめの矢印は、成分が 1 と 0 の列ベクトルです。点線の上の小さい丸は、矢印を、直交する 2 つの向きに分けた先です。**水色の矢印の先の、大きい丸を引いて、向きと長さを変えてください。** 掛ける前と後で、$\righteig_1$ の係数と $\righteig_2$ の係数が、それぞれ何倍になるかを見ます。
+両辺に $\trans{\righteig_a}$ を左から掛けると、右辺は $\coef{a}$ の項だけが残ります。違う番号との内積は 0、同じ番号との内積は 1 だからです。**係数は、右固有ベクトルとの内積です。**
+
+$$
+\coef{a}=\trans{\righteig_a}\colvec
+$$
+
+左固有ベクトルを、別に求める必要はありません。
+
+分けた式に $\sqmat$ を掛けると、向きごとに固有値倍になります。
+
+$$
+\sqmat\,\colvec=\eigval_1\coef{1}\righteig_1+\cdots+\eigval_n\coef{n}\righteig_n
+$$
+
+最初の節の対称な行列で、確かめます。$\righteig_1$ と $\righteig_2$ は直交するので、$\colvec$ の先から 2 本の点線へ下ろした垂線の足が、$\coef{1}\righteig_1$ と $\coef{2}\righteig_2$ の先です。足が右固有ベクトルと反対の側にあれば、係数は負です。
+
+**$\colvec$ の先の白い丸を引いて、向きと長さを変えてください。** どこへ動かしても、$\righteig_1$ の係数は 1.5 倍、$\righteig_2$ の係数は 0.5 倍になります。
 
 ```{=html}
-<div class="widget" id="widget-directions"></div>
+<div class="widget" id="widget-split"></div>
 ```
 
-矢印をどう変えても、この行列を掛けると、$\righteig_1$ の係数は 1.5 倍、$\righteig_2$ の係数は 0.5 倍になります。対称行列を掛けることは、互いに直交する向きごとに、固有値倍することです。
+### 例：行列を 2 回掛ける
 
-### スペクトル分解の式
-
-対称行列では、スペクトル分解に使う左固有ベクトルを、別に求めなくて済みます。スペクトル分解は、行列を、固有値と、右固有ベクトルと、左固有ベクトル $\lefteig_a$ で、次の形に書いたものでした。
+$\sqmat$ を $k$ 回掛けると、係数は、固有値の $k$ 乗倍になります。
 
 $$
-\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\,\lefteig_a
+\sqmat^k\colvec=\eigval_1^k\coef{1}\righteig_1+\cdots+\eigval_n^k\coef{n}\righteig_n
 $$
 
-$\lefteig_a$ は、同じ番号の右固有ベクトルとの積が 1、違う番号の右固有ベクトルとの積が 0 になるものです。対称行列では、$\righteig_a^{\mathsf T}$ が左固有ベクトルです。長さが 1 で互いに直交するように選んだので、この条件も満たします。**だから、$\lefteig_a$ の所に、$\righteig_a^{\mathsf T}$ を入れられます。**
+最初の図の対称な行列を、次の列ベクトルに 2 回掛けた結果を求めます。
 
-$$
-\sqmat=\sum_{a=1}^{n}\eigval_a\,\righteig_a\,\class{m-accent}{\righteig_a^{\mathsf T}}
-$$
+`{python} rows(r"\colvec=" + col(xS), r"\righteig_1=" + col(S_eig[0][1]) + r",\quad \righteig_2=" + col(S_eig[1][1]))`
 
-### 行列を何回も掛けた結果
+$\righteig_a$ と $\colvec$ の内積が、係数です。
 
-$\sqmat$ を $k$ 回掛けると、固有値倍を $k$ 回繰り返すことになります。
+`{python} rows(*(r"\coef{%d}=" % (a + 1) + terms(r, xS) + "=" + dec(cS[a]) for a, (_, r) in enumerate(S_eig)))`
 
-$$
-\sqmat^k\;\text{列ベクトル}=\sum_{a=1}^{n}\class{m-main}{\eigval_a^k}\,\text{係数}_a\,\righteig_a
-$$
+それぞれの項に、固有値 1.5 と 0.5 の 2 乗を掛けて、足します。
 
-次の対称行列を、列ベクトルに 2 回掛けて、手順を見ます。回数が増えても、係数と右固有ベクトルは同じで、固有値を何乗するかだけが変わります。
+`{python} rows(r"\sqmat^2\colvec=" + powers(S_eig, cS, 2), "=" + plus([l ** 2 * c for (l, _), c in zip(S_eig, cS)], PSI), "=" + col(two(S, xS)))`
 
-`{python} rows(r"\sqmat=" + mat(T), V + "=" + col(v))`
+**次の 3 行 3 列の対称行列と列ベクトルで、$\sqmat^4\colvec$ を求めてください。左固有ベクトルを別に求めなくてよいのは、なぜでしょうか。**
 
-固有値と、長さが 1 で互いに直交する右固有ベクトルは、次の 3 組です。どれも、$\sqmat$ を左から掛けると、固有値倍になります。番号は、固有値の絶対値が大きい順に付けます。何回も掛けたときに、固有値の累乗が、ほかより小さくなりにくい順です。
+`{python} rows(r"\sqmat=" + mat(D), r"\colvec=" + col(xD))`
 
-`{python} rows(*(r"\eigval_%d=%s,\;\; \righteig_%d^{\mathsf T}=" % (a + 1, dec(l), a + 1) + row(x) for a, (l, x) in enumerate(T_eig)))`
+固有値は、順に `{python} "、".join(dec(l) for l, _ in D_eig)` です。長さが 1 で互いに直交する右固有ベクトルは、次の 3 つです。
 
-1. **内積で、係数を求めます。**
-
-   `{python} coefs(v)`
-
-2. **係数に、固有値の 2 乗を掛けます。**
-
-   `{python} rows(*(mark("main", (f"({dec(l)})" if l < 0 else dec(l)) + "^2") + r"\cdot " + par(c) + "=" + dec(l ** 2 * c) for (l, _), c in zip(T_eig, coef(v))))`
-
-3. **右固有ベクトルに掛けて、足します。**
-
-   `{python} steps(r"\sqmat^2\;" + V, dec(coef(v)[0] * T_eig[0][0] ** 2) + col(T_eig[0][1]) + "+" + dec(coef(v)[1] * T_eig[1][0] ** 2) + col(T_eig[1][1]) + r"\\[4pt] &\quad -" + dec(-coef(v)[2] * T_eig[2][0] ** 2) + col(T_eig[2][1]), col(power(2, v)))`
-
-行列を 1 回ずつ掛けても、同じ結果になります。
-
-`{python} dm(col(v) + r"\ \xrightarrow{\ \sqmat\ }\ " + col(power(1, v)) + r"\ \xrightarrow{\ \sqmat\ }\ " + col(power(2, v)))`
-
-**同じ行列を、成分が 0、4、5 の列ベクトルに 10 回掛けると、どうなるでしょうか。小数第 2 位までで答えてください。左固有ベクトルを求めなくてよい理由も、答えてください。**
+`{python} vectors(D_eig)`
 
 ::: {.fold title="答え"}
-係数は、右固有ベクトルとの内積です。
+係数は、$\righteig_a$ と $\colvec$ の内積です。$\colvec$ の成分は 3 番目だけが 0 でないので、その分だけを書きます。
 
-`{python} coefs(w)`
+`{python} rows(*(r"\coef{%d}=" % (a + 1) + par(r[2]) + r"\cdot 5=" + dec(cD[a]) for a, (_, r) in enumerate(D_eig)))`
 
-固有値の 10 乗を掛けます。0.5 の 10 乗は約 0.001、−0.25 の 10 乗はもっと小さいので、$\righteig_1$ の項だけが残ります。
+固有値の 4 乗を掛けて、足します。
 
-`{python} dm(r"\begin{aligned}&\sqmat^{10}\;" + V + r"\\[4pt] &=" + dec(coef(w)[0]) + r"\,\righteig_1+" + dec(coef(w)[1]) + r"\cdot 0.5^{10}\,\righteig_2\\[4pt] &\quad +" + dec(coef(w)[2]) + r"\cdot(-0.25)^{10}\,\righteig_3\end{aligned}")`
+`{python} rows(r"\sqmat^4\colvec=" + powers(D_eig, cD, 4), "=" + plus([l ** 4 * c for (l, _), c in zip(D_eig, cD)], PSI), "=" + col(two(D, two(D, xD))))`
 
-小数第 2 位までの成分は、上から `{python} approx(power(10, w)[0], 2)`、`{python} approx(power(10, w)[1], 2)`、`{python} approx(power(10, w)[2], 2)` です。
-
-係数は、左固有ベクトルとの積です。対称行列では、長さが 1 で互いに直交する右固有ベクトルを選ぶと、その転置を左固有ベクトルに使えるので、別に求めなくて済みます。
+$\sqmat$ が対称なので、$\trans{\righteig_a}$ が左固有ベクトルです。長さを 1 にそろえてあるので、右固有ベクトルとの内積が、そのまま係数になります。
 :::
 
 :::: {.claims}
 ::: {#thm-symmetric-spectral-decomposition}
 ## 対称行列のスペクトル分解
 
-$n$ 行 $n$ 列の対称行列 $\sqmat$（@def-symmetric-matrix）の、長さが $1$ で互いに直交する、成分が実数の右固有ベクトルを $\righteig_1,\dots,\righteig_n$（@thm-orthonormal-eigenvectors）、対応する固有値を $\eigval_1,\dots,\eigval_n$ とします。$\righteig_1,\dots,\righteig_n$ は線形独立で、$\sqmat$ のスペクトル分解（@def-spectral-decomposition）の左固有ベクトルは $\lefteig_a=\righteig_a^{\mathsf T}$ です。$1$ 以上のどの整数 $k$ でも、次の式が成り立ちます。
+$\sqmat$ を $n$ 行 $n$ 列の対称行列（@def-symmetric-matrix）、$\righteig_1,\dots,\righteig_n$ を、@thm-orthonormal-eigenvectors の、長さが $1$ で互いに直交する右固有ベクトル、$\eigval_1,\dots,\eigval_n$ を対応する固有値とします。$\sqmat$ のスペクトル分解（@def-spectral-decomposition）の左固有ベクトルは、$\lefteig_a=\trans{\righteig_a}$ と取れます。[単位行列](eigenvectors.qmd#term-identity-matrix)を $\idmat$ と書くと、次の式が成り立ちます。
 
 $$
 \begin{aligned}
-&\text{単位行列}=\sum_{a=1}^{n}\righteig_a\,\righteig_a^{\mathsf T}\\
-&\sqmat^k=\sum_{a=1}^{n}\eigval_a^k\,\righteig_a\,\righteig_a^{\mathsf T}
+\idmat&=\sum_{a=1}^{n}\righteig_a\trans{\righteig_a}\\
+\sqmat&=\sum_{a=1}^{n}\eigval_a\,\righteig_a\trans{\righteig_a}
 \end{aligned}
-$$ {#eq-symmetric-spectral-decomposition}
+$$ {#eq-symmetric-decomposition}
 :::
 
 ::: {.proof}
-$\righteig_1,\dots,\righteig_n$ に係数を掛けて足した和が $0$ だとします。$\righteig_a^{\mathsf T}$ を左から掛けると、@eq-orthonormal-eigenvectors から、$a$ 番の係数だけが残って $0$ になります。どの $a$ でも同じなので、$\righteig_1,\dots,\righteig_n$ は線形独立です。
+定数を掛けて足した和 $\sum_b\coef{b}\righteig_b$ が $0$ なら、$\trans{\righteig_a}$ を左から掛けると、@eq-orthonormal から $\coef{a}=0$ です。だから、$\righteig_1,\dots,\righteig_n$ は線形独立です。@prp-transposed-eigenvector から、$\trans{\righteig_a}$ は $\eigval_a$ に対応する左固有ベクトルで、@eq-orthonormal は、@thm-spectral-decomposition が左固有ベクトルに求める条件と同じです。だから、$\lefteig_a=\trans{\righteig_a}$ と取れます。
 
-だから、@thm-spectral-decomposition を使えます。この定理の左固有ベクトル $\lefteig_a$ は、$\lefteig_a\righteig_a=1$ と、$a\ne b$ なら $\lefteig_a\righteig_b=0$ を満たす、ただ 1 通りのものです。@eq-orthonormal-eigenvectors から、$\righteig_a^{\mathsf T}$ がこの条件を満たすので、$\lefteig_a=\righteig_a^{\mathsf T}$ です。定理の式に入れると、@eq-symmetric-spectral-decomposition になります。
+$\righteig_1,\dots,\righteig_n$ は $n$ 個あって線形独立なので、どの列ベクトルも $\colvec=\sum_a\coef{a}\righteig_a$ と書け、$\trans{\righteig_a}$ を左から掛けると $\coef{a}=\trans{\righteig_a}\colvec$ です。だから、$\colvec=\sum_a\righteig_a\trans{\righteig_a}\colvec$ がどの $\colvec$ でも成り立ち、$\idmat=\sum_a\righteig_a\trans{\righteig_a}$ です。両辺に $\sqmat$ を左から掛け、$\sqmat\,\righteig_a=\eigval_a\,\righteig_a$ を使うと、2 つめの式になります。
 :::
 ::::
-
-## 対称でない行列
-
-対称でない行列には、固有値が実数でないものも、分解できないものもあります。
-
-`{python} dm(r"\begin{array}{cc}\small\text{実数の固有値が無い} & \small\text{分解できない}\\[4pt] " + mat(turn) + r" & \quad " + mat(few) + r"\end{array}")`
-
-左の行列は、矢印を 90 度回します。もとと同じ直線の上に残る矢印が無いので、実数の固有値はありません。右の行列で残るのは、横向きの矢印だけです。掛けると、下の成分は 0.5 倍になりますが、上の成分は、0.5 倍に下の成分を足した数になるからです。2 つの成分が同じ倍率になるのは、下の成分が 0 のときだけです。だから、線形独立な右固有ベクトルが 1 個しか無く、分解できません。
-
-けれども、@fig-directions の対称でない行列は、固有値が 1.5 と 0.5 で、実数です。2 つが違うので、分解もできます。
-
-**対称なら、固有値が実数であることも、分解できることも、言い切れます。対称でないことだけからは、どちらも決められません。**
-
-**次の 3 つのうち、このページで分かったことだけから、固有値が実数だと言い切れるのはどれでしょうか。残りの行列では、「実数の固有値」の節の 3 段のうち、どこが通らなくなるでしょうか。**
-
-`{python} dm(r"\begin{array}{ll}\small\text{ア}\normalsize & " + mat(ask[0]) + "".join(r"\\[12pt] \small\text{%s}\normalsize & " % n + mat(A) for n, A in zip("イウ", ask[1:])) + r"\end{array}")`
-
-::: {.fold title="答え"}
-言い切れるのは、対称行列のアです。イとウは、対称でないことだけからは、固有値が実数かどうかを決められません。計算すると、イの固有値は 1 と 0.6 で、実数です。ウの固有値は `{python} m(dec(re_) + "+" + dec(im_) + "i")` と `{python} m(dec(re_) + "-" + dec(im_) + "i")` で、実数ではありません。
-
-通らなくなるのは、2 段めです。$\sqmat^{\mathsf T}$ を $\sqmat$ に置き換えられないので、$\righteig^{\mathsf T}$ が左固有ベクトルだとは言えません。
-:::
-
-## 計算する前に言えること
-
-分解できるか、固有値が実数になるかは、対称行列なら、計算する前に言い切れます。
-
-- 固有値は、すべて実数です
-- 長さが 1 で互いに直交する右固有ベクトルが、行の数だけそろいます。だから、必ずスペクトル分解できます
-- その右固有ベクトルの転置を、左固有ベクトルに使えます。だから、列ベクトルを分ける係数は、その右固有ベクトルとの内積で求まります
-
-3 つとも、理由の中で同じことを使いました。対称行列では、右固有ベクトルを転置すると、左固有ベクトルになることです。
 
 ```{python}
 #| echo: false
 #| output: asis
-data = {"A": [[float(x) for x in r] for r in S], "lam": [float(l) for l, _ in S_eig], "psi": [[float(x) for x in p] for _, p in S_eig]}
+data = {"A": [[float(t) for t in r] for r in S], "lam": [float(l) for l, _ in S_eig], "psi": [[float(t) for t in r] for _, r in S_eig]}
 print('```{=html}\n<script type="application/json" id="symmetric-data">' + json.dumps(data) + '</script>\n<script src="media/symmetric-matrices/widgets.js"></script>\n```')
 ```

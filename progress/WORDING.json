@@ -384,7 +384,7 @@
             "ja": "対称行列",
             "yomi": "たいしょうぎょうれつ",
             "en": "symmetric matrix",
-            "description": "行と列を入れ替えても変わらない正方行列",
+            "description": "転置しても変わらない正方行列",
             "avoid": {
                 "ja": [],
                 "en": []
@@ -403,7 +403,7 @@
         {
             "ja": "直交",
             "yomi": "ちょっこう",
-            "en": "orthogonality",
+            "en": "orthogonal",
             "description": "2 つの列ベクトルの内積が 0 であること",
             "avoid": {
                 "ja": [],
@@ -411,10 +411,10 @@
             }
         },
         {
-            "ja": "スペクトル定理",
-            "yomi": "すぺくとるていり",
-            "en": "spectral theorem",
-            "description": "対称行列には、長さ 1 で互いに直交する右固有ベクトルが、行の数だけあるという定理",
+            "ja": "直交行列",
+            "yomi": "ちょっこうぎょうれつ",
+            "en": "orthogonal matrix",
+            "description": "長さが 1 で互いに直交する列ベクトルを、列に並べた正方行列",
             "avoid": {
                 "ja": [],
                 "en": []
