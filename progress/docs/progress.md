@@ -6,7 +6,7 @@
 ## いま何をしているか
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、5 ページを公開した。**
-- **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を下書きにした。** 人がプレビューを読んで、公開するかを決める。文字 `statdist`（$\pi$）と、用語 4 語（既約・周期・非周期的・ペロン–フロベニウスの定理）を足した。依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。
+- **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を下書きにした。** 人がプレビューを読んで、公開するかを決める。文字 `statdist`（$\pi$）と、用語 4 語（既約・周期・非周期的・ペロン–フロベニウスの定理）を足した。依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。伏せた読み比べで選ばれた版に、突き合わせで見つかった言い過ぎと抜けの直しを足してある。この最後の直しは、まだ読み手に読ませていない（公開の前に要る）。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
 - **`statmech/markov-chains.qmd`（題「マルコフ連鎖」）を公開した。** 余分を外す決まり（`selection.md`）を足した後、読み手に見せる前の短い下書きから、経緯を知らない書き手に直させた版である。前のページで定義した用語は、冒頭から前のページの定義へリンクしている。
 - **`statmech/joint-distribution.qmd`（題「2 つの時刻の同時分布」）を公開した。**
