@@ -6,7 +6,7 @@
 ## いま何をしているか
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、5 ページを公開した。**
-- **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）は下書き。** 人がプレビューを読んで、公開するかを決める。12 版目で、10 版目より良くなったと判定された（4 人中 3 人。`read_along.py better`）。基準の版は 12 版目である。判定の後に、突き合わせで見つかった誤りを直した。直した文は、まだ読み手に読ませていない（公開の前に要る）。いちばん重いのは「遷移行列の場合」の平均の段落で、図も数の例も無い。版ごとの解剖は `docs/lessons/2026-12-21-perron-frobenius-review/anatomy.md` にある。依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。残る疑問は、符号のそろった固有ベクトルが必ずある理由と、行の和が 1 でない行列で固有値の数が周期と同じになる理由で、どちらも出典に任せている。公開中の `math/symmetric-matrices.qmd` は、「n 行 n 列の場合」の手順が「止まる」に当たった（`docs/lessons/2026-12-21-perron-frobenius-review/review/r8-rigor/sym-judge.md`）。直すかは人が決める。
+- **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）は下書き。** 人がプレビューを読んで、公開するかを決める。13 版目を採用した（人が決めた）。12 版目より良くなったと 4 人全員が判定した版に、突き合わせで見つかった条件と理由の抜けの直しを足してある。この直しは、まだ読み手に読ませていない（公開の前に要る）。読み手が止まった所は、周期がどの状態でも同じ理由、絶対値が 1 の固有値の数が周期と同じ理由、定理の節で行列を直す所、組の外の確率が 0 に近づく理由の 4 つで、直す求めは `docs/lessons/2026-12-21-perron-frobenius-review/review/r16/read16/judge/verdict.md` にある。依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。残る疑問は、成分がすべて正の固有ベクトルが必ずある理由、最大の固有値が重解でない理由、スペクトル分解できない連鎖でも近づく理由で、どれも出典に任せている。公開中の `math/symmetric-matrices.qmd` は、「n 行 n 列の場合」の手順が「止まる」に当たった（`docs/lessons/2026-12-21-perron-frobenius-review/review/r8-rigor/sym-judge.md`）。直すかは人が決める。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
 - **`statmech/markov-chains.qmd`（題「マルコフ連鎖」）を公開した。** 余分を外す決まり（`selection.md`）を足した後、読み手に見せる前の短い下書きから、経緯を知らない書き手に直させた版である。前のページで定義した用語は、冒頭から前のページの定義へリンクしている。
 - **`statmech/joint-distribution.qmd`（題「2 つの時刻の同時分布」）を公開した。**
