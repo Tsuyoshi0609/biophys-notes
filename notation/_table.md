@@ -26,3 +26,9 @@
 | $\colvec$ | 一般の列ベクトル | [詳細つり合い](../statmech/detailed-balance.qmd) |  |
 | $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 番号 a は、固有値の番号と同じ |
 | $\idmat$ | 単位行列 | [詳細つり合い](../statmech/detailed-balance.qmd) |  |
+| $\objfun$ | 最大・最小にする関数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) |  |
+| $\confun$ | 条件の関数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) | 条件が 2 つ以上あるときは、番号 j を付ける |
+| $\conval$ | 条件の値 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) | 条件が 2 つ以上あるときは、番号 j を付ける |
+| $\multiplier$ | 未定乗数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) | ラグランジュ関数では、前の符号を負にする |
+| $\gradof$ | 勾配（偏微分を縦に並べた列ベクトル） | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) |  |
+| $\Lagfun$ | ラグランジュ関数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) |  |

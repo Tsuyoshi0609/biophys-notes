@@ -146,3 +146,42 @@ tex = '\pi'
 meaning = "定常分布"
 note = "行ベクトル。遷移行列を右から掛けても変わらない確率ベクトル"
 domain = "stochastic"
+
+[[symbol]]
+name = "objfun"
+tex = 'f'
+meaning = "最大・最小にする関数"
+domain = "math"
+
+[[symbol]]
+name = "confun"
+tex = 'g'
+meaning = "条件の関数"
+note = "条件が 2 つ以上あるときは、番号 j を付ける"
+domain = "math"
+
+[[symbol]]
+name = "conval"
+tex = 'b'
+meaning = "条件の値"
+note = "条件が 2 つ以上あるときは、番号 j を付ける"
+domain = "math"
+
+[[symbol]]
+name = "multiplier"
+tex = '\mu'
+meaning = "未定乗数"
+note = "ラグランジュ関数では、前の符号を負にする"
+domain = "math"
+
+[[symbol]]
+name = "gradof"
+tex = '\nabla'
+meaning = "勾配（偏微分を縦に並べた列ベクトル）"
+domain = "math"
+
+[[symbol]]
+name = "Lagfun"
+tex = 'L'
+meaning = "ラグランジュ関数"
+domain = "math"

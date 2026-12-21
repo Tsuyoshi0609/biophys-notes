@@ -473,6 +473,66 @@
                 "ja": [],
                 "en": []
             }
+        },
+        {
+            "ja": "ラグランジュの未定乗数法",
+            "yomi": "らぐらんじゅのみていじょうすうほう",
+            "en": "method of Lagrange multipliers",
+            "description": "条件のもとでの最大・最小を、未定乗数を足した連立方程式から求める方法",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "未定乗数",
+            "yomi": "みていじょうすう",
+            "en": "Lagrange multiplier",
+            "description": "条件のもとでの最大・最小の点で、関数の勾配が条件の関数の勾配の何倍かを表す数",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "ラグランジュ関数",
+            "yomi": "らぐらんじゅかんすう",
+            "en": "Lagrangian function",
+            "description": "最大・最小にする関数から、未定乗数と条件の式の積を引いた関数",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "勾配",
+            "yomi": "こうばい",
+            "en": "gradient",
+            "description": "偏微分を縦に並べた列ベクトル",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "等高線",
+            "yomi": "とうこうせん",
+            "en": "contour line",
+            "description": "2 変数の関数の値が等しい点をつないだ線",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "上に凸",
+            "yomi": "うえにとつ",
+            "en": "concave",
+            "description": "グラフの 2 点を結ぶ線分が、グラフより上に出ないこと",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
         }
     ]
 }

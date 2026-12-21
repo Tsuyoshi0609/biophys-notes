@@ -1,11 +1,11 @@
 # ラグランジュの未定乗数法
 
 > 名前: lagrange-multipliers
-> 状態: 承認
+> 状態: 下書き
 > 部: math
 > 段: 2
 > 前提: なし
-> 材料: なし
+> 材料: docs/lessons/2026-12-21-lagrange-multipliers
 
 ## 目的
 

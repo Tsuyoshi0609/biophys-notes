@@ -53,6 +53,7 @@ book:
         - math/vectors-matrices.qmd
         - math/eigenvectors.qmd
         - math/symmetric-matrices.qmd
+        - math/lagrange-multipliers.qmd
     - part: "その他"
       chapters:
         - terms/index.qmd
