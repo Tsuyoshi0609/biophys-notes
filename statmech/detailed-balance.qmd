@@ -71,12 +71,17 @@ def outs(J, i):
 assert stationary(P) == PI and all(x > 0 for x in PI)
 J = flow(P, PI)
 assert all(J[i][j] == J[j][i] for i in range(3) for j in range(3)) and P[U][B] != P[B][U]
-assert PI[U] == 3 * PI[B] and P[B][U] == 3 * P[U][B]
+assert P[U][B] < P[B][U] and PI[U] > PI[B]
+rBF = Fr("0.25")   # √π_B √π_F
+assert rBF**2 == PI[B] * PI[F]
+diag = lambda M: sum(M[i][i] for i in range(3))
 eP = (Fr(1), Fr("0.9"), Fr("0.2"))
 assert all(char_value(P, l) == 0 for l in eP)
 psi2 = v(4, 0, -3)
 phi2 = scaled(PI, psi2)
 assert matvec(P, psi2) == tuple(eP[1] * t for t in psi2) and vecmat(phi2, P) == tuple(eP[1] * t for t in phi2)
+
+assert sum(eP) == diag(P) != diag(J)
 
 # 差し引きで回る連鎖（詳細つり合いを満たさない）
 C = (v("0.6", "0.3", "0.1"), v("0.2", "0.2", "0.6"), v("0.6", "0.2", "0.2"))
@@ -104,97 +109,83 @@ phiQ2 = scaled(piQ2, psiQ2)
 assert matvec(Q2, psiQ2) == tuple(eQ2 * t for t in psiQ2) and vecmat(phiQ2, Q2) == tuple(eQ2 * t for t in phiQ2)
 ```
 
-たくさんのタンパク質の分子が、ほどけた状態と、折りたたまれた状態と、その間の境界の状態を行き来しています。どの状態にいる分子の割合も、いつ測っても変わらないとします。
-このとき、ほどけた状態から境界の状態へ移る分子と、その逆に移る分子は、同じだけあるのでしょうか。
+たくさんのタンパク質の分子が、3 つの状態の間を行き来しています。ほどけた状態、折りたたまれた状態、その途中の境界の状態です。どの状態でも、そこにいる分子の割合は、時間がたっても変わらないとします。
+このとき、決まった時間のうちに、ほどけた状態から境界の状態へ移る分子と、その逆に移る分子は、同じだけあるのでしょうか。どの 2 つの状態の間でも、一方へ移る分子と逆へ移る分子が同じだけあることは、詳細つり合いと呼ばれます。割合が変わらないことだけから、詳細つり合いまで言えるのでしょうか。
 
 ## 行きと帰りの確率
 
-ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。1 ステップの[遷移行列](markov-chains.qmd#term-transition-matrix) $\Pmat$ は、例として次の値に決めます。行が今の状態、列が 1 ステップ後の状態で、U・B・F の順です。どの分子も、ほかの分子と関わりなく、この $\Pmat$ で移るとします。
+ほどけた状態を U、境界の状態を B、折りたたまれた状態を F と書きます。どの分子も、決まった時間がたつごとに、ほかの分子と関わりなく、次の[遷移行列](markov-chains.qmd#term-transition-matrix) $\Pmat$ で移る（とどまることもある）とします。この時間を、1 ステップと呼びます。$\Pmat$ の値は、例として決めたものです。
 
 `{python} dm(r"\Pmat=" + mat(P))`
 
-分子はたくさんあるので、ある状態にいる分子の割合は、1 つの分子がその状態にいる確率と同じと見ます。割合が変わらないのは、確率を並べた[確率ベクトル](../math/vectors-matrices.qmd#term-probability-vector)が、[定常分布](perron-frobenius.qmd#term-stationary-distribution) $\statdist$ のとき、つまり $\statdist\Pmat=\statdist$ のときです。この $\Pmat$ では、次の値になります。
+行が今の状態、列が 1 ステップ後の状態で、どちらも U・B・F の順です。
 
-`{python} dm(r"\statdist=" + row(PI))`
+分子はたくさんあるので、ある状態にいる分子の割合は、1 つの分子がその状態にいる確率と同じと見ます。割合が変わらないのは、確率を並べた[確率ベクトル](../math/vectors-matrices.qmd#term-probability-vector)が、[定常分布](perron-frobenius.qmd#term-stationary-distribution) $\statdist$ のとき、つまり ${\statdist\Pmat=\statdist}$ のときです。割合が変わらないことを、定常と言います。成分の和が 1 になるように解くと、定常分布は次の値です。
 
-割合は変わらなくても、分子は移り続けています。U の分子が次に B へ移る確率は `{python} dec(P[U][B])` で、B の分子が次に U へ移る確率は、その 3 倍の `{python} dec(P[B][U])` です。その代わり、U にいる分子は、B にいる分子の 3 倍あります。
+`{python} dm(r"\begin{aligned}\statdist&=(\statdist_{\mathrm U},\ \statdist_{\mathrm B},\ \statdist_{\mathrm F})\\&=" + row(PI) + r"\end{aligned}")`
 
-そこで、今の状態にいる確率も掛けて、U から B への行きと、B から U への帰りを比べます。
+割合は変わらなくても、分子は移り続けています。次に移る確率は、U から B が `{python} im(r"P_{\mathrm{UB}}=" + dec(P[U][B]))`、B から U が `{python} im(r"P_{\mathrm{BU}}=" + dec(P[B][U]))` で、B からのほうが大きいです。けれども、今いる分子は、U のほうが多いです。そこで、今の状態にいる確率も掛けて、U から B への行きと、B から U への帰りを比べます。
 
 `{python} lines(r"&\small\text{行き: U にいて、次に B にいる確率}", r"&\quad\statdist_{\mathrm U}P_{\mathrm{UB}}=" + dec(PI[U]) + r"\times" + dec(P[U][B]) + "=" + dec(J[U][B]) + r"\\[4pt] &\small\text{帰り: B にいて、次に U にいる確率}", r"&\quad\statdist_{\mathrm B}P_{\mathrm{BU}}=" + dec(PI[B]) + r"\times" + dec(P[B][U]) + "=" + dec(J[B][U]))`
 
-行きと帰りは、同じ大きさでした。1 ステップで U から B へ移る分子と、B から U へ移る分子は、同じだけあります。
+この例では、行きと帰りは同じ大きさでした。全部の分子のうち、移る分子の割合もこの確率と同じと見ると、1 ステップで U から B へ移る分子と、B から U へ移る分子は、同じだけあります。
 
-この 2 つの積は、$\statdist$ から始めたときの、時刻 0 の状態と 1 ステップ後の状態の[同時分布](joint-distribution.qmd#term-joint-distribution)の成分で、$\jointcomp{i}{j}=\statdist_iP_{ij}$ と書きます。すべての組を行列に並べます。
+行きと帰りの 2 つの確率は、$\statdist$ から始めたときの、時刻 0 の状態と 1 ステップ後の状態の[同時分布](joint-distribution.qmd#term-joint-distribution)の成分です。$\jointcomp{i}{j}=\statdist_iP_{ij}$ と書きます（J は joint の頭文字です）。ほかの状態の間でも行きと帰りが等しいかを見るために、成分をすべて行列に並べます。
 
 `{python} dm(r"\Joint=" + mat(J))`
 
-対角線をはさんで向かい合う 2 つの成分が、同じ組の行きと帰りです。B と F の間も、`{python} dec(J[B][F])` どうしで等しく、U と F の間は、直接の行き来が無いので、どちらも 0 です。$\Pmat$ は対称でないのに、$\Joint$ は[対称](../math/symmetric-matrices.qmd#term-symmetric-matrix)です。
+対角線をはさんで向かい合う 2 つの成分が、同じ 2 つの状態の間の、行きと帰りです。B と F の間も、`{python} dec(J[B][F])` どうしで等しく、U と F の間は、直接の行き来が無いので、どちらも 0 です。対角成分は、その状態にいて、次もそこにいる確率です。$\Pmat$ は対称でないのに、$\Joint$ は[対称](../math/symmetric-matrices.qmd#term-symmetric-matrix)です。
 
-この連鎖では、等しくなるしかありません。U が直接行き来する相手は B だけなので、U にいる分子の割合が変わらないなら、U から B へ出る分と、B から U へ入る分は等しいはずです。F も同じです。
+行きと帰りが等しくなったのは、偶然ではありません。U が直接行き来する相手は B だけです。だから、U にいる分子の割合が変わらないなら、U から B へ出る分と、B から U へ入る分は等しくなります。F も、割合が変わらず、直接行き来する相手は B だけなので、B との行きと帰りは等しくなります。
 
-では、3 つの状態を一回りできる連鎖でも、行きと帰りは等しいのでしょうか。
+では、U と F の間にも直接の行き来があり、3 つの状態を一回りできるときも、行きと帰りは必ず等しいのでしょうか。
 
-## 確率流
+## 一回りできる連鎖
 
-名前の無い 3 つの状態 1・2・3 の連鎖で、確かめます。遷移行列は、例として次の値に決めます。どの 2 つの状態の間にも、直接の行き来があります。
+名前の無い 3 つの状態 1・2・3 の間を移る[マルコフ連鎖](markov-chains.qmd#term-markov-chain)で、確かめます。これを 1・2・3 の連鎖と呼び、U・B・F の間を移るほうを、分子の連鎖と呼びます。1・2・3 の連鎖の遷移行列は、例として次の値に決めます。どの 2 つの状態の間にも、直接の行き来があります。$\Pmat$、$\statdist$、$\Joint$ の文字は同じものを使いますが、値は別です。
 
 `{python} dm(r"\Pmat=" + mat(C))`
 
-定常分布は `{python} im(r"\statdist=" + row(piC))` です。さきほどと同じように、$\jointcomp{i}{j}=\statdist_iP_{ij}$ を並べます。
+$\statdist\Pmat=\statdist$ を解くと、定常分布は `{python} im(r"\statdist=" + row(piC))` です。さきほどと同じように、${\jointcomp{i}{j}=\statdist_iP_{ij}}$ を並べます。今度は、1→2→3→1 と回る向きを行きとし、1→2、2→3、3→1 の成分に緑の印を付けます。
 
 `{python} dm(r"\Joint=" + jmat(JC))`
 
-1→2→3→1 の向きを行きとし、その成分に緑の印を付けました。今度は、行きと帰りが違います。1 から 2 への行きは `{python} dec(JC[0][1])`、2 から 1 への帰りは `{python} dec(JC[1][0])` です。
+1 から 2 への行きは `{python} dec(JC[0][1])` で、向かい合う、2 から 1 への帰りは `{python} dec(JC[1][0])` です。今度は、行きと帰りが違います。割合が変わらなくても、行きと帰りが等しいとは限りません。
 
-状態 $i$ から $j$ への成分から、逆向きの成分を引いた差 $\statdist_iP_{ij}-\statdist_jP_{ji}$ を、$i$ から $j$ への[**確率流**]{.term}と呼びます。1 から 2 への確率流は `{python} im(dec(JC[0][1]) + "-" + dec(JC[1][0]) + "=" + dec(cur[0]))` で、2 から 3 へも、3 から 1 へも、同じ `{python} dec(cur[1])` です。
+$\Joint$ の成分 $\jointcomp{i}{j}$ から、逆向きの $\jointcomp{j}{i}$ を引いた差 $\jointcomp{i}{j}-\jointcomp{j}{i}=\statdist_iP_{ij}-\statdist_jP_{ji}$ を、$i$ から $j$ への[**確率流**]{.term}と呼びます。1 から 2 への確率流は `{python} im(dec(JC[0][1]) + "-" + dec(JC[1][0]) + "=" + dec(cur[0]))` です。2 から 3 へも、3 から 1 へも、同じ計算で `{python} dec(cur[1])` です。
 
-2 つの連鎖を並べます。確率ベクトルはどちらも変わりませんが、1・2・3 の連鎖では、差し引きすると、確率が一方の向きに回っています。
+次の図に、2 つの連鎖を並べます。どちらも、定常分布から始めれば、確率ベクトルは変わりません。けれども、1・2・3 の連鎖では、行きから帰りを差し引くと、1→2→3→1 の向きに、確率流 `{python} dec(cur[0])` が残ります。
 
 <div class="widget" id="widget-two-chains"></div>
 
-回っているのに、確率ベクトルが変わらないのはなぜでしょうか。どの状態でも、そこにいる確率は、1 ステップで、ほかの状態から入る確率の分だけ増え、ほかの状態へ出る確率の分だけ減ります。同じ状態にとどまる確率は、増減に関わりません。状態 1 では、次のとおりです。
+1・2・3 の連鎖で、差し引きで回っているのに確率ベクトルが変わらないのは、なぜでしょうか。どの状態でも、そこにいる確率は、1 ステップで、ほかの状態から入る確率の分だけ増え、ほかの状態へ出る確率の分だけ減ります。同じ状態にとどまる確率は、増減に関わりません。状態 1 では、次のとおりです。
 
 `{python} lines(r"\small\text{入る}\quad&\jointcomp{2}{1}+\jointcomp{3}{1}=" + dec(JC[1][0]) + "+" + go(dec(JC[2][0])) + "=" + dec(ins(JC, 0)), r"\small\text{出る}\quad&\jointcomp{1}{2}+\jointcomp{1}{3}=" + go(dec(JC[0][1])) + "+" + dec(JC[0][2]) + "=" + dec(outs(JC, 0)))`
 
-状態 3 から余分に入る `{python} dec(cur[2])` が、状態 2 へ余分に出ていくので、入る確率の合計と、出る確率の合計は等しくなります。状態 2 と状態 3 でも同じです。
+合計が等しいので、状態 1 にいる確率は変わりません。状態 2 と状態 3 でも、入る合計と出る合計は等しくなります。差し引きで見れば、状態 1 には、状態 3 から `{python} dec(cur[2])` が入り、同じ量が状態 2 へ出ていきます。状態が 3 つなので、どの状態でも入った分だけ次へ出て、3 つの確率流は同じ大きさになります。
 
 ## 詳細つり合い
 
-2 つの連鎖では、どちらも確率ベクトルが変わらないのに、行きと帰りが等しいかどうかが違いました。どの組でも等しいという条件に、名前を付けます。
+どの 2 つの状態の間でも行きと帰りが等しい、という条件を、式で決めます。この条件が成り立つと、$\statdist$ が定常分布であることを、方程式を解かずに言えます。$\Pmat$ の固有値についても、計算せずに言えることがあります。
 
-すべての状態の組 $i$、$j$ で行きと帰りが等しいとき、確率ベクトル $\statdist$ と遷移行列 $\Pmat$ は[**詳細つり合い**]{.term}を満たすと言います。
+確率ベクトル $\statdist$（定常分布だとは、まだ仮定しません）と遷移行列 $\Pmat$ が、すべての状態の組 $i$、$j$ で次の式を満たすとき、$\statdist$ と $\Pmat$ は[**詳細つり合い**]{.term}を満たすと言います。
 
 $$
 \statdist_iP_{ij}=\statdist_jP_{ji}
 $$
 
-$\Joint$ が対称であること、すべての確率流が 0 であることと、同じ条件です。
+左辺は、$i$ にいて、次に $j$ にいる確率です。右辺は、$j$ にいて、次に $i$ にいる確率です。定常分布が 1 つの連鎖では、その定常分布が満たすことを、連鎖が満たすとも言います。
 
-定常と詳細つり合いは、比べるものが違います。
+この式は $\jointcomp{i}{j}=\jointcomp{j}{i}$、つまり $\Joint$ が対称ということです。両辺の差が確率流なので、すべての確率流が 0 ということでもあります。
 
-| 条件 | 等しいもの | 何ごとに比べるか |
+定常は、どの状態でも、入る合計と出る合計が等しいことでした。比べるものが、次のように違います。
+
+| 条件 | 等しいもの | 比べる単位 |
 |---|---|---|
-| 定常 | 入る確率の合計と、出る確率の合計 | 1 つの状態ごと |
-| 詳細つり合い | 行きと帰り | 2 つの状態の組ごと |
+| 定常 | 入る確率の合計と、出る確率の合計 | 1 つの状態 |
+| 詳細つり合い | 行きと帰り | 2 つの状態の組 |
 
-遷移行列を渡されたら、定常分布が 1 つに決まる連鎖では、次の順に判定します。
-
-1. 定常分布 $\statdist$ を求める
-2. $\Pmat$ の $i$ 行めに $\statdist_i$ を掛けて、$\Joint$ を作る
-3. 対角線をはさんで向かい合う成分を比べる。すべて等しければ、詳細つり合いを満たす
-
-**次の連鎖の定常分布は、詳細つり合いを満たしますか。満たさないなら、どの組で行きと帰りが違い、それでも確率ベクトルが変わらないのはなぜですか。**
-
-`{python} dm(r"\Pmat=" + mat(Q1))`
-
-::: {.fold title="答え"}
-$\statdist\Pmat=\statdist$ と、成分の和が 1 であることから、`{python} im(r"\statdist=" + row(piQ1))` です。
-
-`{python} dm(r"\Joint=" + jmat(JQ1))`
-
-満たしません。1→2→3→1 の向きを行きとすると、3 つの組のどれでも、行きは `{python} dec(JQ1[0][1])`、帰りは `{python} dec(JQ1[1][0])` です。どの状態でも、入る確率の合計と出る確率の合計は `{python} dec(ins(JQ1, 0))` で等しいので、確率ベクトルは変わりません。
-:::
+合計だけでなく、組ごとに細かく比べるので、「詳細」が付きます。
 
 :::: {.claims}
 ::: {#def-detailed-balance}
@@ -210,15 +201,35 @@ $$ {#eq-detailed-balance}
 :::
 ::::
 
-## 定常分布の確かめ方
+## 詳細つり合いと定常分布
 
-詳細つり合いの式は、定常分布かどうか分からない確率ベクトルでも調べられます。満たすなら、どの状態でも、ほかのどの状態との間でも、入る確率と出る確率が等しくなります。だから、合計も等しく、その状態にいる確率は変わりません。
+定常分布だと分かっていない $\statdist$ でも、詳細つり合いを満たすなら、どの状態でも、相手の状態 1 つずつについて、入る確率と出る確率が等しくなります。だから、合計も等しく、その状態にいる確率は変わりません。たとえば分子の連鎖の B では、U との間は `{python} dec(J[U][B])` どうし、F との間は `{python} dec(J[F][B])` どうしなので、入る合計も出る合計も `{python} im(dec(J[U][B]) + "+" + dec(J[F][B]) + "=" + dec(ins(J, B)))` です。
 
-**詳細つり合いを満たす確率ベクトルは、必ず定常分布です。** 状態の数がいくつでも成り立ちます。
+**詳細つり合いを満たす確率ベクトルは、必ず、その遷移行列の定常分布です。**
 
-だから、渡された確率ベクトルが定常分布であることを、連立方程式を解かずに、組ごとの等式だけで確かめられます。分子の連鎖なら、最初の節で見た 3 つの組の等式で足ります。
+けれども、定常分布だからといって、詳細つり合いを満たすとは限りません。1・2・3 の連鎖の定常分布は、詳細つり合いを満たしませんでした。
 
-逆は成り立ちません。1・2・3 の連鎖の定常分布は、詳細つり合いを満たしませんでした。
+遷移行列と一緒に確率ベクトルも渡されたときは、組ごとの等式がすべて成り立てば、$\statdist\Pmat=\statdist$ を解かなくても、定常分布だと言えます。
+
+遷移行列だけを渡されたときは、詳細つり合いを満たすかを、次の順で判定します。詳細つり合いを満たせるのは定常分布だけなので、始めに定常分布が要ります。
+
+1. $\statdist\Pmat=\statdist$ を解いて、定常分布 $\statdist$ を 1 つ求める
+2. $\Pmat$ の $i$ 行めに $\statdist_i$ を掛けて、$\Joint$ を作る
+3. $\Joint$ の、対角線をはさんで向かい合う成分を比べる。すべて等しければ、その $\statdist$ は詳細つり合いを満たす。1 組でも違えば、満たさない
+
+::: {.check}
+次の $\Pmat$ は、状態が 1・2・3 の、別の連鎖の遷移行列です。その定常分布は、詳細つり合いを満たしますか。満たさないなら、行きと帰りが違う組をすべて挙げてください。それでも確率ベクトルが変わらないのは、なぜですか。
+
+`{python} dm(r"\Pmat=" + mat(Q1))`
+
+::: {.fold title="答え"}
+$\statdist\Pmat=\statdist$ と、成分の和が 1 であることから、`{python} im(r"\statdist=" + row(piQ1))` です。1→2→3→1 の向きを行きとし、緑の印を付けます。
+
+`{python} dm(r"\Joint=" + jmat(JQ1))`
+
+満たしません。3 つの組のどれでも、行きは `{python} dec(JQ1[0][1])`、帰りは `{python} dec(JQ1[1][0])` です。どの状態でも、入る確率の合計と出る確率の合計は `{python} dec(ins(JQ1, 0))` で等しいので、確率ベクトルは変わりません。
+:::
+:::
 
 :::: {.claims}
 ::: {#prp-detailed-balance-stationary}
@@ -234,52 +245,61 @@ $$ {#eq-detailed-balance}
 
 ## 実数の固有値
 
-$k$ ステップ後の確率ベクトルは、はじめの確率ベクトルに、右から $\Pmat^k$ を掛けて求まります。$\Pmat$ が[スペクトル分解](../math/eigenvectors.qmd#term-spectral-decomposition)できれば、$\Pmat$ を何度も掛けなくても、項ごとに[固有値](../math/eigenvectors.qmd#term-eigenvalue)を $k$ 乗するだけで、$\Pmat^k$ が求まります。
+$k$ ステップ後の確率ベクトルは、$\Pmat^k$ を掛けて求まります。$\Pmat$ が[スペクトル分解](../math/eigenvectors.qmd#term-spectral-decomposition)できれば、項ごとに[固有値](../math/eigenvectors.qmd#term-eigenvalue)を $k$ 乗するだけで、$\Pmat^k$ が求まります。固有値がすべて実数なら、この計算は実数だけで済みます。
 
-対称行列なら、必ずスペクトル分解でき、[固有値はすべて実数です](../math/symmetric-matrices.qmd#実数の固有値)。遷移行列はふつう対称でないので、このことを直接は使えません。けれども、詳細つり合いを満たすなら、$\Joint$ は対称です。$\Joint$ から、$\Pmat$ と同じ固有値を持つ対称行列を作れないでしょうか。
+分子の連鎖の固有値は、計算すると `{python} "、".join(dec(t) for t in eP)` で、すべて実数です。1・2・3 の連鎖では、固有値を決める式が ${(\eigval-1)(\eigval^2+0.04)=0}$ になり、虚数単位を $\mathrm i$ として、$1$、${0.2\,\mathrm i}$、${-0.2\,\mathrm i}$ です。固有値がすべて実数かどうかを、固有値を計算する前に、詳細つり合いから言えないでしょうか。
 
-$\jointcomp{i}{j}=\statdist_iP_{ij}$ なので、$\Pmat$ は、$\Joint$ の成分を、今の状態の確率 $\statdist_i$ で割ったものです。行き来のある 2 つの状態で $\statdist_i$ と $\statdist_j$ が違えば、同じ数を違う数で割るので、$\Pmat$ は対称でなくなります。
+対称行列なら、必ずスペクトル分解でき、[固有値はすべて実数です](../math/symmetric-matrices.qmd#実数の固有値)。遷移行列はふつう対称でないので、このことを直接は使えません。けれども、詳細つり合いを満たすなら、$\Joint$ は対称です。ただし、$\Joint$ の固有値は、$\Pmat$ の固有値と違います。固有値の和は対角成分の和と同じで、分子の連鎖では、$\Pmat$ が `{python} dec(diag(P))`、$\Joint$ が `{python} dec(diag(J))` です。$\Joint$ から、$\Pmat$ と同じ固有値を持つ対称行列を作れないでしょうか。
 
-`{python} lines(r"P_{\mathrm{UB}}&=" + dec(J[U][B]) + r"\div" + dec(PI[U]) + "=" + dec(P[U][B]), r"P_{\mathrm{BU}}&=" + dec(J[B][U]) + r"\div" + dec(PI[B]) + "=" + dec(P[B][U]))`
+分子の連鎖の、B と F の間で考えます。$\Joint$ では、行きも帰りも `{python} dec(J[B][F])` です。$\Pmat$ の成分は、これを今の状態にいる確率で割ったものなので、行きと帰りで割る数が違い、対称になりません。
 
-そこで、$\statdist_i$ の代わりに、両方の状態の平方根の積 $\sqrt{\statdist_i}\sqrt{\statdist_j}$ で割ります。割る数は、$i$ と $j$ を入れ替えても同じです。
+`{python} lines(r"P_{\mathrm{BF}}&=" + dec(J[B][F]) + r"\div" + dec(PI[B]) + "=" + dec(P[B][F]), r"P_{\mathrm{FB}}&=" + dec(J[F][B]) + r"\div" + dec(PI[F]) + "=" + dec(P[F][B]))`
+
+そこで、行きも帰りも、2 つの状態にいる確率の平方根の積`{python} im(r"\sqrt{" + dec(PI[B]) + r"}\times\sqrt{" + dec(PI[F]) + "}=" + dec(rBF))` で割ります。どちらも `{python} im(dec(J[B][F]) + r"\div" + dec(rBF) + "=" + dec(J[B][F] / rBF))` で、等しくなりました。
+
+同じ割り算を、すべての $i$、$j$ で行って、行列 $\sqmat$ を作ります。$\jointcomp{i}{j}=\statdist_iP_{ij}$ を入れると、右の形になります。
 
 $$
 A_{ij}=\frac{\jointcomp{i}{j}}{\sqrt{\statdist_i}\sqrt{\statdist_j}}=\frac{\sqrt{\statdist_i}\,P_{ij}}{\sqrt{\statdist_j}}
 $$
 
-割られる $\jointcomp{i}{j}$ も、詳細つり合いから、入れ替えて同じです。だから、$\sqmat$ は対称行列です。平方根で割るので、$\statdist$ の成分がすべて正であることが要ります。
+同じ数で割るだけなら、ほかの数でも対称になります。平方根の積を選ぶのは、右の形にするためです。$\Pmat$ の $i$ 行めに $\sqrt{\statdist_i}$ を掛け、$i$ 列めを同じ $\sqrt{\statdist_i}$ で割った形では、右固有ベクトルの計算の中で 2 つが打ち消し合い、固有値が変わりません。このことは、対称になることの次に、計算で確かめます。
 
-この割り方なら、$\sqmat$ の固有値は $\Pmat$ と同じです。確かめるために、$\Pmat\righteig=\eigval\righteig$ を満たす[右固有ベクトル](../math/eigenvectors.qmd#term-right-eigenvector) $\righteig$ から、同じ $\eigval$ を固有値に持つ $\sqmat$ の右固有ベクトル $\colvec$ を作ります。$A_{ij}$ の分母の $\sqrt{\statdist_j}$ を打ち消すように、$\righteig$ の成分に平方根を掛けて、$\colvec_i=\sqrt{\statdist_i}\,\righteig_i$ とします。
+まず、対称になることを確かめます。割る数は、$i$ と $j$ を入れ替えても同じです。詳細つり合いを満たすなら、割られる数 $\jointcomp{i}{j}$ も同じです。だから、$\sqmat$ は対称行列です。0 では割れないので、$\sqmat$ を作るには、$\statdist$ の成分がすべて正であることが要ります。
+
+次に、固有値が同じになることを確かめます。$\Pmat\righteig=\eigval\righteig$ を満たす[右固有ベクトル](../math/eigenvectors.qmd#term-right-eigenvector) $\righteig$ から、$\sqmat$ の右固有ベクトル $\colvec$ を作ります。$A_{ij}$ の分母の $\sqrt{\statdist_j}$ を打ち消すように、$\righteig$ の成分に平方根を掛けて、${\colvec_i=\sqrt{\statdist_i}\,\righteig_i}$ とします。
 
 $$
 \begin{aligned}
-(\sqmat\colvec)_i&=\sum_j\frac{\sqrt{\statdist_i}\,P_{ij}}{\sqrt{\statdist_j}}\,\sqrt{\statdist_j}\,\righteig_j\\
+(\sqmat\colvec)_i&=\sum_jA_{ij}\,\colvec_j\\
+&=\sum_j\frac{\sqrt{\statdist_i}\,P_{ij}}{\sqrt{\statdist_j}}\,\sqrt{\statdist_j}\,\righteig_j\\
 &=\sqrt{\statdist_i}\,(\Pmat\righteig)_i\\
 &=\sqrt{\statdist_i}\,\eigval\,\righteig_i=\eigval\,\colvec_i
 \end{aligned}
 $$
 
-逆に、$\sqmat$ の右固有ベクトルの成分を $\sqrt{\statdist_i}$ で割れば、$\Pmat$ の右固有ベクトルになります。だから、$\Pmat$ と $\sqmat$ の固有値は同じで、すべて実数です。
+$\sqrt{\statdist_i}$ は 0 でないので、$\colvec$ は 0 ベクトルになりません。だから、$\colvec$ は $\sqmat$ の右固有ベクトルで、$\Pmat$ の固有値 $\eigval$ は、$\sqmat$ の固有値でもあります。対称行列の固有値なので、実数です。
 
-対称行列には、互いに直交する右固有ベクトルが、行の数だけあります。その成分を $\sqrt{\statdist_i}$ で割れば、$\Pmat$ にも、[線形独立](../math/eigenvectors.qmd#term-linear-independence)な右固有ベクトルが同じ数だけそろいます。0 でない数で割るだけで、掛ければ元に戻せるので、線形独立なままです。まとめると、次のとおりです。
+最後に、スペクトル分解できることを確かめます。対称行列 $\sqmat$ には、互いに直交する右固有ベクトルが、行の数だけあり、これらは[線形独立](../math/eigenvectors.qmd#term-linear-independence)です。上の計算を逆にたどると、$\sqmat$ の右固有ベクトルの $i$ 番めの成分を $\sqrt{\statdist_i}$ で割ったものは、$\Pmat$ の右固有ベクトルです。割った後のベクトルを何倍かずつして足し、0 ベクトルになるなら、$\sqrt{\statdist_i}$ を掛け戻した元のベクトルでも、同じ足し方で 0 ベクトルになるので、割った後も線形独立です。こうして、$\Pmat$ にも右固有ベクトルが同じ数だけそろい、$\Pmat$ はスペクトル分解できます。
 
-**$\statdist$ の成分がすべて正で、詳細つり合いを満たすなら、$\Pmat$ が対称でなくても、固有値はすべて実数で、スペクトル分解できます。**
+**詳細つり合いを満たし、$\statdist$ の成分がすべて正なら、$\Pmat$ が対称でなくても、固有値はすべて実数で、スペクトル分解できます。**
 
-分子の連鎖では、$\Pmat$ の固有値は `{python} "、".join(dec(t) for t in eP)` で、確かにすべて実数です。
+1・2・3 の連鎖では、割られる数の `{python} im(r"\jointcomp{1}{2}=" + dec(JC[0][1]))` と `{python} im(r"\jointcomp{2}{1}=" + dec(JC[1][0]))` が違うので、同じように割っても、$\sqmat$ は対称になりません。だから、固有値が実数だとは、この方法では言えません。
 
-1・2・3 の連鎖では、割る数は入れ替えて同じでも、割られる `{python} im(r"\jointcomp{1}{2}=" + dec(JC[0][1]))` と `{python} im(r"\jointcomp{2}{1}=" + dec(JC[1][0]))` が違うので、$\sqmat$ は対称になりません。だから、固有値が実数だとは、この方法では言えません。実際に固有値を求めると、虚数単位を $\mathrm i$ として、$1$、$0.2\,\mathrm i$、$-0.2\,\mathrm i$ です。ただし、詳細つり合いを満たさなければ必ずこうなる、とは限りません。「詳細つり合い」の節の問いの連鎖は、満たさないのに、固有値が `{python} "、".join(dec(t) for t in eQ1)` で、すべて実数です。
+ただし、詳細つり合いを満たさなくても、固有値がすべて実数のことはあります。「詳細つり合いと定常分布」の節の問いの連鎖は、どの組でも行きと帰りが違うのに、固有値は `{python} "、".join(dec(t) for t in eQ1)` です。$\statdist$ の成分がすべて正のとき、実数でない固有値があれば、詳細つり合いは満たさず、0 でない確率流があります。けれども、すべて実数でも、満たすとは限りません。
 
-**次の $\statdist$ が $\Pmat$ の定常分布であることを、連立方程式を解かずに確かめてください。$\Pmat$ の固有値は、すべて実数ですか。計算する前に、理由を付けて答えてください。**
+::: {.check}
+次の連鎖も、3 つの状態を一回りできます。$\statdist$ が $\Pmat$ の定常分布であることを、連立方程式を解かずに確かめてください。また、$\Pmat$ の固有値がすべて実数かどうかを、固有値を計算せずに、理由を付けて答えてください。
 
 `{python} dm(r"\begin{gathered}\Pmat=" + mat(Q2) + r"\\[4pt] \statdist=" + row(piQ2) + r"\end{gathered}")`
 
 ::: {.fold title="答え"}
 3 つの組で、行きと帰りを比べます。
 
-`{python} lines(*(rf"{i + 1}\text{{ と }}{j + 1}:&\quad " + dec(piQ2[i]) + r"\times" + dec(Q2[i][j]) + "=" + dec(piQ2[j]) + r"\times" + dec(Q2[j][i]) + "=" + dec(JQ2[i][j]) for i, j in ((0, 1), (1, 2), (0, 2))))`
+`{python} lines(*(rf"{i + 1}\text{{ と }}{j + 1}:&\ " + dec(piQ2[i]) + r"\times" + dec(Q2[i][j]) + "=" + dec(piQ2[j]) + r"\times" + dec(Q2[j][i]) + "=" + dec(JQ2[i][j]) for i, j in ((0, 1), (1, 2), (0, 2))))`
 
-どの組でも等しいので、詳細つり合いを満たします。だから、$\statdist$ は定常分布です。$\Joint$ が対称で、$\statdist$ の成分はすべて正なので、$\Joint$ の成分を $\sqrt{\statdist_i}\sqrt{\statdist_j}$ で割った行列も対称です。その固有値は実数で、$\Pmat$ の固有値と同じです。だから、$\Pmat$ の固有値はすべて実数です。
+どの組でも等しいので、詳細つり合いを満たします。だから、$\statdist$ は定常分布です。$\Joint$ が対称で、$\statdist$ の成分はすべて正なので、$\Joint$ の成分を $\sqrt{\statdist_i}\sqrt{\statdist_j}$ で割った行列も対称です。$\Pmat$ の固有値は、どれもその対称行列の固有値なので、すべて実数です。
+:::
 :::
 
 :::: {.claims}
@@ -298,56 +318,51 @@ $n$ 個の状態の確率ベクトル $\statdist$ と遷移行列 $\Pmat$ が詳
 
 ## 左固有ベクトル
 
-スペクトル分解には、[左固有ベクトル](../math/eigenvectors.qmd#term-left-eigenvector)も要ります。$\statdist$ の成分がすべて正で、詳細つり合いを満たすなら、左固有ベクトルは、右固有ベクトルから、方程式を解かずに求まります。
+$\Pmat^k$ をスペクトル分解で求めるには、[左固有ベクトル](../math/eigenvectors.qmd#term-left-eigenvector)も要ります。ふつうは、右固有ベクトルとは別に、もう一度連立方程式を解いて求めます。前の節と同じ条件のとき、左固有ベクトルのための計算を省けないでしょうか。
 
-分子の連鎖で試します。固有値 `{python} dec(eP[1])` の右固有ベクトルは、$(\Pmat-0.9\,\idmat)\righteig=0$ を解くと、次の $\righteig$ です。その成分に、$\statdist$ の成分を 1 つずつ掛けて、横に並べます。
+分子の連鎖の、固有値 `{python} dec(eP[1])` で試します。${(\Pmat-0.9\,\idmat)\righteig=0}$ を解くと、右固有ベクトルの 1 つは `{python} im(r"{\righteig=\trans{" + row(psi2) + "}}")` です。その成分に、`{python} im(r"\statdist=" + row(PI))` の成分を 1 つずつ掛けて、行ベクトルにします。
 
 `{python} dm(r"\righteig=" + col(psi2) + r"\ \xrightarrow{\ \times\,\statdist_i\ }\ " + row(phi2))`
 
-できた行ベクトルに、右から $\Pmat$ を掛けます。
+できた行ベクトルに、右から $\Pmat$ を掛けると `{python} im(row(vecmat(phi2, P)))` で、確かに `{python} dec(eP[1])` 倍です。同じ固有値の左固有ベクトルが、$\statdist$ の成分を掛けるだけで求まりました。
 
-`{python} lines("&" + row(phi2) + r"\,\Pmat", r"&\quad=" + row(vecmat(phi2, P)), r"&\quad=" + dec(eP[1]) + r"\times" + row(phi2))`
-
-確かに、同じ固有値の左固有ベクトルです。
-
-掛けるだけで求まる理由は、対称行列 $\sqmat$ にあります。$\sqmat$ は転置しても変わらないので、右固有ベクトル $\colvec$ を[転置すれば、そのまま左固有ベクトルになります](../math/symmetric-matrices.qmd#転置と左固有ベクトル)。つまり、$\sum_i\colvec_iA_{ij}=\eigval\,\colvec_j$ です。
-
-$\sqmat$ の決め方から $A_{ij}\sqrt{\statdist_j}=\sqrt{\statdist_i}\,P_{ij}$ です。そこで、$\sum_i\colvec_iA_{ij}=\eigval\,\colvec_j$ の両辺に $\sqrt{\statdist_j}$ を掛けると、次の式になります。
+理由は、詳細つり合いの式にあります。${\lefteig_i=\statdist_i\,\righteig_i}$ を並べた行ベクトル $\lefteig$ に、右から $\Pmat$ を掛けます。
 
 $$
-\sum_i\bigl(\colvec_i\sqrt{\statdist_i}\bigr)P_{ij}=\eigval\,\bigl(\colvec_j\sqrt{\statdist_j}\bigr)
+\begin{aligned}
+(\lefteig\Pmat)_j&=\sum_i\statdist_iP_{ij}\,\righteig_i\\
+&=\sum_i\statdist_jP_{ji}\,\righteig_i\\
+&=\statdist_j\,(\Pmat\righteig)_j\\
+&=\statdist_j\,\eigval\,\righteig_j=\eigval\,\lefteig_j
+\end{aligned}
 $$
 
-$\colvec_i\sqrt{\statdist_i}$ を並べたものが、$\Pmat$ の左固有ベクトルです。$\colvec$ は、$\Pmat$ の右固有ベクトルの成分に $\sqrt{\statdist_i}$ を掛けたものでした。だから、右から左へは、$\sqrt{\statdist_i}$ を 2 回掛けるだけで移れます。
+詳細つり合いを使ったのは、2 行めです。$\statdist_iP_{ij}$ を $\statdist_jP_{ji}$ に置き換えると、$\statdist_j$ が和の外に出て、右固有ベクトルの式 $\Pmat\righteig=\eigval\righteig$ を使えます。$\statdist$ の成分はすべて正なので、$\lefteig$ は 0 ベクトルになりません。
+
+**詳細つり合いを満たし、$\statdist$ の成分がすべて正なら、右固有ベクトルの成分に $\statdist_i$ を掛けたものが、同じ固有値の左固有ベクトルです。**
+
+固有ベクトルは、何倍しても固有ベクトルです。スペクトル分解に使うには、何倍したものを選ぶかを決めます。$a$ 番めの固有値を $\eigval_a$、右固有ベクトルを $\righteig_a$、左固有ベクトルを $\lefteig_a$ とすると、$\Pmat^k$ は次の形に分かれます。
 
 $$
-\underbrace{\righteig_i}_{\displaystyle\small\Pmat\text{ の右}}
-\xrightarrow{\times\sqrt{\statdist_i}}
-\underbrace{\colvec_i}_{\displaystyle\small\sqmat\text{ の右と左}}
-\xrightarrow{\times\sqrt{\statdist_i}}
-\underbrace{\lefteig_i}_{\displaystyle\small\Pmat\text{ の左}}
+\Pmat^k=\sum_a\eigval_a^k\,\righteig_a\lefteig_a
 $$
 
-2 回掛けることは、$\statdist_i$ を 1 回掛けることと同じです。
+この形になるのは、積 $\lefteig_a\righteig_b$ が、$a=b$ なら 1、$a\ne b$ なら 0 のときです。$\righteig_a$ の $i$ 番めの成分を $(\righteig_a)_i$ と書き、$\lefteig_a$ の成分を $\statdist_i\,(\righteig_a)_i$ とすると、この積は、$\statdist$ を重みにした和です。
 
 $$
-\lefteig_i=\statdist_i\,\righteig_i
+\lefteig_a\righteig_b=\sum_i\statdist_i\,(\righteig_a)_i\,(\righteig_b)_i
 $$
 
-スペクトル分解に使う左右の固有ベクトルは、番号 $a$ を付けて $\righteig_a$、$\lefteig_a$ と書くと、$\lefteig_a\righteig_b$ が、$a=b$ なら 1、$a\ne b$ なら 0 になる組です。そうなるように、$\sqmat$ の右固有ベクトルを、成分が実数で、互いに直交し、長さが 1 になるように選び、その成分を $\sqrt{\statdist_i}$ で割ったものを $\righteig_a$ とします。番号は、固有値の絶対値が大きい順に付けます。
+この和を 1 と 0 にできるのも、$\sqmat$ が対称だからです。$\righteig_a$ の成分に $\sqrt{\statdist_i}$ を掛けると、$\sqmat$ の右固有ベクトルでした。右辺は、そのように作った 2 つのベクトルの内積です。対称行列の右固有ベクトルは、同じ固有値が重なっていても、成分が実数で、互いに直交し、長さが 1 になるように選べます。さきほどの分子の連鎖の $\righteig$ では、$a=b$ のときの和が `{python} im(dec(PI[U]) + r"\times4^2+" + dec(PI[F]) + r"\times(-3)^2=" + dec(sum(a * b for a, b in zip(phi2, psi2))))` なので、$\righteig$ を `{python} im(r"\sqrt{" + dec(sum(a * b for a, b in zip(phi2, psi2))) + "}")` で割れば 1 になります。
 
-$\sqmat$ の右固有ベクトルどうしの[内積](../math/symmetric-matrices.qmd#term-inner-product)を $\righteig_a$ と $\righteig_b$ で書くと、$\sqrt{\statdist_i}$ が 2 回掛かり、$\statdist$ を重みにした和になります。
+::: {.check}
+次の $\Pmat$ と $\statdist$ は、「実数の固有値」の節の問いで見たもので、詳細つり合いを満たします。固有値 `{python} dec(eQ2)` の右固有ベクトルは `{python} im(r"\trans{" + row(psiQ2) + "}")` です。同じ固有値の左固有ベクトルを、方程式を解かずに求めてください。何倍したものでもかまいません。
 
-$$
-\sum_i\statdist_i\,(\righteig_a)_i\,(\righteig_b)_i=\begin{cases}1&(a=b)\\0&(a\ne b)\end{cases}
-$$
-
-$(\lefteig_a)_i=\statdist_i\,(\righteig_a)_i$ なので、左辺は $\lefteig_a\righteig_b$ です。だから、この組は、そのままスペクトル分解に使えます。
-
-**「実数の固有値」の節の問いの $\Pmat$ は、詳細つり合いを満たし、固有値 `{python} dec(eQ2)` の右固有ベクトル `{python} im(r"\trans{" + row(psiQ2) + "}")` を持ちます。定常分布の成分 `{python} im(row(piQ2))` を使って、同じ固有値の左固有ベクトルを、方程式を解かずに求めてください。**
+`{python} dm(r"\begin{gathered}\Pmat=" + mat(Q2) + r"\\[4pt] \statdist=" + row(piQ2) + r"\end{gathered}")`
 
 ::: {.fold title="答え"}
 成分ごとに $\statdist_i$ を掛けて、`{python} im(row(phiQ2))` です。右から $\Pmat$ を掛けると `{python} im(row(vecmat(phiQ2, Q2)))` で、`{python} dec(eQ2)` 倍になっています。0 でない数を掛けたものも、左固有ベクトルです。
+:::
 :::
 
 :::: {.claims}
@@ -380,17 +395,17 @@ $$
 \end{aligned}
 $$
 
-で、$\lefteig_a$ は $\eigval_a$ に対応する左固有ベクトル（@def-left-eigenvector）です。@eq-weighted-orthonormal は、$\lefteig_a\righteig_b$ が $a=b$ なら $1$、$a\ne b$ なら $0$ であることを言っています。これは、@thm-spectral-decomposition が左固有ベクトルに求める条件で、満たす左固有ベクトルは 1 通りに決まります。
+で、$\statdist$ の成分はすべて正なので $\lefteig_a\ne0$ です。だから、$\lefteig_a$ は $\eigval_a$ に対応する左固有ベクトル（@def-left-eigenvector）です。@eq-weighted-orthonormal は、$\lefteig_a\righteig_b$ が $a=b$ なら $1$、$a\ne b$ なら $0$ であることを言っています。これは、@thm-spectral-decomposition が左固有ベクトルに求める条件で、満たす左固有ベクトルは 1 通りに決まります。
 :::
 ::::
 
 ## 定常のときの行き来
 
-冒頭の問いに戻ります。どの状態にいる分子の割合も変わらないことから言えるのは、状態ごとに、入る分子の合計と、出る分子の合計が等しいことだけです。
+どの状態にいる分子の割合も変わらないことだけからは、詳細つり合いまでは言えません。言えるのは、状態ごとに、入る分子の合計と、出る分子の合計が等しいことだけです。
 
-例に選んだ分子の連鎖では、ほどけた状態と折りたたまれた状態の間に直接の行き来が無いので、ほどけた状態から境界の状態へ移る分子と、その逆に移る分子は、同じだけありました。3 つの状態を一回りできる連鎖では、1・2・3 の連鎖のように違うことも、「実数の固有値」の節の問いの連鎖のように等しいこともあります。
+例に選んだ分子の連鎖では、ほどけた状態も、折りたたまれた状態も、直接行き来する相手が境界の状態だけなので、行きと帰りが同じだけありました。どの 2 つの状態の間にも直接の行き来がある連鎖では、1・2・3 の連鎖のように違うことも、「実数の固有値」の節の問いの連鎖のように、どの組でも等しいこともあります。どちらになるかは、$\Joint$ を作って確かめます。どの組でも等しく、定常分布の成分がすべて正なら、固有値はすべて実数だと、計算する前に言えます。
 
-どの組でも行きと帰りが等しいという詳細つり合いは、割合が変わらないことより強い条件です。これを満たし、定常分布の成分がすべて正なら、固有値がすべて実数だと、計算する前に言えます。
+実際のタンパク質ではどうでしょうか。まわりと温度がそろい、外からエネルギーを受け取り続けていない（熱平衡にある）分子では、ある移り方と、それを逆再生した移り方が、同じだけ起こると考えます。これが詳細つり合いです。割合が変わらないことから出るのではなく、熱平衡についての物理の事実として認めることで、このページでは示していません。エネルギーを受け取り続ける分子では、割合が変わらなくても、差し引きで回っていることがあります。
 
 ```{python}
 #| echo: false
