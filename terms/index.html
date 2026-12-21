@@ -116,7 +116,8 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
         "c_{#1}",
         1
     ],
-    "idmat": "\\mathbf{I}"
+    "idmat": "\\mathbf{I}",
+    "statdist": "\\pi"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -813,6 +814,11 @@ window.Widgets = (() => {
   <a href="../statmech/joint-distribution.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">2 つの時刻の同時分布</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/perron-frobenius.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ペロン–フロベニウスの定理</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -941,6 +947,7 @@ window.Widgets = (() => {
 <li data-key="カップリング|かっぷりんぐ|coupling"><a class="terms-name" lang="ja" href="../statmech/joint-distribution.html#term-coupling">カップリング</a><span lang="en">coupling</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-coupling">2 つの時刻の同時分布</a></span></li>
 <li data-key="観測量|かんそくりょう|observable"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-observable">観測量</a><span lang="en">observable</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-observable">確率行列による時間発展</a></span></li>
 <li data-key="期待値|きたいち|expectation value"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-expectation-value">期待値</a><span lang="en">expectation value</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-expectation-value">確率行列による時間発展</a></span></li>
+<li data-key="既約|きやく|irreducible"><a class="terms-name" lang="ja" href="../statmech/perron-frobenius.html#term-irreducible">既約</a><span lang="en">irreducible</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-irreducible">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="行ベクトル|ぎょうべくとる|row vector"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-row-vector">行ベクトル</a><span lang="en">row vector</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-row-vector">確率行列による時間発展</a></span></li>
 <li data-key="経路|けいろ|path"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-path">経路</a><span lang="en">path</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-path">マルコフ連鎖</a></span></li>
 <li data-key="k ステップの遷移確率|けーすてっぷのせんいかくりつ|k-step transition probability"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-k-step-transition-probability">k ステップの遷移確率</a><span lang="en">k-step transition probability</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-k-step-transition-probability">マルコフ連鎖</a></span></li>
@@ -950,6 +957,7 @@ window.Widgets = (() => {
 <section><h2 class="terms-head no-anchor">さ行</h2><ul>
 <li data-key="時間的な一様性|じかんてきないちようせい|time homogeneity"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-time-homogeneity">時間的な一様性</a><span lang="en">time homogeneity</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-time-homogeneity">マルコフ連鎖</a></span></li>
 <li data-key="時間発展|じかんはってん|time evolution"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-time-evolution">時間発展</a><span lang="en">time evolution</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-time-evolution">確率行列による時間発展</a></span></li>
+<li data-key="周期|しゅうき|period"><a class="terms-name" lang="ja" href="../statmech/perron-frobenius.html#term-period">周期</a><span lang="en">period</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-period">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="周辺分布|しゅうへんぶんぷ|marginal distribution"><a class="terms-name" lang="ja" href="../statmech/joint-distribution.html#term-marginal-distribution">周辺分布</a><span lang="en">marginal distribution</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-marginal-distribution">2 つの時刻の同時分布</a></span></li>
 <li data-key="条件つき確率|じょうけんつきかくりつ|conditional probability"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-conditional-probability">条件つき確率</a><span lang="en">conditional probability</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-conditional-probability">マルコフ連鎖</a></span></li>
 <li data-key="条件つき期待値|じょうけんつききたいち|conditional expectation"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-conditional-expectation">条件つき期待値</a><span lang="en">conditional expectation</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-conditional-expectation">確率行列による時間発展</a></span></li>
@@ -966,6 +974,7 @@ window.Widgets = (() => {
 <li data-key="チャップマン–コルモゴロフの式|ちゃっぷまんこるもごろふのしき|Chapman–Kolmogorov equation"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-chapman-kolmogorov-equation">チャップマン–コルモゴロフの式</a><span lang="en">Chapman–Kolmogorov equation</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-chapman-kolmogorov-equation">マルコフ連鎖</a></span></li>
 <li data-key="直交|ちょっこう|orthogonal"><a class="terms-name" lang="ja" href="../math/symmetric-matrices.html#term-orthogonal">直交</a><span lang="en">orthogonal</span><span class="terms-page"><a href="../math/symmetric-matrices.html#term-orthogonal">対称行列のスペクトル分解</a></span></li>
 <li data-key="直交行列|ちょっこうぎょうれつ|orthogonal matrix"><a class="terms-name" lang="ja" href="../math/symmetric-matrices.html#term-orthogonal-matrix">直交行列</a><span lang="en">orthogonal matrix</span><span class="terms-page"><a href="../math/symmetric-matrices.html#term-orthogonal-matrix">対称行列のスペクトル分解</a></span></li>
+<li data-key="定常分布|ていじょうぶんぷ|stationary distribution"><a class="terms-name" lang="ja" href="../statmech/perron-frobenius.html#term-stationary-distribution">定常分布</a><span lang="en">stationary distribution</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-stationary-distribution">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="転置|てんち|transpose"><a class="terms-name" lang="ja" href="../math/vectors-matrices.html#term-transpose">転置</a><span lang="en">transpose</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-transpose">確率行列による時間発展</a></span></li>
 <li data-key="同時分布|どうじぶんぷ|joint distribution"><a class="terms-name" lang="ja" href="../statmech/joint-distribution.html#term-joint-distribution">同時分布</a><span lang="en">joint distribution</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-joint-distribution">2 つの時刻の同時分布</a></span></li>
 <li data-key="独立|どくりつ|independence"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-independence">独立</a><span lang="en">independence</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-independence">マルコフ連鎖</a></span></li>
@@ -974,7 +983,9 @@ window.Widgets = (() => {
 <li data-key="内積|ないせき|inner product"><a class="terms-name" lang="ja" href="../math/symmetric-matrices.html#term-inner-product">内積</a><span lang="en">inner product</span><span class="terms-page"><a href="../math/symmetric-matrices.html#term-inner-product">対称行列のスペクトル分解</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">は行</h2><ul>
+<li data-key="非周期的|ひしゅうきてき|aperiodic"><a class="terms-name" lang="ja" href="../statmech/perron-frobenius.html#term-aperiodic">非周期的</a><span lang="en">aperiodic</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-aperiodic">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="左固有ベクトル|ひだりこゆうべくとる|left eigenvector"><a class="terms-name" lang="ja" href="../math/eigenvectors.html#term-left-eigenvector">左固有ベクトル</a><span lang="en">left eigenvector</span><span class="terms-page"><a href="../math/eigenvectors.html#term-left-eigenvector">行列のスペクトル分解</a></span></li>
+<li data-key="ペロン–フロベニウスの定理|ぺろんふろべにうすのていり|Perron–Frobenius theorem"><a class="terms-name" lang="ja" href="../statmech/perron-frobenius.html#term-perron-frobenius-theorem">ペロン–フロベニウスの定理</a><span lang="en">Perron–Frobenius theorem</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-perron-frobenius-theorem">ペロン–フロベニウスの定理</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">ま行</h2><ul>
 <li data-key="マルコフ性|まるこふせい|Markov property"><a class="terms-name" lang="ja" href="../statmech/markov-chains.html#term-markov-property">マルコフ性</a><span lang="en">Markov property</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-markov-property">マルコフ連鎖</a></span></li>
@@ -988,6 +999,7 @@ window.Widgets = (() => {
 <div class="terms-list" data-lang="en" hidden="">
 <div class="terms-cols"><span>用語</span><span>日本語</span><span>説明のあるページ</span></div>
 <section><h2 class="terms-head no-anchor">A</h2><ul>
+<li data-key="非周期的|ひしゅうきてき|aperiodic"><a class="terms-name" lang="en" href="../statmech/perron-frobenius.html#term-aperiodic">aperiodic</a><span lang="ja">非周期的</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-aperiodic">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="結合法則|けつごうほうそく|associativity"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-associativity">associativity</a><span lang="ja">結合法則</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-associativity">確率行列による時間発展</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">C</h2><ul>
@@ -1007,6 +1019,7 @@ window.Widgets = (() => {
 <li data-key="独立|どくりつ|independence"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-independence">independence</a><span lang="ja">独立</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-independence">マルコフ連鎖</a></span></li>
 <li data-key="初期分布|しょきぶんぷ|initial distribution"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-initial-distribution">initial distribution</a><span lang="ja">初期分布</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-initial-distribution">マルコフ連鎖</a></span></li>
 <li data-key="内積|ないせき|inner product"><a class="terms-name" lang="en" href="../math/symmetric-matrices.html#term-inner-product">inner product</a><span lang="ja">内積</span><span class="terms-page"><a href="../math/symmetric-matrices.html#term-inner-product">対称行列のスペクトル分解</a></span></li>
+<li data-key="既約|きやく|irreducible"><a class="terms-name" lang="en" href="../statmech/perron-frobenius.html#term-irreducible">irreducible</a><span lang="ja">既約</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-irreducible">ペロン–フロベニウスの定理</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">J</h2><ul>
 <li data-key="同時分布|どうじぶんぷ|joint distribution"><a class="terms-name" lang="en" href="../statmech/joint-distribution.html#term-joint-distribution">joint distribution</a><span lang="ja">同時分布</span><span class="terms-page"><a href="../statmech/joint-distribution.html#term-joint-distribution">2 つの時刻の同時分布</a></span></li>
@@ -1030,6 +1043,8 @@ window.Widgets = (() => {
 </ul></section>
 <section><h2 class="terms-head no-anchor">P</h2><ul>
 <li data-key="経路|けいろ|path"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-path">path</a><span lang="ja">経路</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-path">マルコフ連鎖</a></span></li>
+<li data-key="周期|しゅうき|period"><a class="terms-name" lang="en" href="../statmech/perron-frobenius.html#term-period">period</a><span lang="ja">周期</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-period">ペロン–フロベニウスの定理</a></span></li>
+<li data-key="ペロン–フロベニウスの定理|ぺろんふろべにうすのていり|Perron–Frobenius theorem"><a class="terms-name" lang="en" href="../statmech/perron-frobenius.html#term-perron-frobenius-theorem">Perron–Frobenius theorem</a><span lang="ja">ペロン–フロベニウスの定理</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-perron-frobenius-theorem">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="確率ベクトル|かくりつべくとる|probability vector"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-probability-vector">probability vector</a><span lang="ja">確率ベクトル</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-probability-vector">確率行列による時間発展</a></span></li>
 </ul></section>
 <section><h2 class="terms-head no-anchor">R</h2><ul>
@@ -1038,6 +1053,7 @@ window.Widgets = (() => {
 </ul></section>
 <section><h2 class="terms-head no-anchor">S</h2><ul>
 <li data-key="スペクトル分解|すぺくとるぶんかい|spectral decomposition"><a class="terms-name" lang="en" href="../math/eigenvectors.html#term-spectral-decomposition">spectral decomposition</a><span lang="ja">スペクトル分解</span><span class="terms-page"><a href="../math/eigenvectors.html#term-spectral-decomposition">行列のスペクトル分解</a></span></li>
+<li data-key="定常分布|ていじょうぶんぷ|stationary distribution"><a class="terms-name" lang="en" href="../statmech/perron-frobenius.html#term-stationary-distribution">stationary distribution</a><span lang="ja">定常分布</span><span class="terms-page"><a href="../statmech/perron-frobenius.html#term-stationary-distribution">ペロン–フロベニウスの定理</a></span></li>
 <li data-key="確率行列|かくりつぎょうれつ|stochastic matrix"><a class="terms-name" lang="en" href="../math/vectors-matrices.html#term-stochastic-matrix">stochastic matrix</a><span lang="ja">確率行列</span><span class="terms-page"><a href="../math/vectors-matrices.html#term-stochastic-matrix">確率行列による時間発展</a></span></li>
 <li data-key="確率過程|かくりつかてい|stochastic process"><a class="terms-name" lang="en" href="../statmech/markov-chains.html#term-stochastic-process">stochastic process</a><span lang="ja">確率過程</span><span class="terms-page"><a href="../statmech/markov-chains.html#term-stochastic-process">マルコフ連鎖</a></span></li>
 <li data-key="対称行列|たいしょうぎょうれつ|symmetric matrix"><a class="terms-name" lang="en" href="../math/symmetric-matrices.html#term-symmetric-matrix">symmetric matrix</a><span lang="ja">対称行列</span><span class="terms-page"><a href="../math/symmetric-matrices.html#term-symmetric-matrix">対称行列のスペクトル分解</a></span></li>
