@@ -49,9 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-693883579e96326fc8e041177a786c4b.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0bbfbcb2863f91e013e2548ff038872d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-0be0767a2313e1a62dcc7caa78303485.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0bbfbcb2863f91e013e2548ff038872d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-06760788fb3d57a902999c87a07f9135.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4e85a9b0386dc42f7d43da6e1f64835f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-06760788fb3d57a902999c87a07f9135.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -903,8 +903,15 @@ window.Widgets = (() => {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#読み進め方" id="toc-読み進め方" class="nav-link active" data-scroll-target="#読み進め方">読み進め方</a></li>
+  <li><a href="#連絡の方法" id="toc-連絡の方法" class="nav-link" data-scroll-target="#連絡の方法">連絡の方法</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/about.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -929,6 +936,53 @@ window.Widgets = (() => {
 </header>
 
 
+<section id="読み進め方" class="level2">
+<h2 class="anchored" data-anchor-id="読み進め方">読み進め方</h2>
+<p>知りたいことの行を開くと、その問いに答えるまでに読むページが、順に並びます。2 番目からは、前のページの答えから出てくる次の問いに答えます。話の本筋から外れるページは、並びに入れていません。分からない言葉に出会ったら、本文のリンクから、説明のあるページへ戻れます。</p>
+<p>いま読めるのは、リンクの付いたページだけです。ほかは「作成予定」と書いてあり、これから足していきます。行の右の棒は、公開したページの割合です。</p>
+<div class="paths">
+<details class="path"><summary><span class="path-name">タンパク質の遅い動き</span><span class="path-goal">短いシミュレーションを集めて、遅い動きをどう推定するか</span><span class="path-count">7 ページ中 4 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:57.1%"></i></span></summary><ol class="path-steps">
+<li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>運動方程式の数値積分</span><span class="path-later">作成予定</span></div><div class="path-ask">原子の動きを計算しても、遅い動きまでなかなか届かないのはなぜか</div></li>
+<li class="is-ready"><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><a href="math/vectors-matrices.html">確率行列による時間発展</a></div><div class="path-ask">遅い動きを丸ごと計算する代わりに、状態の間の移り変わりとして見ると、少し先に各状態にいる確率をどう求めるか</div></li>
+<li class="is-ready"><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><a href="statmech/markov-chains.html">マルコフ連鎖</a></div><div class="path-ask">短い時間の移り変わりを繰り返せば、ずっと先の確率まで求まるか</div></li>
+<li class="is-ready"><span class="path-dot" aria-hidden="true">4</span><div class="path-title"><a href="math/eigenvectors.html">行列のスペクトル分解</a></div><div class="path-ask">先へ進むと、はじめの状態の影響はどう変わるか。速く消える影響と、長く残る影響をどう分けるか</div></li>
+<li class="is-ready"><span class="path-dot" aria-hidden="true">5</span><div class="path-title"><a href="statmech/perron-frobenius.html">ペロン–フロベニウスの定理</a></div><div class="path-ask">長く残る影響もいつかは消えて、どこから始めても同じ確率に落ち着くか</div></li>
+<li><span class="path-dot" aria-hidden="true">6</span><div class="path-title"><span>固有値と緩和の時間尺度</span><span class="path-later">作成予定</span></div><div class="path-ask">落ち着くまで長く残る影響から、遅い動きにかかる時間をどう読むか</div></li>
+<li><span class="path-dot" aria-hidden="true">7</span><div class="path-title"><span>マルコフ状態モデル</span><span class="path-later">作成予定</span></div><div class="path-ask">移り変わりの確率を短いシミュレーションから数えて、遅い動きにかかる時間をどう推定するか</div></li>
+</ol></details>
+<details class="path"><summary><span class="path-name">分子動力学シミュレーション</span><span class="path-goal">原子の動きの計算から、自由エネルギーの地形をどう求めるか</span><span class="path-count">6 ページ中 0 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:0.0%"></i></span></summary><ol class="path-steps">
+<li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>力場</span><span class="path-later">作成予定</span></div><div class="path-ask">原子にはたらく力を、どう計算するか</div></li>
+<li><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><span>運動方程式の数値積分</span><span class="path-later">作成予定</span></div><div class="path-ask">その力から、原子の動きをどう追うか</div></li>
+<li><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><span>カノニカル分布</span><span class="path-later">作成予定</span></div><div class="path-ask">動きを追うと立体構造は次々に変わる。決まった温度では、どの立体構造がどれだけの確率で現れるか</div></li>
+<li><span class="path-dot" aria-hidden="true">4</span><div class="path-title"><span>温度と圧力の制御</span><span class="path-later">作成予定</span></div><div class="path-ask">温度を保ち、その確率のとおりに立体構造が現れるようにするには、動きの計算をどう直すか</div></li>
+<li><span class="path-dot" aria-hidden="true">5</span><div class="path-title"><span>平均力ポテンシャル</span><span class="path-later">作成予定</span></div><div class="path-ask">現れやすい立体構造ほど自由エネルギーが低い。確率から、自由エネルギーの地形をどう描くか</div></li>
+<li><span class="path-dot" aria-hidden="true">6</span><div class="path-title"><span>アンブレラサンプリング</span><span class="path-later">作成予定</span></div><div class="path-ask">地形の高い所にはめったに訪れないのに、その高さをどう求めるか</div></li>
+</ol></details>
+<details class="path"><summary><span class="path-name">タンパク質の安定性</span><span class="path-goal">タンパク質の安定性は何で決まり、温度でどう変わるか</span><span class="path-count">4 ページ中 0 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:0.0%"></i></span></summary><ol class="path-steps">
+<li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>第二法則とエントロピー</span><span class="path-later">作成予定</span></div><div class="path-ask">高温のタンパク質は、熱を吸ってでもひとりでにほどける。それはなぜか</div></li>
+<li><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><span>熱力学ポテンシャル</span><span class="path-later">作成予定</span></div><div class="path-ask">吸う熱とエントロピーのどちらが勝つかを、1 つの量でどう比べるか</div></li>
+<li><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><span>ギブズ–ヘルムホルツの式</span><span class="path-later">作成予定</span></div><div class="path-ask">熱とエントロピーを比べるその量は、温度でどう変わり、低温でもほどけうるのはなぜか</div></li>
+<li><span class="path-dot" aria-hidden="true">4</span><div class="path-title"><span>疎水効果</span><span class="path-later">作成予定</span></div><div class="path-ask">その温度による変わり方は、周りの水のどんな性質から来るか</div></li>
+</ol></details>
+<details class="path"><summary><span class="path-name">酵素反応の計算（QM/MM）</span><span class="path-goal">酵素が反応を速くする効果を、量子力学からどう見積もるか</span><span class="path-count">7 ページ中 0 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:0.0%"></i></span></summary><ol class="path-steps">
+<li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>遷移状態理論</span><span class="path-later">作成予定</span></div><div class="path-ask">反応の速さは、何で決まるか</div></li>
+<li><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><span>力場</span><span class="path-later">作成予定</span></div><div class="path-ask">速さを決めるエネルギーの山の高さを、原子の動きの計算に使う、ふつうの力場で求められないのはなぜか</div></li>
+<li><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><span>ボルン–オッペンハイマー近似</span><span class="path-later">作成予定</span></div><div class="path-ask">ふつうの力場では表せない結合の組み替えまで含むエネルギーは、電子の状態からどう決まるか</div></li>
+<li><span class="path-dot" aria-hidden="true">4</span><div class="path-title"><span>密度汎関数法</span><span class="path-later">作成予定</span></div><div class="path-ask">電子の多い分子で、そのエネルギーをどう計算するか</div></li>
+<li><span class="path-dot" aria-hidden="true">5</span><div class="path-title"><span>QM/MM 法</span><span class="path-later">作成予定</span></div><div class="path-ask">大きな酵素の中で、反応する所だけを量子力学で計算し、残りとどうつなぐか</div></li>
+<li><span class="path-dot" aria-hidden="true">6</span><div class="path-title"><span>平均力ポテンシャル</span><span class="path-later">作成予定</span></div><div class="path-ask">原子が絶えず動く酵素の中で、山の高さを自由エネルギーとしてどう求めるか</div></li>
+<li><span class="path-dot" aria-hidden="true">7</span><div class="path-title"><span>酵素反応の QM/MM</span><span class="path-later">作成予定</span></div><div class="path-ask">酵素の無い水の中での反応と山の高さを比べると、酵素の中の反応はどれだけ速くなるか</div></li>
+</ol></details>
+<details class="path"><summary><span class="path-name">立体構造の予測</span><span class="path-goal">アミノ酸の配列から、立体構造をどう予測するか</span><span class="path-count">3 ページ中 0 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:0.0%"></i></span></summary><ol class="path-steps">
+<li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>注意機構と言語モデル</span><span class="path-later">作成予定</span></div><div class="path-ask">配列の中で離れていても、立体構造では近くにあるアミノ酸を、配列からどう読み取るか</div></li>
+<li><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><span>同変ニューラルネットワーク</span><span class="path-later">作成予定</span></div><div class="path-ask">近いアミノ酸の組から立体構造を組み立てるとき、置いた向きが違うだけの分子を、別の形と予測しないようにするにはどうするか</div></li>
+<li><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><span>構造予測</span><span class="path-later">作成予定</span></div><div class="path-ask">近い組の読み取りと立体構造の組み立てをつなぐと、何が予測でき、何がまだ予測できないか</div></li>
+</ol></details>
+</div>
+<p>統計力学や数学のような科目を通して学びたいときは、<a href="./index.html">トップページの目次</a>で、その科目のページを上から順に読んでください。</p>
+</section>
+<section id="連絡の方法" class="level2">
+<h2 class="anchored" data-anchor-id="連絡の方法">連絡の方法</h2>
 <p>誤りや分かりにくい所を見つけたとき、質問や感想があるときは、気軽に知らせてください。連絡は GitHub で受け付けています。送るには、GitHub のアカウント（無料）が要ります。</p>
 <ul>
 <li><strong>知らせる・質問する</strong>: <a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new">連絡を書くページ</a>に、題名と用件を書いて送ってください。GitHub では、この連絡を Issue と呼びます。各ページの「問題を報告」を押しても、同じ所が開きます。どのページのどの文のことかが書いてあると、早く直せます</li>
@@ -938,6 +992,7 @@ window.Widgets = (() => {
 <p>送った内容は公開され、誰でも読めます。</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1478,4 +1533,4 @@ window.Widgets = (() => {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/about.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/about.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></div></div></footer></body></html>
