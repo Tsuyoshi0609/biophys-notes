@@ -43,6 +43,7 @@ book:
         - statmech/markov-chains.qmd
         - statmech/joint-distribution.qmd
         - statmech/perron-frobenius.qmd
+        - statmech/detailed-balance.qmd
     - thermo/index.qmd
     - mechanics/index.qmd
     - quantum/index.qmd

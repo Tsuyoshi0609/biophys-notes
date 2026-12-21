@@ -6,7 +6,7 @@
 ## いま何をしているか
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、6 ページを公開した。**
-- **`detailed-balance` の構成案（`docs/plans/detailed-balance.md`）は、人の承認を待っている。** 承認されたら `lesson-draft` で説明を作る。
+- **`statmech/detailed-balance.qmd`（題「詳細つり合い」）は下書きで、人の確認を待っている。** 依存は `vectors-matrices`・`eigenvectors`・`symmetric-matrices` で、輪は無い。4 回読ませた後に 2 文（$\mathbf{P}$ が対称でなくなる条件と、固有ベクトルの成分を実数に選ぶこと）を直したので、公開の前にその 2 文を読ませて、`reader.py done` で記録する。
 - **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を公開した。** 依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。成分がすべて正の固有ベクトルが必ずある理由、最大の固有値が重解でない理由、スペクトル分解できない連鎖でも近づく理由は、出典に任せている。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
 - **`statmech/markov-chains.qmd`（題「マルコフ連鎖」）を公開した。** 余分を外す決まり（`selection.md`）を足した後、読み手に見せる前の短い下書きから、経緯を知らない書き手に直させた版である。前のページで定義した用語は、冒頭から前のページの定義へリンクしている。
@@ -58,6 +58,9 @@
 上から順に進める。
 
 - **`symmetric-matrices` の「$n$ 行 $n$ 列の場合」の手順 1〜3 は、読み手 2 人が自分で計算して補った。** 深刻さを決める読み手は「止まる」とした（`docs/lessons/2026-12-21-perron-frobenius-review/review/r8-rigor/sym-judge.md`）。 q が $v^{\mathsf T}\mathbf A u$ になる計算と、$\mathbf A(su+tv)$ の展開を見せる直しを、1 つ小さい対称行列に置き換える今の運び方のまま入れるかを決める（運び方ごと替えた版は、伏せた読み比べで割れた）。
+- **詳細つり合いのページに残っている弱い所。**
+  - 「左固有ベクトル」の節で読む気が減る。対称行列を通らず、詳細つり合いの式を 1 回使う導き方にすれば短くなるが、構成案の条件（対称行列の性質から出す）を変えることになるので、人が決める。
+  - 固有値が実数だと割合の変わり方がどう違うかと、実際のタンパク質が詳細つり合いを満たすかには、答えていない。前者は `spectrum-timescales` で扱う。
 - **ペロン–フロベニウスのページに残っている弱い所。** 初めの 4 つは、深刻さを決める読み手が「止まる」とした所で、直す求めは `docs/lessons/2026-12-21-perron-frobenius-review/review/r16/read16/judge/verdict.md` にある。残りは `review/r18/read18/compare/report.md` にある。
   - 周期がどの状態でも同じ理由と、組の外にいる確率が 0 に近づく理由は、1 回だけ使う事実に証明を出しすぎている。
   - 絶対値が 1 の固有値の数が周期と同じ理由は、値の絶対値が最大の状態を選ぶ前に「1 以下」と言い、複素数の場合の理由と、逆向きの最後の 1 段が無い。

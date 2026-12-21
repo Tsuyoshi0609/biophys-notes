@@ -82,6 +82,20 @@
             }
         },
         {
+            "ja": "確率流",
+            "yomi": "かくりつりゅう",
+            "en": "probability current",
+            "description": "2 つの状態の間の、行きと帰りの同時分布の成分の差",
+            "avoid": {
+                "ja": [
+                    "正味の流れ"
+                ],
+                "en": [
+                    "net flux"
+                ]
+            }
+        },
+        {
             "ja": "分子",
             "en": "molecule",
             "description": "状態を行き来するタンパク質 1 つ（連鎖と紛れない）",
