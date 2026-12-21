@@ -1,73 +1,53 @@
 # git の使い方と、公開しないもの
 
-**1 人で開発し、ブランチを切らずに `main` に直接コミットする。push は頼まれたときだけ行う。push はそのまま公開になる。**
+**1 人で開発し、`main` に直接コミットする。push はそのまま公開になるので、頼まれたときだけ行う。**
 
 | 操作 | 扱い |
 |---|---|
-| `add`・`commit` | **確認せずに行う。** push せずに溜めてよい |
-| `push` | **その push を頼まれたときだけ行う。** `main` に push すると GitHub Actions がサイトを公開する |
+| `add`・`commit` | 確認せずに行う。push せずに溜めてよい |
+| `push` | **その push を頼まれたときだけ** |
 | ブランチ・PR | 頼まれない限り使わない |
-| `origin` の変更、リポジトリの作成・名前や公開範囲の変更 | 人が決める |
+| `origin`・リポジトリの作成や名前や公開範囲の変更 | 人が決める |
 
 ## 公開しないもの
 
-**このリポジトリも、サイトも公開である。** ページだけでなく、`progress/`・`.claude/`・コミットのメッセージも公開される。
+**このリポジトリもサイトも公開である。** `progress/`・`.claude/`・コミットのメッセージも公開され、消しても複製に残る。
 
-- **未発表の研究・他人の情報・秘密は、下書きでも、`progress/` の文書でも置かない。** いったん公開したものは、消しても複製に残る
-- 公開しない語は `.claude/private-words.txt`（git で追わない。1 行 1 語）に書いておくと、`check.py` の `private` が拾う
-- 未発表の研究のページは `advanced/caliber/`（別の非公開の git）にだけ置く。公開のページに研究の話を書くときは `::: {.content-visible when-profile="private"}` の中にだけ書く。
-  公開のページの主張が非公開のページの主張に依ること、公開のページから非公開のページを指すことは `check.py` が落とす
-- `_site-private/` は公開しない（gitignore）。非公開の git の push も、そのとき頼まれたときだけ
-- `docs/` の中身は git に載せない。載せると人が決めたファイルだけを、`.gitignore` の例外にしてコミットする（`layout.md`）
+- 未発表の研究・他人の情報・秘密は、下書きでも `progress/` でも置かない。公開しない語は `.claude/private-words.txt`（git で追わない。1 行 1 語）に書くと、`check.py` の `private` がページから拾う（`progress/` とコミットのメッセージは自分で確かめる）
+- 未発表の研究のページは `advanced/caliber/`（別の非公開の git）にだけ置く。公開のページで研究に触れるときは `::: {.content-visible when-profile="private"}` の中にだけ書く。囲みが隠すのはサイトの表示だけで、リポジトリでは読めるので、未発表の中身は囲みの中にも書かない。公開のページから非公開の主張に依る・指すことは `check.py` が落とす
+- `_site-private/` は公開しない。非公開の git の push も、そのとき頼まれたときだけ
+- `docs/` は git に載せない。人が決めたファイルだけを `.gitignore` の例外にする（`layout.md`）
 
 ## push は毎回、人の指示を待つ
 
-**「push して」は 1 回きりの許可で、次の push の許可にはならない。** 前に頼まれた、コミットが溜まった、区切りがよい、は理由にならない。
-打つ直前に「いま、この push を頼まれたか」を確かめ、頼まれていなければ打たない。ページを公開する頼み（`lesson-publish`）は、その push の頼みを兼ねる。
+「push して」は 1 回きりの許可である。打つ直前に「いま、この push を頼まれたか」を確かめる。`lesson-publish` の頼みは、その push を兼ねる。
 
-## コミットの前に
+```bash
+git fetch origin && git status -sb && git log --oneline origin/main..HEAD   # origin と、出すコミットを確かめる
+git push origin main                                                        # 拒否されたら、止まって人に伝える
+```
 
-- **`check.py` が 0 件であること。** pre-commit フックが止める（フックは `git config core.hooksPath .githooks` で入る）
-- **Python のセルを足した・直したページは、`./scripts/render.sh` を打ってから `_freeze/` ごとコミットする。** Actions は Python を動かさない。古いと `check.py` の `freeze` が拾う
-- 差分を読んでから、入れるファイルを名前で指定する。`git add -A` や `git add .` でまとめて入れない
-
-## してはいけないこと
-
-- **履歴を書き換えて push しない**（`push --force`・`--force-with-lease`）。push 済みのコミットに `commit --amend`・`rebase` を使わない
-- **`git clean` でファイルを消さない。** 未追跡のファイルが消える。`-x` や `-X` を付けると、git に載らない `docs/` や非公開の `advanced/caliber/` の中身も消える。`git stash --all` も同じ理由で使わない
-- **未コミットの変更を捨てない**（`reset --hard`、`restore`、`checkout -- <ファイル>`）。人の書きかけが混ざっていることがある。要るときは、消える変更を見せて人に確認する
-- 秘密の情報、大きなファイル（`media.md` の上限）をコミットしない。無視されているファイルを `git add -f` で載せない
-
-push していない直前のコミットを取り消すときは、`git reset --soft HEAD~1` を使う（変更は残る）。
-
-## 流れ
-
-セッションの始めに状態を見る。未コミットの変更が無ければ、別のマシンで加えた変更を取り込む。**pull が失敗したら、そこで止まって人に伝える。** 自分でマージや rebase をしない。
+## セッションの始め
 
 ```bash
 git remote -v          # origin が Tsuyoshi0609/biophys-notes であること
 git status
-git pull --ff-only origin main
+git pull --ff-only origin main   # 未コミットの変更が無いときだけ。失敗したら、止まって人に伝える
 ```
 
-push を頼まれたら、`origin` と、これから push するコミットを確かめてから打つ。拒否されたら、そこで止まって人に伝える。
+## コミット
 
-```bash
-git fetch origin && git status -sb && git log --oneline origin/main..HEAD
-git push origin main
-```
+- **いつ:** 別の目的の作業に移るとき、動く状態になるたび、始めに前の変更が残っていたとき（差分を読んでから。書きかけか分からなければ聞く）。「コミットしますか」と聞かない
+- **前に:** `check.py` が 0 件（pre-commit が止める。`git config core.hooksPath .githooks`）。セルを直したページは `./scripts/render.sh` を打ち、`_freeze/` ごと入れる
+- **入れ方:** 差分を読み、ファイルを名前で指定する。`git add -A`・`git add .` を使わない
+- **分け方:** 1 つのコミットに変更理由は 1 つ。説明の文書は、説明するファイルと同じコミットに
+- **メッセージ:** 件名は英語の命令形、本文は日本語でもよい。なぜ変えたかと、分かっている制限・確かめていないことを書く
 
-## いつコミットするか
+## してはいけないこと
 
-「コミットしますか」と聞かずに、次のときに行う。
+- `push --force`・`--force-with-lease`。push 済みのコミットへの `commit --amend`・`rebase`
+- `git clean`・`git stash --all`。git に載らない `docs/` や `advanced/caliber/` が消える
+- 未コミットの変更を捨てる（`reset --hard`・`restore`・`checkout -- <ファイル>`）。要るときは、消える変更を見せて確認する
+- 秘密の情報・大きなファイルのコミット、無視されているファイルの `git add -f`
 
-- **別の目的の作業に移るとき。** 目的の違う変更を 1 つのコミットに混ぜない
-- **大きな改修で、動く状態になるたび。** 最後にまとめない
-- **セッションの始めに、コミットしていない変更が残っていたとき。** 先に差分を読んでコミットする。書きかけかどうか分からない変更は、人に聞く
-
-## 分け方とメッセージ
-
-- **1 つのコミットには、1 つの変更理由だけを入れる。** それだけ読んで意味が通り、それだけ取り消せる大きさにする
-- **説明の文書は、説明するファイルの変更と同じコミットに入れる**（`layout.md` の「一緒に直す文書」）
-- 件名は英語の命令形で書く（例 `Add the Markov chain page`）。本文は日本語でもよく、なぜ変えたかと、分かっている制限を書く
-- **確かめていないことは、確かめていないと書く**
+push していない直前のコミットの取り消しは `git reset --soft HEAD~1`。

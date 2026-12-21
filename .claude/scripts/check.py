@@ -166,7 +166,7 @@ def check_headings(all_pages: list) -> None:
                 report("heading", f"{rel(p)}:{i}", f"「{text}」は長い（全角 {shown_width(text) / 2:.0f} 字）。"
                        "名詞句で、全角 15 字までに止める（.claude/rules/readability.md の「見出しは索引のラベル」）")
             elif SENTENCE_RE.search(text):
-                report("heading", f"{rel(p)}:{i}", f"「{text}」は文の形をしている。主張は節の頭の 1 文に書き、見出しは名詞句で止める"
+                report("heading", f"{rel(p)}:{i}", f"「{text}」は文の形をしている。主張は本文に書き、見出しは名詞句で止める"
                        "（.claude/rules/readability.md の「見出しは索引のラベル」）")
 
 
