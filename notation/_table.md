@@ -24,5 +24,5 @@
 | $\lefteig$ | 左固有ベクトル（行ベクトル） | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
 | $\trans{\sqmat}$ | 転置 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
 | $\colvec$ | 一般の列ベクトル | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
-| $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) | 番号 a は、固有値の番号と同じ |
+| $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 番号 a は、固有値の番号と同じ |
 | $\idmat$ | 単位行列 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |

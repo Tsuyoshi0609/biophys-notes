@@ -37,6 +37,7 @@ button{font:inherit;font-size:.9em;padding:8px 14px;border:1px solid var(--def);
 .q{margin-top:1.6em}.src{font-size:.88em}a{color:var(--def)}
 @media(max-width:700px){.two,.narrow{grid-template-columns:1fr}#bars svg{max-width:240px;margin:0 auto}main{padding:20px 16px 56px}body{font-size:16px}
 .cmp thead{display:none}.cmp tr{display:block;border-bottom:2px solid var(--line);padding:8px 0}.cmp th,.cmp td{display:flex;justify-content:space-between;gap:12px;align-items:center;border:0;padding:4px 0}.cmp td::before{content:attr(data-l);color:var(--sub)}}
+#fig1,#w2{margin-top:0}main{padding-top:4px}
 </style></head><body><main>
 
 <h1>定常分布とペロン–フロベニウスの定理</h1>
@@ -58,9 +59,9 @@ $$\probvec{k}=\probvec{0}\,\Pmat^{k}$$
 <li><strong>2 つに分かれた連鎖</strong>と<strong>交互に移る連鎖</strong>は、見比べるために作った 3 状態の連鎖です。</li>
 </ul>
 <p>図の横方向は、ステップ数 $k$ です。縦の帯 1 本が、1 つの $\probvec{k}$ を表します。帯の中の色の高さは、その色の状態にいる確率です。</p>
-<figure class="wide" id="fig1"><div class="legend"><span><i style="background:var(--s1)"></i>状態 1（分子では、ほどけた U）</span><span><i style="background:var(--s2)"></i>状態 2（分子では、境界の B）</span><span><i style="background:var(--s3)"></i>状態 3（分子では、折りたたまれた F）</span></div>
+<figure class="wide" id="fig1"><div class="legend"><span><i style="background:var(--s1)"></i>状態 1（分子の連鎖では U）</span><span><i style="background:var(--s2)"></i>状態 2（B）</span><span><i style="background:var(--s3)"></i>状態 3（F）</span><span>色の縦の長さ＝その状態にいる確率</span></div>
 <div class="panels" id="panels1"></div>
-<figcaption>図 1　各連鎖の上: 状態の間の移り方。矢印に付けた値は遷移確率で、どれも例として決めた。矢印の無い移り方の確率は 0。各連鎖の下: 左に書いた状態から始めたときの、ステップごとの確率。縦の帯 1 本が 1 つのステップで、色の高さが、その色の状態にいる確率。合わせて 1 になる。交互に移る連鎖だけ、12 ステップまで描いた。</figcaption></figure>
+<figcaption>図 1　各連鎖の上: 状態の間の移り方。矢印に付けた値は遷移確率で、どれも例として決めた。矢印の無い移り方の確率は 0。各連鎖の下の 3 段: 左に書いた状態から始めたときの、ステップごとの確率。縦の帯 1 本が 1 つのステップで、3 色の長さを合わせると 1 になる。交互に移る連鎖だけ、揺れが見えるように、12 ステップまでを広げて描いた。</figcaption></figure>
 <p>例の系だけ、始めた状態の影響が消えます。何が 3 つの連鎖を分けるのかを、近づく先を求める所から順に調べます。</p>
 
 <h2>1. 近づく先を求める：定常分布</h2>
@@ -201,7 +202,7 @@ $$D(\probvec{10},\statdist)=@{D10},\qquad D(\probvec{11},\statdist)=@{D11}\appro
 <h3>矢印を消して、性質を欠けさせる</h3>
 <p>矢印を押すと、消えたり現れたりします。<strong>どの矢印を消すと、✓ が ✗ に変わるか</strong>を見てください。はじめの矢印は、例の系と同じです。確率は、出ていく矢印に等しく分けます。</p>
 <figure class="wide" id="w2"><div class="two"><div><div id="graph"></div><p style="font-size:.88em;margin:4px 0" id="gmsg" role="status">矢印を押すと、消えたり現れたりします。破線は、いま無い矢印です。</p><button type="button" id="reset">はじめの矢印に戻す</button></div><div><ul class="checks" id="checks" aria-live="polite"></ul><div id="gstrips"></div></div></div>
-<figcaption>図 2　左: 状態の間の移り方。確率は、出ていく矢印に等しく分けた。右: 矢印から判定した性質と、状態 1・2・3 のそれぞれから始めた確率の動き。</figcaption></figure>
+<figcaption>図 2　左: 状態の間の移り方。遷移確率は、自分に戻る矢印も含めて、出ていく矢印に等しく分けた。右: 矢印から判定した性質と、状態 1・2・3 のそれぞれから始めた確率の動き。色の縦の長さが、その状態にいる確率。</figcaption></figure>
 
 <h2>確かめの問い</h2>
 <div class="q"><p><strong>問 1.</strong> 次の連鎖の定常分布を求めてください。どの初期分布からも、そこへ近づきますか。</p>
@@ -278,7 +279,7 @@ if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()
   for(let i=0;i<3;i++){if(P[i][i])s+=`<path d="M${X[i]-9},${y-17}C${X[i]-24},${y-46} ${X[i]+24},${y-46} ${X[i]+9},${y-17}" fill="none" stroke="var(--sub)" stroke-width="1.6" marker-end="url(#${id})"/>`+txt(X[i],y-42,fmt(P[i][i]),'text-anchor="middle"');
    for(const j of[i-1,i+1])if(P[i]?.[j]){const d=j>i?1:-1,o=d*-8;s+=`<path d="M${X[i]+d*19},${y+o}L${X[j]-d*20},${y+o}" stroke="var(--sub)" stroke-width="1.6" marker-end="url(#${id})"/>`+txt((X[i]+X[j])/2,d>0?y-14:y+23,fmt(P[i][j]),'text-anchor="middle"')}
    s+=`<circle cx="${X[i]}" cy="${y}" r="18" fill="${col[i]}"/><text x="${X[i]}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#10161c">${names[i]}</text>`}return s}
- const N=["1","2","3"],chains=[["冒頭の分子（例の系）",F.P,["U","B","F"],true,"どこからでも、40 ステップ後はほぼ同じ"],["2 つに分かれた連鎖",F.S,N,false,"1・2 からと 3 からで、40 ステップ後が違う"],["交互に移る連鎖",F.C,N,false,"1・3 からと 2 からが、逆の順で揺れ続ける"]];
+ const N=["1","2","3"],chains=[["分子の連鎖",F.P,["U","B","F"],true,"どこからでも、40 ステップ後はほぼ同じ"],["2 つに分かれた連鎖",F.S,N,false,"1・2 からと 3 からで、40 ステップ後が違う"],["交互に移る連鎖",F.C,N,false,"1・3 からと 2 からで、橙だけになるステップが食い違い続ける"]];
  $("#panels1").innerHTML=chains.map(([t,P,nm,ok,v],i)=>`<div class="panel"><h4>${t}</h4><p class="verdict ${ok?"ok":"ng"}">${ok?"✓":"✗"} ${v}</p><svg viewBox="0 0 342 300" role="img" aria-label="${t}の状態の図と、3 つの状態から始めた確率の動き。${v}">${chain(P,nm,"m"+i)}${rows(P,60,104,254.2/((i==2?12:K)+1),48,9,nm,i==2?12:K)}${axis(60,292,254.2/((i==2?12:K)+1),13,i==2?12:K)}${[0,1,2].map(i=>[[1,0],[.5,24],[0,48]].map(([v,d])=>`<line x1="314.5" x2="319" y1="${104+i*57+d}" y2="${104+i*57+d}" stroke="var(--sub)"/><text x="321" y="${104+i*57+d+(d===0?8:d===48?0:4)}" font-size="11" style="fill:var(--sub)">${v}</text>`).join("")).join("")}</svg></div>`).join("");
  // 図 2
  let p0=[.7,.2,.1];const B={h:170,y:24,x:[22,87,152],w:44};
@@ -309,8 +310,8 @@ if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()
   if(focus)document.querySelector(`[data-e="${focus}"]`).focus({preventScroll:true});
   const c=classify(adj),P=adj.map(r=>{const n=r.filter(Boolean).length;return r.map(x=>x?1/n:0)});
   const li=(b,t)=>`<li><b class="${b?"ok":"ng"}">${b?"✓":"✗"}</b>${t}</li>`;
-  $("#checks").innerHTML=li(c.irr,"既約")+li(c.unique,c.unique?"定常分布はただ 1 つ":"定常分布は無数")+li(c.conv,c.conv?"どの初期分布からも近づく":"近づかない初期分布がある、または近づく先が初期分布で違う");
-  $("#gstrips").innerHTML=`<svg viewBox="0 0 480 190" role="img" aria-label="3 つの状態から始めた確率の動き">${rows(P,60,2,10,48,8)}${axis(60,186,10)}</svg>`}
+  $("#checks").innerHTML=li(c.irr,"既約")+li(c.unique,c.unique?"定常分布はただ 1 つ":"定常分布は無数")+li(c.conv,c.conv?"どの初期分布からも同じ分布へ近づく":"近づかない初期分布がある、または近づく先が初期分布で違う");
+  $("#gstrips").innerHTML=`<svg viewBox="0 0 496 190" role="img" aria-label="3 つの状態から始めた確率の動き">${rows(P,60,2,10,48,8)}${[0,1,2].map(i=>[[1,0,8],[.5,24,4],[0,48,0]].map(([v,d,o])=>`<line x1="471" x2="475" y1="${2+i*56+d}" y2="${2+i*56+d}" stroke="var(--sub)"/><text x="477" y="${2+i*56+d+o}" font-size="11" style="fill:var(--sub)">${v}</text>`).join("")).join("")}${axis(60,186,10)}</svg>`}
  $("#reset").onclick=()=>{adj=base();$("#gmsg").textContent="矢印を押すと、消えたり現れたりします。破線は、いま無い矢印です。";draw3()};draw3();
 });
 </script></body></html>
