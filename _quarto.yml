@@ -42,6 +42,7 @@ book:
       chapters:
         - statmech/markov-chains.qmd
         - statmech/joint-distribution.qmd
+        - statmech/perron-frobenius.qmd
     - thermo/index.qmd
     - mechanics/index.qmd
     - quantum/index.qmd

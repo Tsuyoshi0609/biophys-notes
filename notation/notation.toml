@@ -139,3 +139,10 @@ name = "idmat"
 tex = '\mathbf{I}'
 meaning = "単位行列"
 domain = "math"
+
+[[symbol]]
+name = "statdist"
+tex = '\pi'
+meaning = "定常分布"
+note = "行ベクトル。遷移行列を右から掛けても変わらない確率ベクトル"
+domain = "stochastic"

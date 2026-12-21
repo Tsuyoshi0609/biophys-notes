@@ -10,6 +10,7 @@
     "statmech/index.qmd": "c78d2c894b4925af",
     "statmech/joint-distribution.qmd": "4b4ae9220e7e6207",
     "statmech/markov-chains.qmd": "4de4372f22c1c34b",
+    "statmech/perron-frobenius.qmd": "2988a5c928215db6",
     "terms/index.qmd": "5ba27105ba72bcf8",
     "thermo/index.qmd": "55402e472e2604af"
 }

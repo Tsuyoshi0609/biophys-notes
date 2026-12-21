@@ -419,6 +419,46 @@
                 "ja": [],
                 "en": []
             }
+        },
+        {
+            "ja": "既約",
+            "yomi": "きやく",
+            "en": "irreducible",
+            "description": "どの状態からどの状態へも行ける行列・連鎖",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "周期",
+            "yomi": "しゅうき",
+            "en": "period",
+            "description": "同じ状態に戻れるステップ数の最大公約数",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "非周期的",
+            "yomi": "ひしゅうきてき",
+            "en": "aperiodic",
+            "description": "周期が 1 であること",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "ペロン–フロベニウスの定理",
+            "yomi": "ぺろんふろべにうすのていり",
+            "en": "Perron–Frobenius theorem",
+            "description": "成分が 0 以上の既約な行列の主固有値の定理",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
         }
     ]
 }

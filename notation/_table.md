@@ -10,6 +10,7 @@
 | $\probcomp{i}{t}$ | 時刻 t に状態 i にいる確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
 | $\Joint$ | 同時分布を並べた行列 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) | 行は時刻 0 の状態、列は k ステップ後の状態 |
 | $\jointcomp{i}{j}$ | 時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) |  |
+| $\statdist$ | 定常分布 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 行ベクトル。遷移行列を右から掛けても変わらない確率ベクトル |
 
 ## 数学
 
@@ -17,11 +18,11 @@
 |:-:|---|---|---|
 | $\Expect$ | 期待値 | [確率行列による時間発展](../math/vectors-matrices.qmd) |  |
 | $\Prob$ | 確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
-| $\sqmat$ | 一般の正方行列 | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
-| $\eigval$ | 固有値 | [行列のスペクトル分解](../math/eigenvectors.qmd) | 番号 a は、絶対値が大きい順に 1 から付ける |
-| $\righteig$ | 右固有ベクトル（列ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
-| $\lefteig$ | 左固有ベクトル（行ベクトル） | [行列のスペクトル分解](../math/eigenvectors.qmd) |  |
-| $\trans{\sqmat}$ | 転置 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
+| $\sqmat$ | 一般の正方行列 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
+| $\eigval$ | 固有値 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 番号 a は、絶対値が大きい順に 1 から付ける |
+| $\righteig$ | 右固有ベクトル（列ベクトル） | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
+| $\lefteig$ | 左固有ベクトル（行ベクトル） | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
+| $\trans{\sqmat}$ | 転置 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
 | $\colvec$ | 一般の列ベクトル | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
 | $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) | 番号 a は、固有値の番号と同じ |
 | $\idmat$ | 単位行列 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |

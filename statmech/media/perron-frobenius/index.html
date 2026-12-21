@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定常分布とペロン–フロベニウスの定理</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--ink:#22282f;--sub:#5a6570;--line:#d5d8d6;--card:#fff;
+--s1:#3f7fd6;--s2:#e2a22e;--s3:#1f9a83;--goal:#a93279;--goalbg:#fbeff6;--def:#40566e;--defbg:#eef3f8;--bad:#c2452d;--ok:#1b7d55}
+@media(prefers-color-scheme:dark){:root{--bg:#15191e;--ink:#e6e9ec;--sub:#a5b0ba;--line:#39424b;--card:#1d232a;
+--s1:#5b97e6;--s2:#e0a63e;--s3:#2fae95;--goal:#ef83bf;--goalbg:#33202c;--def:#a3bdd8;--defbg:#202b37;--bad:#f0836c;--ok:#5cc796}}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 72px}
+main>*{max-width:714px;margin-left:auto;margin-right:auto}main>.wide{max-width:none}
+h1{font-size:1.75em;line-height:1.35;margin-top:.4em}h2{font-size:1.32em;line-height:1.45;margin-top:2.7em;padding-top:.7em;border-top:2px solid var(--line)}
+h3{font-size:1.05em;margin-top:1.9em;margin-bottom:.3em}p{margin-top:.75em;margin-bottom:.75em}
+.answer,.thm{border-left:5px solid var(--goal);background:var(--goalbg);padding:10px 20px;border-radius:0 8px 8px 0;margin-top:1.4em;margin-bottom:1.4em}
+.answer{font-size:1.06em}.def{border-left:5px solid var(--def);background:var(--defbg);padding:10px 20px;border-radius:0 8px 8px 0;margin-top:1.4em;margin-bottom:1.4em}
+.tag{font-weight:700;color:var(--goal);display:block}.def .tag{color:var(--def)}
+.aside{color:var(--sub);font-size:.9em;border-left:2px solid var(--line);padding-left:16px}
+figure{margin-top:1.6em;margin-bottom:1.6em;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+figcaption{font-size:.9em;color:var(--sub);margin-top:10px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:20px}
+.panel h4{margin:0;font-size:1em}.verdict{font-size:.92em;font-weight:600;margin:0;min-height:1.8em}
+.ok{color:var(--ok)}.ng{color:var(--bad)}
+svg{display:block;width:100%;height:auto;font-family:"Hiragino Sans","Noto Sans JP",sans-serif}svg text{fill:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.88em;margin-bottom:12px}.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.scroll{overflow-x:auto;overflow-y:hidden}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+table{border-collapse:collapse;width:100%;font-size:.92em}th,td{border-bottom:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:middle}thead th{color:var(--sub);font-weight:600}
+td svg{width:190px}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;color:var(--def);font-weight:600;padding:4px 0}
+.drag{touch-action:none;cursor:ns-resize}.edge:focus{outline:none}.edge:focus-visible path:last-child{stroke:var(--goal)}.drag:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+.edge{cursor:pointer}.two{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:24px;align-items:center}
+.narrow{grid-template-columns:minmax(200px,240px) 1fr}.checks{list-style:none;padding:0;margin:0 0 12px;font-size:.95em}.checks b{display:inline-block;width:1.5em}
+button{font:inherit;font-size:.9em;padding:8px 14px;border:1px solid var(--def);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+.q{margin-top:1.6em}.src{font-size:.88em}a{color:var(--def)}
+@media(max-width:700px){.two,.narrow{grid-template-columns:1fr}#bars svg{max-width:240px;margin:0 auto}main{padding:20px 16px 56px}body{font-size:16px}
+.cmp thead{display:none}.cmp tr{display:block;border-bottom:2px solid var(--line);padding:8px 0}.cmp th,.cmp td{display:flex;justify-content:space-between;gap:12px;align-items:center;border:0;padding:4px 0}.cmp td::before{content:attr(data-l);color:var(--sub)}}
+</style></head><body><main>
+
+<h1>定常分布とペロン–フロベニウスの定理</h1>
+<p>タンパク質の分子が、3 つの状態の間を確率的に移っていくとします。十分に多くのステップがたつと、はじめにどの状態にいたかは、確率に影響しなくなるでしょうか。</p>
+<div class="answer">影響が消えるマルコフ連鎖と、消えないマルコフ連鎖があります。どちらになるかは、遷移行列の<strong>どの成分が正か</strong>だけで決まります。</div>
+<p>このページを読むと、次のことができるようになります。</p>
+<ul>
+<li>影響が消えたあとの確率ベクトルを、連立方程式で求める</li>
+<li>状態の間の移り方だけを見て、影響が消える連鎖かどうかを判定する</li>
+<li>行の和が 1 でない行列でも、絶対値の最も大きい固有値の符号を、計算する前に言う</li>
+</ul>
+
+<h2>3 つの連鎖で、確率の動きを見比べる</h2>
+<p>$k$ ステップ後の確率ベクトル $\probvec{k}$ は、はじめの確率ベクトル $\probvec{0}$ と遷移行列 $\Pmat$ から求まります。確率ベクトルは行ベクトルです。$\Pmat$ の行は今の状態、列は 1 ステップ後の状態を表します。</p>
+$$\probvec{k}=\probvec{0}\,\Pmat^{k}$$
+<p>この式で、3 つの連鎖を計算しました。矢印の横の遷移確率は、どれも例として決めた値です。</p>
+<ul>
+<li><strong>例の系</strong>は、タンパク質の分子の状態を 3 つに粗く分けた連鎖です。状態 1 はほどけた状態 U、状態 2 は境界の状態 B、状態 3 は折りたたまれた状態 F です。</li>
+<li><strong>2 つに分かれた連鎖</strong>と<strong>交互に移る連鎖</strong>は、見比べるために作った 3 状態の連鎖です。</li>
+</ul>
+<p>図の横方向は、ステップ数 $k$ です。縦の帯 1 本が、1 つの $\probvec{k}$ を表します。帯の中の色の高さは、その色の状態にいる確率です。</p>
+<figure class="wide" id="fig1"><div class="legend"><span><i style="background:var(--s1)"></i>状態 1（例の系では U）</span><span><i style="background:var(--s2)"></i>状態 2（例の系では B）</span><span><i style="background:var(--s3)"></i>状態 3（例の系では F）</span></div>
+<div class="panels" id="panels1"></div>
+<figcaption>図 1　同じ連鎖を、状態 1・2・3 のそれぞれから始めたときの確率の動き。始めた状態の確率を 1 として、$k=0$ から $@{K}$ まで計算した。</figcaption></figure>
+<p>例の系だけ、始めた状態の影響が消えます。何が 3 つの連鎖を分けるのかを、近づく先を求める所から順に調べます。</p>
+
+<h2>1. 近づく先を求める：定常分布</h2>
+<p>確率ベクトルがある行ベクトルに近づくなら、その行ベクトルは、もう 1 ステップ進めても変わりません。$\probvec{k+1}=\probvec{k}\Pmat$ の両辺が、同じものに近づくからです。そこで、変わらない確率ベクトルに名前を付けます。</p>
+<div class="def" id="def-stationary"><span class="tag">定義 1（定常分布）</span>確率ベクトル $\statdist$ が次の式を満たすとき、$\statdist$ を、遷移行列 $\Pmat$ の連鎖の<strong>定常分布</strong>（stationary distribution）と呼びます。
+$$\statdist\,\Pmat=\statdist$$</div>
+<p>定義 1 の式は、$\statdist\Pmat=1\cdot\statdist$ とも書けます。だから定常分布は、<strong>固有値 1 の左固有ベクトル</strong>のうち、成分が 0 以上で和が 1 のものです。</p>
+<h3>例の系で求める</h3>
+<p>例の系の遷移行列は、図 1 の値を並べた行列です。</p>
+$$\Pmat=@{tex.P}$$
+<p>$\statdist\Pmat=\statdist$ を列ごとに書くと、式が 3 本できます。このうち、1 列めと 3 列めの式を使います。</p>
+$$\begin{aligned}@{P.0.0}\,\statdist_{\mathrm U}+@{P.1.0}\,\statdist_{\mathrm B}&=\statdist_{\mathrm U}&&\Rightarrow&\statdist_{\mathrm U}&=@{r.UB}\,\statdist_{\mathrm B}\\ @{P.1.2}\,\statdist_{\mathrm B}+@{P.2.2}\,\statdist_{\mathrm F}&=\statdist_{\mathrm F}&&\Rightarrow&\statdist_{\mathrm F}&=@{r.FB}\,\statdist_{\mathrm B}\end{aligned}$$
+<p>2 列めの式は、新しいことを言いません。$\Pmat$ の行の和が 1 なので、3 本の式を足すと、両辺が同じになるからです。代わりに、確率の和が 1 であることを使います。</p>
+$$(@{r.UB}+1+@{r.FB})\,\statdist_{\mathrm B}=1\quad\Rightarrow\quad\statdist=(\statdist_{\mathrm U},\statdist_{\mathrm B},\statdist_{\mathrm F})=@{tex.piP}$$
+<p>$\Pmat$ を右から掛けて、変わらないことを確かめます。</p>
+$$\begin{aligned}\text{U：}\;&@{piP.0}\times@{P.0.0}+@{piP.1}\times@{P.1.0}=@{piPP.0}\\ \text{B：}\;&@{piP.0}\times@{P.0.1}+@{piP.1}\times@{P.1.1}+@{piP.2}\times@{P.2.1}=@{piPP.1}\\ \text{F：}\;&@{piP.1}\times@{P.1.2}+@{piP.2}\times@{P.2.2}=@{piPP.2}\end{aligned}$$
+<p>状態の数が有限なら、どの遷移行列にも、定常分布が少なくとも 1 つあります <a href="#src-lpw">[1, 命題 1.14・補題 1.26]</a>。残る問いは 2 つです。定常分布は<strong>ただ 1 つ</strong>でしょうか。どの初期分布からも、そこへ<strong>近づく</strong>でしょうか。</p>
+
+<h2>2. ただ 1 つか：既約性</h2>
+<p>2 つに分かれた連鎖の定常分布を、同じ手順で求めます。</p>
+$$\Pmat_{\mathrm{split}}=@{tex.S}$$
+<p>1 列めの式から、状態 1 と 2 の成分の比が決まります。3 列めの式は $\statdist_3=\statdist_3$ となり、状態 3 の成分を決めません。</p>
+$$@{S.0.0}\,\statdist_1+@{S.1.0}\,\statdist_2=\statdist_1\quad\Rightarrow\quad\statdist_1=@{r.S12}\,\statdist_2$$
+<p>状態 1 と 2 の成分の和を $s$ と置きます。$0\le s\le 1$ のどの $s$ でも、次の行ベクトルは定常分布です。だから、定常分布は<strong>無数に</strong>あります。</p>
+$$\statdist=s\,@{tex.piS1}+(1-s)\,@{tex.piS2}$$
+<p>初期分布の影響が残る理由も、$s$ で分かります。状態 1・2 と状態 3 の間には、移る道がありません。だから、状態 1 か 2 にいる確率の和 $s$ は、何ステップたっても初期分布の値のままです。初期分布の $s$ が違えば、近づく先も違います。</p>
+<p>固有値にも、同じことが表れます。固有値は、固有方程式の左辺を因数分解すると求まります。</p>
+$$\det(\eigval\idmat-\Pmat_{\mathrm{split}})=(\eigval-1)\{(\eigval-@{S.0.0})(\eigval-@{S.1.1})-@{S.0.1}\times@{S.1.0}\}=(\eigval-1)^2(\eigval-@{eS.2})$$
+<p>固有値 1 が 2 つあります。左固有ベクトルも、$@{tex.piS1}$ と $@{tex.piS2}$ の 2 本がとれます。</p>
+<p>この連鎖に欠けているのは、状態 1 から状態 3 へ行く道です。欠けた性質を、成分が 0 以上の正方行列すべてについて定義します。</p>
+<div class="def" id="def-irreducible"><span class="tag">定義 2（既約性）</span>成分が 0 以上の正方行列 $\sqmat$ が<strong>既約</strong>（irreducible）であるとは、どの $i$ と $j$ の組にも、次の式を満たすステップ数 $k\ge1$ があることです。
+$$(\sqmat^{k})_{ij}>0$$遷移行列が既約な連鎖を、既約な連鎖と呼びます。</div>
+<p>$(\Pmat^k)_{ij}$ は、状態 $i$ から始めて $k$ ステップ後に状態 $j$ にいる確率です。だから、正の成分を矢印に描けば、既約かどうかが分かります。<strong>どの状態からどの状態へも、矢印をたどって行ければ既約</strong>です。必要なステップ数は、組ごとに違ってかまいません。</p>
+<p>例の系では、U→B→F と F→B→U の道があります。どの状態にも、同じ状態に戻る道もあります。だから、例の系は既約です。</p>
+
+<h2>3. 近づくか：非周期性</h2>
+<p>交互に移る連鎖は、既約です。1→2→3 と 3→2→1 の道があり、どの状態にも 2 ステップで戻れます。</p>
+$$\Pmat_{\mathrm{alt}}=@{tex.C}$$
+<p>定常分布は、1 列めの式、3 列めの式、確率の和の 3 つから、ただ 1 つに決まります。</p>
+$$\statdist_1=@{C.1.0}\,\statdist_2,\quad\statdist_3=@{C.1.2}\,\statdist_2,\quad\statdist_1+\statdist_2+\statdist_3=1\quad\Rightarrow\quad\statdist=@{tex.piC}$$
+<p>それでも、状態 1 から始めた確率ベクトルは、この $\statdist$ に近づきません。$\Pmat_{\mathrm{alt}}$ を 1 回ずつ掛けると、2 つの確率ベクトルが交互に現れます。</p>
+$$@{tex.c0}\to@{tex.c1}\to@{tex.c2}\to@{tex.c3}\to@{tex.c4}\to\cdots$$
+<h3>揺れが止まらない理由を、固有値で見る</h3>
+$$\det(\eigval\idmat-\Pmat_{\mathrm{alt}})=\eigval^3-(@{C.1.0}+@{C.1.2})\,\eigval=\eigval(\eigval-1)(\eigval+1)$$
+<p>固有値は $1,-1,0$ です。3 つとも違うので、スペクトル分解が使えます。固有値 $-1$ の固有ベクトルは、固有値の式を解いて、次のようにとれます。</p>
+$$\lefteig_2=@{tex.phiC},\qquad\righteig_2=\trans{(1,-1,1)},\qquad\lefteig_2\righteig_2=1$$
+<p>状態 1 から始めると、$\lefteig_2$ の項の係数は $\probvec{0}\righteig_2=1$ です。固有値 0 の項は、$k\ge1$ で消えます。残る項は 2 つです。</p>
+$$\probvec{k}=\statdist+(-1)^{k}\,\lefteig_2\qquad(k\ge1)$$
+<p>$-1$ の絶対値は 1 なので、2 つめの項は小さくならず、符号だけが入れ替わります。ステップごとの $\probvec{k}$ を平均すると、2 つめの項は打ち消し合います。だから、<strong>平均</strong>は $\statdist$ に近づきます。</p>
+<p>揺れの元は、状態 1 に戻れるステップ数が 2、4、6、… に限られることです。このステップ数の刻みを、周期として定義します。</p>
+<div class="def" id="def-aperiodic"><span class="tag">定義 3（周期・非周期性）</span>成分が 0 以上の既約な正方行列 $\sqmat$ で、状態 $i$ の<strong>周期</strong>（period）とは、$(\sqmat^k)_{ii}>0$ となるすべての $k\ge1$ の最大公約数です。周期は、どの状態でも同じ値になります <a href="#src-lpw">[1, 補題 1.6]</a>。周期が 1 のとき<strong>非周期的</strong>（aperiodic）、2 以上のとき<strong>周期的</strong>と呼びます。</div>
+<p class="aside">文献 [1] の補題 1.6 と、4 節で使う命題 1.7 は、遷移行列について書かれています。どちらも、証明が使うのは、どの成分が正かだけです。だから、行の和が 1 でない行列でも成り立ちます。</p>
+<p>交互に移る連鎖の周期は、2 です。一方、例の系は非周期的です。U に留まる確率が $@{P.0.0}$ で正なので、U に戻れるステップ数に 1 が入ります。だから、最大公約数は 1 です。</p>
+<p>同じ理由で、<strong>既約な連鎖で、留まる確率が正の状態が 1 つでもあれば、非周期的</strong>です。</p>
+
+<h3>初期分布を自由に変えて確かめる</h3>
+<p>下の 3 本の棒は、初期分布 $\probvec{0}$ です。棒の上の端を上下に引くと、3 つの連鎖が同じ初期分布から動き直します。<strong>帯の右端が、初期分布につられて変わるか</strong>を見てください。</p>
+<figure class="wide" id="w1"><div class="two narrow"><div id="bars"></div><div class="panels" id="panels2" style="grid-template-columns:1fr;gap:10px"></div></div>
+<figcaption>図 2　$k=0$ から $@{K}$ までの $\probvec{k}$。右の枠つきの棒は、定常分布 $\statdist$ である。2 つに分かれた連鎖では、初期分布と同じ $s$ をもつ定常分布を描いた。</figcaption></figure>
+
+<h2>4. どの行列でも言えること：ペロン–フロベニウスの定理</h2>
+<p>ここまでは、3 つの例の計算です。すべての連鎖について言うには、固有値の一般の定理が要ります。次の定理は、行の和が 1 であることを使いません。そのため、遷移行列より広く、成分が 0 以上の正方行列に使えます。</p>
+<p>準備として、固有値の絶対値の最大を<strong>スペクトル半径</strong>と呼び、$\rho(\sqmat)$ と書きます。固有方程式の重解でない固有値を、<strong>単純</strong>な固有値と呼びます。</p>
+<div class="thm" id="thm-pf"><span class="tag">定理 1（ペロン–フロベニウスの定理）</span>$\sqmat$ を、成分が 0 以上の<strong>既約</strong>な正方行列とします。
+<ol>
+<li>$\rho(\sqmat)$ は正の実数で、$\sqmat$ の単純な固有値です。これを $\eigval_1$ と書きます。</li>
+<li>$\eigval_1$ の右固有ベクトル $\righteig_1$ と左固有ベクトル $\lefteig_1$ は、成分をすべて正にとれます。</li>
+<li>成分がすべて 0 以上の固有ベクトルをもつ固有値は、$\eigval_1$ だけです。</li>
+<li>$\sqmat$ が<strong>非周期的</strong>でもあれば、ほかの固有値の絶対値は、どれも $\eigval_1$ より小さくなります。周期的なら、絶対値が $\eigval_1$ と等しい固有値が、ほかにもあります。</li>
+</ol>
+$$\sqmat\righteig_1=\eigval_1\righteig_1,\quad\lefteig_1\sqmat=\eigval_1\lefteig_1,\quad\eigval_1=\rho(\sqmat)>0,\quad(\righteig_1)_i>0,\;(\lefteig_1)_i>0$$</div>
+<p class="aside">この定理は証明せず、文献の結果として使います。1〜3 は <a href="#src-meyer">[2, 式 (8.3.6)〜(8.3.9)]</a> です。左固有ベクトルについては、$\trans{\sqmat}$ に同じ定理を使います。4 は、「既約で非周期的なら、ある $r$ で $\sqmat^r$ の成分がすべて正になる」<a href="#src-lpw">[1, 命題 1.7]</a> と、その性質（<strong>原始的</strong>、primitive）の判定 <a href="#src-meyer">[2, 式 (8.3.16)]</a> から出ます。</p>
+
+<h3>行の和が 1 でない行列で、計算の前に言う</h3>
+<p>例として、行の和が $@{rowA.0}$ と $@{rowA.1}$ の行列を決めます。</p>
+$$\sqmat=@{tex.A}$$
+<ol>
+<li>1 行 2 列と 2 行 1 列の成分が正です。1→2→1 とたどれるので、既約です。</li>
+<li>1 行 1 列の成分が正です。1 に 1 ステップで戻れるので、非周期的です。</li>
+<li>定理 1 から、絶対値の最も大きい固有値は<strong>正の実数で、1 つだけ</strong>です。その左右の固有ベクトルの成分は、<strong>すべて正に</strong>とれます。</li>
+</ol>
+<p>固有値を計算して、答え合わせをします。</p>
+$$\det(\eigval\idmat-\sqmat)=\eigval^2-\eigval-@{A.0.1}\times@{A.1.0}=(\eigval-@{eA.0})(\eigval+@{eA2abs})$$
+$$\eigval_1=@{eA.0}:\;\righteig_1=\trans{(3,1)},\;\lefteig_1=(1,1)\qquad\eigval_2=@{eA.1}:\;\righteig_2=\trans{(1,-1)}$$
+<p>$\eigval_1$ の固有ベクトルは、成分がすべて正です。$\eigval_2$ の固有ベクトルには、正と負の成分が混ざります。定理 1 の 3 のとおりです。</p>
+
+<h3>遷移行列に使う</h3>
+<p>遷移行列は、定理 1 の特別な場合です。行の和が 1 なので、成分がすべて 1 の列ベクトルは、固有値 1 の右固有ベクトルです。この列ベクトルの成分は、すべて正です。だから、定理 1 の 3 から $\eigval_1=1$ です。</p>
+<p>$\eigval_1$ は単純なので、左固有ベクトル $\lefteig_1$ は、定数倍を除いて 1 本に決まります。その成分をすべて正にとり、和を 1 にそろえた行ベクトルが $\statdist$ です。</p>
+<div class="thm" id="cor-unique"><span class="tag">系 1（定常分布の一意性）</span>有限個の状態の<strong>既約</strong>な連鎖では、定常分布は<strong>ただ 1 つ</strong>で、その成分はすべて正です。</div>
+
+<h2>5. どの初期分布からも近づく条件</h2>
+<div class="thm" id="thm-convergence"><span class="tag">定理 2（定常分布への収束）</span>有限個の状態の連鎖が<strong>既約で非周期的</strong>なら、どの初期分布 $\probvec{0}$ からも、確率ベクトルはただ 1 つの定常分布 $\statdist$ に近づきます。
+$$\lim_{k\to\infty}\probvec{0}\,\Pmat^{k}=\statdist$$</div>
+<p>証明では、確率ベクトルと $\statdist$ の離れ具合が縮むことを示します。スペクトル分解は使いません。対角化できない遷移行列もあるからです。</p>
+<h3>証明</h3>
+<p>2 つの確率ベクトル $p$ と $q$ の<strong>離れ具合</strong>を、成分の差の絶対値で測ります。</p>
+$$D(p,q)=0.5\sum_j|p_j-q_j|$$
+<ol>
+<li><strong>成分がすべて正の冪をとります。</strong>既約で非周期的なので、ある $r$ で $\Pmat^r$ の成分がすべて正になります <a href="#src-lpw">[1, 命題 1.7]</a>。例の系では $r=2$ です。
+$$\Pmat^{2}=@{tex.P2}$$</li>
+<li><strong>どの行にも共通な分を取り出します。</strong>$\Pmat^r$ の $j$ 列めの最小の成分を $m_j$ と書き、その和を $\delta$ と書きます。$m_j$ はすべて正なので、$\delta>0$ です。例の系では、次の値です。
+$$\delta=@{m.0}+@{m.1}+@{m.2}=@{delta}$$</li>
+<li><strong>残りも確率行列です。</strong>$\delta&lt;1$ なら、残りを $1-\delta$ で割った行列 $\mathbf Q$ は、成分が 0 以上で、行の和が 1 です。
+$$(\Pmat^r)_{ij}=m_j+(1-\delta)\,Q_{ij}$$</li>
+<li><strong>共通な分は、差をとると消えます。</strong>$p$ と $q$ の和は、どちらも 1 だからです。
+$$p\,\Pmat^r-q\,\Pmat^r=(1-\delta)\,(p-q)\,\mathbf Q$$</li>
+<li><strong>離れ具合が縮みます。</strong>$\mathbf Q$ の成分は 0 以上で、行の和が 1 です。だから、$\mathbf Q$ を掛けても、差の絶対値の和は増えません。
+$$D(p\,\Pmat^r,\,q\,\Pmat^r)\le(1-\delta)\,D(p,q)$$</li>
+</ol>
+<p>$p=\probvec{k}$、$q=\statdist$ と置きます。$\statdist\Pmat^r=\statdist$ なので、$r$ ステップごとに、離れ具合は $1-\delta$ 倍以下になります。途中のステップでも、離れ具合は増えません。だから、離れ具合は 0 に近づきます。$\delta=1$ なら、$\Pmat^r$ の行がすべて同じなので、$r$ ステップで 0 になります。（証明終わり）</p>
+<h3>例の系では、どれだけ速く近づくか</h3>
+<p>例の系の固有値を求めます。</p>
+$$\det(\eigval\idmat-\Pmat)\begin{aligned}[t]&=(\eigval-@{P.0.0})\{(\eigval-@{P.1.1})(\eigval-@{P.2.2})-@{P.1.2}\times@{P.2.1}-@{P.0.1}\times@{P.1.0}\}\\&=(\eigval-1)(\eigval-@{eP.1})(\eigval-@{eP.2})\end{aligned}$$
+<p>U から始めたときの離れ具合を、$\probvec{k}=\probvec{0}\Pmat^k$ から計算します。</p>
+$$D(\probvec{10},\statdist)=@{D10},\qquad D(\probvec{11},\statdist)=@{D11}\approx@{eP.1}\times@{D10}$$
+<p>1 ステップごとの縮み方は、2 番目に大きい固有値の絶対値 $@{eP.1}$ とほぼ同じです。$@{eP.1}$ という値は、既約で非周期的なことから出るのではなく、例の系の遷移確率で決まります。</p>
+
+<h3>3 つの連鎖を、固有値と並べて見る</h3>
+<p>表の固有値は、2〜5 節の固有方程式で求めた値です。</p>
+<div class="wide"><table class="cmp"><thead><tr><th>連鎖</th><th>既約</th><th>非周期的</th><th>固有値（丸 1 つが 1 個）</th><th>絶対値が 1</th><th>定常分布</th><th>どこからも近づく</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p>例の系では、絶対値が 1 の固有値が 1 だけで、確率ベクトルは $\statdist$ に落ち着きます。2 つに分かれた連鎖では、固有値 1 が 2 つあり、定常分布が 1 つに決まりません。交互に移る連鎖では、固有値 $-1$ が加わり、揺れが残ります。</p>
+<p>揺れのほうは、いつも個数で言えます。既約な連鎖の周期が $d$ なら、絶対値が 1 の固有値は<strong>ちょうど $d$ 個</strong>です <a href="#src-meyer">[2, 8.4 節]</a>。</p>
+
+<h2>6. 遷移行列を渡されたときの判定</h2>
+<p>正の成分を矢印に描き、次の順に調べます。</p>
+<ol>
+<li><strong>既約か。</strong>どの状態からどの状態へも行けるなら、定常分布はただ 1 つです（系 1）。</li>
+<li><strong>非周期的か。</strong>既約で、留まる確率が正の状態が 1 つでもあれば、非周期的です。無ければ、ある状態に戻れるステップ数の最大公約数を求めます。1 なら、どの初期分布からも近づきます（定理 2）。</li>
+</ol>
+<h3>既約でなかったとき</h3>
+<p>入ると外へ出られず、中のどの状態どうしも行き来できる状態の組を、<strong>抜け出せない組</strong>と呼びます。この組の数を数えます <a href="#src-lpw">[1, 命題 1.29]</a>。</p>
+<ul>
+<li>1 つだけなら、定常分布はただ 1 つです。組の外の状態の成分は、0 です。</li>
+<li>2 つ以上なら、定常分布は無数にあります。2 つに分かれた連鎖では、状態 1・2 の組と、状態 3 の組がありました。</li>
+</ul>
+<p>1 つだけのとき、組の外にいる確率は 0 に近づきます。だから、近づくかどうかは、組の中だけを 1 つの既約な連鎖と見て、周期で判定できます。</p>
+<h3>矢印を消して、性質を欠けさせる</h3>
+<p>矢印を押すと、消えたり現れたりします。<strong>どの矢印を消すと、✓ が ✗ に変わるか</strong>を見てください。はじめの矢印は、例の系と同じです。確率は、出ていく矢印に等しく分けます。</p>
+<figure class="wide" id="w2"><div class="two"><div><div id="graph"></div><p style="font-size:.88em;margin:4px 0" id="gmsg" role="status">破線は、消えている矢印です。</p><button type="button" id="reset">例の系の矢印に戻す</button></div><div><ul class="checks" id="checks" aria-live="polite"></ul><div id="gstrips"></div></div></div>
+<figcaption>図 2　矢印から判定した性質と、状態 1・2・3 のそれぞれから始めた確率の動き。確率は、出ていく矢印に等しく分けた。</figcaption></figure>
+
+<h2>確かめの問い</h2>
+<div class="q"><p><strong>問 1.</strong> 次の連鎖の定常分布を求めてください。どの初期分布からも、そこへ近づきますか。</p>
+$$@{tex.Q1}$$
+<details><summary>答えを見る</summary><p>2 列めの式から $@{Q1.0.1}\,\statdist_1=@{Q1.1.1c}\,\statdist_2$、3 列めの式から $@{Q1.1.2}\,\statdist_2=\statdist_3$ です。和を 1 にすると、$\statdist=@{tex.piQ1}$ です。1→2→3→1 とたどれるので、既約です。状態 1 に留まる確率が正なので、非周期的です。だから、どの初期分布からも近づきます（定理 2）。</p></details></div>
+<div class="q"><p><strong>問 2.</strong> 次の連鎖の定常分布はいくつありますか。状態 1 から始めると、確率ベクトルはどう動きますか。絶対値が 1 の固有値は、いくつありますか。</p>
+$$@{tex.Q2}$$
+<details><summary>答えを見る</summary><p>1→2→1 と 1→3→1 の道があり、2 と 3 の間も 1 を通って行けるので、既約です。定常分布はただ 1 つで、$@{tex.piQ2}$ です。状態 1 に戻れるステップ数は 2、4、6、… なので、周期は 2 です。確率ベクトルは $@{tex.q0}$ と $@{tex.q1}$ を交互にとり、近づきません。絶対値が 1 の固有値は、1 と $-1$ の 2 個です。</p></details></div>
+<div class="q"><p><strong>問 3.</strong> 次の行列の固有値を計算する前に、絶対値の最も大きい固有値と、その固有ベクトルについて何が言えますか。</p>
+$$@{tex.Q3}$$
+<details><summary>答えを見る</summary><p>成分は 0 以上です。1→2→1 とたどれるので既約で、1 行 1 列の成分が正なので非周期的です。だから、絶対値の最も大きい固有値は正の実数で、1 つだけです。その左右の固有ベクトルの成分は、すべて正にとれます。計算すると、固有値は $@{eQ3.0}$ と $@{eQ3.1}$ です。固有値 $@{eQ3.0}$ の右固有ベクトルは $\trans{(1,1)}$、左固有ベクトルは $(3,2)$ です。</p></details></div>
+
+<h2>出典</h2>
+<ol class="src">
+<li id="src-lpw">D. A. Levin, Y. Peres, E. L. Wilmer, <a href="https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf"><em>Markov Chains and Mixing Times</em>, 2nd ed.</a> (2017)。定理 2 は、この本の定理 4.9 に当たります。</li>
+<li id="src-meyer">C. D. Meyer, <em>Matrix Analysis and Applied Linear Algebra</em>, SIAM (2000)、第 8 章。</li>
+</ol>
+</main>
+<script>
+"use strict";
+const K=40,mul=(A,B)=>A.map(r=>B[0].map((_,j)=>r.reduce((s,a,i)=>s+a*B[i][j],0)));
+const step=(p,P)=>mul([p],P)[0];
+const run=(p,P,n=K)=>{const o=[p];for(let k=0;k<n;k++)o.push(step(o[k],P));return o};
+const dist=(p,q)=>.5*p.reduce((s,a,i)=>s+Math.abs(a-q[i]),0);
+const fmt=x=>String(+(+x).toFixed(3)).replace("-0.000","0");
+const matT=M=>"\\begin{pmatrix}"+M.map(r=>r.map(fmt).join("&")).join("\\\\")+"\\end{pmatrix}";
+const vecT=v=>"("+v.map(fmt).join(",\\,")+")";
+const E3=[[1,0,0],[0,1,0],[0,0,1]];
+function facts(){
+ const P=[[.9,.1,0],[.3,.3,.4],[0,.1,.9]],S=[[.8,.2,0],[.3,.7,0],[0,0,1]],C=[[0,1,0],[.4,0,.6],[0,1,0]],A=[[1,1.5],[.5,0]];
+ const Q1=[[.8,.2,0],[0,.5,.5],[1,0,0]],Q2=[[0,.5,.5],[1,0,0],[1,0,0]],Q3=[[1,2],[3,0]];
+ const norm=v=>{const s=v.reduce((a,b)=>a+b,0);return v.map(x=>x/s)};
+ const r={UB:P[1][0]/(1-P[0][0]),FB:P[1][2]/(1-P[2][2]),S12:S[1][0]/(1-S[0][0])};
+ const piP=norm([r.UB,1,r.FB]),piS1=norm([r.S12,1,0]),piS2=[0,0,1],piC=norm([C[1][0],1,C[1][2]]);
+ const piQ1=norm([(1-Q1[1][1])/Q1[0][1],1,Q1[1][2]]),piQ2=norm([1,Q2[0][1],Q2[0][2]]);
+ const eig2=M=>{const t=M[0][0]+M[1][1],d=M[0][0]*M[1][1]-M[0][1]*M[1][0],q=Math.sqrt(t*t-4*d);return[(t+q)/2,(t-q)/2]};
+ // 固有値 1 を除いた 2 つは、跡と行列式から求まる
+ const det=M=>M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+ const eig3=M=>{const t=M[0][0]+M[1][1]+M[2][2]-1,d=det(M),q=Math.sqrt(t*t-4*d);return[1,(t+q)/2,(t-q)/2].map(x=>+x.toFixed(10)).sort((a,b)=>Math.abs(b)-Math.abs(a)||b-a)};
+ const P2=mul(P,P),m=[0,1,2].map(j=>Math.min(...P2.map(x=>x[j]))),delta=m.reduce((a,b)=>a+b,0);
+ const u=run(E3[0],P),c=run(E3[0],C),q=run(E3[0],Q2),phiC=[piC[0],-piC[1],piC[2]],eA=eig2(A);
+ return{K,P,S,C,A,Q1:Object.assign(Q1.map(x=>[...x]),{}),Q2,Q3,r,piP,piPP:step(piP,P),piS1,piS2,piC,piQ1,piQ2,m,delta,D10:dist(u[10],piP),D11:dist(u[11],piP),
+  eP:eig3(P),eS:eig3(S),eC:eig3(C),eA,eA2abs:-eA[1],eQ3:eig2(Q3),rowA:A.map(x=>x[0]+x[1]),phiC,
+  tex:{P:matT(P),S:matT(S),C:matT(C),A:matT(A),P2:matT(P2),Q1:matT(Q1),Q2:matT(Q2),Q3:matT(Q3),piP:vecT(piP),piS1:vecT(piS1),piS2:vecT(piS2),piC:vecT(piC),phiC:vecT(phiC),
+   piQ1:vecT(piQ1),piQ2:vecT(piQ2),c0:vecT(c[0]),c1:vecT(c[1]),c2:vecT(c[2]),c3:vecT(c[3]),c4:vecT(c[4]),q0:vecT(q[0]),q1:vecT(q[1])}};
+}
+// 矢印だけからの判定（adj[i][j] が真なら i→j）
+function classify(adj){
+ const n=adj.length,I=[...Array(n).keys()],R=adj.map(r=>[...r]);
+ for(const k of I)for(const i of I)for(const j of I)R[i][j]=R[i][j]||(R[i][k]&&R[k][j]);
+ const irr=I.every(i=>I.every(j=>R[i][j])),closed=[],seen=new Set();
+ for(const i of I){if(seen.has(i)||!R[i][i])continue;const g=I.filter(j=>R[i][j]&&R[j][i]);g.forEach(x=>seen.add(x));
+  if(I.every(j=>!R[i][j]||g.includes(j)))closed.push(g)}
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ const period=i=>{let g=0,row=adj[i].map(Boolean);for(let k=1;k<=4*n*n;k++){if(row[i])g=gcd(k,g);row=I.map(j=>I.some(l=>row[l]&&adj[l][j]))}return g};
+ const periods=closed.map(g=>period(g[0]));
+ return{irr,closed,periods,unique:closed.length===1,conv:closed.length===1&&periods[0]===1};
+}
+if(typeof module!=="undefined")module.exports={facts,classify,run,step,dist};
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
+ const F=facts(),$=s=>document.querySelector(s),col=["var(--s1)","var(--s2)","var(--s3)"];
+ // 本文の数を facts() から埋めて、式を組む
+ const look=p=>{if(p==="Q1.1.1c")return fmt(1-F.Q1[1][1]);const v=p.split(".").reduce((o,k)=>o?.[k],F);if(v===undefined)console.error("no fact: "+p);return typeof v==="number"?fmt(v):v};
+ const w=document.createTreeWalker(document.querySelector("main"),NodeFilter.SHOW_TEXT);
+ while(w.nextNode()){const t=w.currentNode;if(t.data.includes("@{"))t.data=t.data.replace(/@\{([^}]+)\}/g,(_,p)=>look(p))}
+ const macros={"\\Pmat":"\\mathbf{P}","\\probvec":"p(#1)","\\sqmat":"\\mathbf{A}","\\eigval":"\\lambda","\\righteig":"\\psi","\\lefteig":"\\varphi","\\trans":"#1^{\\mathsf T}","\\idmat":"\\mathbf{I}","\\statdist":"\\pi"};
+ if(window.renderMathInElement)renderMathInElement(document.querySelector("main"),{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],macros,strict:"ignore"});
+ const txt=(x,y,s,o="")=>`<text x="${x}" y="${y}" font-size="13" ${o}>${s}</text>`;
+ const strip=(seq,x,y,cw,h)=>seq.map((p,k)=>{let yy=y;return p.map((a,i)=>{const r=`<rect x="${(x+k*cw).toFixed(2)}" y="${yy.toFixed(2)}" width="${cw-.8}" height="${(a*h).toFixed(2)}" fill="${col[i]}"/>`;yy+=a*h;return r}).join("")}).join("");
+ const rows=(P,x,y,cw,h,gap,nm=[1,2,3])=>E3.map((e,i)=>txt(x-8,y+i*(h+gap)+h/2+5,`${nm[i]} から`,'text-anchor="end"')+strip(run(e,P),x,y+i*(h+gap),cw,h)).join("");
+ const axis=(x,y,cw,fs=13)=>[[0,0],[20,20],[40,40],[10,"ステップ数 k"]].map(([k,s])=>`<text x="${x+k*cw+cw/2}" y="${y}" font-size="${fs}" text-anchor="middle" style="fill:var(--sub)">${s}</text>`).join("");
+ const defs=id=>`<defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L8,4L0,8z" fill="context-stroke"/></marker></defs>`;
+ function chain(P,names,id){const X=[55,160,265],y=62;let s=defs(id);
+  for(let i=0;i<3;i++){if(P[i][i])s+=`<path d="M${X[i]-9},${y-17}C${X[i]-24},${y-46} ${X[i]+24},${y-46} ${X[i]+9},${y-17}" fill="none" stroke="var(--sub)" stroke-width="1.6" marker-end="url(#${id})"/>`+txt(X[i],y-42,fmt(P[i][i]),'text-anchor="middle"');
+   for(const j of[i-1,i+1])if(P[i]?.[j]){const d=j>i?1:-1,o=d*-8;s+=`<path d="M${X[i]+d*19},${y+o}L${X[j]-d*20},${y+o}" stroke="var(--sub)" stroke-width="1.6" marker-end="url(#${id})"/>`+txt((X[i]+X[j])/2,d>0?y-14:y+23,fmt(P[i][j]),'text-anchor="middle"')}
+   s+=`<circle cx="${X[i]}" cy="${y}" r="18" fill="${col[i]}"/><text x="${X[i]}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="700" style="fill:#10161c">${names[i]}</text>`}return s}
+ const N=["1","2","3"],chains=[["例の系",F.P,["U","B","F"],true,"U・B・F のどれから始めても、右端がほぼ同じ"],["2 つに分かれた連鎖",F.S,N,false,"1・2 からと 3 からで、右端が違う"],["交互に移る連鎖",F.C,N,false,"いつまでも揺れる"]];
+ $("#panels1").innerHTML=chains.map(([t,P,nm,ok,v],i)=>`<div class="panel"><h4>${t}</h4><p class="verdict ${ok?"ok":"ng"}">${ok?"✓":"✗"} ${v}</p><svg viewBox="0 0 320 300" role="img" aria-label="${t}の状態の図と、3 つの状態から始めた確率の動き。${v}">${chain(P,nm,"m"+i)}${rows(P,60,104,6.2,48,9,nm)}${axis(60,292,6.2)}</svg></div>`).join("");
+ // 図 2
+ let p0=[.7,.2,.1];const B={h:170,y:24,x:[22,87,152],w:44};
+ $("#bars").innerHTML=`<svg viewBox="0 0 220 236" aria-label="初期分布の棒">${txt(110,14,"初期分布 p(0)：上の端を引く",'text-anchor="middle"')}<line x1="10" x2="210" y1="${B.y+B.h}" y2="${B.y+B.h}" stroke="var(--sub)"/>`+[0,1,2].map(i=>`<g class="drag" data-i="${i}" tabindex="0" role="slider" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="1" aria-label="状態 ${i+1} から始める確率"><rect x="${B.x[i]-6}" y="${B.y}" width="${B.w+12}" height="${B.h}" fill="transparent"/><rect class="b" x="${B.x[i]}" width="${B.w}" fill="${col[i]}"/><rect class="g" x="${B.x[i]-4}" width="${B.w+8}" height="9" rx="4.5" fill="var(--ink)"/></g>${txt(B.x[i]+B.w/2,214,"状態 "+(i+1),'text-anchor="middle"')}`).join("")+"</svg>";
+ function draw2(){
+  document.querySelectorAll(".drag").forEach((g,i)=>{const y=B.y+B.h*(1-p0[i]);g.querySelector(".b").setAttribute("y",y);g.querySelector(".b").setAttribute("height",B.h*p0[i]);g.querySelector(".g").setAttribute("y",y-4.5);g.setAttribute("aria-valuenow",p0[i].toFixed(2))});
+  const s=p0[0]+p0[1],pis=[F.piP,F.piS1.map((a,i)=>s*a+(1-s)*F.piS2[i]),F.piC],amp=Math.abs(p0[0]-p0[1]+p0[2]);
+  const msg=[[true,"右端は変わらない"],[false,"右端が、初期分布につられて変わる"],amp>.02?[false,"揺れが止まらない"]:[true,"この初期分布では、揺れが消える"]];
+  $("#panels2").innerHTML=chains.map(([t,P],i)=>`<div class="panel"><p class="verdict"><span>${t}</span>　<span class="${msg[i][0]?"ok":"ng"}">${msg[i][0]?"✓":"✗"} ${msg[i][1]}</span></p><svg viewBox="0 0 470 ${i==2?82:64}" role="img" aria-label="${t}の確率の動き">${strip(run(p0,P),6,2,10,58)}${strip([pis[i]],432,2,26,58)}<rect x="430" y="1" width="29" height="60" fill="none" stroke="var(--goal)" stroke-width="2.5"/>${i==2?axis(6,76,10,10)+`<text x="444" y="76" font-size="14" font-style="italic" text-anchor="middle" style="fill:var(--goal)">π</text>`:""}</svg></div>`).join("")}
+ function setP(i,v){v=Math.min(1,Math.max(0,v));const o=[0,1,2].filter(j=>j!==i),r=p0[o[0]]+p0[o[1]],q=[];q[i]=v;o.forEach(j=>q[j]=r>1e-9?p0[j]/r*(1-v):(1-v)/2);p0=q;draw2()}
+ document.querySelectorAll(".drag").forEach((g,i)=>{const at=e=>{const r=g.ownerSVGElement.getBoundingClientRect();return 1-((e.clientY-r.top)*236/r.height-B.y)/B.h};
+  g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);setP(i,at(e))};g.onpointermove=e=>{if(g.hasPointerCapture(e.pointerId))setP(i,at(e))};
+  g.onkeydown=e=>{const d={ArrowUp:.05,ArrowRight:.05,ArrowDown:-.05,ArrowLeft:-.05}[e.key];if(d){e.preventDefault();setP(i,p0[i]+d)}}});draw2();
+ // 表
+ const line=e=>{const seen={};return`<svg viewBox="0 0 190 46" role="img" aria-label="固有値 ${e.map(fmt).join("、")}"><line x1="12" x2="178" y1="24" y2="24" stroke="var(--sub)"/>`+[-1,0,1].map(v=>`<line x1="${95+v*80}" x2="${95+v*80}" y1="19" y2="29" stroke="var(--sub)"/>`+txt(95+v*80,44,v<0?"−1":v,'text-anchor="middle" font-size="12"')).join("")+e.map(v=>{const n=seen[v]=(seen[v]??-1)+1;return`<circle cx="${95+v*80}" cy="${24-n*12}" r="5.5" stroke="var(--bg)" stroke-width="1.2" fill="${Math.abs(v)===1?"var(--goal)":"var(--sub)"}"/>`}).join("")+"</svg>"};
+ const mk=b=>`<span class="${b?"ok":"ng"}">${b?"✓":"✗"}</span>`;
+ $("#cmp").innerHTML=[[0,F.eP],[1,F.eS],[2,F.eC]].map(([i,e])=>{const c=classify(chains[i][1].map(r=>r.map(x=>x>0)));return`<tr><th>${chains[i][0]}</th><td data-l="既約">${mk(c.irr)}</td><td data-l="非周期的">${mk(c.periods.every(d=>d===1))}</td><td data-l="固有値">${line(e)}</td><td data-l="絶対値が 1">${e.filter(v=>Math.abs(v)===1).length} 個</td><td data-l="定常分布">${c.unique?"1 つ":"無数"}</td><td data-l="どこからも近づく">${mk(c.conv)}</td></tr>`}).join("");
+ // 図 3
+ const base=()=>F.P.map(r=>r.map(x=>x>0));let adj=base();const V=[[60,205],[160,75],[260,205]],lab=["U","B","F"];
+ function geom(i,j){const[a,b]=V[i];if(i===j){const s=i===1?-1:1;return i===1?`M${a-13},${b-19}C${a-36},${b-70} ${a+36},${b-70} ${a+13},${b-19}`:`M${a-13},${b+19}C${a-36},${b+70} ${a+36},${b+70} ${a+13},${b+19}`}
+  const[c,d]=V[j],L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,nx=-uy,ny=ux,q=13;return`M${a+ux*24+nx*q},${b+uy*24+ny*q}L${c-ux*25+nx*q},${d-uy*25+ny*q}`}
+ function draw3(focus){
+  let s=defs("mg");for(let i=0;i<3;i++)for(let j=0;j<3;j++){const on=adj[i][j],d=geom(i,j);s+=`<g class="edge" data-e="${i}${j}" tabindex="0" role="switch" aria-checked="${on}" aria-label="状態 ${i+1} から状態 ${j+1} への矢印"><path d="${d}" fill="none" stroke="transparent" stroke-width="22"/><path d="${d}" fill="none" stroke="${on?"var(--def)":"var(--sub)"}" opacity="${on?1:.55}" stroke-width="${on?3:2}" ${on?"":'stroke-dasharray="4 5"'} marker-end="url(#mg)"/></g>`}
+  V.forEach(([x,y],i)=>s+=`<circle cx="${x}" cy="${y}" r="22" fill="${col[i]}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="700" style="fill:#10161c">${i+1}</text>`);
+  $("#graph").innerHTML=`<svg viewBox="0 0 320 270" aria-label="矢印を押して消したり加えたりする状態の図">${s}</svg>`;
+  document.querySelectorAll(".edge").forEach(g=>{const f=()=>{const[i,j]=g.dataset.e;const n=adj.map(r=>[...r]);n[i][j]=!n[i][j];if(!n[i].some(Boolean)){$("#gmsg").textContent=`状態 ${+i+1} から出る矢印は、1 本は残します。確率の和を 1 にするためです。`;return}
+    adj=n;$("#gmsg").textContent="破線は、消えている矢印です。";draw3(g.dataset.e)};g.onclick=f;g.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();f()}}});
+  if(focus)document.querySelector(`[data-e="${focus}"]`).focus({preventScroll:true});
+  const c=classify(adj),P=adj.map(r=>{const n=r.filter(Boolean).length;return r.map(x=>x?1/n:0)}),sets=c.closed.map(g=>"{"+g.map(x=>x+1).join(", ")+"}").join(" と ");
+  const li=(b,t)=>`<li><b class="${b?"ok":"ng"}">${b?"✓":"✗"}</b>${t}</li>`;
+  $("#checks").innerHTML=li(c.irr,c.irr?"既約":`既約でない（抜け出せない組：${sets}）`)+li(c.periods.every(d=>d===1),`${c.irr?"":"抜け出せない組の"}周期は ${c.periods.join(" と ")}`)+li(c.unique,c.unique?"定常分布はただ 1 つ":"定常分布は無数")+li(c.conv,c.conv?"どの初期分布からも近づく":"近づかない初期分布がある、または近づく先が初期分布で違う");
+  $("#gstrips").innerHTML=`<svg viewBox="0 0 480 190" role="img" aria-label="3 つの状態から始めた確率の動き">${rows(P,60,2,10,48,8)}${axis(60,186,10)}</svg>`}
+ $("#reset").onclick=()=>{adj=base();$("#gmsg").textContent="破線は、消えている矢印です。";draw3()};draw3();
+});
+</script></body></html>
