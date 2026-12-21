@@ -1,11 +1,11 @@
 # 詳細つり合い
 
 > 名前: detailed-balance
-> 状態: 下書き
+> 状態: 材料
 > 部: statmech
 > 段: 1
 > 前提: markov-chains, joint-distribution, eigenvectors, symmetric-matrices, perron-frobenius
-> 材料: docs/lessons/2026-12-21-detailed-balance
+> 材料: docs/lessons/2026-12-22-detailed-balance
 
 ## 目的
 

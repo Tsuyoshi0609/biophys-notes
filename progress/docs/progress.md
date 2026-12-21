@@ -7,6 +7,7 @@
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、6 ページを公開した。**
 - **`statmech/detailed-balance.qmd`（題「詳細つり合い」）は下書きで、人の確認を待っている。** 元の文章も会話も渡さない LLM に、診断・道筋の選択・執筆を分けてさせ、始めから書き直した版である。依存は `perron-frobenius`・`markov-chains`・`vectors-matrices`・`eigenvectors`・`symmetric-matrices` で、輪は無い。読ませた後の指摘には、まだ応えていない。
+  過去の版を見ずに、learn-it の新しい説明から作り直した版が別にある（`docs/lessons/2026-12-22-detailed-balance-review/v1.qmd`）。差し替えも、読み手による校正（上限 5 回。まだ 0 回）も、依存の判定も、人の確認を待っている。
 - **`math/lagrange-multipliers.qmd`（題「ラグランジュの未定乗数法」）は下書きで、人の確認を待っている。** ほかのページへの依存は無い。最後に読ませた後に、残った指摘へ小さな直しを入れたので、公開の前に、いまの文章を読ませて `reader.py done` で記録する。
 - **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を公開した。** 依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。成分がすべて正の固有ベクトルが必ずある理由、最大の固有値が重解でない理由、スペクトル分解できない連鎖でも近づく理由は、出典に任せている。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
