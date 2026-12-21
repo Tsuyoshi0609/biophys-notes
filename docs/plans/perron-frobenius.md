@@ -1,7 +1,7 @@
 # ペロン–フロベニウスの定理
 
 > 名前: perron-frobenius
-> 状態: 下書き
+> 状態: 公開
 > 部: statmech
 > 段: 1
 > 前提: eigenvectors, markov-chains
