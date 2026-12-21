@@ -229,7 +229,7 @@ def main() -> int:
                 for err in stderr_of(result.get("result", {}).get("markdown", "")):
                     lines = err.strip().splitlines()
                     report("output", rel(p), f"セルが stderr を出し、ページにそのまま出る（{lines[0][:120]}"
-                           + (f" ほか {len(lines) - 1} 行" if len(lines) > 1 else "") + "）。出どころを直す。出力を隠して済ませない")
+                           + (f" ほか {len(lines) - 1} 行" if len(lines) > 1 else "") + "）。それを出したコードを直す。出力を隠して済ませない")
     if freeze_examples.is_stale():
         report("freeze", "examples/", "examples/ が変わった。./scripts/render.sh を打ち、_freeze/ もコミットする")
 

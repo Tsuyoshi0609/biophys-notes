@@ -1,4 +1,4 @@
-"""色の出どころのテスト。ライブラリが既定で塗る色も、テーマの役から決まること（.claude/rules/style.md）。"""
+"""書いていない色が、テーマの役から決まるかのテスト。ライブラリが既定で塗る色も、テーマの役から決まること（.claude/rules/style.md）。"""
 from __future__ import annotations
 
 import re

@@ -1,7 +1,7 @@
 """ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/rules/readability.md・cognitive-load.md・wording.md）。
 
     .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd [--out <ファイル>]
-        本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、出どころを見る数の候補を出す。
+        本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、何から求めたかを見る数の候補を出す。
         書いた人が見るためのもの。見た目が消えるので、読み手にはこれでなく page_images.mjs の画像を渡す。
         セルの数が入った本文（_freeze/）を使うので、先に ./scripts/render.sh を打つ。畳まれて出るもの（.claims・.fold・.proof・答え）は入れない。
         呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
@@ -273,7 +273,7 @@ def main(argv=None) -> int:
     print("呼び名を決めているのに、用語の印が無い言葉（行）。分野の用語なら、辞書（progress/WORDING.json）に足して印を付ける（.claude/rules/writing.md）:")
     for i, w in terms.unmarked(text):
         print(f"  {w}（{i}）")
-    print("答えとして出す式より前に現れる数（行、その文）。決めた値か、計算した値か、出どころを読む人に見せたかを見る:")
+    print("答えとして出す式より前に現れる数（行、その文）。決めた値か、計算した値か、何から求めたかを読む人に見せたかを見る:")
     for v, i, s in numbers(text):
         print(f"  {v}（{i}）: {s[:70]}")
     return 0
