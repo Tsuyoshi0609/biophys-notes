@@ -32,7 +32,7 @@ draft: true
 - 研究（caliber）の話は `::: {.content-visible when-profile="private"}` の中にだけ書く（`git-workflow.md`）
 
 トップ（`index.qmd`）は、導入と、全ページの目次（`::: {.site-contents}` `:::`。部ごとに、`_quarto.yml` の順に自動で入る）だけを置く。導入の書き方は `readability.md` の「入口のページは、読むかどうかと行き先を決める所」。
-「このサイトについて」（`about.qmd`）には、連絡の方法だけを置く。サイトの決まり・執筆の方針は、読む人に向けたページには書かない。
+「このサイトについて」（`about.qmd`）には、読み進め方（`::: {.reading-paths}` `:::`。`progress/plans/reading-paths.toml` から、目的ごとの読む順が畳んで入る）と、連絡の方法だけを置く。サイトの決まり・執筆の方針は、読む人に向けたページには書かない。
 部の入口（`<部>/index.qmd`）は `::: {.part-pages}` `:::` だけを置く。その部のページが目次（`_quarto.yml`）の順に自動で入る。手でリンクを並べない（ページを足したときに抜ける）。
 
 ## ファイル名と目次

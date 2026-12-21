@@ -10,8 +10,9 @@
 --      折りたたみの中を指すリンクで来たら開く（_theme/folds.html）
 --   4. ::: {.part-pages} ::: に、部の入口から同じフォルダのページを目次の順に並べる
 --   5. ::: {.site-contents} ::: に、部ごとの全ページの目次を並べる（トップページ）
---   6. 用語の印（[**用語**]{.term}）に英語を添えて索引の行き先にし、::: {.term-index} ::: に索引を並べる（terms.py。.claude/rules/writing.md）
---   7. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
+--   6. ::: {.reading-paths} ::: に、目的ごとの読む順を畳んで並べる（reading_paths.py。progress/plans/reading-paths.toml）
+--   7. 用語の印（[**用語**]{.term}）に英語を添えて索引の行き先にし、::: {.term-index} ::: に索引を並べる（terms.py。.claude/rules/writing.md）
+--   8. ::: {.logic-graph} ::: に論理グラフを描く（3d-force-graph・three.js。階層は 3 次元で回せる。PCA は 1 つの平面に置いて正面から見る 2 次元）
 
 local graph = nil
 local here = nil
@@ -83,6 +84,33 @@ local function contents_html()
     table.insert(out, "</section>")
   end
   table.insert(out, "</nav>")
+  return table.concat(out, "\n")
+end
+
+-- 目的ごとの読む順: 道 1 本を 1 つの畳みにする。閉じたままで見えるのは、関心・終わりに答えられる問い・ページの数と公開した割合だけ
+local function paths_html()
+  local out = {'<div class="paths">'}
+  for _, path in ipairs(graph.paths or {}) do
+    table.insert(out, '<details class="path"><summary><span class="path-name">' .. esc(path.name) .. '</span><span class="path-goal">' .. esc(path.goal)
+      .. '</span><span class="path-count">' .. path.total .. " ページ中 " .. path.done .. ' ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:'
+      .. string.format("%.1f", 100 * path.done / path.total) .. '%"></i></span></summary><div class="path-body">')
+    local n = 0
+    for _, part in ipairs(path.parts) do
+      table.insert(out, '<section class="path-part"><p class="path-ask">' .. esc(part.ask) .. '</p><ol start="' .. (n + 1) .. '">')
+      for _, p in ipairs(part.pages) do
+        n = n + 1
+        local dot = '<span class="path-dot" aria-hidden="true">' .. n .. "</span>"
+        if p.page then
+          table.insert(out, '<li class="is-ready">' .. dot .. '<a href="' .. href(p.page) .. '">' .. esc(p.title) .. "</a></li>")
+        else
+          table.insert(out, "<li>" .. dot .. "<span>" .. esc(p.title) .. '</span><span class="path-later">作成予定</span></li>')
+        end
+      end
+      table.insert(out, "</ol></section>")
+    end
+    table.insert(out, "</div></details>")
+  end
+  table.insert(out, "</div>")
   return table.concat(out, "\n")
 end
 
@@ -362,6 +390,8 @@ return {
             return pandoc.Div({page_list(list)}, el.attr)
           elseif el.classes:includes("site-contents") then
             return pandoc.RawBlock("html", contents_html())
+          elseif el.classes:includes("reading-paths") then
+            return pandoc.RawBlock("html", paths_html())
           elseif el.classes:includes("term-index") then
             return pandoc.RawBlock("html", term_index_html())
           elseif el.classes:includes("logic-graph") then

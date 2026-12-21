@@ -8,7 +8,7 @@
 |---|---|
 | `README.md` | サイトの説明と準備 |
 | `index.qmd` | サイトのトップ（導入と、全ページの目次） |
-| `about.qmd` | 「このサイトについて」（GitHub での連絡の方法） |
+| `about.qmd` | 「このサイトについて」（目的ごとの読み進め方と、GitHub での連絡の方法） |
 | `statmech/`・`thermo/`・`mechanics/`・`quantum/`・`ml/`・`math/` | 部ごとのページ。`index.qmd` は部の入口、`media/` は動画・触れるページ・ページの部品（`<ページ名>/widgets.js`）・描けない画像 |
 | `terms/` | 専門用語の索引のページ（中身は印と辞書から自動で入る） |
 | `notation/` | 文字の正本（`notation.toml`）と、文字の表のページ |
@@ -43,6 +43,7 @@
 | `progress/WORDING.json` | 言葉の辞書（決めた呼び方と、索引に載る専門用語の英語・よみ） |
 | `progress/plans/series.md` | ページの並びと、各ページの問い |
 | `progress/plans/page-graph.toml` | ページどうしの依存（要る知識・根拠の文・理由）。サイトには出さない |
+| `progress/plans/reading-paths.toml` | 目的ごとの読む順と、まだ公開していないページの仮の題。「このサイトについて」に出る |
 | `progress/docs/progress.md` | いまの状態と次の一手 |
 | `progress/docs/decisions.md` | 人が決めたことと理由 |
 | `progress/docs/files.md` | この文書 |
@@ -55,6 +56,6 @@
 | `CLAUDE.md` | Claude の入口 |
 | `.claude/rules/` | 決まり |
 | `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-untangle`・`lesson-publish`・`show-md`・`show-pdf`） |
-| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませる・余分を見させる・深刻さを決めさせる・版を読み比べさせる・良くなったかを決めさせる（`read_along.py`）スクリプトと、そのテスト |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・読み進め方（`reading_paths.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませる・余分を見させる・深刻さを決めさせる・版を読み比べさせる・良くなったかを決めさせる（`read_along.py`）スクリプトと、そのテスト |
 | `.claude/reader.json` | 文脈を持たない読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
-| `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作） |
+| `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作）と、並行作業の有効化（`research-skills:parallel`） |

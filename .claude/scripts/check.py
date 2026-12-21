@@ -26,6 +26,8 @@
   graph      ページどうしの依存（progress/plans/page-graph.toml。.claude/rules/dependency.md）に輪がある・判定した記録の無い公開ページがある・
              根拠の文が今のページに無い（判定が古い）・依存しているページへのリンクが本文に無い。下書きが入る輪は知らせるだけ。
              依存かどうかの判定が正しいかは拾えない（決めるのは、スキル lesson-review の読み手）
+  path       目的ごとの読む順（progress/plans/reading-paths.toml）に、題の無い未公開のページ・公開したのに残っている仮の題・2 回出るページがある、
+             または、判定を終えたページが、それの依るページ（page-graph.toml）より前にある
   todo       下書きでないページに <!-- TODO が残っている
   heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
              見出しは目次で拾い読みする索引のラベル（.claude/rules/readability.md の「見出しは索引のラベル」）。
@@ -48,6 +50,7 @@ import notation  # noqa: E402
 import notation_build  # noqa: E402
 import page_graph  # noqa: E402
 import pages  # noqa: E402
+import reading_paths  # noqa: E402
 import terms  # noqa: E402
 
 ROOT = pages.ROOT
@@ -285,6 +288,9 @@ def main() -> int:
             limit = VIDEO_MAX if q.suffix.lower() in VIDEO_EXT else FILE_MAX
             if size > limit:
                 report("media", rel(q), f"{size / 2**20:.1f} MB（上限 {limit // 2**20} MB。.claude/rules/media.md）")
+
+    for msg in reading_paths.problems():
+        report("path", reading_paths.WHERE, msg)
 
     words_file = ROOT / ".claude" / "private-words.txt"
     if words_file.exists():
