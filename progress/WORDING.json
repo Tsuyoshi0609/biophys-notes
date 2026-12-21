@@ -405,6 +405,16 @@
             }
         },
         {
+            "ja": "相似変換",
+            "yomi": "そうじへんかん",
+            "en": "similarity transformation",
+            "description": "固有値を変えずに行列を書き換えること",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
             "ja": "内積",
             "yomi": "ないせき",
             "en": "inner product",

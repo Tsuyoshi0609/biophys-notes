@@ -25,7 +25,7 @@
 | $\trans{\sqmat}$ | 転置 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
 | $\colvec$ | 一般の列ベクトル | [詳細つり合い](../statmech/detailed-balance.qmd) |  |
 | $\coef{a}$ | 列ベクトルを右固有ベクトルの和に分けたときの係数 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 番号 a は、固有値の番号と同じ |
-| $\idmat$ | 単位行列 | [詳細つり合い](../statmech/detailed-balance.qmd) |  |
+| $\idmat$ | 単位行列 | [対称行列のスペクトル分解](../math/symmetric-matrices.qmd) |  |
 | $\objfun$ | 最大・最小にする関数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) |  |
 | $\confun$ | 条件の関数 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) | 条件が 2 つ以上あるときは、番号 j を付ける |
 | $\conval$ | 条件の値 | [ラグランジュの未定乗数法](../math/lagrange-multipliers.qmd) | 条件が 2 つ以上あるときは、番号 j を付ける |
