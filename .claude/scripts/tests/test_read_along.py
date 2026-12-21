@@ -63,7 +63,7 @@ class ReadAlong(unittest.TestCase):
         report.write_text("報告", encoding="utf-8")
         r = self.run_script("judge", str(self.shots), str(self.root / "out"), "既知の事", str(self.plan), str(report))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("見えた: goal.md pc-01.png pc-02.png report-1.md selection.md severity.md 既知", (self.root / "out" / "verdict.md").read_text(encoding="utf-8"))
+        self.assertIn("見えた: goal.md pc-01.png pc-02.png report-1.md rigor.md selection.md severity.md 既知", (self.root / "out" / "verdict.md").read_text(encoding="utf-8"))
         given = (self.root / "out" / "goal.md").read_text(encoding="utf-8")
         self.assertIn("完", given)
         self.assertNotIn("渡さない", given)
@@ -73,7 +73,7 @@ class ReadAlong(unittest.TestCase):
         page.write_text("本文", encoding="utf-8")
         r = self.run_script("trim", str(self.shots), str(self.root / "out"), "既知の事", str(page), str(self.plan))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("見えた: goal.md page.qmd.txt pc-01.png pc-02.png selection.md 既知", (self.root / "out" / "report.md").read_text(encoding="utf-8"))
+        self.assertIn("見えた: goal.md page.qmd.txt pc-01.png pc-02.png rigor.md selection.md 既知", (self.root / "out" / "report.md").read_text(encoding="utf-8"))
 
     def test_pair_swaps_the_order_and_does_not_say_which_is_new(self):
         new = self.root / "new"

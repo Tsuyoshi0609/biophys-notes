@@ -6,8 +6,8 @@
     .venv/bin/python .claude/scripts/read_along.py pair  <前の版の画像> <直した版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"
 
 read:  page_images.mjs が作った pc-*.png を 1 枚ずつフォルダに置き、その画面について書き終えてから次を渡す。出力は <出力>/report.md
-trim:  要らない説明・小さくできる説明だけを見させる。渡すのは selection.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
-judge: severity.md・selection.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
+trim:  要らない説明・小さくできる説明だけを見させる。渡すのは selection.md・rigor.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
+judge: severity.md・selection.md・rigor.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
 pair:  2 人に、版の順を入れ替えて、どちらが新しいかを言わずに読み比べさせる。出力は <出力>/1.md（A が前の版）と 2.md（A が直した版）
 依頼文は .claude/skills/lesson-review/ の brief-*.md。会話・決まり・メモリは渡らない（--safe-mode）。
 claude が誤りを返したら、そこで止まる。依頼が届いていない相手に続きを読ませると、読んだ人の記録に見える別のものができるので、始めからやり直す。
@@ -109,7 +109,8 @@ def read(shots: list[Path], out: Path, known: str) -> Path:
 
 def trim(shots: list[Path], out: Path, known: str, page: Path, plan: Path) -> Path:
     empty(out)
-    for source, name in [(ROOT / ".claude/rules/selection.md", "selection.md"), (page, "page.qmd.txt"), *((s, s.name) for s in shots)]:
+    rules = [(ROOT / ".claude/rules" / n, n) for n in ("selection.md", "rigor.md")]
+    for source, name in [*rules, (page, "page.qmd.txt"), *((s, s.name) for s in shots)]:
         shutil.copy(source, out / name)
     (out / "goal.md").write_text(goal(plan), encoding="utf-8")
     return once(out, brief("trim", KNOWN=known, SHOTS=span(shots)), out / "report.md")
@@ -118,7 +119,7 @@ def trim(shots: list[Path], out: Path, known: str, page: Path, plan: Path) -> Pa
 def judge(shots: list[Path], out: Path, known: str, plan: Path, reports: list[Path]) -> Path:
     names = [f"report-{i}.md" for i in range(1, len(reports) + 1)]
     empty(out)
-    rules = [(ROOT / ".claude/rules" / n, n) for n in ("severity.md", "selection.md")]
+    rules = [(ROOT / ".claude/rules" / n, n) for n in ("severity.md", "selection.md", "rigor.md")]
     for source, name in [*rules, *zip(reports, names), *((s, s.name) for s in shots)]:
         shutil.copy(source, out / name)
     (out / "goal.md").write_text(goal(plan), encoding="utf-8")
