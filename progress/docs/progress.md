@@ -6,6 +6,7 @@
 ## いま何をしているか
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、6 ページを公開した。**
+- **`detailed-balance` の構成案（`docs/plans/detailed-balance.md`）は、人の承認を待っている。** 承認されたら `lesson-draft` で説明を作る。
 - **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を公開した。** 依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。成分がすべて正の固有ベクトルが必ずある理由、最大の固有値が重解でない理由、スペクトル分解できない連鎖でも近づく理由は、出典に任せている。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
 - **`statmech/markov-chains.qmd`（題「マルコフ連鎖」）を公開した。** 余分を外す決まり（`selection.md`）を足した後、読み手に見せる前の短い下書きから、経緯を知らない書き手に直させた版である。前のページで定義した用語は、冒頭から前のページの定義へリンクしている。
