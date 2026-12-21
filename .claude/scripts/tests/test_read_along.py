@@ -12,13 +12,23 @@ REPO = Path(__file__).resolve().parents[3]
 SCRIPT = REPO / ".claude" / "scripts" / "read_along.py"
 FAKE = '''#!{python}
 import json, os, sys
+def answer(text):
+    if "答え: 差が無い" not in text or os.environ.get("PICK") == "none":
+        return ""
+    pick, new_is_a = os.environ.get("PICK", "same"), os.path.isdir("A") and open("A/pc-01.png").read() == "new"
+    room = os.path.basename(os.getcwd())
+    if pick == "same" or (pick == "three" and room == "room-1"):
+        return "\\n答え: 差が無い"
+    if pick == "half":
+        return "\\n答え: A"
+    return "\\n答え: " + ("A" if new_is_a else "B")
 for i, line in enumerate(sys.stdin, 1):
     text = json.loads(line)["message"]["content"]
     bad = i == int(os.environ.get("BAD", "0"))
     seen = " ".join(sorted(os.path.relpath(os.path.join(d, n), ".") for d, _, names in os.walk(".") for n in names if n.endswith((".png", ".md", "qmd.txt"))))
     bytes_of_a = open("A/pc-01.png").read() if os.path.isdir("A") else ""
     print(json.dumps({{"type": "assistant"}}))
-    print(json.dumps({{"type": "result", "is_error": False, "result": "API Error: x" if bad else f"見えた: {{seen}} {{bytes_of_a}}".rstrip() + (" 既知" if "既知の事" in text else "")}}), flush=True)
+    print(json.dumps({{"type": "result", "is_error": False, "result": "API Error: x" if bad else f"見えた: {{seen}} {{bytes_of_a}}".rstrip() + (" 既知" if "既知の事" in text else "") + answer(text)}}), flush=True)
 '''
 
 
@@ -40,8 +50,8 @@ class ReadAlong(unittest.TestCase):
     def tearDown(self):
         self.dir.cleanup()
 
-    def run_script(self, *args: str, bad: int = 0) -> subprocess.CompletedProcess:
-        env = {**os.environ, "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}", "BAD": str(bad)}
+    def run_script(self, *args: str, bad: int = 0, pick: str = "same") -> subprocess.CompletedProcess:
+        env = {**os.environ, "PATH": f"{self.root / 'bin'}:{os.environ['PATH']}", "BAD": str(bad), "PICK": pick}
         return subprocess.run([sys.executable, "-B", str(SCRIPT), *args], capture_output=True, text=True, env=env)
 
     def test_next_screen_comes_only_after_the_answer(self):
@@ -85,6 +95,16 @@ class ReadAlong(unittest.TestCase):
         self.assertIn("見えた: A/pc-01.png A/pc-02.png B/pc-01.png x 既知", one)
         self.assertIn("見えた: A/pc-01.png B/pc-01.png B/pc-02.png new 既知", two)
 
+    def test_better_needs_three_of_four_readers(self):
+        new = self.root / "new"
+        new.mkdir()
+        (new / "pc-01.png").write_bytes(b"new")
+        for pick, verdict in (("new", "改善した（新しい版 4"), ("three", "改善した（新しい版 3"), ("half", "改善していない（新しい版 2・基準の版 2"), ("same", "改善していない（新しい版 0")):
+            r = self.run_script("better", str(self.shots), str(new), str(self.root / f"out-{pick}"), "既知の事", "受け取りたい事", pick=pick)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn(verdict, r.stdout)
+        self.assertNotEqual(self.run_script("better", str(self.shots), str(new), str(self.root / "none"), "x", "y", pick="none").returncode, 0)
+
     def test_does_not_mix_with_an_earlier_record(self):
         (self.root / "out").mkdir()
         (self.root / "out" / "report.md").write_text("前の記録", encoding="utf-8")
@@ -93,12 +113,12 @@ class ReadAlong(unittest.TestCase):
     def test_briefs_have_their_slots(self):
         briefs = REPO / ".claude" / "skills" / "lesson-review"
         self.assertIn("@KNOWN@", (briefs / "brief-along.md").read_text(encoding="utf-8"))
-        for name, slots in (("judge", ("@KNOWN@", "@REPORTS@", "@SHOTS@")), ("trim", ("@KNOWN@", "@SHOTS@")), ("pair", ("@KNOWN@", "@GOAL@", "@A@", "@B@"))):
+        for name, slots in (("judge", ("@KNOWN@", "@REPORTS@", "@SHOTS@")), ("trim", ("@KNOWN@", "@SHOTS@")), ("pair", ("@KNOWN@", "@GOAL@", "@A@", "@B@")), ("better", ("@KNOWN@", "@GOAL@", "@A@", "@B@"))):
             for slot in slots:
                 self.assertIn(slot, (briefs / f"brief-{name}.md").read_text(encoding="utf-8"))
 
     def test_the_pair_brief_does_not_hint_at_which_version_is_new(self):
-        text = (REPO / ".claude" / "skills" / "lesson-review" / "brief-pair.md").read_text(encoding="utf-8")
+        text = "".join((REPO / ".claude" / "skills" / "lesson-review" / f"brief-{n}.md").read_text(encoding="utf-8") for n in ("pair", "better"))
         for word in ("新しい版", "前の版", "直した版", "改善"):
             self.assertNotIn(word, text)
 

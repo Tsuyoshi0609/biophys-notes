@@ -4,11 +4,13 @@
     .venv/bin/python .claude/scripts/read_along.py trim  <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <ページの qmd> <構成案>
     .venv/bin/python .claude/scripts/read_along.py judge <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <構成案> <報告>...
     .venv/bin/python .claude/scripts/read_along.py pair  <前の版の画像> <直した版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"
+    .venv/bin/python .claude/scripts/read_along.py better <基準の版の画像> <新しい版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"
 
 read:  page_images.mjs が作った pc-*.png を 1 枚ずつフォルダに置き、その画面について書き終えてから次を渡す。出力は <出力>/report.md
 trim:  要らない説明・小さくできる説明だけを見させる。渡すのは selection.md・rigor.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
 judge: severity.md・selection.md・rigor.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
 pair:  2 人に、版の順を入れ替えて、どちらが新しいかを言わずに読み比べさせ、部品ごとの強みと弱みを書かせる。出力は <出力>/1.md（A が前の版）と 2.md（A が直した版）
+better: 4 人（2 人ずつ、版の順を入れ替える）に、どちらが新しいかを言わずに、友人に渡すほうを選ばせる。3 人以上が新しい版なら「改善した」。ほかは「改善していない」。出力は <出力>/1.md〜4.md と verdict.txt
 依頼文は .claude/skills/lesson-review/ の brief-*.md。会話・決まり・メモリは渡らない（--safe-mode）。
 claude が誤りを返したら、そこで止まる。依頼が届いていない相手に続きを読ませると、読んだ人の記録に見える別のものができるので、始めからやり直す。
 """
@@ -143,8 +145,33 @@ def pair(before: list[Path], after: list[Path], out: Path, known: str, want: str
     return out
 
 
+def better(base: list[Path], new: list[Path], out: Path, known: str, want: str) -> Path:
+    """新しい版が、基準の版より良くなったか。1・3 人めは A が基準の版、2・4 人めは A が新しい版。"""
+    empty(out)
+
+    def one(i: int) -> str:
+        a, b = (base, new) if i % 2 else (new, base)
+        room = out / f"room-{i}"
+        for label, shots in (("A", a), ("B", b)):
+            (room / label).mkdir(parents=True)
+            for s in shots:
+                shutil.copy(s, room / label)
+        text = once(room, brief("better", KNOWN=known, GOAL=want, A=span(a, "A/"), B=span(b, "B/")), out / f"{i}.md").read_text(encoding="utf-8")
+        found = re.findall(r"^\W*答え[:：]\s*(A|B|差が無い)\W*$", text, re.M)
+        if not found:
+            sys.exit(f"答えの行が無い: {out / f'{i}.md'}（新しいフォルダで、始めからやり直す）")
+        return "差が無い" if found[-1] == "差が無い" else "新しい版" if (found[-1] == "B") == bool(i % 2) else "基準の版"
+
+    with ThreadPoolExecutor(4) as pool:
+        answers = list(pool.map(one, range(1, 5)))
+    won = answers.count("新しい版")
+    verdict = "改善した" if won >= 3 else "改善していない"
+    (out / "verdict.txt").write_text(f"{verdict}（新しい版 {won}・基準の版 {answers.count('基準の版')}・差が無い {answers.count('差が無い')}）\n", encoding="utf-8")
+    return out / "verdict.txt"
+
+
 def main(argv: list[str]) -> None:
-    sizes = {"read": range(4, 5), "trim": range(6, 7), "judge": range(6, 99), "pair": range(6, 7)}
+    sizes = {"read": range(4, 5), "trim": range(6, 7), "judge": range(6, 99), "pair": range(6, 7), "better": range(6, 7)}
     if not argv or len(argv) not in sizes.get(argv[0], ()):
         sys.exit(__doc__)
     cmd, shots = argv[0], screens(argv[1])
@@ -154,6 +181,9 @@ def main(argv: list[str]) -> None:
         done = trim(shots, Path(argv[2]), argv[3], Path(argv[4]), Path(argv[5]))
     elif cmd == "judge":
         done = judge(shots, Path(argv[2]), argv[3], Path(argv[4]), [Path(a) for a in argv[5:]])
+    elif cmd == "better":
+        done = better(shots, screens(argv[2]), Path(argv[3]), argv[4], argv[5])
+        print(done.read_text(encoding="utf-8").strip())
     else:
         done = pair(shots, screens(argv[2]), Path(argv[3]), argv[4], argv[5])
     print(done)
