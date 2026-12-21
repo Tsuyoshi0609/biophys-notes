@@ -8,7 +8,7 @@
 
 read:  page_images.mjs が作った pc-*.png を 1 枚ずつフォルダに置き、その画面について書き終えてから次を渡す。出力は <出力>/report.md
 trim:  要らない説明・小さくできる説明だけを見させる。渡すのは selection.md・rigor.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
-judge: severity.md・selection.md・rigor.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、求めるもの・残すもの・迷ったものに分けさせる。出力は <出力>/verdict.md
+judge: severity.md・selection.md・rigor.md・構成案の目的と完成像と条件・報告（trim のものも）・全部の画面を渡し、読む人の困りごとを、軽いものまで落とさずに、症状・原因・重さの一覧にさせる。出力は <出力>/verdict.md
 pair:  2 人に、版の順を入れ替えて、どちらが新しいかを言わずに読み比べさせ、部品ごとの強みと弱みを書かせる。出力は <出力>/1.md（A が前の版）と 2.md（A が直した版）
 better: 4 人（2 人ずつ、版の順を入れ替える）に、どちらが新しいかを言わずに、友人に渡すほうを選ばせる。3 人以上が新しい版なら「改善した」。ほかは「改善していない」。出力は <出力>/1.md〜4.md と verdict.txt
 依頼文は .claude/skills/lesson-review/ の brief-*.md。会話・決まり・メモリは渡らない（--safe-mode）。
