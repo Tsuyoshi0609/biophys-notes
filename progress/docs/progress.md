@@ -6,8 +6,8 @@
 ## いま何をしているか
 
 - **段 1〜3 の 21 ページ（`progress/plans/series.md`）のうち、6 ページを公開した。**
-- **`statmech/detailed-balance.qmd`（題「詳細つり合い」）は下書きで、人の確認を待っている。** 元の文章も会話も渡さない LLM に、診断・道筋の選択・執筆を分けてさせ、始めから書き直した版である。依存は `perron-frobenius`・`markov-chains`・`vectors-matrices`・`eigenvectors`・`symmetric-matrices` で、輪は無い。読ませた後の指摘には、まだ応えていない。
-  過去の版を見ずに、learn-it の新しい説明から作り直した版が別にある（`docs/lessons/2026-12-22-detailed-balance-review/v1.qmd`）。差し替えも、読み手による校正（上限 5 回。まだ 0 回）も、依存の判定も、人の確認を待っている。
+- **`statmech/detailed-balance.qmd`（題「詳細つり合い」）は下書きで、人の確認を待っている。** 過去の版を見ずに、learn-it の新しい説明から作り直した版である。依存は `markov-chains`・`vectors-matrices`・`perron-frobenius`・`eigenvectors` で、輪は無い。
+  校正は 2 回で、2 回目に改善が止まったので大きな直しをやめた。最後の小さな直しは読ませていない（`reader.py done` は打っていない）。初めて読む人と 1 画面ずつ読む人の役は、API の安全判定で止まり、報告が無い。指摘と応え方は `docs/lessons/2026-12-22-detailed-balance-review/responses.md`。
 - **`math/lagrange-multipliers.qmd`（題「ラグランジュの未定乗数法」）は下書きで、人の確認を待っている。** ほかのページへの依存は無い。最後に読ませた後に、残った指摘へ小さな直しを入れたので、公開の前に、いまの文章を読ませて `reader.py done` で記録する。
 - **`statmech/perron-frobenius.qmd`（題「ペロン–フロベニウスの定理」）を公開した。** 依存は `markov-chains`・`vectors-matrices`・`eigenvectors` で、輪は無い。成分がすべて正の固有ベクトルが必ずある理由、最大の固有値が重解でない理由、スペクトル分解できない連鎖でも近づく理由は、出典に任せている。
 - **`math/symmetric-matrices.qmd`（題「対称行列のスペクトル分解」）を公開した。** 文字 `trans`・`colvec`・`coef`・`idmat` を足した。
@@ -60,7 +60,6 @@
 上から順に進める。
 
 - **`symmetric-matrices` の「$n$ 行 $n$ 列の場合」の手順 1〜3 は、読み手 2 人が自分で計算して補った。** 深刻さを決める読み手は「止まる」とした（`docs/lessons/2026-12-21-perron-frobenius-review/review/r8-rigor/sym-judge.md`）。 q が $v^{\mathsf T}\mathbf A u$ になる計算と、$\mathbf A(su+tv)$ の展開を見せる直しを、1 つ小さい対称行列に置き換える今の運び方のまま入れるかを決める（運び方ごと替えた版は、伏せた読み比べで割れた）。
-- **詳細つり合いのページに残った指摘に応えるか、人が決める。** 判定と指摘の一覧は `docs/lessons/2026-12-21-detailed-balance-review/review/x1/judge/verdict.md` にある。
   - 言い方の誤りが 3 つある: 定常分布へ近づく条件、相似変換の定義が狭いこと、左固有ベクトルの求め方に「定常分布の成分がすべて正」が無いこと。
   - 固有値が実数かどうかで何が変わるかを、本文が言っていない。行列を対称にする目的も、作り終えるまで分からない。
 - **ほかのページは、`recast.md` の目で見直していない。** 公開中のページにも、証明の要約が本文に出ている所がありうる。

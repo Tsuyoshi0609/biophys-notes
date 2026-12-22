@@ -1,7 +1,7 @@
 # 詳細つり合い
 
 > 名前: detailed-balance
-> 状態: 材料
+> 状態: 下書き
 > 部: statmech
 > 段: 1
 > 前提: markov-chains, joint-distribution, eigenvectors, symmetric-matrices, perron-frobenius
