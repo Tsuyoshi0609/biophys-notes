@@ -1,4 +1,4 @@
-"""ページどうしの依存のグラフを見る・確かめる・読み手に判定させる材料を作る。決まりと判断基準は .claude/rules/dependency.md。
+"""ページどうしの依存のグラフを見る・確かめる・読み手に判定させる材料を作る。決まりと判断基準は .claude/guides/page-deps.md。
 
     .venv/bin/python .claude/scripts/page_graph.py show
         依存の一覧と、輪があるか。判定を終えたページは progress/plans/page-graph.toml の記録、まだのページは構成案の「> 前提:」を使う
@@ -8,7 +8,7 @@
         1 ページの依存を判定させる材料を作る（スキル lesson-review の「前提を見る人」）。
           page.md   ページの文章。セルの数と文字のマクロを入れ、畳まれた証明と答えも含み、ほかのページへのリンクを外す（リンクが答えを教えるため）
           site.md   ほかのページが説明している用語と主張、まだ無いページの問い、いま分かっている依存（このページから出るものを除く）
-          brief.md  依頼文。判断基準は dependency.md から、読む人が前から知っていると見てよいかの決め方は progress/policy/scope.md から写す
+          brief.md  依頼文。判断基準は .claude/guides/page-deps.md から、読む人が前から知っていると見てよいかの決め方は progress/policy/scope.md から写す
 
 依存かどうかは、ここでは決めない。機械がするのは、記録を数えることだけ。
 Python 3.11 以上（tomllib）。標準ライブラリだけ。
@@ -30,7 +30,7 @@ import reader  # noqa: E402
 import terms  # noqa: E402
 
 RECORD = pages.ROOT / "progress" / "plans" / "page-graph.toml"
-RULE = pages.ROOT / ".claude" / "rules" / "dependency.md"
+RULE = pages.ROOT / ".claude" / "guides" / "page-deps.md"
 SCOPE = pages.ROOT / "progress" / "policy" / "scope.md"
 WHERE = "progress/plans/page-graph.toml"
 FIELDS = ("page", "what", "quote", "why")

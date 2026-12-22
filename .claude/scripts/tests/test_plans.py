@@ -84,15 +84,15 @@ class PlansTest(unittest.TestCase):
         self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
         self.assertIn("図が無く、流れがつかめない。", text)
         guard = text.split("## 述べるなら誤ってはいけないこと")[1].split("\n## ")[0]
-        self.assertIn("載せなくてかまいません", guard)        # 条件と分けて渡す（.claude/rules/structure.md）
+        self.assertIn("載せなくてかまいません", guard)        # 条件と分けて渡す（.claude/guides/page-format.md）
         self.assertIn("和が 1 でない行は、確率を表さない。", guard)
         self.assertIn("(0.9, 0.1, 0)", text)                 # U/B/F の値は examples/ubf.py から、小数で
-        self.assertNotIn("分数のまま", text)                  # 読む人に見せる数は小数（.claude/rules/writing.md）
-        self.assertIn("✓", text)                              # 触れる部品の判断基準を渡す（.claude/rules/media.md）
+        self.assertNotIn("分数のまま", text)                  # 読む人に見せる数は小数（.claude/guides/page-format.md）
+        self.assertIn("✓", text)                              # 触れる部品の判断基準を渡す（.claude/guides/page-figures.md）
         self.assertIn("です・ます", text)                      # 固定する線
         self.assertNotIn("サイト", text)                      # 立ち位置は渡さない
         for word in ("1 節 1 項目", "core.md", "目標:", "確かめの問いを使い"):
-            self.assertNotIn(word, text)                      # 作り方・構成を指定しない（.claude/rules/delegation.md）
+            self.assertNotIn(word, text)                      # 作り方・構成を指定しない（.claude/guides/rules.md）
 
     def test_brief_allows_a_plan_without_the_optional_field(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")

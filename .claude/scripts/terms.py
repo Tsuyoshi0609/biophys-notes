@@ -1,7 +1,7 @@
 """専門用語の辞書（progress/WORDING.json）と、本文で用語の意味を定義した所の印を読む（check.py・logic_build.py・reader.py が使う）。
 
 印は [**確率ベクトル**]{.term}。_filters/logic.lua が「確率ベクトル（probability vector）」と出し、索引（terms/index.qmd）の行き先にする。
-付けるのは、本文の文章で用語の意味を定義した所。初めて出る所でも、.claims の定義の中でもない（.claude/rules/writing.md の「専門用語に英語を添える」）。
+付けるのは、本文の文章で用語の意味を定義した所。初めて出る所でも、.claims の定義の中でもない（.claude/guides/page-format.md の「専門用語の印」）。
 印の中の言葉が辞書の呼び名と字の上で違うとき（式が入るなど）は [**$k$ ステップの遷移確率**]{.term name="k ステップの遷移確率"} と書く。
 Python 3.9 以上・標準ライブラリだけ。
 """

@@ -1,4 +1,4 @@
-"""書いていない色が、テーマの役から決まるかのテスト。ライブラリが既定で塗る色も、テーマの役から決まること（.claude/rules/style.md）。"""
+"""書いていない色が、テーマの役から決まるかのテスト。ライブラリが既定で塗る色も、テーマの役から決まること（.claude/guides/page-figures.md）。"""
 from __future__ import annotations
 
 import re
@@ -73,7 +73,7 @@ class ThemeTest(unittest.TestCase):
 
 
 class PaletteTest(unittest.TestCase):
-    """色の役（.claude/rules/style.md の「色の役」）が、両方の地で揃い、互いに見分けられること。"""
+    """色の役（.claude/guides/page-figures.md の「色」）が、両方の地で揃い、互いに見分けられること。"""
 
     ROLES = ("$body-bg", "$body-color", "$text-muted", "$surface", "$rule", "$link", "$main", "$main-strong", "$main-soft",
              "$sub", "$sub-strong", "$accent", "$accent-strong", "$on-role", "$data-3", "$data-4", "$data-5")

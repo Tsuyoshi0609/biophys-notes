@@ -1,6 +1,6 @@
 """主張（定義・仮定・補題・定理・命題・系）と、その間の依存を読む。Python 3.9 以上・標準ライブラリだけ。
 
-ページの書き方（.claude/rules/math.md）: 主張は、それを説明した節の終わりの ::: {.claims} にまとめる（読む流れには置かない）
+ページの書き方（.claude/guides/page-format.md）: 主張は、それを説明した節の終わりの ::: {.claims} にまとめる（読む流れには置かない）
     :::: {.claims}
     ::: {#thm-perron-frobenius}
     ## Perron–Frobenius
@@ -30,7 +30,7 @@ KINDS = {"def": "定義", "asm": "仮定", "law": "法則", "lem": "補題", "th
 NEEDS_PROOF = {"lem", "thm", "prp", "cor"}
 BASE = {"def", "asm", "law"}          # 証明の無い主張。依ってよいのは互いだけ
 CAPTION_NAMED = {"asm", "law"}        # 名前が最後の段落にある種類（Quarto の独自の参照の種類）
-# 例の系（見せるために選んだ系）の名前。主張（定義・仮定・定理…）の文に出たら、それは具体例なので exm- にする（.claude/rules/math.md）
+# 例の系（見せるために選んだ系）の名前。主張（定義・仮定・定理…）の文に出たら、それは具体例なので exm- にする（.claude/guides/page-format.md）
 CONCRETE = ("二重井戸", "U/B/F", "ほどけ", "折りたたみ", "examples.ubf", "examples/ubf")
 OPEN_RE = re.compile(r"^(:{3,})\s*\{(.*)\}\s*$")
 CLOSE_RE = re.compile(r"^(:{3,})\s*$")
@@ -186,7 +186,7 @@ def problems(graph: dict, private: set) -> list:
         where = (n["page"], n["line"])
         if not n.get("in_claims"):
             out.append((*where, f"{nid} が読む流れの中にある。主張は、それを説明した節の終わりの :::: {{.claims}} にまとめる"
-                                "（本文は地の文で説明する。.claude/rules/math.md）"))
+                                "（本文は地の文で説明する。.claude/guides/page-format.md）"))
         if n["kind"] in NEEDS_PROOF and not n["has_proof"] and not n["cited"]:
             out.append((*where, f"{nid} に証明（すぐ後ろの ::: {{.proof}}）が無い。文献の結果なら .cited と source を付ける"))
         if n.get("concrete"):

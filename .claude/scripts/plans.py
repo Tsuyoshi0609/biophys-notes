@@ -6,11 +6,11 @@
 
   status  構成案の一覧（段・名前・状態・材料）。progress/plans/series.md の順
   brief   learn-it への依頼文を docs/lessons/<名前>.brief.md（経過ファイル）に書き、そのパスを返す。
-          渡すのは構成案の 目的・完成像・条件・述べるなら誤ってはいけないこと・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/rules/delegation.md）。
+          渡すのは構成案の 目的・完成像・条件・述べるなら誤ってはいけないこと・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/guides/rules.md）。
           立ち位置・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する。
-          承認では、「> 前提:」（読むのに要るページ）を足してもページの依存に輪ができないことを確かめる（.claude/rules/dependency.md）
-標準出力の最後の行は JSON。決まりは .claude/rules/structure.md・delegation.md。
+          承認では、「> 前提:」（読むのに要るページ）を足してもページの依存に輪ができないことを確かめる（.claude/guides/page-deps.md）
+標準出力の最後の行は JSON。決まりは .claude/guides/page-format.md・rules.md。
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def check_prerequisites(name: str) -> None:
     if lost:
         raise Stop(f"{name} の前提 {'・'.join(lost)} が、ページの並び（progress/plans/series.md）にも構成案にも無い")
     if rings:
-        raise Stop("前提が輪になる: " + "、".join(" → ".join(r) for r in rings) + "（.claude/rules/dependency.md）")
+        raise Stop("前提が輪になる: " + "、".join(" → ".join(r) for r in rings) + "（.claude/guides/page-deps.md）")
 
 
 def plan_path(name: str) -> Path:
@@ -133,7 +133,7 @@ def ubf_note() -> str:
 
 def brief(name: str) -> dict:
     """依頼文。渡すのは目的・完成像・条件・述べるなら誤ってはいけないこと・見直しと、固定する線（置き場所・記号・数の根拠・図表の基準）だけ。
-    説明の構成・形（文・図・触れるページ・動画）は、頼まれた側が決める（.claude/rules/delegation.md）。"""
+    説明の構成・形（文・図・触れるページ・動画）は、頼まれた側が決める（.claude/guides/rules.md）。"""
     plan = parse(plan_path(name))
     meta, sec = plan["meta"], plan["sections"]
     if meta.get("状態") not in ("承認", "材料"):

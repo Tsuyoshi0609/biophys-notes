@@ -62,6 +62,13 @@ class ReadAlong(unittest.TestCase):
         self.assertNotIn("pc-02.png", first)
         self.assertIn("見えた: pc-01.png pc-02.png", second)
 
+    def test_trace_reads_one_screen_at_a_time_with_its_own_brief(self):
+        r = self.run_script("trace", str(self.shots), str(self.root / "out"), "既知の事")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        first, second = (self.root / "out" / "report.md").read_text(encoding="utf-8").split("# pc-02.png")
+        self.assertNotIn("pc-02.png", first)
+        self.assertIn("見えた: pc-01.png pc-02.png", second)
+
     def test_stops_at_an_error_instead_of_reading_on(self):
         r = self.run_script("read", str(self.shots), str(self.root / "out"), "x", bad=1)
         self.assertNotEqual(r.returncode, 0)
@@ -73,7 +80,7 @@ class ReadAlong(unittest.TestCase):
         report.write_text("報告", encoding="utf-8")
         r = self.run_script("judge", str(self.shots), str(self.root / "out"), "既知の事", str(self.plan), str(report))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("見えた: goal.md pc-01.png pc-02.png report-1.md rigor.md selection.md severity.md 既知", (self.root / "out" / "verdict.md").read_text(encoding="utf-8"))
+        self.assertIn("見えた: checks.md goal.md pc-01.png pc-02.png reader.md report-1.md 既知", (self.root / "out" / "verdict.md").read_text(encoding="utf-8"))
         given = (self.root / "out" / "goal.md").read_text(encoding="utf-8")
         self.assertIn("完", given)
         self.assertNotIn("渡さない", given)
@@ -83,7 +90,7 @@ class ReadAlong(unittest.TestCase):
         page.write_text("本文", encoding="utf-8")
         r = self.run_script("trim", str(self.shots), str(self.root / "out"), "既知の事", str(page), str(self.plan))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("見えた: goal.md page.qmd.txt pc-01.png pc-02.png rigor.md selection.md 既知", (self.root / "out" / "report.md").read_text(encoding="utf-8"))
+        self.assertIn("見えた: goal.md page-writing.md page.qmd.txt pc-01.png pc-02.png reader.md 既知", (self.root / "out" / "report.md").read_text(encoding="utf-8"))
 
     def test_pair_swaps_the_order_and_does_not_say_which_is_new(self):
         new = self.root / "new"
@@ -112,7 +119,8 @@ class ReadAlong(unittest.TestCase):
 
     def test_briefs_have_their_slots(self):
         briefs = REPO / ".claude" / "skills" / "lesson-review"
-        self.assertIn("@KNOWN@", (briefs / "brief-along.md").read_text(encoding="utf-8"))
+        for name in ("along", "trace"):
+            self.assertIn("@KNOWN@", (briefs / f"brief-{name}.md").read_text(encoding="utf-8"))
         for name, slots in (("judge", ("@KNOWN@", "@REPORTS@", "@SHOTS@")), ("trim", ("@KNOWN@", "@SHOTS@")), ("pair", ("@KNOWN@", "@GOAL@", "@A@", "@B@")), ("better", ("@KNOWN@", "@GOAL@", "@A@", "@B@"))):
             for slot in slots:
                 self.assertIn(slot, (briefs / f"brief-{name}.md").read_text(encoding="utf-8"))

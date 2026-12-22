@@ -10,10 +10,10 @@
   toc        ページと目次（_quarto.yml・_quarto-private.yml の book.chapters）がずれている
   label      ラベルの重複・指す先の無い参照
   xref       別のページの式を直接指した（その式を含む定義・定理を指す）／公開のページが非公開のページを指した
-  logic      主張の決まり（証明が無い・根拠の参照が無い・依存の輪・出典の無い引用など。.claude/rules/math.md）
+  logic      主張の決まり（証明が無い・根拠の参照が無い・依存の輪・出典の無い引用など。.claude/guides/page-format.md）
   freeze     コードのセルのあるページの _freeze/ が古い・examples/ が変わった（render.sh を打つ）
   output     セルが警告・誤り（stderr）を出し、それがページにそのまま出る（_freeze/ の出力を見る）
-  color      ページ（本文・コードのセル・図式）に色を直に書いた（.claude/rules/style.md）。
+  color      ページ（本文・コードのセル・図式）に色を直に書いた（.claude/guides/page-figures.md）。
              拾うのは書かれた色の値と色の引数だけ。ライブラリの既定の色は拾えない（tests/test_theme.py が見る）
   look       ページのセルに、図の見た目の設定（字体・matplotlib の rc）を書いた。見た目はテーマ（theme_build.py）で決める
   media      大きすぎるファイル（動画 20 MB・ほか 50 MB まで）
@@ -21,9 +21,9 @@
   wording    progress/WORDING.json の avoid（ja）の語が、ページ・ページの部品（media/ の js）・progress/ の md・構成案（docs/plans/）にある。同じ行に決めた呼び方もあれば、
              別名の紹介とみなして拾わない。拾えるのは辞書の語だけ（.claude/rules/wording.md）
   term       用語の印（[**用語**]{.term}。英語を添え、索引の行き先にする）が、辞書に無い・見出しか畳みの中にある・1 ページに 2 つある。
-             辞書の用語を主張に置いたページ・使っているページに、本文の文章で意味を定義した印が無い（.claude/rules/writing.md の「専門用語に英語を添える」）。
+             辞書の用語を主張に置いたページ・使っているページに、本文の文章で意味を定義した印が無い（.claude/guides/page-format.md の「専門用語の印」）。
              辞書に無い用語と、印の場所が定義の文かどうかは拾えない（前者の候補は reader.py lines が並べる）
-  graph      ページどうしの依存（progress/plans/page-graph.toml。.claude/rules/dependency.md）に輪がある・判定した記録の無い公開ページがある・
+  graph      ページどうしの依存（progress/plans/page-graph.toml。.claude/guides/page-deps.md）に輪がある・判定した記録の無い公開ページがある・
              根拠の文が今のページに無い（判定が古い）・依存しているページへのリンクが本文に無い。下書きが入る輪は知らせるだけ。
              依存かどうかの判定が正しいかは拾えない（決めるのは、スキル lesson-review の読み手）
   path       目的ごとの読む順（progress/plans/reading-paths.toml）に、題の無い未公開のページ・公開したのに残っている仮の題・2 回出るページがある、
@@ -31,7 +31,7 @@
              道に無い前提は拾わない。道の問いがつながるか、要らないページが無いかも拾えない
   todo       下書きでないページに <!-- TODO が残っている
   heading    ページの題・節の見出しが長い（表示の幅が全角 15 字を超える）か、文の形（です・ます・句点・疑問符・読点・かぎ括弧）をしている。
-             見出しは目次で拾い読みする索引のラベル（.claude/rules/readability.md の「見出しは索引のラベル」）。
+             見出しは目次で拾い読みする索引のラベル（.claude/guides/page-format.md の「見出し」）。
              拾えるのは長さと文の形だけで、比喩の見出し・2 つの題を並べた見出しは拾えない
 """
 from __future__ import annotations
@@ -69,7 +69,7 @@ ROLE_REF_RE = re.compile(r"\s*R(?:\.\w|\[)")   # 色の引数の値が、役の�
 # ラベルの {#def-…} と HTML の &#…; は色ではないので外す
 COLOR_RE = re.compile(r"(?<![{\w&])#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![\w-])|\b(?:rgba?|hsla?)\("
                       r"|\b\w*colou?rs?\s*[=:]|\b(?:cmap|fill|stroke|background)\s*[=:]|\\(?:text)?color\{")
-# 図の見た目の設定（rcParams・rc_context・plt.rc()・字体の指定）。見た目はテーマから作る matplotlibrc だけで決める（.claude/rules/style.md）
+# 図の見た目の設定（rcParams・rc_context・plt.rc()・字体の指定）。見た目はテーマから作る matplotlibrc だけで決める（.claude/guides/page-figures.md）
 LOOK_RE = re.compile(r"\brcParams\b|\brc_context\b|\b(?:plt|mpl|matplotlib)\.rc\(|\bfont_manager\b"
                      r"|\bfont(?:family|name|properties)\s*=|\bfont\.(?:family|sans-serif|serif)\b")
 
@@ -168,10 +168,10 @@ def check_headings(all_pages: list) -> None:
         for i, text in found:
             if shown_width(text) > HEADING_WIDTH:
                 report("heading", f"{rel(p)}:{i}", f"「{text}」は長い（全角 {shown_width(text) / 2:.0f} 字）。"
-                       "名詞句で、全角 15 字までに止める（.claude/rules/readability.md の「見出しは索引のラベル」）")
+                       "名詞句で、全角 15 字までに止める（.claude/guides/page-format.md の「見出し」）")
             elif SENTENCE_RE.search(text):
                 report("heading", f"{rel(p)}:{i}", f"「{text}」は文の形をしている。主張は本文に書き、見出しは名詞句で止める"
-                       "（.claude/rules/readability.md の「見出しは索引のラベル」）")
+                       "（.claude/guides/page-format.md の「見出し」）")
 
 
 def check_wording(all_pages: list) -> None:
@@ -266,11 +266,11 @@ def main() -> int:
             m = next((m for m in COLOR_RE.finditer(line) if not ROLE_REF_RE.match(line, m.end())), None)
             if m:
                 report("color", f"{rel(p)}:{i}", f"色を直に書いた（{m.group(0).strip()}）。"
-                       "色は役の名前で引く（Python の図は _theme.roles の R.main など。.claude/rules/style.md）")
+                       "色は役の名前で引く（Python の図は _theme.roles の R.main など。.claude/guides/page-figures.md）")
             m = LOOK_RE.search(line)
             if m:
                 report("look", f"{rel(p)}:{i}", f"図の見た目をページで設定した（{m.group(0).strip()}）。"
-                       "字体・rc はテーマ（.claude/scripts/theme_build.py）で決める（.claude/rules/style.md）")
+                       "字体・rc はテーマ（.claude/scripts/theme_build.py）で決める（.claude/guides/page-figures.md）")
 
     graph = logic.read(all_pages)
     for page, line, msg in logic.problems(graph, private):
@@ -288,7 +288,7 @@ def main() -> int:
             size = q.stat().st_size
             limit = VIDEO_MAX if q.suffix.lower() in VIDEO_EXT else FILE_MAX
             if size > limit:
-                report("media", rel(q), f"{size / 2**20:.1f} MB（上限 {limit // 2**20} MB。.claude/rules/media.md）")
+                report("media", rel(q), f"{size / 2**20:.1f} MB（上限 {limit // 2**20} MB。.claude/guides/page-figures.md）")
 
     for msg in reading_paths.problems():
         report("path", reading_paths.WHERE, msg)

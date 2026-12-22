@@ -17,14 +17,14 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 ## 論理グラフ
 
 **主張（定義・仮定・法則・定理など）の間の参照が、そのまま依存の辺になる。** 作り直すたびに `.claude/scripts/logic_build.py`（`_quarto.yml` の pre-render）が全ページを読んで `_logic/graph.json` を作り、
-`_filters/logic.lua` が、主張に依る仮定を添え、別のページの主張への参照をページ名つきのリンクにする。全体の図は `logic/index.qmd` にある。決まりは `.claude/rules/math.md`。
+`_filters/logic.lua` が、主張に依る仮定を添え、別のページの主張への参照をページ名つきのリンクにする。全体の図は `logic/index.qmd` にある。決まりは `.claude/guides/page-format.md`。
 ページでは、主張は節の終わりの `:::: {.claims}` にまとめて置かれ、`logic.lua` が証明・途中の式（`.fold`）と一緒に `<details>` に畳む。読む流れには地の文だけが残る。
 `.claims` の外の主張は `check.py` が拾う。畳みの中を指すリンクで来たら、`_theme/folds.html` が開いて見せる。
 
 ## ページどうしの依存
 
-**どのページを先に読むかは、`progress/plans/page-graph.toml` に記録し、輪の無い有向グラフに保つ。** 論理グラフとは別のもので、サイトには出さない。論理グラフは主張の参照から自動でできるが、こちらは、読み手（LLM）が判断基準（`.claude/rules/dependency.md`）で判定した結果を書く。
-`.claude/scripts/page_graph.py` の `pack` が、1 ページ分の判定の材料と依頼文を作る。判断基準は `dependency.md` から、読む人が前から知っていると見てよいかの決め方は `progress/policy/scope.md` から写すので、決まりを直せば、次の依頼から変わる。
+**どのページを先に読むかは、`progress/plans/page-graph.toml` に記録し、輪の無い有向グラフに保つ。** 論理グラフとは別のもので、サイトには出さない。論理グラフは主張の参照から自動でできるが、こちらは、読み手（LLM）が判断基準（`.claude/guides/page-deps.md`）で判定した結果を書く。
+`.claude/scripts/page_graph.py` の `pack` が、1 ページ分の判定の材料と依頼文を作る。判断基準は `.claude/guides/page-deps.md` から、読む人が前から知っていると見てよいかの決め方は `progress/policy/scope.md` から写すので、決まりを直せば、次の依頼から変わる。
 まだ判定していないページは、構成案の「前提」の欄を仮の依存として数え、輪になる構成案は `plans.py set <名前> 承認` が止める。公開のページの輪・古くなった判定・リンクの抜けは、`check.py` の `graph` が止める。
 輪ができたときの直し方は、スキル `lesson-untangle` にある。
 
@@ -33,7 +33,7 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 **本文で用語の意味を定義した所に付けた印 `[**用語**]{.term}` が、英語と索引の行き先になる。** 日本語の呼び名・よみ・英語は、辞書（`progress/WORDING.json`）の `yomi` のある語にだけ書く。
 作り直すたびに `logic_build.py` が、`.claude/scripts/terms.py` で公開のページの印を集め、五十音順とアルファベット順に並べて `_logic/graph.json` に書く。
 `logic.lua` が、印を「用語（English）」にし、`terms/index.qmd` の `::: {.term-index}` に 2 つの並びと、日本語と英語を切り替えるボタン・検索の欄を置く。
-検索は、日本語・ひらがな・英語のどれでも当たり、選んだ言葉はブラウザが覚える。印の場所と辞書の抜けは `check.py` の `term` が拾う。決まりは `.claude/rules/writing.md` の「専門用語に英語を添える」。
+検索は、日本語・ひらがな・英語のどれでも当たり、選んだ言葉はブラウザが覚える。印の場所と辞書の抜けは `check.py` の `term` が拾う。決まりは `.claude/guides/page-format.md` の「専門用語の印」。
 
 ## トップの目次
 
@@ -58,14 +58,14 @@ Actions は Python を動かさない。Python のセルの結果は、手元で
 CSS は `_theme/common.scss` が役から Bootstrap の変数・CSS の変数（`--c-main` など）・部品のクラス（`r-main` など）を作り、
 Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.main`、線は `R.line("main")`）。
 式の中の印は `\class{m-accent}{…}` で、`common.scss` がその部分の下に役の色の面を敷く。色を言わない系列の既定と字体は、`.claude/scripts/theme_build.py` が作り直しの前にテーマから `matplotlibrc` を作って決める。
-字体は日本語の字体を `font.sans-serif` に並べ、機械に入っている最初のものが使われる。ページのセルは見た目を設定しない（`check.py` の `look`）。決まりは `.claude/rules/style.md`。
+字体は日本語の字体を `font.sans-serif` に並べ、機械に入っている最初のものが使われる。ページのセルは見た目を設定しない（`check.py` の `look`）。決まりは `.claude/guides/page-figures.md`。
 
 ## ページを作る流れ
 
 **1 ページごとに、構成案（`docs/plans/<名前>.md`）の状態が 案 → 承認 → 材料 → 下書き → 公開 と進む。** 説明の材料は learn-it が `docs/lessons/` に作り、それをページにする。
 `.claude/scripts/import_lesson.py` は、learn-it の触れるページの本文を、筋と順のまま pandoc で markdown にして下書きにする。雛形の節には振り分けない。
 操作の部品は触れるページを埋める iframe（`data-anchor` で部品を指し、`_theme/frames.html` が中だけを動かす）に、図とスクリプトが入れる数は `<!-- TODO` になり、残っている間は公開できない。
-部品には、`.claude/rules/media.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・2 本の棒をつなぐ帯・先を引いて動かす平面の矢印・✓ と ✗ の一覧・ボタン）で
+部品には、`.claude/guides/page-figures.md` の「触れる部品」の判断基準で見る TODO が付く。満たさない部品は、`_theme/widgets.html` の道具（引いて動かす棒・点を引いて作る経路・時刻ごとの折れ線・2 本の棒をつなぐ帯・先を引いて動かす平面の矢印・✓ と ✗ の一覧・ボタン）で
 `<部>/media/<ページ名>/widgets.js` に作り直し、値はセルが `<script type="application/json">` に書いて渡す。
 スキルは `lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-untangle`・`lesson-publish` の 5 つ（`.claude/skills/`）。
 
@@ -76,8 +76,8 @@ Python の図は `_theme/roles.py` の `R` で役を名前で引く（面は `R.
 
 **見やすく軽く読めるか、意味が欠けていないかは、人の代わりの読み手が実際に読んで確かめ、機械は読ませ忘れだけを止める**（スキル `lesson-review`）。`.claude/scripts/page_images.mjs` が、ページを見た目のまま画像にし（パソコンと電話の幅。図と部品の途中では切らない）、読み手はそれを読む。枠の右で切れて見えない式の数と位置も出す。埋めた図は、読み込みと高さ合わせが終わるまで待ってから撮り、30 秒で終わらなければ撮らずに止まる。
 `.claude/scripts/read_along.py` は、画面を 1 枚ずつ渡して、書き終えるまで次を見せない。最後まで読んだ人は、足りなかったものを後の答えで埋めてから思い出すからである。
-同じスクリプトの `trim` は、要らない説明だけを別の LLM に見させる。`judge` が、両方の報告・画面・判断基準（`severity.md`・`selection.md`・`rigor.md`）・構成案の目的と完成像と条件を、また別の LLM に渡し、足す所も外す所も、直すことを求めるものを決めさせる。書いた人は答えを知っていて、深刻さを軽く見るので、決める人と直す人を分ける。
-重い・直感が無いまとまりは、文を直さず、元の文章を見ていない LLM に、診断と道筋を出させ（`brief-path.md`）、また別の LLM に道筋を 1 つ選ばせ（`brief-choose.md`）、その道筋で別の LLM に書かせ（`brief-recast.md`）、また別の LLM に、誤って信じさせる所・文献で引けない言葉・例どうしの食い違いを見させる（`brief-truth.md`。考え方は `.claude/rules/recast.md`）。
+同じスクリプトの `trace` は、ページがどの順で何を渡し、どこで渡していないものを使うかを、同じ渡し方で別の LLM に記録させる。`trim` は、要らない説明だけを別の LLM に見させる。`judge` が、それらの報告・画面・判断基準（`.claude/rules/reader.md`・`.claude/skills/lesson-review/checks.md`）・構成案の目的と完成像と条件を、また別の LLM に渡し、足す所も外す所も、直すことを求めるものを決めさせる。書いた人は答えを知っていて、深刻さを軽く見るので、決める人と直す人を分ける。
+重い・直感が無いまとまりは、文を直さず、元の文章を見ていない LLM に、診断と道筋を出させ（`brief-path.md`）、また別の LLM に道筋を 1 つ選ばせ（`brief-choose.md`）、その道筋で別の LLM に書かせ（`brief-recast.md`）、また別の LLM に、誤解を生む所・文献で引けない言葉・例どうしの食い違いを見させる（`brief-truth.md`。考え方は `.claude/guides/page-writing.md`）。
 `pair` は、直す前と後の版を、どちらが新しいかを伏せて、順を入れ替えた 2 人に読み比べさせ、部品ごとの強みと弱みを書かせる。**どちらの版を残すかは決めさせない。** 書いた人が、両方の強みを持つ次の版を書くための材料にする。
 `better` は、良くなったかを決める。別の 4 人に、新しい版と基準の版（改善が最後に確かめられた版）を伏せて選ばせ、3 人以上が新しい版なら「改善した」、ほかは「改善していない」と出す。改善していなければ、作業をやめる。
 `.claude/scripts/reader.py` の `size` は、節ごとの長さを前の版と並べる。合否は出さない。増えた所の得を、直した人に言わせるためである。

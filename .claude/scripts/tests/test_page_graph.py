@@ -38,7 +38,7 @@ class PageGraphTest(Base):
         self.write("a/one.qmd", page("one", "$\\Ham = \\pot$ を決めます。"))
         self.write("a/two.qmd", page("two", "[規則](one.qmd#x)を使います。"))
         self.write("a/three.qmd", page("three", "**規則**を、[前のページ](../a/two.qmd)から受け取ります。"))
-        self.write(".claude/rules/dependency.md", RULE)
+        self.write(".claude/guides/page-deps.md", RULE)
         self.write("progress/policy/scope.md", SCOPE)
         self.write("progress/plans/series.md", SERIES)
         self.record(need("two", "one", "規則を使います。") + need("three", "two", "規則を、前のページから受け取ります。"))

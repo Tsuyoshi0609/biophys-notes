@@ -1,4 +1,4 @@
-"""ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/rules/readability.md・cognitive-load.md・wording.md）。
+"""ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/guides/page-writing.md・cognitive-load.md・wording.md）。
 
     .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd [--out <ファイル>]
         本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、何から求めたかを見る数の候補を出す。
@@ -7,7 +7,7 @@
         呼び名を決めているのに用語の印（[**用語**]{.term}）の無い言葉も並べる
     .venv/bin/python .claude/scripts/reader.py size <部>/<名前>.qmd --against <前の版の qmd>
         読む人の目に入る字数（式・畳まれて出るもの・セルを除く）と別行の式の数を、節ごとに、前の版と並べる。合否は出さない。
-        長さは読む人全員が払う代価なので、増えた所ごとに何を得たかを言うために見る（.claude/rules/selection.md）
+        長さは読む人全員が払う代価なので、増えた所ごとに何を得たかを言うために見る（.claude/guides/page-writing.md）
     .venv/bin/python .claude/scripts/reader.py done <部>/<名前>.qmd
         読み手が挙げた所を直し、今の文章を読ませ終えたことを .claude/reader.json に記録する。
         ほかのページへのリンクを足した・外しただけなら、読む文章は同じなので、記録はそのまま使える
@@ -270,7 +270,7 @@ def main(argv=None) -> int:
     print("2 つの意味に読めないかを見る言葉（回数、これを含む別の用語）:")
     for w, k, inside in words(text):
         print(f"  {w}（{k}）: {'、'.join(inside)}")
-    print("呼び名を決めているのに、用語の印が無い言葉（行）。分野の用語なら、辞書（progress/WORDING.json）に足して印を付ける（.claude/rules/writing.md）:")
+    print("呼び名を決めているのに、用語の印が無い言葉（行）。分野の用語なら、辞書（progress/WORDING.json）に足して印を付ける（.claude/guides/page-format.md）:")
     for i, w in terms.unmarked(text):
         print(f"  {w}（{i}）")
     print("答えとして出す式より前に現れる数（行、その文）。決めた値か、計算した値か、何から求めたかを読む人に見せたかを見る:")

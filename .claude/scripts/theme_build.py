@@ -9,7 +9,7 @@
   色を何も言わない系列は、種類の色（主色・サブ・種類の色 3〜5）と線の形の組で描かれる（色だけに頼らず、形でも分かれる）。
   役を名前で選ぶときは、セルが _theme/roles.py の R を使う。
   図の字体も、ここで 1 回だけ決める（日本語の字体を font.sans-serif に並べる。下の FONTS）。
-色の値はテーマにだけ書く（.claude/rules/style.md）。ここは役 → ライブラリの設定の対応だけを持つ。
+色の値はテーマにだけ書く（.claude/guides/page-figures.md）。ここは役 → ライブラリの設定の対応だけを持つ。
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ def matplotlibrc(t: dict) -> str:
     colors = ", ".join(f"'{hexa[k]}'" for k in DATA)
     lines = ", ".join(f"'{x}'" if not x.startswith("(") else x for x in LINES)
     return "\n".join([
-        "# theme_build.py が _theme/light.scss から作る。手で直さない（.claude/rules/style.md）",
+        "# theme_build.py が _theme/light.scss から作る。手で直さない（.claude/guides/page-figures.md）",
         "# 系列は種類の色と線の形の組で分ける（色だけに頼らない）",
         f"axes.prop_cycle: cycler('color', [{colors}]) + cycler('linestyle', [{lines}])",
         f"text.color: {ink}",

@@ -2,7 +2,7 @@
 
 **このサイトを人と LLM（[Claude Code](https://claude.com/claude-code)）で作るための説明。** サイトの説明と準備は [README.md](../README.md) にある。
 サイトのページ・テーマ・例のコードはルートに置き、目的・仕組み・構成案・進捗・判断の記録は `progress/` に置く。git は全体で 1 つである。
-Claude Code はリポジトリのルートで起動する。Claude が従う決まりは [CLAUDE.md](../CLAUDE.md) と `.claude/rules/`。パスはすべて、ルートからの相対で書いてある。
+Claude Code はリポジトリのルートで起動する。Claude が従う決まりは [CLAUDE.md](../CLAUDE.md) と `.claude/rules/`（毎回）・`.claude/guides/`（場面ごと）。パスはすべて、ルートからの相対で書いてある。
 
 ```
 biophys-notes/
@@ -56,7 +56,7 @@ biophys-notes/
 
 | 載せる | 載せない（`.gitignore`） |
 |---|---|
-| サイトのページ、`_freeze/`、`_theme/`・`_filters/`・`_quarto.yml`、`examples/`、`scripts/`、`notation/`、`requirements.txt`、`README.md`、`CLAUDE.md`、`progress/` の全部、`docs/plans/`（構成案）、`.claude/rules/`・`.claude/skills/`・`.claude/scripts/`・`.claude/settings.json` | `docs/` の中身（`docs/plans/` を除く）、`_site/`・`_site-private/`、`.venv/`、`.claude/settings.local.json`・`.claude/private-words.txt`、非公開のページ（`advanced/caliber/`） |
+| サイトのページ、`_freeze/`、`_theme/`・`_filters/`・`_quarto.yml`、`examples/`、`scripts/`、`notation/`、`requirements.txt`、`README.md`、`CLAUDE.md`、`progress/` の全部、`docs/plans/`（構成案）、`.claude/rules/`・`.claude/guides/`・`.claude/skills/`・`.claude/scripts/`・`.claude/settings.json` | `docs/` の中身（`docs/plans/` を除く）、`_site/`・`_site-private/`、`.venv/`、`.claude/settings.local.json`・`.claude/private-words.txt`、非公開のページ（`advanced/caliber/`） |
 
 **このリポジトリもサイトも公開である。** `progress/` と `docs/plans/` に書いたことも公開される。未発表の研究・他人の情報は、そこにも書かない（`.claude/rules/git-workflow.md` の「公開しないもの」）。
 

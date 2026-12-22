@@ -1,5 +1,5 @@
 #!/bin/sh
-# コミットの前に決まりを確かめる（.claude/rules/publish.md）。作業ツリーを見る
+# コミットの前に決まりを確かめる（.claude/rules/git-workflow.md）。作業ツリーを見る
 cd "$(git rev-parse --show-toplevel)" || exit 1
 PY=.venv/bin/python
 [ -x "$PY" ] || PY=python3

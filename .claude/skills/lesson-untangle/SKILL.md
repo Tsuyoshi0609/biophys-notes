@@ -10,7 +10,7 @@ description: ページどうしの依存に輪ができたとき（check.py の 
 
 想定する利用者: サイトの書き手。どのページのどの文を、なぜ直すのかを見て、反映するかを決める。
 
-依存と参照の判断基準・記録の仕方は `.claude/rules/dependency.md`、説明を足す・外す判断は `.claude/rules/selection.md` にある。
+依存と参照の判断基準・記録の仕方は `.claude/guides/page-deps.md`、説明を足す・外す判断は `.claude/guides/page-writing.md` にある。
 
 ## 成功の判定
 
