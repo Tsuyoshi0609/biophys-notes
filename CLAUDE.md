@@ -35,12 +35,13 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 
 ## 最初に読む（セッションの始めに、この順で）
 
-1. [.claude/rules/big-picture.md](.claude/rules/big-picture.md) — **心掛け。** 手を動かす前に毎回通す問い
+1. [.claude/rules/aim.md](.claude/rules/aim.md) — **目指すところ。** 読む人が問いの答えと「なぜ」を自分のものにするまでの、いちばん短い道。場面ごとに読む決まりの表もここにある
+   と [.claude/rules/big-picture.md](.claude/rules/big-picture.md) — **心掛け。** 手を動かす前に毎回通す問い
    と [.claude/rules/wording.md](.claude/rules/wording.md)・`progress/WORDING.json` — **言葉の選び方。** どの文章を書くときも
 2. `progress/policy/goal.md`・`progress/policy/scope.md` — 目的と、扱う範囲
 3. `progress/docs/progress.md` — いまの状態と次の一手。**続きはここから始める**
 4. `progress/plans/series.md` と、いま作っているページの構成案
-5. ページを書く・直すときだけ: `readability.md`・`severity.md`・`recast.md`・`selection.md`・`cognitive-load.md`・`dependency.md`・`structure.md`・`page.md`・`writing.md`・`media.md`・`math.md`・`rigor.md`・`notation.md`・`style.md`
+5. ページを書く・直すときは、`aim.md` の「場面ごとに読むもの」で、その場面の決まりだけを読む。一度に全部を読まない
 6. 決まり・スキル・依頼文を書く・直すときだけ: `rule-writing.md`・`delegation.md`
 7. スクリプト・仕組みを直すときだけ: `progress/method.md`・`progress/docs/files.md`・`progress/docs/workflow.md`
 
@@ -48,6 +49,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 
 | ファイル | 要点 |
 |---|---|
+| [aim.md](.claude/rules/aim.md) | **目指すところは 1 つ: 理解への、いちばん短い道。** 道の長さは、読む人全員が払う手間の合計。消しても手間が増えず、着く先にも着ける要素は外す。文を足してよいのは、手間の合計が減るときだけ。誤らせないことは条件で、長くしてよい理由ではない。場面ごとに読む決まり |
 | [big-picture.md](.claude/rules/big-picture.md) | **心掛け。** どの目的と完成像に効くか、読む人の分かり方が変わるか、骨組みは揃っているか、自分が決めてよいか |
 | [collaboration.md](.claude/rules/collaboration.md) | 誰が何を決めるか。聞き方（資料を読んでから、推奨する判断 ＋ 不安なところの質問の形で）。決まったことは該当する文書へ、理由は decisions へ |
 | [delegation.md](.claude/rules/delegation.md) | **AI への指示の与え方。** 手順でなく目的・完成像・判断基準を渡す。固定するのは越えてはいけない線だけ。評価は成果物でする |
@@ -80,7 +82,7 @@ progress/docs/decisions.md   人が決めた、いま有効な判断と理由
 |---|---|---|
 | スキル | `lesson-plan` | 説明を作る LLM に渡す「目的・完成像・条件」（構成案）を書く。具体の構成は決めない。人が承認する |
 | スキル | `lesson-draft` | 承認された構成案から、learn-it に説明を作らせて、下書きのページにする |
-| スキル | `lesson-review` | ページを見た目のまま、文脈を持たない読み手に読ませ、見やすく軽く読めるかと、意味が欠けていないか・要らない説明が残っていないか・ほかのページに輪になって依存していないかを確かめる。**指摘には、軽くても必ず応え、直し方は、互いに違う案を 3 つ以上まっさらな人に出させ、その中から選ぶ（重さは参考で、直し方の大きさを決めない）。**直した版は、前の版と伏せて読み比べさせ、勝ち負けでなく部品ごとの強みと弱みを解剖して、次の版を合成する（丸ごと戻さない。点数を付けない）。新しい版ごとに、良くなったかを別の 4 人に決めさせ、改善が止まったらやめる |
+| スキル | `lesson-review` | ページを見た目のまま、文脈を持たない読み手に読ませ、見やすく軽く読めるかと、意味が欠けていないか・要らない説明が残っていないか・ほかのページに輪になって依存していないかを確かめる。**指摘には、軽くても必ず応える。応えるとは困りごとを消すことで、文を足すことではない。困りごとを要素に分解し、互いに違う案を 3 つ以上まっさらな人に出させ、`aim.md` の目指すところで選ぶ（重さは参考）。**直した版は、前の版と伏せて読み比べさせ、勝ち負けでなく部品ごとの強みと弱みを解剖して、次の版を合成する（丸ごと戻さない。点数を付けない）。新しい版ごとに、良くなったかを別の 4 人に決めさせ、改善が止まったらやめる |
 | スキル | `lesson-untangle` | ページどうしの依存の輪を、輪に入ったページ全体を見て、いちばん小さい直しで切る。ほかのページの直しは、予定として見せて了承を待つ |
 | スキル | `lesson-publish` | 下書きのページを公開する（頼まれたときだけ。push を兼ねる） |
 | スキル | `show-md`・`show-pdf` | md・PDF を claude.ai の非公開のページにして見せる |
