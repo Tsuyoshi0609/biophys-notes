@@ -5,7 +5,7 @@
 > 部: math
 > 段: 2
 > 前提: なし
-> 材料: docs/lessons/2026-12-21-lagrange-multipliers
+> 材料: docs/lessons/2026-12-22-lagrange-multipliers
 
 ## 目的
 
