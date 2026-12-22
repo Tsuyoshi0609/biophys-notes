@@ -1,4 +1,4 @@
-"""ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/guides/page-writing.md・cognitive-load.md・wording.md）。
+"""ページを、文脈を持たない読み手に読ませる前と後に使う道具（読ませ方はスキル lesson-review、決まりは .claude/guides/page-writing.md・.claude/rules/reader.md・wording.md）。
 
     .venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd [--out <ファイル>]
         本文を 1 行 1 文にして書き出し（既定は docs/lessons/<名前>.lines.txt）、2 つの意味に読めないかを見る言葉と、何から求めたかを見る数の候補を出す。
