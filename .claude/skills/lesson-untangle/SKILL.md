@@ -67,6 +67,6 @@ description: ページどうしの依存に輪ができたとき（check.py の 
 | 輪に入る依存を、根拠の文と理由ごと並べる | `.venv/bin/python .claude/scripts/page_graph.py loops` |
 | 写しを作る（コミット済みの状態から作る。下書きを先にコミットしておく） | `git worktree add --detach <空のフォルダ> HEAD`、その中で `ln -s <ルート>/.venv .venv` |
 | 写しの中で作り直す・判定の材料を作る | 写しの中で `./scripts/render.sh render <部>/<名前>.qmd` → `.venv/bin/python .claude/scripts/page_graph.py pack <名前> <出力のフォルダ>` |
-| 新しい読み手に判定させる | スキル `lesson-review` の「前提を見る人」と同じ |
+| 新しい読み手に判定させる | スキル `lesson-review` の「正しさと前提を確かめる人」と同じ材料（`page_graph.py pack` が作る `brief.md`） |
 | 直した所を見せる形にする | 写しの中で `git diff --word-diff` |
 | 写しを消す（了承された直しを元に移した後） | `git worktree remove --force <そのフォルダ>` |

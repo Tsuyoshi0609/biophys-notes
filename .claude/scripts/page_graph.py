@@ -5,10 +5,11 @@
     .venv/bin/python .claude/scripts/page_graph.py loops
         輪に入るすべての依存について、要る知識・根拠の文・理由を並べる（スキル lesson-untangle の材料）。輪があれば 1 で終わる
     .venv/bin/python .claude/scripts/page_graph.py pack <名前> <出力のフォルダ>
-        1 ページの依存を判定させる材料を作る（スキル lesson-review の「前提を見る人」）。
+        1 ページの依存を判定させる材料を作る（スキル lesson-review の「正しさと前提を確かめる人」）。
           page.md   ページの文章。セルの数と文字のマクロを入れ、畳まれた証明と答えも含み、ほかのページへのリンクを外す（リンクが答えを教えるため）
           site.md   ほかのページが説明している用語と主張、まだ無いページの問い、いま分かっている依存（このページから出るものを除く）
           brief.md  依頼文。判断基準は .claude/guides/page-deps.md から、読む人が前から知っていると見てよいかの決め方は progress/policy/scope.md から写す
+          deps.md   brief.md から、開いてよいファイルの行を除いたもの（査読の役が、ほかの確かめと一緒に依存を判定するときに読む）
 
 依存かどうかは、ここでは決めない。機械がするのは、記録を数えることだけ。
 Python 3.11 以上（tomllib）。標準ライブラリだけ。
@@ -169,10 +170,10 @@ def problems() -> tuple:
             elif not re.search(r"\]\([^)\s]*\b" + re.escape(n["page"]) + r"\.qmd[^)\s]*\)", flow):
                 (notes if name in drafts else bad).append((pages.rel(paths[name]), f"{n['page']} に依存しているのに、本文にリンクが無い（「{n['what']}」を初めて使う所に付ける）"))
             if squeeze(n["quote"]) not in body:
-                bad.append((WHERE, f"{name} の根拠の文が、今のページに無い（「{n['quote'][:30]}…」）。依存を判定し直す（スキル lesson-review の「前提を見る人」）"))
+                bad.append((WHERE, f"{name} の根拠の文が、今のページに無い（「{n['quote'][:30]}…」）。依存を判定し直す（スキル lesson-review の「正しさと前提を確かめる人」）"))
     for name in paths:
         if name not in known and name not in drafts:
-            bad.append((pages.rel(paths[name]), f"依存を判定した記録が無い（スキル lesson-review の「前提を見る人」に読ませ、{WHERE} に書く）"))
+            bad.append((pages.rel(paths[name]), f"依存を判定した記録が無い（スキル lesson-review の「正しさと前提を確かめる人」に読ませ、{WHERE} に書く）"))
     for loop in loops(found):
         fixed = all(n in paths and n not in drafts for n in loop)
         (bad if fixed else notes).append((WHERE, f"依存の輪: {' → '.join(loop)}。スキル lesson-untangle で切る"))
@@ -213,7 +214,10 @@ def pack(name: str, out: Path) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / "page.md").write_text(shown(paths[name]), encoding="utf-8")
     (out / "site.md").write_text("\n".join(site) + "\n", encoding="utf-8")
-    (out / "brief.md").write_text(BRIEF.format(known=known, criterion=section(RULE, "判断基準")), encoding="utf-8")
+    text = BRIEF.format(known=known, criterion=section(RULE, "判断基準"))
+    (out / "brief.md").write_text(text, encoding="utf-8")
+    # 査読の役が依存の判定もするときに読む手順（依頼文の頭の「開いてよいのは」を除いたもの）
+    (out / "deps.md").write_text(text.split("\n", 1)[1].lstrip(), encoding="utf-8")
     return {"status": 0, "folder": str(out), "page": pages.rel(paths[name])}
 
 

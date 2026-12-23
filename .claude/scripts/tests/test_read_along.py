@@ -1,4 +1,4 @@
-"""read_along.py（1 画面ずつ読ませる・余分を見させる・深刻さを決めさせる・版を読み比べさせる）のテスト。claude の代わりに、決まった答えを返す偽物を使う。"""
+"""read_along.py（1 画面ずつ読ませる・余分を見させる・版を読み比べさせる）のテスト。claude の代わりに、決まった答えを返す偽物を使う。"""
 from __future__ import annotations
 
 import os
@@ -62,28 +62,11 @@ class ReadAlong(unittest.TestCase):
         self.assertNotIn("pc-02.png", first)
         self.assertIn("見えた: pc-01.png pc-02.png", second)
 
-    def test_trace_reads_one_screen_at_a_time_with_its_own_brief(self):
-        r = self.run_script("trace", str(self.shots), str(self.root / "out"), "既知の事")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        first, second = (self.root / "out" / "report.md").read_text(encoding="utf-8").split("# pc-02.png")
-        self.assertNotIn("pc-02.png", first)
-        self.assertIn("見えた: pc-01.png pc-02.png", second)
-
     def test_stops_at_an_error_instead_of_reading_on(self):
         r = self.run_script("read", str(self.shots), str(self.root / "out"), "x", bad=1)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("始めからやり直す", r.stderr)
         self.assertEqual((self.root / "out" / "report.md").read_text(encoding="utf-8"), "")
-
-    def test_judge_gets_the_criteria_the_goal_the_reports_and_the_screens(self):
-        report = self.root / "r.md"
-        report.write_text("報告", encoding="utf-8")
-        r = self.run_script("judge", str(self.shots), str(self.root / "out"), "既知の事", str(self.plan), str(report))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("見えた: checks.md goal.md pc-01.png pc-02.png reader.md report-1.md 既知", (self.root / "out" / "verdict.md").read_text(encoding="utf-8"))
-        given = (self.root / "out" / "goal.md").read_text(encoding="utf-8")
-        self.assertIn("完", given)
-        self.assertNotIn("渡さない", given)
 
     def test_trim_gets_the_source_and_the_goal(self):
         page = self.root / "p.qmd"
@@ -91,16 +74,6 @@ class ReadAlong(unittest.TestCase):
         r = self.run_script("trim", str(self.shots), str(self.root / "out"), "既知の事", str(page), str(self.plan))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("見えた: goal.md page-writing.md page.qmd.txt pc-01.png pc-02.png reader.md 既知", (self.root / "out" / "report.md").read_text(encoding="utf-8"))
-
-    def test_pair_swaps_the_order_and_does_not_say_which_is_new(self):
-        new = self.root / "new"
-        new.mkdir()
-        (new / "pc-01.png").write_bytes(b"new")
-        r = self.run_script("pair", str(self.shots), str(new), str(self.root / "out"), "既知の事", "受け取りたい事")
-        self.assertEqual(r.returncode, 0, r.stderr)
-        one, two = ((self.root / "out" / f"{n}.md").read_text(encoding="utf-8") for n in "12")
-        self.assertIn("見えた: A/pc-01.png A/pc-02.png B/pc-01.png x 既知", one)
-        self.assertIn("見えた: A/pc-01.png B/pc-01.png B/pc-02.png new 既知", two)
 
     def test_better_needs_three_of_four_readers(self):
         new = self.root / "new"
@@ -119,14 +92,12 @@ class ReadAlong(unittest.TestCase):
 
     def test_briefs_have_their_slots(self):
         briefs = REPO / ".claude" / "skills" / "lesson-review"
-        for name in ("along", "trace"):
-            self.assertIn("@KNOWN@", (briefs / f"brief-{name}.md").read_text(encoding="utf-8"))
-        for name, slots in (("judge", ("@KNOWN@", "@REPORTS@", "@SHOTS@")), ("trim", ("@KNOWN@", "@SHOTS@")), ("pair", ("@KNOWN@", "@GOAL@", "@A@", "@B@")), ("better", ("@KNOWN@", "@GOAL@", "@A@", "@B@"))):
+        for name, slots in (("along", ("@KNOWN@",)), ("first", ("@KNOWN@", "@SHOTS@", "@TASKS@")), ("trim", ("@KNOWN@", "@SHOTS@")), ("check", ("@KNOWN@", "@SHOTS@")), ("better", ("@KNOWN@", "@GOAL@", "@A@", "@B@"))):
             for slot in slots:
                 self.assertIn(slot, (briefs / f"brief-{name}.md").read_text(encoding="utf-8"))
 
-    def test_the_pair_brief_does_not_hint_at_which_version_is_new(self):
-        text = "".join((REPO / ".claude" / "skills" / "lesson-review" / f"brief-{n}.md").read_text(encoding="utf-8") for n in ("pair", "better"))
+    def test_the_comparing_briefs_do_not_hint_at_which_version_is_new(self):
+        text = "".join((REPO / ".claude" / "skills" / "lesson-review" / f"brief-{n}.md").read_text(encoding="utf-8") for n in ("better", "check"))
         for word in ("新しい版", "前の版", "直した版", "改善"):
             self.assertNotIn(word, text)
 

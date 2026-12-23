@@ -7,7 +7,7 @@
 #   quote = 根拠の文（ページからそのまま写す。文が変わると check.py が「判定が古い」と言う）
 #   why   = それが無いと、ページの何が崩れるか
 #
-# 書くのは、読み手（スキル lesson-review の「前提を見る人」）が判定したことだけ。見る: .venv/bin/python .claude/scripts/page_graph.py show
+# 書くのは、読み手（スキル lesson-review の「正しさと前提を確かめる人」）が判定したことだけ。見る: .venv/bin/python .claude/scripts/page_graph.py show
 
 [vectors-matrices]
 
