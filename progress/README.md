@@ -29,7 +29,7 @@ biophys-notes/
 | `progress/WORDING.json` | 呼び方に揺れのある言葉の、決めた呼び方 | 言葉を決めたとき・変えたとき | 人（Claude が案を出す） |
 | `progress/plans/series.md` | ページの並びと、各ページの問い | 並びを変えたとき | 人 |
 | `progress/plans/page-graph.toml` | どのページを読むのに、どのページのどの知識が要るか | ページを査読したとき | 読み手の判定（Claude が書く） |
-| `docs/plans/<名前>.md` | 1 ページ分の目的・完成像・条件（構成案） | ページを作る前、直しを受けたとき | 人が承認する（Claude が書く） |
+| `docs/plans/<名前>.md` | 1 ページ分の骨格（目的・芯・完成像・約束・条件。構成案） | ページを作る前、直しを受けたとき | 人が承認する（Claude が書く） |
 | `progress/docs/progress.md` | いまの作業・直近の結果・次の一手 | 区切りごと | Claude |
 | `progress/docs/decisions.md` | 決めたことと理由 | 人が何かを決めたとき | 人（Claude が書く） |
 | `progress/docs/files.md`・`progress/docs/workflow.md`・`progress/docs/workflow/` | ファイルの説明と、作業の実行方法 | ファイルや手順を変えたとき | Claude |

@@ -13,7 +13,7 @@
       スクリプトが中身を入れる所（行の無い表・中身の空な id の付いた要素）は <!-- TODO --> にする
       図（svg・canvas）は、何の図かを書いた <!-- TODO --> にする（セルで描き直すか、部品として埋めるか、消すかは書き手が決める）
   - 頭に <!-- TODO --> を 1 つ置く。直し終えて消すまで公開できない（check.py の todo・publish_page.py）。
-    --plan（構成案）があれば、題と、目的・完成像・条件を、書き手のためのコメントとして添える
+    --plan（構成案）があれば、題と、目的・芯・完成像・約束・条件を、書き手のためのコメントとして添える
   - 触れるページと、そこから読む手元のファイルを <部>/media/<名前>/ に写す
   - 動画（<名前>.mp4・.srt・.png）を <部>/media/ に写す。字幕は .vtt に直す。20 MB を超えたら ffmpeg で縮める
   - _quarto.yml の book.chapters の、その部の中（--after のページの次、無ければ末尾）に足す（既にあれば足さない）。
@@ -309,7 +309,7 @@ def build_page(title: str, body: str, video: dict | None, plan: dict | None, sou
            f"<!-- TODO: 下は learn-it の説明（{source}）をそのまま写したもの。筋と順を保ったまま、このサイトのページに直す。"
            "直し方の判断基準は .claude/guides/page-writing.md、動かせない線は .claude/guides/page-format.md。"
            "後で参照する定義・定理は節の終わりの :::: {.claims} に、数はセルに。直し終えたら、このコメントと下の構成案のコメントを消す -->", ""]
-    for h in ("目的", "完成像", "条件"):
+    for h in ("目的", "芯", "完成像", "約束", "条件"):
         if ps.get(h):
             out += [f"<!-- 構成案の{h}: {ps[h]} -->", ""]
     if video:
@@ -328,7 +328,7 @@ def main() -> int:
     ap.add_argument("--part", required=True, help="部のフォルダ名（statmech など）")
     ap.add_argument("--slug", help="ページ名。無ければフォルダ名から日付を除いたもの")
     ap.add_argument("--after", help="この名前のページの次に置く（無ければ部の末尾）")
-    ap.add_argument("--plan", help="構成案（docs/plans/<名前>.md）。あれば、題と、目的・完成像・条件をコメントとして添える")
+    ap.add_argument("--plan", help="構成案（docs/plans/<名前>.md）。あれば、題と、目的・芯・完成像・約束・条件をコメントとして添える")
     a = ap.parse_args()
     try:
         src = Path(a.folder).expanduser().resolve()

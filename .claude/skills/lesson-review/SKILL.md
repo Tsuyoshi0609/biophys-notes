@@ -85,8 +85,8 @@ description: このサイトのページが、初めて読む人にとって見�
 | 1 画面ずつ読ませる | `.venv/bin/python .claude/scripts/read_along.py read <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>"` |
 | 軽くできるかを見させる | `.venv/bin/python .claude/scripts/read_along.py trim <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <部>/<名前>.qmd docs/plans/<名前>.md` |
 | 良くなったかを決めさせる・2 つの案の版から選ばせる | `.venv/bin/python .claude/scripts/read_along.py better <基準の版の画像> <新しい版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"` |
-| 正しさと前提を確かめる人の材料を作る（render の後） | `.venv/bin/python .claude/scripts/page_graph.py pack <名前> <出力のフォルダ>`。そのフォルダに、画面の画像・元のファイル `page.qmd.txt`・正しい事実の一覧 `facts.md`・比べる版 `other.md`（あれば）を足し、`brief-check.md` を `brief.md` として入れる |
-| 初めて読む人・正しさと前提を確かめる人・案を出す人（`brief-fix.md`・`brief-path.md`）・選ぶ人（`brief-choose.md`）・書く人（`brief-recast.md`）に頼む | 読み手ごとに空のフォルダを作り、依頼文 `brief.md` と、依頼文が名前を挙げたファイルだけを入れ、その中で `claude -p --safe-mode --strict-mcp-config --tools Read --allowedTools Read --no-session-persistence < brief.md > report.md`。`@SHOTS@` には画像の名前を並べ、`brief-first.md` の `@TASKS@` には、完成像を少し変えた場面に当てはめる問いを 2〜3 個入れる |
+| 正しさと前提を確かめる人の材料を作る（render の後） | `.venv/bin/python .claude/scripts/page_graph.py pack <名前> <出力のフォルダ>`。正しい事実の一覧 `facts.md` は構成案から作られる。そのフォルダに、画面の画像・元のファイル `page.qmd.txt`・比べる版 `other.md`（あれば）を足し、`brief-check.md` を `brief.md` として入れる |
+| 初めて読む人・正しさと前提を確かめる人・案を出す人（`brief-fix.md`・`brief-path.md`）・選ぶ人（`brief-choose.md`）・書く人（`brief-recast.md`）に頼む | 読み手ごとに空のフォルダを作り、依頼文 `brief.md` と、依頼文が名前を挙げたファイルだけを入れ、その中で `claude -p --safe-mode --strict-mcp-config --tools Read --allowedTools Read --no-session-persistence < brief.md > report.md`。`@SHOTS@` には画像の名前を並べ、`brief-first.md` の `@TASKS@` には、完成像を少し変えた場面に当てはめる問いと、構成案の「芯から導けること」を、ページに答えの無い問いの形にして入れる |
 | 依存と輪を見る | `.venv/bin/python .claude/scripts/page_graph.py show` |
 | 節ごとの長さの増減を見る | `.venv/bin/python .claude/scripts/reader.py size <部>/<名前>.qmd --against <前の版の qmd>` |
 | 紛れる言葉・印の無い用語・数の出どころの候補を出す（書いた人が見る） | `.venv/bin/python .claude/scripts/reader.py lines <部>/<名前>.qmd` |

@@ -26,9 +26,21 @@ PLAN = """# 遷移行列
 
 行列の積を知っている学部生が、何ステップ先の分布も遷移行列で決まる理由を言えるようになる。
 
+## 芯
+
+1 ステップ先の分布は、今の分布に遷移行列を右から掛けたものになる。
+
 ## 完成像
 
 読んだ人が、2 ステップ先の確率を手で計算できる。
+
+## 芯から導けること
+
+- k ステップ先の分布は、遷移行列の k 乗を掛けたものになる。
+
+## 約束
+
+- 遷移行列の各行の和は 1 である。
 
 ## 条件
 
@@ -83,9 +95,12 @@ class PlansTest(unittest.TestCase):
         self.assertIn("/learn-it 遷移行列", text)
         self.assertIn("2 ステップ先の確率を手で計算できる。", text)     # 目的・完成像・条件・見直しを渡す
         self.assertIn("図が無く、流れがつかめない。", text)
-        guard = text.split("## 述べるなら誤ってはいけないこと")[1].split("\n## ")[0]
-        self.assertIn("載せなくてかまいません", guard)        # 条件と分けて渡す（.claude/guides/page-format.md）
-        self.assertIn("和が 1 でない行は、確率を表さない。", guard)
+        self.assertIn("右から掛けたもの", text)                # 芯を渡す
+        promise = text.split("## 約束")[1].split("\n## ")[0]
+        self.assertIn("本文で説明するのは、芯へ向かうのに要る分だけ", promise)   # 約束は主張として置けばよい
+        self.assertIn("各行の和は 1", promise)
+        for kept in ("述べるなら誤ってはいけないこと", "和が 1 でない行", "芯から導けること", "k 乗"):
+            self.assertNotIn(kept, text)                      # 渡した行は説明することになる。読み手にだけ渡す（.claude/guides/page-format.md）
         self.assertIn("(0.9, 0.1, 0)", text)                 # U/B/F の値は examples/ubf.py から、小数で
         self.assertNotIn("分数のまま", text)                  # 読む人に見せる数は小数（.claude/guides/page-format.md）
         self.assertIn("✓", text)                              # 触れる部品の判断基準を渡す（.claude/guides/page-figures.md）
@@ -103,6 +118,15 @@ class PlansTest(unittest.TestCase):
         code, out = self.run_script("plans.py", "brief", "markov-chains")
         self.assertEqual(code, 0, out)
         self.assertNotIn("述べるなら誤ってはいけないこと", (self.tmp / out["brief"]).read_text(encoding="utf-8"))
+
+    def test_facts_hand_the_checker_promises_conditions_and_guards(self):
+        r = subprocess.run([sys.executable, str(self.tmp / ".claude" / "scripts" / "plans.py"), "facts", "markov-chains"],
+                           capture_output=True, text=True, cwd=self.tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for kept in ("各行の和は 1", "行が今の状態", "和が 1 でない行は、確率を表さない。"):
+            self.assertIn(kept, r.stdout)
+        for left in ("2 ステップ先", "k 乗", "前のページを受ける"):
+            self.assertNotIn(left, r.stdout)
 
     def test_brief_refuses_a_plan_without_the_required_fields(self):
         self.run_script("plans.py", "set", "markov-chains", "承認")

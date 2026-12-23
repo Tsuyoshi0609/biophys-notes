@@ -30,7 +30,7 @@
 |---|---|
 | `docs/reports/` | Claude が書いた調査報告とまとめ |
 | `docs/notes/` | 人のメモ |
-| `docs/plans/` | ページごとの構成案（目的・完成像・条件）と雛形 `_template.md`。`docs/` の中で、ここだけは git に載る |
+| `docs/plans/` | ページごとの構成案（目的・芯・完成像・約束・条件など）と雛形 `_template.md`。`docs/` の中で、ここだけは git に載る |
 | `docs/lessons/` | 経過ファイル: learn-it が作った説明の材料（題ごとのフォルダ）と、learn-it への依頼文（`<名前>.brief.md`） |
 
 ## 進め方

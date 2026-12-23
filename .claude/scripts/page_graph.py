@@ -10,6 +10,7 @@
           site.md   ほかのページが説明している用語と主張、まだ無いページの問い、いま分かっている依存（このページから出るものを除く）
           brief.md  依頼文。判断基準は .claude/guides/page-deps.md から、読む人が前から知っていると見てよいかの決め方は progress/policy/scope.md から写す
           deps.md   brief.md から、開いてよいファイルの行を除いたもの（査読の役が、ほかの確かめと一緒に依存を判定するときに読む）
+          facts.md  構成案の約束・条件・述べるなら誤ってはいけないこと（構成案があるときだけ。plans.py facts）
 
 依存かどうかは、ここでは決めない。機械がするのは、記録を数えることだけ。
 Python 3.11 以上（tomllib）。標準ライブラリだけ。
@@ -218,6 +219,10 @@ def pack(name: str, out: Path) -> dict:
     (out / "brief.md").write_text(text, encoding="utf-8")
     # 査読の役が依存の判定もするときに読む手順（依頼文の頭の「開いてよいのは」を除いたもの）
     (out / "deps.md").write_text(text.split("\n", 1)[1].lstrip(), encoding="utf-8")
+    # 正しさと前提を確かめる人が照らす事実（構成案の約束・条件・述べるなら誤ってはいけないこと）
+    known_facts = plans.facts(name)
+    if known_facts:
+        (out / "facts.md").write_text(known_facts, encoding="utf-8")
     return {"status": 0, "folder": str(out), "page": pages.rel(paths[name])}
 
 

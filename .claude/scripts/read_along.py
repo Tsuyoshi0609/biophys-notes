@@ -47,8 +47,8 @@ def span(shots: list[Path], folder: str = "") -> str:
 
 
 def goal(plan: Path) -> str:
-    """構成案の目的・完成像・条件。説明の良し悪しを決めるのに要る所だけを渡す。"""
-    parts = re.findall(r"^## (?:目的|完成像|条件)\n.*?(?=^## |\Z)", plan.read_text(encoding="utf-8"), re.S | re.M)
+    """構成案の目的・芯・完成像・条件。説明の良し悪しを決めるのに要る所だけを渡す。"""
+    parts = re.findall(r"^## (?:目的|芯|完成像|条件)\n.*?(?=^## |\Z)", plan.read_text(encoding="utf-8"), re.S | re.M)
     if not parts:
         sys.exit(f"目的・完成像・条件が無い: {plan}")
     return "".join(parts)

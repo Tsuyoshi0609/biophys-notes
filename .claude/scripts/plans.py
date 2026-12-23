@@ -3,11 +3,14 @@
     .venv/bin/python .claude/scripts/plans.py status
     .venv/bin/python .claude/scripts/plans.py brief <名前>
     .venv/bin/python .claude/scripts/plans.py set <名前> <状態> [--material <題のフォルダ>]
+    .venv/bin/python .claude/scripts/plans.py facts <名前>
 
   status  構成案の一覧（段・名前・状態・材料）。progress/plans/series.md の順
   brief   learn-it への依頼文を docs/lessons/<名前>.brief.md（経過ファイル）に書き、そのパスを返す。
-          渡すのは構成案の 目的・完成像・条件・述べるなら誤ってはいけないこと・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/guides/rules.md）。
+          渡すのは構成案の 目的・芯・完成像・約束・条件・見直し と、固定する線だけ。説明の構成は頼まれた側が決める（.claude/guides/rules.md）。
+          芯から導けること・述べるなら誤ってはいけないことは渡さない（渡した行は、説明することとして扱われる）。読み手に渡す。
           立ち位置・サイトのことは渡さない（learn-it は文脈なしで題そのものを説明する）
+  facts   正しさと前提を確かめる読み手に渡す事実（約束・条件・述べるなら誤ってはいけないこと）を標準出力に書く
   set     状態を進める（案 → 承認 → 材料 → 下書き → 公開）。--material で learn-it の題のフォルダを記録する。
           承認では、「> 前提:」（読むのに要るページ）を足してもページの依存に輪ができないことを確かめる（.claude/guides/page-deps.md）
 標準出力の最後の行は JSON。決まりは .claude/guides/page-format.md・rules.md。
@@ -24,9 +27,14 @@ PLANS = ROOT / "docs" / "plans"
 SERIES = ROOT / "progress" / "plans" / "series.md"
 LESSONS = ROOT / "docs" / "lessons"
 STATES = ["案", "承認", "材料", "下書き", "公開"]
-GUARD = "述べるなら誤ってはいけないこと"     # 載せることは求めない。条件に混ぜると、頼まれた側は載せるものとして扱う
-TO_LEARN_IT = ["目的", "完成像", "条件", GUARD, "見直し"]
-REQUIRED = ["目的", "完成像", "条件"]
+GUARD = "述べるなら誤ってはいけないこと"     # 説明を作る側に渡すと、守るための説明が本文に載る。確かめる読み手にだけ渡す
+DERIVED = "芯から導けること"                 # 説明を作る側に渡すと、帰結の説明が芯の説明を押しのける。初めて読む人に当てはめさせる
+PROMISE = "約束"                             # 後のページが参照する定義と事実。主張として置けばよく、本文で説明する理由にはならない
+TO_LEARN_IT = ["目的", "芯", "完成像", PROMISE, "条件", "見直し"]
+TO_CHECKER = [PROMISE, "条件", GUARD]
+REQUIRED = ["目的", "芯", "完成像", "条件"]
+NOTES = {PROMISE: "ここに書いた定義と事実は、後で参照されるので、主張として正しく述べ、証明を添えてください。証明は読む流れから外して畳んでかまいません。"
+                  "本文で説明するのは、芯へ向かうのに要る分だけでかまいません。"}
 # 固定する線。作り方の指定（節の数・要点の形・問いの文面）は足さない
 LINE_PLACE = "置き場所: slug は {name}、save_to は {save_to}"
 LINE_NOTATION = "記号: {notation} の表にある量は、表のマクロで書く。表に無い量は使ってよいが、何を表すかを初めて出る所で書く"
@@ -34,7 +42,7 @@ LINES = [
     "文体: です・ます",
     "数の根拠: 数・式・図の値は計算で確かめる。読む人に見せる数は、大きさがひと目で比べられる短い小数で書く（比や分数の形そのものが主題のときのほかは、分数で見せない）",
     "用語: 専門用語は言い換えずに使い、初めて出る所で定義する。分かりやすくする言葉は、用語の代わりにせず、後に足す",
-    "解釈: 分かっている人が、その対象を頭の中で何として持っているかを先に決め、読む人が払う手間のいちばん小さい道筋で、そこへ着く。説明の手段は、複数の道筋を比べて選ぶ。表に出すのは、出発点と、意味を読み取れる形の結果で、間の変形は畳む",
+    "解釈: 「芯」の欄の見方（分かっている人が、その対象を頭の中で持っている形）へ、読む人が払う手間のいちばん小さい道筋で着く。説明の手段は、複数の道筋を比べて選ぶ。表に出すのは、出発点と、意味を読み取れる形の結果で、間の変形は畳む",
     "積み上げ: 何を先に書くかは自由に決めてよい。読む人は、それより前の文と図だけを持って順に読む。意味の決まらない名前・理由の来ていない主張・答えを待つ約束・目的の分からない操作を、読む人が気にせずに次へ進めるだけしか抱えさせない。"
     "冒頭を読み終えた人が、知りたい問いを持ち、まだ何も抱え込んでいないようにし、約束や条件は答える所で言う。手段・操作・式変形の前に、それが答える問いを置き、前に渡したことだけからその一手を思いつけるようにする。"
     "冒頭の問いは、この説明の中身を知らない人が自分から言い出せるものにする。完成像と条件に書いた事実を、読む人に見せる前に、問いや逆説の前提にしない",
@@ -133,7 +141,7 @@ def ubf_note() -> str:
 
 
 def brief(name: str) -> dict:
-    """依頼文。渡すのは目的・完成像・条件・述べるなら誤ってはいけないこと・見直しと、固定する線（置き場所・記号・数の根拠・図表の基準）だけ。
+    """依頼文。渡すのは目的・芯・完成像・約束・条件・見直しと、固定する線（置き場所・記号・数の根拠・図表の基準）だけ。
     説明の構成・形（文・図・触れるページ・動画）は、頼まれた側が決める（.claude/guides/rules.md）。"""
     plan = parse(plan_path(name))
     meta, sec = plan["meta"], plan["sections"]
@@ -151,7 +159,7 @@ def brief(name: str) -> dict:
     request = [f"/learn-it {plan['title']}", ""]
     for h in TO_LEARN_IT:
         if sec.get(h):
-            note = ["ここに書いた事実は、載せなくてかまいません。説明で触れるときだけ、誤らずに書いてください。", ""] if h == GUARD else []
+            note = [NOTES[h], ""] if h in NOTES else []
             request += [f"## {h}", "", *note, sec[h], ""]
     request += ["## 固定すること", "", "ここに書いたことだけは守ってください。ほか（構成・節の切り方・例の出し方・説明の形）は、目的と完成像に合わせて自由に決めてください。", ""]
     request += [f"- {l}" for l in lines]
@@ -159,6 +167,15 @@ def brief(name: str) -> dict:
     out = LESSONS / f"{name}.brief.md"
     out.write_text("\n".join(request).rstrip() + "\n", encoding="utf-8")
     return {"status": 0, "brief": str(out.relative_to(ROOT)), "chars": len("\n".join(request))}
+
+
+def facts(name: str) -> str:
+    """正しさと前提を確かめる読み手に渡す事実。構成案が無い・欄が無ければ空。"""
+    p = PLANS / f"{name}.md"
+    if not p.is_file():
+        return ""
+    sec = parse(p)["sections"]
+    return "\n".join(f"## {h}\n\n{sec[h]}\n" for h in TO_CHECKER if sec.get(h))
 
 
 def set_state(name: str, state: str, material: str | None) -> dict:
@@ -202,6 +219,8 @@ def main() -> int:
             emit(status())
         elif args[:1] == ["brief"] and len(args) == 2:
             emit(brief(args[1]))
+        elif args[:1] == ["facts"] and len(args) == 2:
+            print(facts(args[1]))
         elif args[:1] == ["set"] and len(args) >= 3:
             material = args[args.index("--material") + 1] if "--material" in args else None
             emit(set_state(args[1], args[2], material))
