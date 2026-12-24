@@ -575,9 +575,9 @@ var F=facts();
     function hb(y,v,cls,label){ var vv=Math.max(-2.3,Math.min(3.2,v)); el(bar,'rect',{x:Math.min(cx,cx+vv*sc),y:y,width:Math.abs(vv*sc),height:18,'class':cls}); el(bar,'text',{x:8,y:y+14,'font-size':13,'class':cls==='ff'?'tf':'tm'},label); }
     hb(12,sh.d,'ff','最大値の変化'); hb(40,sh.p,'fm','予想 μΔb');
     el(bar,'text',{x:cx,y:93,'font-size':12,'text-anchor':'middle','class':'ts'},'0（b = '+show(EX.b0)+' のとき）');
-    var e=Math.abs(sh.err), ok=e<=0.02+0.1*Math.abs(sh.p);
-    st.className='status '+(ok?'ok':'ng');
-    st.textContent=(ok?'✓ ほぼ等しい':'✗ 差が目立つ')+'：Δb = '+show(b-EX.b0,2)+'、差 = Δb²/5 = '+show(e,3);
+    var e=Math.abs(sh.err);
+    st.className='status';
+    st.textContent='Δb = '+show(b-EX.b0,2)+' のとき、変化と予想の差 = Δb²/5 = '+show(e,3);
   }
   function setFromR(e){ var r=R.getBoundingClientRect(); var px=(e.clientX-r.left)*W/r.width; b=RIX(px); fin(); }
   function setFromL(e){ var r=L.getBoundingClientRect(); var px=(e.clientX-r.left)*300/r.width, py=(e.clientY-r.top)*280/r.height; b=TL.ix(px)+2*TL.iy(py); fin(); }
