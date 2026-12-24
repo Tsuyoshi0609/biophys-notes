@@ -1,6 +1,5 @@
 ---
 title: "詳細つり合い"
-draft: true
 ---
 
 ```{python}
@@ -302,32 +301,32 @@ $t$ を増やしても、$\probvec{0}\righteig_a$（初めの確率ベクトル�
 
 ## 固有値を変えない操作：相似変換
 
-対角行列 $\mathrm{diag}(d_1,d_2,d_3)$ は、$d_i$ がどれも 0 でなければ逆行列 $\mathrm{diag}(1/d_1,1/d_2,1/d_3)$ をもちます。正方行列 $\sqmat$ を左から $\mathrm{diag}(d_1,d_2,d_3)$、右からその逆行列で挟んだ行列の特性多項式を考えます。$\eigval\idmat$ は挟んでも $\eigval\idmat$ のままなので、全体を 1 つにくくれます。
+対角行列 $\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})$ は、$\diagcomp{i}$ がどれも 0 でなければ逆行列 $\mathrm{diag}(1/\diagcomp{1},1/\diagcomp{2},1/\diagcomp{3})$ をもちます。正方行列 $\sqmat$ を左から $\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})$、右からその逆行列で挟んだ行列の特性多項式を考えます。$\eigval\idmat$ は挟んでも $\eigval\idmat$ のままなので、全体を 1 つにくくれます。
 
 $$
 \begin{aligned}
-&\mathrm{diag}(d_1,d_2,d_3)\,\sqmat\,\mathrm{diag}(d_1,d_2,d_3)^{-1}\\
+&\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})\,\sqmat\,\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})^{-1}\\
 &\qquad-\eigval\idmat\\
-&=\mathrm{diag}(d_1,d_2,d_3)\,(\sqmat-\eigval\idmat)\\
-&\qquad\times\mathrm{diag}(d_1,d_2,d_3)^{-1}
+&=\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})\,(\sqmat-\eigval\idmat)\\
+&\qquad\times\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})^{-1}
 \end{aligned}
 $$ {#eq-similar}
 
-右辺の行列式は、積の行列式を行列式の積に分けると $d_1d_2d_3\cdot\det(\sqmat-\eigval\idmat)\cdot\dfrac{1}{d_1d_2d_3}=\det(\sqmat-\eigval\idmat)$ になります。特性多項式が同じなので、固有値も同じです。
+右辺の行列式は、積の行列式を行列式の積に分けると $\diagcomp{1}\diagcomp{2}\diagcomp{3}\cdot\det(\sqmat-\eigval\idmat)\cdot\dfrac{1}{\diagcomp{1}\diagcomp{2}\diagcomp{3}}=\det(\sqmat-\eigval\idmat)$ になります。特性多項式が同じなので、固有値も同じです。
 
 このように、逆行列をもつ行列とその逆行列で両側から挟む操作を[**相似変換**]{.term}、できた行列を元の行列と**相似**な行列と呼びます。挟む行列が対角行列でなくても、逆行列をもてば同じ計算が通ります。
 
-これで道具がそろいました。$\mathrm{diag}(d_1,d_2,d_3)$ とその逆行列で $\Pmat$ を挟めば、$d_i$ をどう選んでも固有値は $\Pmat$ と同じです。あとは、挟んだ結果が対称になるように $d_i$ を選べればよいわけです。
+これで道具がそろいました。$\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})$ とその逆行列で $\Pmat$ を挟めば、$\diagcomp{i}$ をどう選んでも固有値は $\Pmat$ と同じです。あとは、挟んだ結果が対称になるように $\diagcomp{i}$ を選べればよいわけです。
 
-## どの $d_i$ なら対称になるか
+## どの $\diagcomp{i}$ なら対称になるか
 
-挟んだ行列の $(i,j)$ 成分は、$i$ 行めに $d_i$ を掛け、$j$ 列めを $d_j$ で割ったもの、つまり $d_iP_{ij}/d_j$ です。これが対称であるとは、どの組でも $d_iP_{ij}/d_j=d_jP_{ji}/d_i$ が成り立つことです。両辺に $d_id_j$ を掛けると、次の条件と同じだと分かります。
+挟んだ行列の $(i,j)$ 成分は、$i$ 行めに $\diagcomp{i}$ を掛け、$j$ 列めを $\diagcomp{j}$ で割ったもの、つまり $\diagcomp{i}P_{ij}/\diagcomp{j}$ です。これが対称であるとは、どの組でも $\diagcomp{i}P_{ij}/\diagcomp{j}=\diagcomp{j}P_{ji}/\diagcomp{i}$ が成り立つことです。両辺に $\diagcomp{i}\diagcomp{j}$ を掛けると、次の条件と同じだと分かります。
 
 $$
-d_i^{\,2}\,P_{ij}=d_j^{\,2}\,P_{ji}
+\diagcomp{i}^{\,2}\,P_{ij}=\diagcomp{j}^{\,2}\,P_{ji}
 $$
 
-これを詳細つり合い $\statdist_iP_{ij}=\statdist_jP_{ji}$ と見比べます。$d_i^{\,2}=\statdist_i$、つまり $d_i=\sqrt{\statdist_i}$ と置けば、条件は詳細つり合いそのものになり、満たされます。$d_i$ をすべて同じ正の数倍しても $d_i/d_j$ は変わらないので、$\sqrt{\statdist_i}$ が唯一の選び方というわけではありません。ここでは最も素直なものを選んでいます。
+これを詳細つり合い $\statdist_iP_{ij}=\statdist_jP_{ji}$ と見比べます。$\diagcomp{i}^{\,2}=\statdist_i$、つまり $\diagcomp{i}=\sqrt{\statdist_i}$ と置けば、条件は詳細つり合いそのものになり、満たされます。$\diagcomp{i}$ をすべて同じ正の数倍しても $\diagcomp{i}/\diagcomp{j}$ は変わらないので、$\sqrt{\statdist_i}$ が唯一の選び方というわけではありません。ここでは最も素直なものを選んでいます。
 
 $\sqrt{\statdist_i}$ を取って逆行列を作るには、$\statdist$ の成分がすべて正でなければなりません。この 2 つの連鎖では、$\statdist$ の成分はすべて正です。一般に、既約な連鎖の定常分布は、成分がすべて正です（@prp-unique-stationary）。
 
@@ -379,7 +378,7 @@ $$ {#eq-symmetrize}
 **問い 1.** 定常分布の成分がすべて等しい連鎖では、詳細つり合いは何と同じでしょうか。
 
 ::: {.callout-note collapse="true" title="答え"}
-$\statdist_iP_{ij}=\statdist_jP_{ji}$ で $\statdist_i=\statdist_j$ なので、$\Pmat$ が対称であることと同じです。挟む行列の言葉でいえば、$d_i=\sqrt{\statdist_i}$ がすべて等しいので、挟んでも $\Pmat$ は変わりません（全体が同じ数倍されて打ち消し合います）。
+$\statdist_iP_{ij}=\statdist_jP_{ji}$ で $\statdist_i=\statdist_j$ なので、$\Pmat$ が対称であることと同じです。挟む行列の言葉でいえば、$\diagcomp{i}=\sqrt{\statdist_i}$ がすべて等しいので、挟んでも $\Pmat$ は変わりません（全体が同じ数倍されて打ち消し合います）。
 :::
 :::::
 

@@ -1,7 +1,7 @@
 # 詳細つり合い
 
 > 名前: detailed-balance
-> 状態: 下書き
+> 状態: 公開
 > 部: statmech
 > 段: 1
 > 前提: perron-frobenius, joint-distribution, symmetric-matrices

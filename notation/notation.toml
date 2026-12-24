@@ -126,6 +126,14 @@ meaning = "一般の列ベクトル"
 domain = "math"
 
 [[symbol]]
+name = "diagcomp"
+tex = 'd_{#1}'
+args = 1
+meaning = "相似変換に使う対角行列の対角成分"
+domain = "math"
+example = ["i"]
+
+[[symbol]]
 name = "coef"
 tex = 'c_{#1}'
 args = 1
