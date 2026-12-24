@@ -156,6 +156,21 @@ note = "行ベクトル。遷移行列を右から掛けても変わらない確
 domain = "stochastic"
 
 [[symbol]]
+name = "lagtime"
+tex = '\tau'
+meaning = "ラグ時間（1 ステップの時間の長さ）"
+domain = "stochastic"
+
+[[symbol]]
+name = "relaxtime"
+tex = 't_{#1}'
+args = 1
+meaning = "緩和時間"
+note = "番号 a は、固有値の番号と同じ。英語では implied timescale とも呼ぶ"
+domain = "stochastic"
+example = ["a"]
+
+[[symbol]]
 name = "objfun"
 tex = 'f'
 meaning = "最大・最小にする関数"

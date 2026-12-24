@@ -44,6 +44,7 @@ book:
         - statmech/joint-distribution.qmd
         - statmech/perron-frobenius.qmd
         - statmech/detailed-balance.qmd
+        - statmech/spectrum-timescales.qmd
     - thermo/index.qmd
     - mechanics/index.qmd
     - quantum/index.qmd

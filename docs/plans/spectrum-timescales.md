@@ -1,11 +1,11 @@
 # 固有値と緩和の時間尺度
 
 > 名前: spectrum-timescales
-> 状態: 案
+> 状態: 下書き
 > 部: statmech
 > 段: 1
 > 前提: eigenvectors, perron-frobenius, detailed-balance
-> 材料: なし
+> 材料: docs/lessons/2026-12-25-spectrum-timescales
 
 ## 目的
 
@@ -53,7 +53,7 @@
 - 確率ベクトルと左固有ベクトルは行ベクトル、観測量と右固有ベクトルは列ベクトル、遷移行列の行は今の状態、列は 1 ステップ後の状態とする（`vectors-matrices`・`eigenvectors` と同じ）
 - 固有値の番号は絶対値が大きい順に 1 から付ける（`notation/notation.toml` の `eigval`）
 - 固有値が実数であること、右固有ベクトルの重みつきの直交、$(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ は `detailed-balance` の結果として使い、証明し直さない
-- ラグ時間と緩和時間に文字を当てるのは、人が決めて `notation/notation.toml` に足してから
+- 文字は、ラグ時間 $\lagtime$（`lagtime`）、緩和時間 $\relaxtime{a}$（`relaxtime`）を使う。ほかに新しい量が要るなら、人が決めて `notation/notation.toml` に足してから使う
 - 緩和時間と速度定数・平均初到達時間の関係（2 状態の近似で緩和の速さが行きと帰りの速度定数の和になること）は `first-passage-rates` で導く。このページでは結論として使わない
 - 遅いモードの右固有ベクトルを、コミッター（`committor`）と同じものとして言わない
 - 固有値・緩和時間を、エネルギー・温度・障壁の高さの式で言い換えない（クラマースの速度は後のページで扱う）

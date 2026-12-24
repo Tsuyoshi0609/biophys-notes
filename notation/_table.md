@@ -11,12 +11,14 @@
 | $\Joint$ | 同時分布を並べた行列 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) | 行は時刻 0 の状態、列は k ステップ後の状態 |
 | $\jointcomp{i}{j}$ | 時刻 0 に状態 i にいて、k ステップ後に状態 j にいる確率 | [2 つの時刻の同時分布](../statmech/joint-distribution.qmd) |  |
 | $\statdist$ | 定常分布 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 行ベクトル。遷移行列を右から掛けても変わらない確率ベクトル |
+| $\lagtime$ | ラグ時間（1 ステップの時間の長さ） | [固有値と緩和の時間尺度](../statmech/spectrum-timescales.qmd) |  |
+| $\relaxtime{a}$ | 緩和時間 | [固有値と緩和の時間尺度](../statmech/spectrum-timescales.qmd) | 番号 a は、固有値の番号と同じ。英語では implied timescale とも呼ぶ |
 
 ## 数学
 
 | 文字 | 意味 | 初めて使うページ | 補足 |
 |:-:|---|---|---|
-| $\Expect$ | 期待値 | [確率行列による時間発展](../math/vectors-matrices.qmd) |  |
+| $\Expect$ | 期待値 | [固有値と緩和の時間尺度](../statmech/spectrum-timescales.qmd) |  |
 | $\Prob$ | 確率 | [マルコフ連鎖](../statmech/markov-chains.qmd) |  |
 | $\sqmat$ | 一般の正方行列 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) |  |
 | $\eigval$ | 固有値 | [ペロン–フロベニウスの定理](../statmech/perron-frobenius.qmd) | 番号 a は、絶対値が大きい順に 1 から付ける |

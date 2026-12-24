@@ -563,6 +563,36 @@
                 "ja": [],
                 "en": []
             }
+        },
+        {
+            "ja": "ラグ時間",
+            "yomi": "らぐじかん",
+            "en": "lag time",
+            "description": "遷移行列の 1 ステップの時間の長さ",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "緩和時間",
+            "yomi": "かんわじかん",
+            "en": "relaxation time",
+            "description": "モードが 1/e 倍になる時間",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
+            "ja": "自己相関",
+            "yomi": "じこそうかん",
+            "en": "autocorrelation",
+            "description": "時間をおいた値どうしの相関",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
         }
     ]
 }
