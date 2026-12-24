@@ -136,7 +136,7 @@ plt.show()
 
 緩和時間の式には $\lagtime$ が入っています。では、同じ分子を 3 倍の間隔で記録すると、緩和時間も変わるのでしょうか。
 
-記録の間隔を $n\lagtime$ にすると、1 回の記録の間に、連鎖は $n$ ステップ進みます。その遷移行列は $\Pmat^n$ です（[チャップマン–コルモゴロフの式](markov-chains.qmd#term-chapman-kolmogorov-equation)でステップをつないだものです）。右固有ベクトル $\righteig_a$ に $\Pmat$ を $n$ 回掛けると、$\eigval_a$ が $n$ 回掛かります。
+記録の間隔を $n\lagtime$ にすると、1 回の記録の間に、連鎖は $n$ ステップ進みます。その遷移行列は $\Pmat^n$ です。次のステップの移り方が、いまの状態だけで決まる（[マルコフ性](markov-chains.qmd#term-markov-property)）ので、$n$ ステップ分を[チャップマン–コルモゴロフの式](markov-chains.qmd#term-chapman-kolmogorov-equation)でつなげるからです。右固有ベクトル $\righteig_a$ に $\Pmat$ を $n$ 回掛けると、$\eigval_a$ が $n$ 回掛かります。
 
 $$
 \Pmat^n\righteig_a=\eigval_a^n\righteig_a
