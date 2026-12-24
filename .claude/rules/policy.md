@@ -20,4 +20,4 @@
 
 - Claude は変える案を、理由 1 文と影響（どのページ・どの構成案）にして出す。自分で書き換えない
 - 人が決めたら、`progress/policy/` を直し、`progress/docs/decisions.md` の合う章に書く
-- `progress/plans/series.md` → 構成案 → ページの順に見直す。変わらないところは変えない
+- `progress/plans/series.md` → 構成案 → ページの順に見直す。直すのは、変わるところにする
