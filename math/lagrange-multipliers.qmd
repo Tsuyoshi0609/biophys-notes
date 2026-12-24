@@ -5,34 +5,12 @@ draft: true
 
 ```{python}
 #| include: false
-import json
 from fractions import Fraction as Fr
-from math import sqrt
-import matplotlib.pyplot as plt
 import numpy as np
+import matplotlib.pyplot as plt
 from IPython.display import Markdown
 from _theme.roles import R
-from examples.ubf import approx, dec
-
-
-def v(*xs):
-    return tuple(Fr(x) for x in xs)
-
-
-def dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
-
-
-def col(x):
-    return r"\begin{pmatrix}" + r"\\ ".join(dec(t) for t in x) + r"\end{pmatrix}"
-
-
-def par(x):
-    return f"({dec(x)})" if x < 0 else dec(x)
-
-
-def terms(a, b):
-    return "+".join(rf"{par(x)}\times{par(y)}" for x, y in zip(a, b))
+from examples.ubf import dec
 
 
 def im(tex):
@@ -43,514 +21,468 @@ def dm(tex):
     return Markdown(f"$${tex}$$")
 
 
-# 1 つめの例（例として決めた式と値）: f = 3 x1 + 4 x2、条件 x1^2 + x2^2 = 25、x1, x2 > 0
-a = v(3, 4)
-b0 = Fr(25)
-f1 = lambda x: dot(a, x)
-g1 = lambda x: x[0] ** 2 + x[1] ** 2
-grad_g1 = lambda x: (2 * x[0], 2 * x[1])
-A, P, Q = v(3, 4), v("4.8", "1.4"), v("1.4", "4.8")
-assert all(g1(p) == b0 for p in (A, P, Q))
-uP = v("-0.28", "0.96")                          # P で、条件の曲線に沿って A の側へ向かう、長さ 1 の向き
-assert dot(uP, uP) == 1 and dot(grad_g1(P), uP) == 0
-slopeP = dot(a, uP)
-step = Fr("0.1")
-mu = Fr(a[0], 2 * A[0])                          # 勾配の式 3 = mu * 2 x1 から
-assert all(a[i] == mu * grad_g1(A)[i] for i in range(2))
-fA, fP, fQ = f1(A), f1(P), f1(Q)
-B = v(-3, -4)                                    # 範囲を外したときの、もう 1 つの解（mu = -0.5）
-fB = f1(B)
-assert all(a[i] == -mu * grad_g1(B)[i] for i in range(2))
+def col(*xs):
+    return r"(" + r",\,".join(dec(x) for x in xs) + r")^{\mathsf T}"
 
-# 条件の値を変えたとき: 最大値は 5 sqrt(b)、見積もりは 25 + mu (b - 25)
-est = lambda b: fA + mu * (b - b0)
-exact = lambda b: 5 * sqrt(b)
-B_VALUES = (26, 36)
-assert exact(36) == 30
 
-# 2 つめの例: f = 10 - x1^2 - x2^2 - x3^2、条件 x1 + x2 + x3 = 4、x1 = 1
-f2 = lambda x: 10 - dot(x, x)
-best2 = lambda b1, b2: (b2, (b1 - b2) / 2, (b1 - b2) / 2)   # 2 つの条件と勾配の式から出る最大の点
-X2 = best2(Fr(4), Fr(1))
-mu1 = -2 * X2[1]
-mu2 = -2 * X2[0] - mu1
-f2max = f2(X2)
-assert (mu1, mu2) == (-3, 1)
-rows2 = [(Fr(4) + step, Fr(1), mu1), (Fr(4), Fr(1) + step, mu2)]
+# 例として決めた問題: f(x) = 4 - (x1 - 2)^2 - (x2 - 2)^2 を、g(x) = x1 + 2 x2 = b のもとで最大にする
+C = (Fr(2), Fr(2))                 # 等高線の円の中心（制約が無いときの最大の点）
+A_G = (Fr(1), Fr(2))               # g の係数。勾配 ∇g はどこでもこの列ベクトル
+B0 = Fr(4)                         # 制約の値
+
+
+def f(x):
+    return 4 - (x[0] - C[0]) ** 2 - (x[1] - C[1]) ** 2
+
+
+def grad_f(x):
+    return (-2 * (x[0] - C[0]), -2 * (x[1] - C[1]))
+
+
+def g(x):
+    return A_G[0] * x[0] + A_G[1] * x[1]
+
+
+def point(mu):
+    """勾配の条件 ∇f = μ∇g を x について解いた点 x1 = 2 - μ/2, x2 = 2 - μ"""
+    return (C[0] - mu * A_G[0] / 2, C[1] - mu * A_G[1] / 2)
+
+
+def solve(b):
+    """制約 g = b のもとでの最大: 点 point(μ) を制約に入れると g = 6 - 2.5 μ = b"""
+    mu = (g(C) - b) / ((A_G[0] ** 2 + A_G[1] ** 2) / 2)
+    return mu, point(mu)
+
+
+GC = g(C)                                   # 中心での g の値 6
+SLOPE = (A_G[0] ** 2 + A_G[1] ** 2) / 2     # 2.5
+MU0, XS = solve(B0)
+FMAX0 = f(XS)
+GF = grad_f(XS)
+assert (MU0, XS, FMAX0) == (Fr("0.8"), (Fr("1.6"), Fr("1.2")), Fr("3.2"))
+assert GF == (MU0 * A_G[0], MU0 * A_G[1]) and g(XS) == B0
+
+
+def fmax(b):
+    return f(solve(b)[1])
+
+
+assert all(fmax(b) == 4 - (6 - b) ** 2 / 5 for b in (Fr(3), B0, Fr("4.5")))
+
+# 制約の値をずらして解き直す
+SHIFT = [Fr("3.9"), Fr("4.1"), Fr("4.5")]
+ROWS = [(b, fmax(b), fmax(b) - FMAX0, MU0 * (b - B0)) for b in SHIFT]
+assert all(d - p == -(b - B0) ** 2 / 5 for b, _, d, p in ROWS)      # 差は (Δb)^2/5
+MU6, MU7 = solve(Fr(6))[0], solve(Fr(7))[0]
+assert (MU6, MU7) == (0, Fr("-0.4"))
+
+# 最小になる例: f を (x1 - 2)^2 + (x2 - 2)^2 に替える。勾配の条件は 2(x - c) = μ∇g
+CMU = -MU0
+CVAL = (XS[0] - C[0]) ** 2 + (XS[1] - C[1]) ** 2
+assert (2 * (XS[0] - C[0]), 2 * (XS[1] - C[1])) == (CMU * A_G[0], CMU * A_G[1])
+
+
+# 制約を (x1 + 2 x2 - 4)^2 = 0 と書き直す。値を Δ にずらすと、制約は 2 本の直線 x1 + 2 x2 = 4 ± √Δ
+def fmax_sq(s):
+    """√Δ = s のとき、中心に近いほうの直線 x1 + 2 x2 = 4 + s の上での最大値"""
+    return fmax(B0 + s)
+
+
+SQ = [(s * s, fmax_sq(s) - FMAX0) for s in (Fr("0.1"), Fr("0.01"))]
+SQ_ROWS = [(d, ch, ch / d) for d, ch in SQ]
+
+# 一般の b での μ と最大値: μ = (6 - b)/2.5、f* = 4 - 1.25 μ^2
+assert all(solve(b)[0] == (GC - b) / SLOPE and fmax(b) == 4 - Fr(5, 4) * solve(b)[0] ** 2 for b in (Fr(3), B0, Fr(7)))
 
 # 確かめの問い
-q1mu = Fr(5, 2)                                   # 長方形: x1 = x2 = 2 mu、8 mu = 20
-q1est, q1exact = 25 + q1mu * Fr("0.4"), Fr("5.1") ** 2
-q3s = dot((-6, -2), (-2, 1))
-
-data = {"a": [3, 4], "b0": 25, "mu": float(mu), "P": [float(t) for t in P], "A": [3, 4]}
+Q2B = Fr("4.2")
+Q2P, Q2D = MU0 * (Q2B - B0), fmax(Q2B) - FMAX0
 ```
 
-条件の付いた最大・最小の問題を、授業では「変数を 1 つ足して、すべての変数で偏微分し、0 と置く」と解きます。手順は覚えても、なぜ変数を足すと答えが出るのか、足した変数が何を表すのかは、言えないことが多いと思います。
+制約の無い関数の最大は、勾配が 0 の点を候補にして探せます。
+では、変数の間に等式の制約があるとき、最大の点では何が成り立つでしょうか。
+このページは、この問いに答えます。
 
-**足した変数は、条件の値を少し変えたとき、最大値がどれだけの割合で変わるかを表す数です。** 例を解きながら、そう言える理由を確かめます。
+授業で「ラグランジュ関数の偏微分を 0 にする」手順を習った人もいるでしょう。
+その手順がなぜ正しいのかと、途中で出てくる数が何を表すのかも、この問いの答えから出てきます。
 
-## 条件の付いた最大の問題
+## 制約つきの最大の例
 
-例として、次の問題を考えます。式と値は、例として決めました。
+この節からずっと使う例を決めます。
 
-最大にする関数
-:   $\objfun(\colvec)=3\colvec_1+4\colvec_2$
+`{python} dm(r"\begin{gathered}\objfun(\colvec)=4-(x_1-2)^2-(x_2-2)^2\\ \confun(\colvec)=x_1+2x_2,\qquad \conval=" + dec(B0) + r"\end{gathered}")`
 
-条件
-:   $\confun(\colvec)=\colvec_1^2+\colvec_2^2=25$
+$\colvec=(x_1,x_2)^{\mathsf T}$ は、変数を縦に並べた列ベクトルです。
+$\objfun$ は最大にする関数、$\confun$ は制約の関数、$\conval$ は制約の値です。
+問題は「$\confun(\colvec)=\conval$ を満たす $\colvec$ の中で、$\objfun$ を最大にする」です。
 
-範囲
-:   $\colvec_1>0,\ \colvec_2>0$（円の全体を使う場合は、最大と言い切れる場合の節で扱います）
+$\objfun$ の[**等高線**]{.term}（$\objfun$ の値が等しい点をつないだ線）は、点 $(2,2)$ を中心とする円です。
+制約が無ければ、最大の点はこの中心です。
+中心では、[**勾配**]{.term} $\gradof\objfun$（$\objfun$ の偏微分を縦に並べた列ベクトル）が 0 です。
 
-$\colvec$ は、$\colvec_1$ と $\colvec_2$ を縦に並べた列ベクトルです。$\confun$ を条件の関数、右辺の 25 を条件の値と呼び、条件の値を $\conval$ と書きます。
+しかし中心では `{python} im(r"\confun=" + dec(GC))` なので、中心は制約 `{python} im(r"\confun=" + dec(B0))` を満たしません。
+制約を満たす点は、直線 `{python} im(r"x_1+2x_2=" + dec(B0))` の上だけです。
+中心は直線の上に無いので、直線の上のどの点でも $\gradof\objfun\neq0$ です。
+だから「勾配が 0 の点」を探す方法は、そのままでは使えません。
 
-1 変数の関数なら、微分が 0 になる点を探します。この $\objfun$ の偏微分は、どの点でも 3 と 4 で、0 になる点はありません。条件が無ければ、$\objfun$ はいくらでも大きくなります。
+直線の上で $\objfun$ が最大になる点は、どんな条件で見分けられるでしょうか。
 
-条件があると、選べる点は、原点からの距離が $\sqrt{25}=5$ の弧の上に限られます。この弧を、条件の曲線と呼ぶことにします。$\objfun$ の値が等しい点を結んだ線を、$\objfun$ の[**等高線**]{.term}と呼びます。この $\objfun$ の等高線は、$3\colvec_1+4\colvec_2$ が一定の直線なので、どれも平行です。条件の曲線に、等高線を何本か重ねます。
+## 勾配の条件
+
+先に答えを図で見ます。
 
 ```{python}
-#| label: fig-contours
+#| label: fig-tangent
 #| echo: false
-#| fig-cap: "水色の弧が条件の曲線、緑の直線が $f$ の等高線です。直線の端の数は、その直線の上での $f$ の値です。曲がった矢印は、条件の曲線に沿って $f$ が増える向きです。破線は値が 28 の等高線です。"
-# 色の役: 条件の曲線 = sub、f の等高線と最大の点 = main、f が増える向き = accent
-fig, ax = plt.subplots(figsize=(6.2, 5.2))
-t = np.linspace(0, np.pi / 2, 200)
-for fv, wide, style in ((fP, 1.2, "-"), (fQ, 1.2, "-"), (fA, 2.6, "-"), (Fr(28), 1.2, "--")):
-    val = float(fv)
-    xs = np.linspace(0, 6.6, 50)
-    ax.plot(xs, (val - 3 * xs) / 4, color=R.line("main"), lw=wide, ls=style, zorder=2)
-    ax.text(6.7, (val - 3 * 6.6) / 4, f"f = {dec(fv)}", color=R.text, va="center", size=11, weight="bold" if fv == fA else "normal")
-ax.plot(5 * np.cos(t), 5 * np.sin(t), color=R.line("sub"), lw=3.2, ls="-", zorder=3)
-ax.text(3.6, 0.35, "条件の曲線", color=R.text, size=11)
-for p, name, dx in ((P, "P", 0.2), (Q, "Q", -0.45)):
-    ax.plot(*[float(c) for c in p], "o", color=R.text, ms=6, zorder=5)
-    ax.text(float(p[0]) + dx, float(p[1]) + 0.2, name, size=12, weight="bold", color=R.text)
-ax.plot(3, 4, "o", color=R.line("main"), ms=11, zorder=6)
-ax.text(3.25, 4.35, "A（接する）", size=12, weight="bold", color=R.text)
-for t0, t1 in ((np.arctan2(1.4, 4.8) + 0.06, np.arctan2(1.4, 4.8) + 0.36), (np.arctan2(4.8, 1.4) - 0.06, np.arctan2(4.8, 1.4) - 0.3)):
-    s = np.linspace(t0, t1, 30)
-    r = 4.6
-    ax.plot(r * np.cos(s), r * np.sin(s), color=R.line("accent"), lw=2.2, ls="-", zorder=4)
-    ax.annotate("", xy=(r * np.cos(s[-1]), r * np.sin(s[-1])), xytext=(r * np.cos(s[-4]), r * np.sin(s[-4])),
-                arrowprops=dict(arrowstyle="-|>", color=R.line("accent"), lw=2.2), zorder=4)
-ax.set_xlim(0, 7.6)
-ax.set_ylim(0, 6.6)
+#| fig-cap: "細い灰色の円は $\\objfun$ の等高線、太い線は制約の直線 $x_1+2x_2=4$ です。濃い円は点 A を通る等高線で、A で直線に接しています。A では $\\gradof\\objfun$（濃い細い矢印）と $\\gradof\\confun$（淡い太い矢印）が同じ向きです。直線の上のほかの点 B では、$\\gradof\\objfun$ に直線に沿う成分（直線の上の矢印）が残り、その向きに直線の上を動くと $\\objfun$ が増えます。矢印の長さは、どれも勾配の大きさの 0.5 倍です。"
+# 役: 等高線と軸 = 補足の文字、制約の直線と ∇g = サブ、∇f と A を通る等高線 = メイン、直線に沿う成分 = アクセント
+fig, ax = plt.subplots(figsize=(5.2, 4.6))
+t = np.linspace(0, 2 * np.pi, 200)
+for r in (0.4, 1.2, 1.6, 2.0):
+    ax.plot(2 + r * np.cos(t), 2 + r * np.sin(t), color=R.muted, lw=0.7, alpha=0.6, ls="-")
+rA = float(((XS[0] - C[0]) ** 2 + (XS[1] - C[1]) ** 2) ** 0.5)
+ax.plot(2 + rA * np.cos(t), 2 + rA * np.sin(t), color=R.main_strong, lw=1.4, ls="-")
+xs = np.linspace(-0.6, 4.4, 2)
+ax.plot(xs, (float(B0) - xs) / 2, color=R.line("sub"), lw=2.4, ls="-")
+sc = 0.5
+tan = np.array([2.0, -1.0]) / np.sqrt(5)
+gg = np.array([float(v) for v in A_G])
+for name, q in (("A", XS), ("B", (Fr("0.4"), Fr("1.8")))):
+    p = np.array([float(v) for v in q])
+    gf = np.array([float(v) for v in grad_f(q)])
+    ax.annotate("", p + sc * gg, p, arrowprops=dict(arrowstyle="-|>", color=R.line("sub"), lw=4, alpha=0.45))
+    ax.annotate("", p + sc * gf, p, arrowprops=dict(arrowstyle="-|>", color=R.main_strong, lw=1.6))
+    along = (gf @ tan) * tan
+    if np.linalg.norm(along) > 1e-9:
+        ax.annotate("", p + sc * along, p, arrowprops=dict(arrowstyle="-|>", color=R.accent_strong, lw=1.8))
+    ax.plot(*p, "o", color=R.text, ms=6, zorder=6)
+    ax.text(p[0] - 0.15, p[1] - 0.22, name, color=R.text, size=12, ha="right")
+pA = np.array([float(v) for v in XS])
+ax.text(*(pA + sc * gg + np.array([-0.42, 0.02])), r"$\nabla g$", color=R.line("sub"), size=11)
+ax.text(*(pA + 0.5 * sc * np.array([float(v) for v in GF]) + np.array([-0.38, 0.0])), r"$\nabla f$", color=R.main_strong, size=11)
+ax.plot(2, 2, "+", color=R.muted, ms=9)
+ax.text(2.28, 1.98, "中心 (2, 2)", color=R.muted, size=10)
+ax.text(3.0, 0.32, r"$x_1+2x_2=4$", color=R.line("sub"), size=11)
+ax.set_xlim(-0.6, 4.4)
+ax.set_ylim(-0.4, 3.8)
 ax.set_aspect("equal")
-ax.set_xlabel("$x_1$")
-ax.set_ylabel("$x_2$")
-for side in ("top", "right"):
-    ax.spines[side].set_visible(False)
+ax.set_xlabel(r"$x_1$")
+ax.set_ylabel(r"$x_2$")
 plt.show()
 ```
 
-P (`{python} dec(P[0])`, `{python} dec(P[1])`) と Q (`{python} dec(Q[0])`, `{python} dec(Q[1])`) は、条件の曲線の上の、A でない 2 点です。P の値は `{python} im('3\\times' + dec(P[0]) + '+4\\times' + dec(P[1]) + '=' + dec(fP))`、Q の値は `{python} dec(fQ)` です。P と Q では、等高線が条件の曲線を横切ります。どちらの点からも、条件の曲線に沿って A の側へ動くと、もっと大きい値の等高線へ移るので、$\objfun$ が増えます。A では、`{python} im('\\objfun=' + dec(fA))` の等高線が、条件の曲線に接します。値が 28 の等高線は、条件の曲線に届きません。A での値 25 は、条件の値 25 とたまたま同じ数で、2 つにつながりはありません。
-
-**最大の点 A では、等高線が条件の曲線に接します。** この「接する」を、計算に使える式にします。
-
-## 勾配
-
-道具として、関数の変化を 1 つの列ベクトルで表します。
-
-点 $\colvec$ から、成分の小さい列ベクトル $d$ だけ動きます。偏微分は、1 つの成分だけを動かしたときの変化の割合です。偏微分が連続なら、$\objfun$ の変化は、成分ごとの変化を足した値で近似できます。
+直線の上の 1 点で、$\objfun$ をまだ増やせるかは、どう分かるでしょうか。
+制約を保ったまま少し動いて、$\objfun$ が増える向きがあるかを見れば分かります。
+そのために、小さな動き $d\colvec$ で $\objfun$ と $\confun$ がどれだけ変わるかを書きます。
+1 次の範囲では、合成関数の微分から次が成り立ちます（「$\cdot$」は 2 つの列ベクトルの内積です）。
 
 $$
-\begin{aligned}\objfun(\colvec+d)-\objfun(\colvec)&\approx\frac{\partial \objfun}{\partial \colvec_1}d_1+\frac{\partial \objfun}{\partial \colvec_2}d_2\\&=\trans{\gradof\objfun}\,d\end{aligned}
+d\objfun=\gradof\objfun\cdot d\colvec,\qquad d\confun=\gradof\confun\cdot d\colvec
 $$
 
-偏微分を縦に並べた列ベクトル $\gradof\objfun$ を、$\objfun$ の[**勾配**]{.term}と呼びます。右辺の $\trans{\gradof\objfun}\,d$ は、勾配と $d$ の[内積](symmetric-matrices.qmd#term-inner-product)です（$\mathsf T$ は[転置](vectors-matrices.qmd#term-transpose)の印）。
+$\gradof\confun\neq0$ のとき、制約を保つ動きは、1 次の近似で $d\confun=0$ の動き、つまり $\gradof\confun$ に直交する動きです。
+制約の線が曲がっていれば、その向きに接する曲線に沿って進めます。
+例では $\gradof\confun=(1,2)^{\mathsf T}$ なので、制約を保つ動きは直線の向き $(2,-1)^{\mathsf T}$ の定数倍です。
+
+最大の点を $\colvec^*$ と書きます。
+$\colvec^*$ では、制約を保つどの動きでも、$\objfun$ は 1 次の近似で変わりません。
+1 次の近似で変わるなら、その向きか逆の向きに動けば $\objfun$ が増えるからです。
 
 $$
-\gradof\objfun=\begin{pmatrix}\partial \objfun/\partial \colvec_1\\ \partial \objfun/\partial \colvec_2\end{pmatrix}
+\begin{gathered}\gradof\confun(\colvec^*)\cdot d\colvec=0\\ \Longrightarrow\quad\gradof\objfun(\colvec^*)\cdot d\colvec=0\end{gathered}
 $$
 
-**$\objfun$ の変化は、勾配と動きの内積でほぼ決まります。** だから、$\gradof\objfun$ に垂直に動くと、内積は 0 なので、$\objfun$ はほとんど変わりません。$\gradof\objfun$ が 0 でない点では、$\objfun$ の等高線は $\gradof\objfun$ に垂直です（$\gradof\objfun=0$ なら、どの向きでも内積が 0 で、向きが決まりません）。
-
-:::: {.claims}
-::: {#def-gradient}
-## 勾配
-
-成分が実数の列ベクトル $\colvec$ の関数 $\objfun$ が偏微分を持つとき、偏微分を縦に並べた列ベクトル
-
-$$
-\gradof\objfun(\colvec)=\begin{pmatrix}\partial \objfun/\partial \colvec_1\\ \vdots\\ \partial \objfun/\partial \colvec_n\end{pmatrix}
-$$ {#eq-gradient}
-
-を、$\colvec$ での $\objfun$ の勾配と呼びます。偏微分が連続なら、小さい列ベクトル $d$ について $\objfun(\colvec+d)-\objfun(\colvec)=\trans{\gradof\objfun(\colvec)}\,d+o(|d|)$ です。
-:::
-::::
-
-## 最大の点での勾配の式
-
-条件の曲線は、$\confun$ の値が 25 の点を結んだ線です。つまり、$\confun$ の等高線の 1 本です。だから、条件の曲線は $\gradof\confun$ に垂直です。**条件を満たしたまま少し動ける向きは、$\gradof\confun$ に垂直な向きだけです。**
-
-その向きに動いたとき、$\objfun$ がどう変わるかを、P で調べます。$\gradof\confun$ は、偏微分 $2\colvec_1$ と $2\colvec_2$ に P の座標を入れて求めます。
-
-`{python} dm(r"\gradof\objfun=" + col(a) + r",\quad \gradof\confun=" + col(grad_g1(P)))`
-
-$u$ は、P で条件の曲線に沿って A の側へ向かう、長さ 1 の列ベクトルです。$\gradof\confun$ をその長さ $\sqrt{9.6^2+2.8^2}=10$ で割った $\trans{(0.96,\ 0.28)}$ を、左回りに 90° 回して（$(a,b)$ を $(-b,a)$ に替えて）作ります。右回りに回すと、逆の (5, 0) の側を向きます。
-
-`{python} dm(r"u=" + col(uP))`
-
-`{python} dm(r"\begin{aligned}\trans{\gradof\confun}u&=" + terms(grad_g1(P), uP) + r"\\&=" + dec(dot(grad_g1(P), uP)) + r"\\[4pt] \trans{\gradof\objfun}u&=" + terms(a, uP) + r"\\&=" + dec(slopeP) + r"\end{aligned}")`
-
-1 つめの内積が 0 なので、$u$ は条件を保つ向きです。2 つめの内積は `{python} dec(slopeP)` です。だから、条件の曲線に沿って $u$ の側へ `{python} dec(step)` だけ動くと、$\objfun$ は約 `{python} dec(slopeP * step)` 増えます。逆の向きに動くと、約 `{python} dec(slopeP * step)` 減ります。条件を満たしたまま、増やすことも減らすこともできるので、**P は最大の点でも最小の点でもありません。**
-
-$\gradof\objfun$ のうち、条件を保つ動きに効くのは、曲線に沿った成分 $(\trans{\gradof\objfun}u)\,u$ だけです。残りは $u$ に垂直で、変数が 2 つなので $\gradof\confun$ に平行です。だから、条件を保つ動きとの内積が 0 です。
-
-下の部品では、条件の曲線の上の点を引いて動かせます。**$\gradof\objfun$ の、曲線に沿った成分が 0 になる点と、右のグラフの頂上が、同じ点であること**を確かめてください。
-
-::: {.widget #widget-along}
-:::
-
-P で起きたことは、この例に限りません。**$\gradof\objfun$ が $\gradof\confun$ と平行でなければ、曲線に沿った成分が残り、その向きに動くと $\objfun$ が増え、逆に動くと減ります。** だから、最大の点でも最小の点でも、沿った成分は 0 で、$\gradof\objfun$ は $\gradof\confun$ の定数倍です。
+つまり $\gradof\objfun(\colvec^*)$ は、$\gradof\confun(\colvec^*)$ に直交するどの向きとも直交します。
+だから $\gradof\objfun(\colvec^*)$ は、$\gradof\confun(\colvec^*)$ の定数倍です。
 
 $$
 \gradof\objfun(\colvec^*)=\multiplier\,\gradof\confun(\colvec^*)
-$$
-
-$\colvec^*$ は、条件のもとでの最大か最小の点です。理由の中で比べたのは近くの点だけなので、条件を満たす近くの点の中での最大・最小（極大・極小）でもかまいません。この倍率 $\multiplier$（勾配の式を満たす点ごとに決まる 1 つの数）を、[**未定乗数**]{.term}と呼び、この式を勾配の式と呼びます。図で見た「等高線が条件の曲線に接する」は、式では、2 つの勾配が平行だということです。
-
-この式が言えるのは、$\objfun$ と $\confun$ の偏微分が連続で、$\gradof\confun(\colvec^*)$ が 0 でないときです。このとき、$\colvec^*$ の近くの条件の曲線は、途切れも折れもしない 1 本の曲線で、$\gradof\confun$ に垂直な向きに実際に進めます（陰関数定理。たとえば $\partial\confun/\partial\colvec_2\ne0$ なら、条件の式を解いて $\colvec_2$ を $\colvec_1$ の微分できる関数として書けます）。$\gradof\confun$ が 0 の点では、条件を保つ向きが「$\gradof\confun$ に垂直な向き」と決まらず、上の理由が使えません。
-
-:::: {.claims}
-::: {#def-lagrange-multiplier}
-## 未定乗数
-
-条件 $\confun_j(\colvec)=\conval_j$（$j=1,\dots,m$）を満たす点 $\colvec^*$ で、勾配（@def-gradient）について
-
-$$
-\gradof\objfun(\colvec^*)=\sum_{j=1}^{m}\multiplier_j\,\gradof\confun_j(\colvec^*)
 $$ {#eq-gradient-condition}
 
-を満たす数の組 $\multiplier_1,\dots,\multiplier_m$ を、$\colvec^*$ での未定乗数と呼びます。
+この定数 $\multiplier$ を[**未定乗数**]{.term}と呼び、この式を勾配の条件と呼びます（前提を整えた形は @thm-lagrange-condition）。
+示したのは「最大の点なら勾配の条件を満たす」の向きだけです。
+
+例を解きます。
+使う式は、勾配の条件と制約の 2 つです。
+未知数は $x_1$、$x_2$、$\multiplier$ の 3 つで、式も勾配の条件の 2 本と制約の 1 本の 3 本です。
+勾配の条件の 2 本は、それぞれ $x_1$ か $x_2$ の一方しか含まないので、まず $\colvec$ を $\multiplier$ で表します。
+
+$$
+\begin{gathered}\begin{pmatrix}-2(x_1-2)\\-2(x_2-2)\end{pmatrix}=\multiplier\begin{pmatrix}1\\2\end{pmatrix}\\ \Longrightarrow\quad x_1=2-0.5\,\multiplier,\quad x_2=2-\multiplier\end{gathered}
+$$
+
+次に、この $x_1$、$x_2$ を制約 `{python} im(r"x_1+2x_2=" + dec(B0))` に入れます。
+
+`{python} dm(r"\begin{gathered}x_1+2x_2=" + dec(GC) + "-" + dec(SLOPE) + r"\,\multiplier=" + dec(B0) + r"\\ \Longrightarrow\quad\multiplier=" + dec(MU0) + r"\\ \colvec^*=" + col(*XS) + r",\qquad\objfun(\colvec^*)=" + dec(FMAX0) + r"\end{gathered}")`
+
+確かめると、`{python} im(r"\gradof\objfun(\colvec^*)=" + col(*GF) + "=" + dec(MU0) + r"\times(1,\,2)^{\mathsf T}")` です。
+この点が @fig-tangent の点 A です。
+この点が本当に最大であることは、[最大と言い切れる条件](#最大と言い切れる条件)で確かめます。
+
+## 未定乗数と最大値の変化
+
+勾配の条件から `{python} im(r"\multiplier=" + dec(MU0))` が出ました。この数は捨ててよいでしょうか。
+勾配の条件を導くときに使ったのは、制約を保つ動きだけでした。
+では、最大の点 $\colvec^*$ から制約を破る向きに動くと、$\objfun$ はどう変わるでしょうか。
+
+$\colvec^*$ からのどの動き $d\colvec$ についても、1 次の近似の $d\objfun$ に勾配の条件を入れます。
+
+$$
+\begin{aligned}d\objfun&=\gradof\objfun\cdot d\colvec\\&=\multiplier\,\gradof\confun\cdot d\colvec=\multiplier\,d\confun\end{aligned}
+$$ {#eq-df-mu-dg}
+
+$\colvec^*$ では、$\objfun$ の 1 次の変化は、$\confun$ の変化の $\multiplier$ 倍だけで決まります。
+制約を保つ動き（$d\confun=0$）では、$d\objfun=0$ です。これが勾配の条件でした。
+
+制約の値を $\conval$ から $\conval+d\conval$ に変えると、最大の点も少し動きます。
+最大の点を $\conval$ の関数として $\colvec^*(\conval)$ と書きます。
+新しい最大の点では $\confun=\conval+d\conval$ なので、その動きでは $d\confun=d\conval$ です。
+だから最大値 $\objfun(\colvec^*(\conval))$ は $\multiplier\,d\conval$ だけ変わります。
+
+$$
+\frac{d\,\objfun(\colvec^*(\conval))}{d\conval}=\multiplier
+$$
+
+未定乗数は、制約の値 $\conval$ を少し増やしたときに、最大値が増える割合です。
+この導き方は、$\gradof\confun(\colvec^*)\neq0$ と、最大の点 $\colvec^*(\conval)$ が $\conval$ について微分できるように動くことに頼っています（@thm-sensitivity）。
+
+次の図の右側の点を左右に引いて、制約の値 $\conval$ を `{python} dec(B0)` からずらしてください。
+最大値の変化（橙）が、予想 $\multiplier\,\Delta\conval$（紫）にほぼ等しいと気づきます。
+
+<iframe src="media/lagrange-multipliers/index.html" data-anchor="w-b-box" loading="lazy" title="制約の値をずらすと、最大値が未定乗数に比例して動く" class="lesson-frame"></iframe>
+
+数でも確かめます。
+下の表の最大値は、$\conval$ を変えて同じ手順で解き直した値です。
+一般の $\conval$ では、`{python} im(dec(GC) + "-" + dec(SLOPE) + r"\,\multiplier=\conval")` から $\multiplier=(6-\conval)/2.5$ で、これを $\colvec^*=(2-0.5\,\multiplier,\,2-\multiplier)^{\mathsf T}$ に入れると、最大値は $4-1.25\,\multiplier^2=4-(6-\conval)^2/5$ です。
+予想は、`{python} im(r"\conval=" + dec(B0))` での `{python} im(r"\multiplier=" + dec(MU0))` に、$\conval$ のずらし $\Delta\conval$ を掛けた値です。
+
+```{python}
+#| echo: false
+lines = [r"| $\conval$ | 最大値 | 最大値の変化 | 予想 $\multiplier\,\Delta\conval$ |", "|---|---|---|---|"]
+for b, fm, d, p in ROWS[:1] + [(B0, FMAX0, 0, 0)] + ROWS[1:]:
+    lines.append(f"| {dec(b)} | {dec(fm)} | {dec(d)} | {dec(p)} |")
+Markdown("\n".join(lines))
+```
+
+ずらしが `{python} dec(SHIFT[1] - B0)` なら、変化と予想の差は `{python} dec(abs(ROWS[1][2] - ROWS[1][3]))` です。
+ずらしが `{python} dec(SHIFT[2] - B0)` なら、差は `{python} dec(abs(ROWS[2][2] - ROWS[2][3]))` です。
+ずらしを 5 分の 1 にすると、差は 25 分の 1 になります。
+@eq-df-mu-dg は 1 次の近似の式なので、差はずらしより速く小さくなります（この例では、差は正確に $(\Delta\conval)^2/5$ です）。
+
+符号も意味を持ちます。
+`{python} im(r"\multiplier=" + dec(MU0) + r">0")` は、$\conval$ を増やすと最大値が増えることを言っています。
+$\multiplier=(6-\conval)/2.5$ に入れると、$\conval=6$ では `{python} im(r"\multiplier=" + dec(MU6))` です。このとき円の中心 $(2,2)$ が直線の上に来て、制約は最大を妨げません。
+$\conval=7$ では `{python} im(r"\multiplier=" + dec(MU7))` で、$\conval$ を増やすと最大値が減ります。
+
+::: {.check}
+例で $\conval$ を `{python} dec(B0)` から `{python} dec(Q2B)` にすると、最大値はおよそいくつ変わりますか。
+
+::: {.callout-note collapse="true" title="答え"}
+予想は `{python} im(r"\multiplier\,\Delta\conval=" + dec(MU0) + r"\times" + dec(Q2B - B0) + r"=" + dec(Q2P))` の増加です。
+解き直すと、変化は `{python} dec(Q2D)` です。
 :::
-
-::: {#thm-constraint-curve .cited source="Lebl, Basic Analysis, Theorem 8.5.6（陰関数定理）から"}
-## 条件を満たす曲線
-
-$\confun_j$（$j=1,\dots,m$）が連続な偏微分を持ち、条件を満たす点 $\colvec^*$ で $\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)$ が[線形独立](eigenvectors.qmd#term-linear-independence)（どれも、残りの定数倍の和で書けない）だとします。どの $j$ でも $\trans{\gradof\confun_j(\colvec^*)}d=0$ となる列ベクトル $d$ ごとに、条件を満たす点だけを通り、$t=0$ で $\colvec^*$ を通り、そこでの微分が $d$ になる、微分できる曲線 $\colvec(t)$ があります。
 :::
-
-::: {#thm-lagrange-condition}
-## 最大・最小の点での勾配の式
-
-$\objfun$ と $\confun_j$（$j=1,\dots,m$）が連続な偏微分を持つとします。$\colvec^*$ が条件 $\confun_j(\colvec)=\conval_j$ のもとでの極大か極小の点（条件を満たす近くの点の中で、最大か最小の点）で、$\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)$ が線形独立なら、@eq-gradient-condition を満たす未定乗数（@def-lagrange-multiplier）が、ただ 1 組あります。条件が 1 つなら、線形独立は $\gradof\confun(\colvec^*)\ne0$ のことです。
-:::
-
-::: {.proof}
-どの $j$ でも $\trans{\gradof\confun_j(\colvec^*)}d=0$ となる $d$ を 1 つ取ります。@thm-constraint-curve の曲線 $\colvec(t)$ に沿った $\objfun(\colvec(t))$ は、$t=0$ で極大か極小になる 1 変数の関数なので、微分は 0 です。合成関数の微分と @eq-gradient から、$\trans{\gradof\objfun(\colvec^*)}d=0$ です。
-
-$\gradof\objfun(\colvec^*)=\sum_j\multiplier_j\gradof\confun_j(\colvec^*)+r$ と分けます。$r$ は、どの $\gradof\confun_j(\colvec^*)$ とも内積が 0 の残りです（$\gradof\confun_j(\colvec^*)$ の張る空間への直交射影の残り）。$d=r$ と選べるので、$0=\trans{\gradof\objfun(\colvec^*)}r=\trans{r}r$ となり、$r=0$ です。だから未定乗数があります。2 組あれば、差を係数にした $\gradof\confun_j(\colvec^*)$ の和が 0 になり、線形独立なので差はすべて 0 です。
-:::
-::::
 
 ## ラグランジュ関数
 
-最大の点を、計算で求めます。知りたいのは $\colvec_1$ と $\colvec_2$ ですが、勾配の式には、値の分からない $\multiplier$ も入っています。未知数は 3 つで、式も 3 本あります。
-
-$$
-\begin{aligned}3&=\multiplier\cdot 2\colvec_1 &&\text{（勾配の式）}\\ 4&=\multiplier\cdot 2\colvec_2 &&\text{（勾配の式）}\\ \colvec_1^2+\colvec_2^2&=25 &&\text{（条件）}\end{aligned}
-$$
-
-この 3 本を、1 つの関数の偏微分にまとめたものが、[**ラグランジュ関数**]{.term}です。
+習った手順「ラグランジュ関数の偏微分を 0 にする」は、ここまでの話とどうつながるでしょうか。
+手順に出てくる関数は、次の関数です。
 
 $$
 \Lagfun(\colvec,\multiplier)=\objfun(\colvec)-\multiplier\,\bigl(\confun(\colvec)-\conval\bigr)
 $$
 
-$\Lagfun$ の偏微分をすべて 0 と置くと、上の 3 本に戻ります（$\multiplier$ の前の符号を負にした理由は、次の節で分かります）。
+この $\Lagfun$ を[**ラグランジュ関数**]{.term}と呼びます。
+$\Lagfun$ をそれぞれの変数で偏微分して 0 と置くと、2 つの条件がそのまま出ます。
 
-- $\colvec$ の成分で偏微分して 0 と置くと、勾配の式 $\gradof\objfun-\multiplier\gradof\confun=0$ になります
-- $\multiplier$ で偏微分して 0 と置くと、条件の式 $\confun-\conval=0$ になります
+$$
+\begin{gathered}\frac{\partial\Lagfun}{\partial x_i}=0\ (i=1,2)\\ \iff\gradof\objfun=\multiplier\,\gradof\confun\\[6pt] \frac{\partial\Lagfun}{\partial\multiplier}=-\bigl(\confun(\colvec)-\conval\bigr)=0\\ \iff\confun(\colvec)=\conval\end{gathered}
+$$
 
-**変数を足すのは、勾配の式と条件を、同じ「偏微分が 0」の形で書くためです。** 答えが出る理由は勾配の式のほうで、$\Lagfun$ は、それと条件をまとめて書く道具です。 こうして最大・最小の点の候補を求める方法を、[**ラグランジュの未定乗数法**]{.term}と呼びます。探すのは偏微分がすべて 0 になる点です。$\Lagfun$ の最大を探すのではありません。$\confun\ne\conval$ の点では、$\multiplier$ を大きくするか小さくすれば、$\Lagfun$ はいくらでも大きくなるからです。
+1 つめは勾配の条件、2 つめは制約です。
+ここでは $\multiplier$ を、$\colvec$ と並ぶ未知数として扱っています。
+偏微分がすべて 0 の組 $(\colvec,\multiplier)$ を[**停留点**]{.term}と呼びます。
+習った手順（[**ラグランジュの未定乗数法**]{.term}）は、勾配の条件と制約を、1 つの関数の停留点として書いたものです。
+手順が正しい理由は、勾配の条件が成り立つ理由と同じです。
 
-未定乗数を $\eigval$ と書く本もあります。
+ただし、勾配の条件は最大の点が満たす条件なので、手順が出す停留点の $\colvec$ は最大の候補です。
+また $\Lagfun$ は $\multiplier$ の 1 次式なので、$(\colvec,\multiplier)$ について最大になることはなく、停留点はふつう鞍点です。
+手順は「$\Lagfun$ を最大にする」のではなく、「$\Lagfun$ の偏微分を 0 にする」です。
+$\Lagfun=\objfun+\multiplier(\confun-\conval)$ と書く教科書もあり、そのときは未定乗数の符号が逆になります。
+このページの符号では、未定乗数がそのまま最大値の増える割合になります。
 
-例の 3 本を解きます。
+## 最大と言い切れる条件
 
-1.  はじめの 2 本から、$\multiplier\ne0$（$\multiplier=0$ なら $3=0$ になる）で、$\colvec_1=1.5/\multiplier$、$\colvec_2=2/\multiplier$ です
-2.  条件に入れると、$(1.5^2+2^2)/\multiplier^2=25$ なので、`{python} im('\\multiplier^2=' + dec(mu**2))` です
-3.  $\colvec_1$ と $\colvec_2$ は正なので、`{python} im('\\multiplier=' + dec(mu))` です。点は A (`{python} dec(A[0])`, `{python} dec(A[1])`) で、$\objfun$ の値は `{python} im('3\\times3+4\\times4=' + dec(fA))` です
+勾配の条件と制約を満たす点は、いつも最大でしょうか。
 
-この方法で出るのは候補です。A が最大であることは、最大と言い切れる場合の節で確かめます。
+いつもではありません。
+最大にする関数を $\objfun(\colvec)=(x_1-2)^2+(x_2-2)^2$ に替えて、同じ制約 `{python} im(r"x_1+2x_2=" + dec(B0))` で考えます。
+勾配の条件は、同じ点 `{python} im(col(*XS))` と `{python} im(r"\multiplier=" + dec(CMU))` で満たされます。
+しかしこの点での値 `{python} dec(CVAL)` は、直線の上での最小値です。
+新しい $\objfun$ は円の中心からの距離の 2 乗なので、直線の上でいくらでも大きくなります。
+勾配の条件と制約だけでは、最大と最小を区別できません。
+
+最大と言い切れる場合の 1 つが、$\objfun$ が[**上に凸**]{.term}（どの 2 点を結ぶ線分の上でも、$\objfun$ の値が両端の値を結ぶ線分より下にならない）で、$\confun$ が 1 次式のときです。
+このとき、勾配の条件と制約を満たす点は、制約のもとでの最大の点です（@thm-concave-sufficient）。
+
+理由の芯は、接平面です。
+上に凸な $\objfun$ のグラフは、どの点でも接平面より下にあります（定義の線分を接点の近くまで縮めると出ます。@thm-concave-sufficient の証明）。
+制約を満たす点 $y$ を 1 つ取ると、次が成り立ちます。
+
+$$
+\begin{aligned}\objfun(y)&\le\objfun(\colvec^*)+\gradof\objfun(\colvec^*)\cdot(y-\colvec^*)\\&=\objfun(\colvec^*)+\multiplier\,\bigl(\confun(y)-\confun(\colvec^*)\bigr)\\&=\objfun(\colvec^*)\end{aligned}
+$$
+
+真ん中の等号は、勾配の条件と、$\confun$ が 1 次式であることから出ます。
+最後の等号は、$y$ と $\colvec^*$ がどちらも $\confun=\conval$ を満たすことから出ます。
+
+はじめの例では、$\objfun=4-(x_1-2)^2-(x_2-2)^2$ は上に凸で、$\confun=x_1+2x_2$ は 1 次式です。
+だから点 `{python} im(col(*XS))` は最大の点で、最大値は `{python} dec(FMAX0)` です。
+
+## 制約の勾配が 0 のとき
+
+勾配の条件の節で、制約を保つ動きの見分け方に $\gradof\confun\neq0$ を付けました。この前提が崩れると、何が起きるでしょうか。
+
+同じ直線を、$\confun(\colvec)=(x_1+2x_2-4)^2$、$\conval=0$ と書き直します。
+制約を満たす点の集合は同じ直線で、最大の点も同じ `{python} im(col(*XS))` です。
+しかし直線の上では $\gradof\confun=2(x_1+2x_2-4)\,(1,2)^{\mathsf T}=0$ です。
+すると、説明の 3 か所が通らなくなります。
+
+- **制約を保つ動きの見分け方。** どの $d\colvec$ でも $d\confun=0$ になりますが、ほとんどの向きの動きは直線から外れます。「$\gradof\confun\cdot d\colvec=0$ の動き＝制約を保つ動き」が成り立ちません。
+- **勾配の条件。** `{python} im(r"\gradof\objfun(\colvec^*)=" + col(*GF))` は 0 でないので、$\multiplier\cdot 0$ に等しくなりません。勾配の条件を満たす数がありません。
+- **最大値の変化。** $\conval$ を 0 から $\Delta\conval>0$ に変えると、制約は 2 本の直線 $x_1+2x_2=4\pm\sqrt{\Delta\conval}$ になります（$\Delta\conval<0$ では制約を満たす点がありません）。最大になるのは中心に近い $4+\sqrt{\Delta\conval}$ の直線の上で、最大値の変化は $0.8\sqrt{\Delta\conval}-\Delta\conval/5$ です。小さな $\Delta\conval$ では $\sqrt{\Delta\conval}$ の項が主になり、$\conval$ について微分できません。
+
+```{python}
+#| echo: false
+lines = [r"| $\Delta\conval$ | 最大値の変化 | 変化 ÷ $\Delta\conval$ |", "|---|---|---|"]
+for d, ch, r in SQ_ROWS:
+    lines.append(f"| {dec(d)} | {dec(ch, 5)} | {dec(r)} |")
+Markdown("\n".join(lines))
+```
+
+変化 ÷ $\Delta\conval$ は、$\Delta\conval$ を小さくするほど大きくなります。
+
+## 制約が複数のとき
+
+変数が $n$ 個で、制約が $m$ 個 $\confun_j(\colvec)=\conval_j$（$j=1,\dots,m$）のときも、同じ筋が通ります。
+制約を保つ動きは、すべての $\gradof\confun_j$ に直交する動きです。
+最大の点では、そのどの動きでも $\objfun$ は 1 次で変わりません。
+だから $\gradof\objfun$ は、$\gradof\confun_1,\dots,\gradof\confun_m$ の 1 次結合です（線形代数の事実を使います。@thm-lagrange-condition の証明）。
+
+$$
+\begin{gathered}\gradof\objfun(\colvec^*)=\sum_{j=1}^m\multiplier_j\,\gradof\confun_j(\colvec^*)\\ d\objfun=\sum_{j=1}^m\multiplier_j\,d\confun_j\\ \frac{\partial\,\objfun(\colvec^*)}{\partial\conval_j}=\multiplier_j\end{gathered}
+$$
+
+係数 $\multiplier_j$ は、ほかの制約の値を固定して $\conval_j$ だけを動かしたときの、最大値の変化率です。
+前提は、$\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)$ が線形独立なこと（制約が 1 つなら $\gradof\confun\neq0$）と、最大の点が $\conval_1,\dots,\conval_m$ について微分できるように動くことです。
+ラグランジュ関数は $\Lagfun=\objfun-\sum_j\multiplier_j(\confun_j-\conval_j)$ です。
+
+## まとめ
+
+制約つきの最大の点 $\colvec^*$ では、どの向きの動きについても、1 次の近似で $d\objfun=\multiplier\,d\confun$ が成り立ちます（@eq-df-mu-dg）。
+
+- 制約を保つ動き（$d\confun=0$）と読むと、勾配の条件 $\gradof\objfun=\multiplier\,\gradof\confun$ です。図では、等高線が制約の線に接することです。
+- 制約の値を動かす動き（$d\confun=d\conval$）と読むと、未定乗数は最大値の増える割合です。
+- ラグランジュ関数の停留点は、この条件と制約をまとめたもので、出てくるのは候補です。$\objfun$ が上に凸で $\confun$ が 1 次式なら、候補は最大です。
+- どれも $\gradof\confun(\colvec^*)\neq0$（制約が複数なら線形独立）に頼っています。
+
+## 主張
+
+ここでは $\objfun$ と $\confun_j$（$j=1,\dots,m$）は $\mathbb R^n$ の開集合の上の関数で、連続な偏微分を持つとします。制約は $\confun_j(\colvec)=\conval_j$ です。
 
 :::: {.claims}
+::: {#def-lagrange-multiplier}
+## 未定乗数
+
+点 $\colvec^*$ で
+
+$$
+\gradof\objfun(\colvec^*)=\sum_{j=1}^m\multiplier_j\,\gradof\confun_j(\colvec^*)
+$$
+
+を満たす数の組 $\multiplier_1,\dots,\multiplier_m$ を、$\colvec^*$ での未定乗数と呼びます。この式を勾配の条件と呼びます。
+:::
+
+::: {#thm-lagrange-condition}
+## 勾配の条件
+
+$\colvec^*$ が、制約 $\confun_j(\colvec)=\conval_j$ のもとでの極大か極小の点で、$\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)$ が線形独立とします。このとき、$\colvec^*$ での未定乗数（@def-lagrange-multiplier）がただ 1 組あります。
+:::
+
+::: {.proof}
+$\mathbf J$ を、$\gradof\confun_j(\colvec^*)^{\mathsf T}$ を行に並べた $m\times n$ 行列とします。行が線形独立なので、$\mathbf J$ の列から、正則な $m\times m$ の部分行列を作る $m$ 列を選べます。座標を並べ替えて $\colvec=(u,w)$（$w$ がその $m$ 個の座標）と書き、$\mathbf J=(\mathbf J_u\ \mathbf J_w)$、$\mathbf J_w$ は正則とします。
+
+陰関数定理から、$\colvec^*=(u^*,w^*)$ の近くで、制約を満たす点は $w=\phi(u)$ と書けます。$\phi$ は連続な偏微分を持ち、制約を微分して $\mathbf J_u+\mathbf J_w D\phi(u^*)=0$ です。
+
+$T=\{v:\ \mathbf Jv=0\}$ とします。$v=(v_u,v_w)\in T$ なら $v_w=-\mathbf J_w^{-1}\mathbf J_u v_u=D\phi(u^*)v_u$ です。曲線 $\gamma(t)=(u^*+t v_u,\ \phi(u^*+t v_u))$ は制約を満たし、$\gamma(0)=\colvec^*$、$\gamma'(0)=v$ です。
+
+$\objfun(\gamma(t))$ は $t=0$ で極値を取るので、$\frac{d}{dt}\objfun(\gamma(t))\big|_{t=0}=\gradof\objfun(\colvec^*)\cdot v=0$ です。この等式がすべての $v\in T$ で成り立つので、$\gradof\objfun(\colvec^*)$ は $T$ の直交補空間にあります。$T$ は $\gradof\confun_j(\colvec^*)$ たちの張る空間 $S$ の直交補空間なので、$T$ の直交補空間は $S$ です。よって勾配の条件を満たす $\multiplier_j$ があります（@def-lagrange-multiplier）。
+
+ただ 1 組であること: 2 組 $\multiplier,\multiplier'$ があれば $\sum_j(\multiplier_j-\multiplier'_j)\gradof\confun_j(\colvec^*)=0$ です。線形独立なので、すべての $j$ で $\multiplier_j=\multiplier'_j$ です。
+:::
+
 ::: {#def-lagrange-function}
 ## ラグランジュ関数
 
-条件 $\confun_j(\colvec)=\conval_j$（$j=1,\dots,m$）のもとで $\objfun$ を最大・最小にする問題で、
-
 $$
-\Lagfun(\colvec,\multiplier_1,\dots,\multiplier_m)=\objfun(\colvec)-\sum_{j=1}^{m}\multiplier_j\,\bigl(\confun_j(\colvec)-\conval_j\bigr)
-$$ {#eq-lagrange-function}
-
-をラグランジュ関数と呼びます。$\colvec$ の成分についての偏微分がすべて 0 であることは @eq-gradient-condition（@def-lagrange-multiplier）と、$\multiplier_j$ についての偏微分がすべて 0 であることは条件と、同じです。
-:::
-::::
-
-## 未定乗数と最大値の変化
-
-条件の値 $\conval$ を、25 から 26 に変えます。新しい最大値を知るには、3 本の式をまた解くのでしょうか。A での勾配の式を使うと、解き直さずに見積もれます。
-
-A から小さい列ベクトル $d$ だけ動くと、$\objfun$ の変化は約 $\trans{\gradof\objfun}d$ です。A では $\gradof\objfun=\multiplier\gradof\confun$ なので、次の式が成り立ちます。
-
-$$
-\underbrace{\trans{\gradof\objfun}\,d}_{\displaystyle\small\text{$\objfun$ の変化}}=\multiplier\,\underbrace{\trans{\gradof\confun}\,d}_{\displaystyle\small\text{$\confun$ の変化}}
+\begin{aligned}\Lagfun(\colvec,\multiplier)=\objfun(\colvec)&\\-\sum_{j=1}^m\multiplier_j\,\bigl(\confun_j(\colvec)-\conval_j\bigr)&\end{aligned}
 $$
 
-**A から少し動くとき、$\objfun$ の変化は、どの向きでも $\confun$ の変化の約 $\multiplier$ 倍です。** $\confun$ を変えない動きなら、$\objfun$ もほとんど変わりません。
-
-条件の値を 1 増やすと、最大の点は、$\confun$ が 1 増えた所へ動きます。どちらへ動くかを知らなくても、新しい最大の点が A の近くにあり、1 が小さいとみなせれば、$\objfun$ は約 $\multiplier\times1$ 増えると分かります。どれだけずれるかは、下で確かめます。この例では `{python} im('\\multiplier=' + dec(mu))` なので、見積もりは `{python} im(dec(fA) + '+' + dec(mu) + '\\times1=' + dec(est(26)))` です。
-
-**未定乗数は、条件の値を動かしたときの、最大値の変化の割合です。** $\objfun^*(\conval)$ を、条件の値が $\conval$ のときの最大値（最小の問題なら最小値）とします。
-
-$$
-\frac{d\objfun^*}{d\conval}=\multiplier
-$$
-
-これが言えるのは、勾配の式が言える前提に加えて、条件の値を変えたとき、最大の点が $\conval$ について微分できるように動くときです。この例で成り立つことは、下で解き直して確かめます。割合は「$\confun$ を 1 増やしたとき」のものなので、同じ条件を $2\confun=2\conval$ と書き直すと、$\multiplier$ は半分になります。$\Lagfun$ で $\multiplier$ の前の符号を正にする本もあります。そうすると、同じ割合が $-\multiplier$ になります。このページで負にしたのは、割合を $\multiplier$ のまま読むためです。
-
-見積もりを、解き直した値と比べます。解き直すには、ラグランジュ関数の節の計算の 25 を $\conval$ に替えます。$\multiplier^2=6.25/\conval$ から $\multiplier=2.5/\sqrt{\conval}$、最大の点は $(0.6\sqrt{\conval},\ 0.8\sqrt{\conval})$ で、$\conval$ について微分できるように動きます。最大値は次のとおりです。
-
-$$
-\begin{aligned}\objfun^*(\conval)&=3\times0.6\sqrt{\conval}+4\times0.8\sqrt{\conval}\\&=5\sqrt{\conval}\end{aligned}
-$$
-
-$5\sqrt{\conval}$ を $\conval$ で微分すると $2.5/\sqrt{\conval}$ で、その $\conval$ での $\multiplier$ に等しくなります。見積もりは `{python} im(dec(fA) + '+' + dec(mu) + '\\times(\\conval-25)')` です。
-
-```{python}
-#| echo: false
-rows = [f"| {b} | {dec(est(b))} | {approx(exact(b), 3)} | {approx(float(est(b)) - exact(b), 3)} |" for b in B_VALUES]
-Markdown("\n".join(["| 条件の値 $b$ | 見積もり | 解き直した最大値 | ずれ |", "|---:|---:|---:|---:|", *rows]))
-```
-
-26 ではほぼ同じですが、ぴったり同じではありません。見積もりは、割合を `{python} dec(mu)` のまま使いました。実際の割合 $2.5/\sqrt{\conval}$ は、$\conval$ が増えると下がります（$\conval=26$ で約 `{python} approx(2.5 / sqrt(26), 3)`）。だから、この例で $\conval$ を増やすと、見積もりは解き直した値より大きめに出て、大きく変えるほど、ずれます。
-
-下の部品では、最大の点を引いて、条件の値を変えられます。**25 の近くでは、見積もりの直線と、解き直した最大値の曲線がほぼ重なり、離れるほど分かれること**を確かめてください。
-
-::: {.widget #widget-shift}
+をラグランジュ関数と呼びます。
 :::
 
-**辺の長さが $\colvec_1,\colvec_2$ の長方形で、周の長さ $2\colvec_1+2\colvec_2$ を 20 に決めます（$\colvec_1,\colvec_2>0$）。面積 $\colvec_1\colvec_2$ が最大になる点と、$\multiplier$ を求めてください。次に、周の長さが 20.4 のときの最大の面積を、解き直さずに見積もってください。見積もりは、解き直した値とぴったり同じでしょうか。**
+::: {#prp-lagrange-stationary}
+## ラグランジュ関数の停留点
 
-::: {.fold title="答え"}
-勾配の式は $\colvec_2=2\multiplier$、$\colvec_1=2\multiplier$ です。条件に入れると $8\multiplier=20$ なので、`{python} im('\\multiplier=' + dec(q1mu))`、点は $(5,5)$、面積は 25 です。条件から $\colvec_2=10-\colvec_1$ なので、面積は $\colvec_1(10-\colvec_1)$ で、この 2 次関数の頂上は $\colvec_1=5$ です。
-
-見積もりは `{python} im('25+' + dec(q1mu) + '\\times0.4=' + dec(q1est))` です。解き直すと、1 辺が 5.1 なので `{python} im('5.1^2=' + dec(q1exact))` です。近い値ですが、同じではありません。この問題では $\multiplier$ は周の長さとともに増えるのに、見積もりでは `{python} dec(q1mu)` のまま使ったからです。
-:::
-
-:::: {.claims}
-::: {#thm-multiplier-sensitivity}
-## 未定乗数は最大値の変化の割合
-
-@thm-lagrange-condition の前提に加えて、条件の値 $\conval_j$ を動かしたとき、最大（最小）の点 $\colvec^*$ が $\conval_j$ について微分できるように動くとします。最大値（最小値）を $\objfun^*=\objfun(\colvec^*)$ とすると、ほかの条件の値を固定した偏微分は、未定乗数（@def-lagrange-multiplier）に等しくなります。
-
-$$
-\frac{\partial \objfun^*}{\partial \conval_j}=\multiplier_j
-$$ {#eq-multiplier-sensitivity}
+$\Lagfun$（@def-lagrange-function）の $\colvec$ の成分についての偏微分がすべて 0 であることは、勾配の条件（@def-lagrange-multiplier）と同じです。$\multiplier_j$ についての偏微分がすべて 0 であることは、制約と同じです。
 :::
 
 ::: {.proof}
-合成関数の微分と @eq-gradient-condition を順に使います。$k$ は条件の番号です。
-
-$$
-\begin{aligned}\frac{\partial \objfun^*}{\partial \conval_j}&=\trans{\gradof\objfun(\colvec^*)}\frac{\partial \colvec^*}{\partial \conval_j}\\&=\sum_k\multiplier_k\,\trans{\gradof\confun_k(\colvec^*)}\frac{\partial \colvec^*}{\partial \conval_j}\\&=\sum_k\multiplier_k\,\frac{\partial\,\confun_k(\colvec^*)}{\partial \conval_j}\end{aligned}
-$$
-
-動いた後の点も条件を満たすので、いつも $\confun_k(\colvec^*)=\conval_k$ です。だから、最後の偏微分は $k=j$ のとき 1 で、ほかは 0 です。和には $\multiplier_j$ だけが残ります。
-:::
-::::
-
-## 条件が 2 つの場合
-
-条件が 2 つ以上なら、条件ごとに未定乗数を 1 つ使い、ラグランジュ関数には $-\multiplier_j(\confun_j-\conval_j)$ を条件の数だけ足します。成分が 3 つの例で確かめます。式と値は、例として決めました。
-
-最大にする関数
-:   $\objfun(\colvec)=10-\colvec_1^2-\colvec_2^2-\colvec_3^2$
-
-条件 1
-:   $\confun_1(\colvec)=\colvec_1+\colvec_2+\colvec_3=\conval_1,\quad \conval_1=4$
-
-条件 2
-:   $\confun_2(\colvec)=\colvec_1=\conval_2,\quad \conval_2=1$
-
-2 つの条件は、それぞれ空間の中の平面を表します。両方を満たす点は、2 枚の平面が交わる直線の上に並びます。この直線を、条件の直線と呼ぶことにします。2 枚の平面が平行でない、つまり $\gradof\confun_1$ と $\gradof\confun_2$ が平行でないときの話です。
-
-条件の直線に沿う向きは、$\gradof\confun_1$ にも $\gradof\confun_2$ にも垂直です。最大の点では、条件が 1 つのときと同じ理由で、$\gradof\objfun$ に、直線に沿った成分がありません。だから、$\gradof\objfun$ は、直線に垂直な平面の中にあります。$\gradof\confun_1$ と $\gradof\confun_2$ も、直線に垂直なので、この平面の中にあります。平面の中の平行でない 2 本の列ベクトルの定数倍の和で、平面の中のどの列ベクトルも書けます。
-
-$$
-\begin{aligned}\gradof\objfun(\colvec^*)={}&\multiplier_1\gradof\confun_1(\colvec^*)\\&+\multiplier_2\gradof\confun_2(\colvec^*)\end{aligned}
-$$
-
-例を解きます。勾配は $\gradof\objfun=\trans{(-2\colvec_1,-2\colvec_2,-2\colvec_3)}$、$\gradof\confun_1=\trans{(1,1,1)}$、$\gradof\confun_2=\trans{(1,0,0)}$ です。勾配の式を成分ごとに書きます。
-
-$$
-\begin{aligned}-2\colvec_1&=\multiplier_1+\multiplier_2\\ -2\colvec_2&=\multiplier_1\\ -2\colvec_3&=\multiplier_1\end{aligned}
-$$
-
-1.  後の 2 本から、$\colvec_2=\colvec_3$ です
-2.  2 つの条件から $\colvec_1=1$、$\colvec_2+\colvec_3=3$ なので、点は `{python} im('(1,\\ ' + dec(X2[1]) + ',\\ ' + dec(X2[2]) + ')')` です
-3.  点を勾配の式に入れると、`{python} im('\\multiplier_1=-2\\times' + dec(X2[1]) + '=' + dec(mu1))`、`{python} im('\\multiplier_2=-2-(' + dec(mu1) + ')=' + dec(mu2))` です。最大値は `{python} im('10-1-' + dec(X2[1]**2) + '-' + dec(X2[2]**2) + '=' + dec(f2max))` です
-
-この点が最大だと言い切れる理由は、次の節で示します。図は、条件の直線の向きから見た、最大の点での 3 本の勾配です。
-
-```{python}
-#| label: fig-two-gradients
-#| echo: false
-#| fig-cap: "条件の直線を、その向きから見た図です。直線は、中央の点に見えます。水色の矢印は 2 つの条件の関数の勾配、緑の矢印は $f$ の勾配で、破線は、$f$ の勾配を 2 本の勾配の定数倍の和に分けた道筋です。"
-# 色の役: 条件の関数の勾配 = sub、f の勾配 = main、定数倍の和の道筋 = 文字の色の破線
-fig, ax = plt.subplots(figsize=(5.6, 4.8))
-r2 = sqrt(2)
-G1, G2, F = (1, r2), (1, 0), (-2, -3 * r2)        # 直線に垂直な平面の座標: (成分 1, (成分 2 + 成分 3)/√2)
-E = (float(mu1) * G1[0], float(mu1) * G1[1])
-def arr(p, q, role, lw, ls="-"):
-    ax.annotate("", xy=q, xytext=p, arrowprops=dict(arrowstyle="-|>", color=R.line(role) if role != "text" else R.text, lw=lw, ls=ls, shrinkA=0, shrinkB=0, mutation_scale=16))
-arr((0, 0), E, "text", 1.4, "--")
-arr(E, F, "text", 1.4, "--")
-arr((0, 0), G1, "sub", 3)
-arr((0, 0), G2, "sub", 3)
-arr((0, 0), F, "main", 3.4)
-ax.plot(0, 0, "o", color=R.text, ms=7)
-ax.text(G1[0] + 0.1, G1[1] + 0.05, r"$\nabla g_1$", size=14)
-ax.text(G2[0] + 0.1, G2[1] - 0.1, r"$\nabla g_2$", size=14)
-ax.text(F[0] / 2 + 0.25, F[1] / 2 - 0.1, rf"$\nabla f = {dec(mu1)}\,\nabla g_1 + {dec(mu2)}\,\nabla g_2$", size=13)
-ax.text(E[0] / 2 - 0.25, E[1] / 2, rf"${dec(mu1)}\,\nabla g_1$", size=13, ha="right")
-ax.text((E[0] + F[0]) / 2, E[1] - 0.35, rf"${dec(mu2)}\,\nabla g_2$", size=13, ha="center")
-ax.text(-0.15, 0.25, "条件の直線", size=11, ha="right", color=R.text)
-ax.set_xlim(-4.8, 3.2)
-ax.set_ylim(-5.0, 2.0)
-ax.set_aspect("equal")
-ax.axis("off")
-plt.show()
-```
-
-最大の点から小さく $d$ だけ動くと、$\objfun$ の変化は約 $\trans{\gradof\objfun}d=\multiplier_1\trans{\gradof\confun_1}d+\multiplier_2\trans{\gradof\confun_2}d$ です。$\confun_2$ を変えない動きなら、後ろの項は消えます。だから、$\multiplier_j$ は、$\conval_j$ を少し変えたときの最大値の変化の割合です。ただし、**ほかの条件の値は固定して**変えます。条件の値を、片方だけ `{python} dec(step)` 増やして確かめます。見積もりは `{python} im(dec(f2max) + '+\\multiplier_j\\times' + dec(step))` です。解き直した値は、2 つの条件と勾配の式から出る最大の点 $(\conval_2,\ (\conval_1-\conval_2)/2,\ (\conval_1-\conval_2)/2)$ を $\objfun$ に入れて求めます。
-
-```{python}
-#| echo: false
-names = [r"$b_1$：4 → " + dec(rows2[0][0]), r"$b_2$：1 → " + dec(rows2[1][1])]
-fixed = [r"$b_2=1$", r"$b_1=4$"]
-neg = lambda t: t.replace("-", "−")
-lines = [f"| {n} | {fx} | {neg(dec(m))} | {dec(f2max + m * step)} | {dec(f2(best2(b1, b2)))} | {neg(dec(f2(best2(b1, b2)) - f2max))} |" for n, fx, (b1, b2, m) in zip(names, fixed, rows2)]
-Markdown("\n".join(["| 増やす値 | 固定する値 | 未定乗数 | 見積もり | 解き直した最大値 | 最大値の変化 |", "|---|---|---:|---:|---:|---:|", *lines]))
-```
-
-同じ `{python} dec(step)` だけ増やすと、最大値は、$\conval_1$ を変えたときのほうが大きく変わります。比べるのは未定乗数の絶対値で、`{python} dec(abs(mu1))` と `{python} dec(abs(mu2))` です。符号は、増えるか減るかを表します。
-
-**条件が 2 つある最大の問題で、$\multiplier_1=2$、$\multiplier_2=-5$ でした。どちらの条件の値を変えるほうが、最大値は大きく変わりますか。**
-
-::: {.fold title="答え"}
-2 つの条件の値を、片方ずつ、同じ大きさだけ少し変えて比べます。変えないほうの条件の値は固定します。このとき、大きく変わるのは $\conval_2$ を変えたほうです。未定乗数の絶対値が 5 と 2 だからです。$\conval_2$ を増やすと、最大値は減ります。
+@def-lagrange-function から $\partial\Lagfun/\partial x_i=\partial\objfun/\partial x_i-\sum_j\multiplier_j\,\partial\confun_j/\partial x_i$ です。この偏微分がすべての $i$ で 0 であることは、$\gradof\objfun=\sum_j\multiplier_j\gradof\confun_j$（@def-lagrange-multiplier）と同じです。$\partial\Lagfun/\partial\multiplier_j=-(\confun_j(\colvec)-\conval_j)$ なので、この偏微分が 0 であることは、$\confun_j(\colvec)=\conval_j$ と同じです。
 :::
 
-## 最大と言い切れる場合
+::: {#thm-sensitivity}
+## 最大値の制約の値についての微分
 
-最初の例に戻り、「$\colvec_1$ と $\colvec_2$ は正」という範囲を外します。条件の曲線は、円の全体になります。ラグランジュ関数の節の計算では `{python} im('\\multiplier^2=' + dec(mu**2))` だったので、`{python} im('\\multiplier=' + dec(-mu))` も解です。
+@thm-lagrange-condition の前提に加えて、最大（最小）の点 $\colvec^*(\conval)$ が、制約の値 $\conval=(\conval_1,\dots,\conval_m)$ について微分できるように動くとします。このとき、ほかの制約の値を固定すると、次が成り立ちます。
 
-このときの点は B `{python} im('(' + dec(B[0]) + ',' + dec(B[1]) + ')')` で、$\objfun$ の値は `{python} dec(fB)` です。B も、勾配の式と条件を満たします。けれども、A の `{python} dec(fA)` より小さいので、最大の点ではありません。B が最小の点であることは、下で確かめます。
-
-勾配の式が言うのは、条件を保って動いたときの傾きが 0 だということだけです。傾きが 0 の点は、頂上とは限りません。**$\gradof\confun$ が 0 でない点では、勾配の式は、最大であるための必要条件ですが、十分条件ではありません。** では、頂上だと言い切れるのは、どんなときでしょうか。2 つの例で、条件を満たす点に沿った $\objfun$ の変わり方を比べます。
-
-```{python}
-#| label: fig-along
-#| echo: false
-#| fig-cap: "条件を満たす点に沿って動いたときの $f$ の値です。左は最初の例の円の全体に沿った値（横軸は点 (5, 0) から左回りに測った長さ）、右は 2 つめの例の条件の直線に沿った値（条件を満たす点を $(1,\ 1.5+s,\ 1.5-s)$ と書いたときの $s$ が横軸で、$f=4.5-2s^2$）です。短い横線は、傾きが 0 の所です。"
-# 色の役: 条件に沿った f の値 = main、傾きが 0 の所 = 文字の色、最大でない点 B = accent
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.6, 3.4))
-L = np.linspace(0, 10 * np.pi, 300)
-sA = 5 * np.arctan2(4, 3)
-ax1.plot(L, 3 * 5 * np.cos(L / 5) + 4 * 5 * np.sin(L / 5), color=R.line("main"), lw=2.4, ls="-")
-for s0, val, name, role in ((sA, float(fA), "A：最大", "main"), (sA + 5 * np.pi, float(fB), "B：最小", "accent")):
-    ax1.plot([s0 - 3, s0 + 3], [val, val], color=R.text, lw=1.6, ls="-")
-    ax1.plot(s0, val, "o", color=R.line(role), ms=8, zorder=5)
-    ax1.text(s0 + 3.6, val, name, va="center", size=11, color=R.text)
-ax1.set_title("円の条件", size=12)
-ax1.set_xlabel("円に沿った長さ")
-ax1.set_ylabel("$f$")
-s = np.linspace(-1.5, 1.5, 100)
-ax2.plot(s, float(f2max) - 2 * s ** 2, color=R.line("main"), lw=2.4, ls="-")
-ax2.plot([-0.5, 0.5], [float(f2max)] * 2, color=R.text, lw=1.6, ls="-")
-ax2.plot(0, float(f2max), "o", color=R.line("main"), ms=8, zorder=5)
-ax2.text(0.6, float(f2max), "最大", va="center", size=11, color=R.text)
-ax2.set_title("1 次式の条件", size=12)
-ax2.set_xlabel("$s$")
-for ax in (ax1, ax2):
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-fig.tight_layout()
-plt.show()
-```
-
-右の図では、傾きが 0 の所は頂上だけです。理由は、2 つめの例の 2 つの性質にあります。
-
-- $\objfun$ が[**上に凸**]{.term}です。上に凸とは、どの 2 点 $\colvec,y$ と $0\le t\le1$ でも $\objfun((1-t)\colvec+ty)\ge(1-t)\objfun(\colvec)+t\objfun(y)$、つまり、2 点の間で $\objfun$ の値が、両端の値を結ぶ線分と同じか、それより上にあることです。$-\colvec_i^2$ はどれも上に凸で（下に開いた放物線）、定義の不等式を足すと分かるとおり、その和も上に凸です
-- 条件が 1 次式です。このとき、条件を満たす 2 点を結ぶ線分の上の点は、どれも条件を満たします
-
-だから、$\colvec^*$ と、条件を満たす別の点 $y$ を結ぶ線分は、全体が条件を満たし、その上で見た $\objfun$ は上に凸な 1 変数の関数です。線分の向き $d=y-\colvec^*$ は、1 次式の条件では $\confun_j(y)-\confun_j(\colvec^*)=\trans{\gradof\confun_j}d$ がぴったり成り立ち、左辺はどちらも $\conval_j$ の差で 0 なので、$\colvec^*$ での傾きは $\trans{\gradof\objfun}d=\sum_j\multiplier_j\trans{\gradof\confun_j}d=0$ です。上に凸な 1 変数の関数は、傾きが増えないので、傾きが 0 の点の左では増え、右では減ります。だから、傾きが 0 の点が頂上です。
-
-**$\objfun$ が上に凸で、条件の関数がどれも 1 次式なら、勾配の式と条件を満たす点で、$\objfun$ は条件のもとで最大になります。** $\objfun$ が下に凸（$-\objfun$ が上に凸）なら、最小になります。
-
-最初の例の $\objfun$ は 1 次式で、定義の不等式を等号で満たすので、上に凸でもあります。使えないのは、条件のほうです。円の条件は 1 次式でないので、条件を満たす 2 点を結ぶ線分が、円から外れます。2 つめの性質が使えないので、勾配の式を満たす B が最大でなくても、おかしくありません。円の例で A が最大だと分かるのは、勾配の式からではありません。円のように閉じて有界な（境目を含み、どこまでも広がらない）集合の上では、連続な $\objfun$ の最大と最小が必ずあります（最大値の定理）。円の上では $\gradof\confun\ne0$ なので、最大と最小の点は勾配の式を満たし、候補は A と B だけです。値を比べると、A が最大、B が最小です。
-
-**$\objfun(\colvec)=4-\colvec_1^2-\colvec_2^2$ を、条件 $\colvec_1+2\colvec_2=5$ のもとで最大にします。点 $(3,1)$ と点 $(1,2)$ は、それぞれ最大の点ですか。理由も言ってください。**
-
-::: {.fold title="答え"}
-どちらの点も条件を満たします。勾配は $\gradof\objfun=\trans{(-2\colvec_1,-2\colvec_2)}$、$\gradof\confun=\trans{(1,2)}$ です。
-
-$(3,1)$ では $\gradof\objfun=\trans{(-6,-2)}$ で、$\gradof\confun$ と平行ではありません。条件を保つ向き $\trans{(-2,1)}$ との内積は `{python} im('12-2=' + dec(q3s))` で、正です。この向きに動くと $\objfun$ が増え、逆に動くと減ります。だから、最大の点でも最小の点でもありません。
-
-$(1,2)$ では $\gradof\objfun=\trans{(-2,-4)}=-2\,\gradof\confun$ で、勾配の式を満たします。それだけでは、最大とは言えません。この問題では $\objfun$ が上に凸で、条件が 1 次式です。だから、最大の点だと言い切れます。
+$$
+\frac{\partial\,\objfun(\colvec^*(\conval))}{\partial\conval_k}=\multiplier_k
+$$
 :::
 
-冒頭の問いに戻ります。変数を足すのは、勾配の式と条件を、同じ「偏微分が 0」の形で書くためでした。勾配の式は、条件を保って動くときの関数の値の変化の割合が 0 だ、ということを言います。足した変数 $\multiplier$ は、条件の値を少し変えたときの、最大値の変化の割合です。条件が 2 つ以上なら、ほかの条件の値は固定して比べます。
+::: {.proof}
+どの $\conval$ でも $\confun_j(\colvec^*(\conval))=\conval_j$ です。両辺を $\conval_k$ で偏微分すると、合成関数の微分から $\gradof\confun_j\cdot\partial\colvec^*/\partial\conval_k=\delta_{jk}$ です（$\delta_{jk}$ は $j=k$ のとき 1、ほかは 0）。
 
-:::: {.claims}
+@thm-lagrange-condition の未定乗数を $\colvec^*(\conval)$ で使うと、次のようになります。
+
+$$
+\begin{aligned}\frac{\partial\objfun(\colvec^*)}{\partial\conval_k}&=\gradof\objfun\cdot\frac{\partial\colvec^*}{\partial\conval_k}\\&=\sum_j\multiplier_j\,\gradof\confun_j\cdot\frac{\partial\colvec^*}{\partial\conval_k}\\&=\sum_j\multiplier_j\delta_{jk}=\multiplier_k\end{aligned}
+$$
+:::
+
 ::: {#def-concave}
 ## 上に凸
 
-成分が実数の列ベクトル $\colvec$ の関数 $\objfun$ が、どの 2 点 $\colvec$・$y$ と、$0\le s\le1$ のどの $s$ でも
-
-$$
-\objfun\bigl((1-s)\colvec+sy\bigr)\ge(1-s)\,\objfun(\colvec)+s\,\objfun(y)
-$$ {#eq-concave}
-
-を満たすとき、$\objfun$ は上に凸であると言います。$-\objfun$ が上に凸なら、$\objfun$ は下に凸であると言います。
+凸な集合 $D$ の上の関数 $\objfun$ が、どの $\colvec,y\in D$ と $0\le t\le1$ についても $\objfun(\colvec+t(y-\colvec))\ge\objfun(\colvec)+t\,(\objfun(y)-\objfun(\colvec))$ を満たすとき、$\objfun$ は上に凸であると言います。不等号が逆向きなら、下に凸であると言います。
 :::
 
-::: {#thm-concave-linear-maximum}
-## 上に凸な関数と 1 次の条件での最大
+::: {#thm-concave-sufficient}
+## 最大であることの十分条件
 
-$\objfun$ が連続な偏微分を持ち、上に凸（@def-concave）で、条件の関数 $\confun_j$ がどれも 1 次式とします。点 $\colvec^*$ が、条件 $\confun_j(\colvec^*)=\conval_j$ と、ある数の組 $\multiplier_j$ について @eq-gradient-condition（@def-lagrange-multiplier）を満たすなら、$\objfun$ は、条件を満たす点の中で $\colvec^*$ で最大になります。$\objfun$ が下に凸なら、最小になります。
+$\objfun$ が凸な開集合 $D$ の上で連続な偏微分を持つ、上に凸（@def-concave）な関数とします。$\confun_j$ はどれも 1 次式（定数項を許す）とします。制約を満たし、ある $\multiplier_j$ について勾配の条件（@def-lagrange-multiplier）を満たす点 $\colvec^*\in D$ は、制約を満たす $D$ の点の中で $\objfun$ を最大にします。$\objfun$ が下に凸なら、最小にします。
 :::
 
 ::: {.proof}
-条件を満たす点 $y$ を 1 つ選び、$d=y-\colvec^*$ とします。
+@def-concave の不等式の両辺から $\objfun(\colvec)$ を引いて $t>0$ で割り、$t\to0$ とすると $\gradof\objfun(\colvec)\cdot(y-\colvec)\ge\objfun(y)-\objfun(\colvec)$ です。
+
+$\confun_j$ は 1 次式なので、$\confun_j(y)-\confun_j(\colvec^*)=\gradof\confun_j\cdot(y-\colvec^*)$ が正確に成り立ちます。制約を満たす $y\in D$ では、この差は $\conval_j-\conval_j=0$ です。
+
+よって勾配の条件から、次が成り立ちます。
 
 $$
-\begin{aligned}\objfun(y)&\le \objfun(\colvec^*)+\trans{\gradof\objfun(\colvec^*)}\,d\\ &=\objfun(\colvec^*)+\textstyle\sum_j\multiplier_j\trans{\gradof\confun_j(\colvec^*)}\,d\\ &=\objfun(\colvec^*)\\&\qquad+\textstyle\sum_j\multiplier_j\bigl(\confun_j(y)-\confun_j(\colvec^*)\bigr)\\ &=\objfun(\colvec^*)\end{aligned}
+\begin{aligned}\objfun(y)&\le\objfun(\colvec^*)\\&\quad+\gradof\objfun(\colvec^*)\cdot(y-\colvec^*)\\&=\objfun(\colvec^*)\\&\quad+\sum_j\multiplier_j\,\gradof\confun_j\cdot(y-\colvec^*)\\&=\objfun(\colvec^*)\end{aligned}
 $$
-
-1 行目は、下で示す不等式です。2 行目は @eq-gradient-condition を入れました。3 行目は、1 次式の変化が勾配と動きの内積にぴったり等しいことを使います。4 行目は $\confun_j(y)=\confun_j(\colvec^*)=\conval_j$ から出ます。
-
-1 行目の不等式を示します。条件を満たす点 $y$ と $0<s\le1$ について、@eq-concave の $\colvec$ を $\colvec^*$ とし、$\objfun(\colvec^*)$ を左辺に移して $s$ で割ります。
-
-$$
-\begin{aligned}&\frac{\objfun\bigl(\colvec^*+s(y-\colvec^*)\bigr)-\objfun(\colvec^*)}{s}\\&\qquad\ge\objfun(y)-\objfun(\colvec^*)\end{aligned}
-$$
-
-$s$ を 0 に近づけると、左辺は、@eq-gradient から $\trans{\gradof\objfun(\colvec^*)}\,d$ に近づきます。下に凸の場合は、$-\objfun$ に同じ結果を使います。未定乗数は $-\multiplier_j$ に変わります。
+下に凸なら、不等号が逆になり、最小になります。
 :::
 ::::
-
-```{python}
-#| echo: false
-#| output: asis
-print('```{=html}\n<script type="application/json" id="lagrange-data">' + json.dumps(data) + '</script>\n<script src="media/lagrange-multipliers/widgets.js"></script>\n```')
-```
-
-## 出典
-
-1. J. Lebl, [*Basic Analysis: Introduction to Real Analysis*, Theorem 8.5.6（陰関数定理）](https://www.jirka.org/ra/html/sec_svinvfuncthm.html)。
-2. Dartmouth College, Math 14, [*Lagrange Multipliers and The Implicit Function Theorem*](https://math.dartmouth.edu/~m14f04/math_14_lagrange.pdf)（条件が 1 つのときに、条件を満たす曲線を陰関数定理から作る計算）。

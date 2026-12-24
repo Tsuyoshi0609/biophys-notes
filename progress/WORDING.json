@@ -515,6 +515,16 @@
             }
         },
         {
+            "ja": "停留点",
+            "yomi": "ていりゅうてん",
+            "en": "stationary point",
+            "description": "関数の偏微分がすべて 0 になる点",
+            "avoid": {
+                "ja": [],
+                "en": []
+            }
+        },
+        {
             "ja": "勾配",
             "yomi": "こうばい",
             "en": "gradient",
