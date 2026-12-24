@@ -968,7 +968,7 @@ window.Quarto = {
   <li><a href="#どの-diagcompi-なら対称になるか" id="toc-どの-diagcompi-なら対称になるか" class="nav-link" data-scroll-target="#どの-diagcompi-なら対称になるか">どの <span class="math inline">\(\diagcomp{i}\)</span> なら対称になるか</a></li>
   <li><a href="#なぜ実数か" id="toc-なぜ実数か" class="nav-link" data-scroll-target="#なぜ実数か">なぜ実数か</a></li>
   <li><a href="#輪の連鎖ではどこが通らないか" id="toc-輪の連鎖ではどこが通らないか" class="nav-link" data-scroll-target="#輪の連鎖ではどこが通らないか">輪の連鎖ではどこが通らないか</a></li>
-  <li><a href="#確かめの問い" id="toc-確かめの問い" class="nav-link" data-scroll-target="#確かめの問い">確かめの問い</a></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/statmech/detailed-balance.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
     </div>
@@ -995,7 +995,8 @@ window.Quarto = {
 </header>
 
 
-<p>このページでは、3 つの状態をもつマルコフ連鎖を例にします。タンパク質の分子の状態を粗く分けた、<strong>ほどけ U・境界 B・折りたたみ F</strong> の 3 つで、この順に 1・2・3 番とします。<a href="../statmech/markov-chains.html#term-transition-matrix">遷移行列</a>の成分 <span class="math inline">\(P_{ij}\)</span> は、状態 <span class="math inline">\(i\)</span> から 1 ステップで状態 <span class="math inline">\(j\)</span> へ移る確率です。</p>
+<p>マルコフ連鎖が定常分布にあると、各状態にいる確率は、時刻が進んでも変わりません。<strong>そのとき、確率は状態の間を移るのをやめているのでしょうか。</strong> 移らないなら、変わらないのは当然です。移り続けているなら、移りながら変わらないのは、どういうつり合いによるのでしょうか。このページでは、状態の間を移る量を数えて、つり合い方を 2 通りに分けます。そして、定常分布の成分がすべて正のとき、片方のつり合い方をもつ連鎖では、遷移行列の固有値がすべて実数になる理由を見ます。</p>
+<p>例には、3 つの状態をもつマルコフ連鎖を使います。タンパク質の分子の状態を粗く分けた、<strong>ほどけ U・境界 B・折りたたみ F</strong> の 3 つで、この順に 1・2・3 番とします。<a href="../statmech/markov-chains.html#term-transition-matrix">遷移行列</a>の成分 <span class="math inline">\(P_{ij}\)</span> は、状態 <span class="math inline">\(i\)</span> から 1 ステップで状態 <span class="math inline">\(j\)</span> へ移る確率です。</p>
 <p><span class="math display">\[\begin{gathered}\Pmat=\begin{pmatrix}0.9 &amp; 0.1 &amp; 0\\ 0.3 &amp; 0.3 &amp; 0.4\\ 0 &amp; 0.1 &amp; 0.9\end{pmatrix}\\ (\text{行も列も U, B, F の順})\end{gathered}\]</span></p>
 <p>U と F の間は、直接には移れません（<span class="math inline">\(P_{\mathrm{UF}}=P_{\mathrm{FU}}=0\)</span>）。そのため 3 つの状態は U–B–F と一列につながっています。これを<strong>一列の連鎖</strong>と呼びます。この連鎖の<a href="../statmech/perron-frobenius.html#term-stationary-distribution">定常分布</a>は <span class="math inline">\(\statdist=(0.375,\,0.125,\,0.5)\)</span> です。これが本当に定常分布であることは、すぐ後で確かめます。</p>
 <section id="定常分布の中の行き来" class="level2">
@@ -1051,7 +1052,7 @@ window.Quarto = {
 </table>
 <p>この表で見る所は 2 つです。</p>
 <ul>
-<li><strong>縁</strong>: 行の和は時刻 0 の確率ベクトル <span class="math inline">\(\statdist\)</span> です。列の和は 1 ステップ後の確率ベクトル <span class="math inline">\(\statdist\Pmat\)</span> です（<a href="../statmech/joint-distribution.html#prp-joint-marginals">『2 つの時刻の同時分布』の命題「行の和と列の和」</a>）。列の和が <span class="math inline">\(\statdist\)</span> に戻っているので、<span class="math inline">\(\statdist\Pmat=\statdist\)</span>、つまり <span class="math inline">\(\statdist\)</span> が定常分布だと確かめられます。</li>
+<li><strong>縁</strong>: 行の和は時刻 0 の確率ベクトル <span class="math inline">\(\statdist\)</span> です。列の和は <a href="../math/vectors-matrices.html">1 ステップ後の確率ベクトル</a> <span class="math inline">\(\statdist\Pmat\)</span> です（<a href="../statmech/joint-distribution.html#prp-joint-marginals">『2 つの時刻の同時分布』の命題「行の和と列の和」</a>）。列の和が <span class="math inline">\(\statdist\)</span> に戻っているので、<span class="math inline">\(\statdist\Pmat=\statdist\)</span>、つまり <span class="math inline">\(\statdist\)</span> が定常分布だと確かめられます。</li>
 <li><strong><span class="math inline">\((i,j)\)</span> 成分と <span class="math inline">\((j,i)\)</span> 成分</strong>: さきほど数えた行きと帰りの組です。どの対でも等しいので、<span class="math inline">\(\Joint\)</span> は対称行列です。</li>
 </ul>
 <p>一列の連鎖では、<strong>対ごとに行きと帰りが打ち消し合っている</strong>のです。</p>
@@ -1180,7 +1181,7 @@ window.Quarto = {
 <p>輪の連鎖では、U→B、B→F、F→U の確率流がどれも 0.04375 でした。たとえば B→U の確率流は <span class="math inline">\(-0.04375\)</span> です。状態 B から出る確率流を足すと、B→U の <span class="math inline">\(-0.04375\)</span> と B→F の <span class="math inline">\(+0.04375\)</span> で 0 になります。言い換えると、B は U から 0.04375 を受け取り、同じ 0.04375 を F へ送り出しています。U と F でも同じです。毎ステップ 0.04375 が U→B→F→U と輪を回り続けますが、どの状態でも受け取る量と送り出す量が等しいので、確率ベクトルは <span class="math inline">\(\statdist\)</span> のまま変わりません。</p>
 <iframe src="media/detailed-balance/index.html" data-anchor="corefig" loading="lazy" title="2 つの連鎖の確率の行き来" class="lesson-frame"></iframe>
 <p>図の円の大きさは <span class="math inline">\(\statdist_i\)</span>、<span class="math inline">\(i\)</span> から <span class="math inline">\(j\)</span> への矢印の太さは <span class="math inline">\(\jointcomp{i}{j}\)</span> です。上の表の各行が、向かい合う 2 本の矢印に当たります。一列の連鎖では、向かい合う矢印の太さがどの対でも等しくなっています。輪の連鎖では、U→B、B→F、F→U の矢印が、それぞれ逆向きの矢印より太く、その差が回り続ける確率流です。</p>
-<p>では、一列の連鎖ではなぜ確率流が回れないのでしょうか。これは「状態ごとに確率流の和が 0」という条件だけから導けます。</p>
+<p>では、一列の連鎖ではなぜ確率流が回れないのでしょうか。これは「状態ごとに確率流の和が 0」という条件と、つながり方だけから導けます。</p>
 <ul>
 <li><strong>一列の連鎖</strong>: 端の U から移れる先は B だけで、U–F の確率流は 0 です。U での和が 0 なので、U→B の確率流は 0 です。次に B での和が 0 なので、B→F の確率流も 0 です。状態が一列につながる連鎖では、定常分布はいつも詳細つり合いを満たします。</li>
 <li><strong>輪の連鎖</strong>: U での和が 0 なので、U→B の確率流と F→U の確率流は等しくなります。B での和が 0 なので、B→F の確率流と U→B の確率流も等しくなります。つまり、3 つの確率流は同じ値になります。その値が 0 かどうかは、つながり方からは決まらず、<span class="math inline">\(\Pmat\)</span> の数で決まります。</li>
@@ -1239,7 +1240,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>一列の連鎖は 3 つとも実数です。輪の連鎖は複素数の対をもち、そのため確率は振動しながら定常分布へ近づきます。</p>
+<p>一列の連鎖は 3 つとも実数です。輪の連鎖は複素数の対をもちます。そのため、初めの確率ベクトルが定常分布でなければ、ふつう確率は振動しながら定常分布へ近づきます。</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1252,28 +1253,28 @@ window.Quarto = {
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><span class="math inline">\(\Pmat\)</span> が <span class="math inline">\(\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a\)</span> と<a href="../math/eigenvectors.html">スペクトル分解</a>できるとします。<span class="math inline">\(\eigval_a\)</span> は固有値、<span class="math inline">\(\righteig_a\)</span> は右固有ベクトル（列）、<span class="math inline">\(\lefteig_a\)</span> は左固有ベクトル（行）です。時刻 0 の確率ベクトルを <span class="math inline">\(\probvec{0}\)</span> とすると、<span class="math inline">\(t\)</span> ステップ後の確率ベクトルは次のようになります。</p>
+<p><span class="math inline">\(\Pmat\)</span> が <span class="math inline">\(\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a\)</span> と<a href="../math/eigenvectors.html">スペクトル分解</a>できるとします。<span class="math inline">\(\eigval_a\)</span> は固有値、<span class="math inline">\(\righteig_a\)</span> は右固有ベクトル（列）、<span class="math inline">\(\lefteig_a\)</span> は左固有ベクトル（行）です。時刻 0 の確率ベクトルを <span class="math inline">\(\probvec{0}\)</span> とすると、毎ステップ同じ <span class="math inline">\(\Pmat\)</span> を掛けるので、<span class="math inline">\(t\)</span> ステップ後の確率ベクトルは次のようになります（<a href="../statmech/markov-chains.html#thm-k-step-distribution">『マルコフ連鎖』の定理「$k$ ステップ後の確率ベクトル」</a>）。</p>
 <p><span class="math display">\[
 \probvec{t}=\probvec{0}\Pmat^t=\sum_a \eigval_a^{t}\,\big(\probvec{0}\righteig_a\big)\,\lefteig_a
 \]</span></p>
 <p><span class="math inline">\(t\)</span> を増やしても、<span class="math inline">\(\probvec{0}\righteig_a\)</span>（初めの確率ベクトルで決まる数）と <span class="math inline">\(\lefteig_a\)</span> は変わりません。変わるのは <span class="math inline">\(\eigval_a^t\)</span> だけです。つまり各項は、1 ステップごとに <span class="math inline">\(\eigval_a\)</span> 倍されます。</p>
 <ul>
 <li>固有値 1 の項は、何ステップたってもそのまま残ります。これが定常分布に当たります。</li>
-<li>絶対値が 1 より小さい実数の固有値の項は、1 ステップごとに一定の倍率で縮んでいきます。</li>
-<li>実数でない固有値は、その複素共役と組で現れます（<span class="math inline">\(\Pmat\)</span> の成分が実数だからです）。<span class="math inline">\(\eigval_a^t\)</span> は、<span class="math inline">\(t\)</span> が 1 増えるたびに偏角が同じ角だけ回ります。そのため組になった 2 項の和は増減を繰り返し、確率は振動しながら定常分布へ近づきます。</li>
+<li>絶対値が 1 より小さい実数の固有値の項は、1 ステップごとに一定の倍率で縮んでいきます。固有値が負なら、符号を 1 ステップごとに入れ替えながら縮みます。</li>
+<li>実数でない固有値は、その複素共役と組で現れます（<span class="math inline">\(\Pmat\)</span> の成分が実数だからです）。<span class="math inline">\(\eigval_a^t\)</span> は、<span class="math inline">\(t\)</span> が 1 増えるたびに偏角が同じ角だけ回り、絶対値は <span class="math inline">\(|\eigval_a|\)</span> 倍になります。輪の連鎖では <span class="math inline">\(|\eigval_a|=\)</span> 0.141 <span class="math inline">\(&lt;1\)</span> です。そのため組になった 2 項の和は、増減を繰り返しながら縮み、確率は振動しながら定常分布へ近づきます（初めの確率ベクトルの、この 2 項の係数が 0 でなければ）。</li>
 </ul>
 </div>
 </div>
 </div>
 <p>2 つの連鎖は同じ定常分布 <span class="math inline">\(\statdist\)</span> をもちますが、成分の違う別の行列です。そのうち詳細つり合いを満たすのは、固有値がすべて実数になる一列の連鎖のほうです。</p>
-<p>ここで問いが立ちます。<strong>詳細つり合いがあると、なぜ固有値は実数になるのでしょうか。</strong></p>
-<p>固有値がすべて実数だと保証される行列として、私たちは<a href="../math/symmetric-matrices.html">対称行列</a>を知っています（<a href="../math/symmetric-matrices.html#prp-real-eigenvalues">『対称行列のスペクトル分解』の命題「対称行列の固有値」</a>）。そして詳細つり合いは「<span class="math inline">\(\Joint\)</span> が対称」ということでした。手がかりはここにありそうです。</p>
+<p>ここで問いが立ちます。<strong>詳細つり合いがあると、なぜ固有値は実数になるのでしょうか。</strong> 2 つの連鎖のように、定常分布の成分がすべて正の場合を考えます。</p>
+<p>固有値がすべて実数だと保証される行列として、私たちは<a href="../math/symmetric-matrices.html">実対称行列</a>を知っています（<a href="../math/symmetric-matrices.html#prp-real-eigenvalues">『対称行列のスペクトル分解』の命題「対称行列の固有値」</a>）。そして詳細つり合いは「<span class="math inline">\(\Joint\)</span> が対称」ということでした。手がかりはここにありそうです。</p>
 </section>
 <section id="同時分布をそのまま使えないか" class="level2">
 <h2 class="anchored" data-anchor-id="同時分布をそのまま使えないか">同時分布をそのまま使えないか</h2>
-<p>まず、<span class="math inline">\(\Pmat\)</span> そのものは対称ではありません。<span class="math inline">\(\jointcomp{i}{j}=\statdist_iP_{ij}\)</span> なので <span class="math inline">\(P_{ij}=\jointcomp{i}{j}/\statdist_i\)</span> です。一列の連鎖の U・B の組では、詳細つり合いから <span class="math inline">\(\jointcomp{\mathrm{U}}{\mathrm{B}}=\jointcomp{\mathrm{B}}{\mathrm{U}}\)</span> ですが、それぞれを <span class="math inline">\(\statdist_{\mathrm{U}}=0.375\)</span>、<span class="math inline">\(\statdist_{\mathrm{B}}=0.125\)</span> という違う数で割っています。その結果、<span class="math inline">\(P_{\mathrm{UB}}=0.1\)</span>、<span class="math inline">\(P_{\mathrm{BU}}=0.3\)</span> と違う値になります。</p>
-<p>では <span class="math inline">\(\Joint\)</span> の固有値を見ればよいかというと、<span class="math inline">\(\Joint\)</span> の固有値は <span class="math inline">\(\Pmat\)</span> の固有値と違います。対角に <span class="math inline">\(\statdist_1,\statdist_2,\statdist_3\)</span>（U・B・F の成分）を並べた対角行列を <span class="math inline">\(\mathrm{diag}(\statdist)\)</span> と書くと、<span class="math inline">\(\Joint=\mathrm{diag}(\statdist)\Pmat\)</span> です。固有値の積である行列式は <span class="math inline">\(\det\Joint=\statdist_1\statdist_2\statdist_3\det\Pmat\)</span> で、<span class="math inline">\(\statdist_1\statdist_2\statdist_3&lt;1\)</span> を掛けた分だけ小さくなります。</p>
-<p>原因は、左から <span class="math inline">\(\mathrm{diag}(\statdist)\)</span> を掛けただけで、それを打ち消していないことです。すべての行に 1 でない同じ数を掛けただけでも、行列式はその数の 3 乗倍になって、固有値は変わります。そこで、<strong>左から掛けたものを、右からその逆行列で打ち消す</strong>ことを考えます。</p>
+<p>まず、一列の連鎖の <span class="math inline">\(\Pmat\)</span> は対称ではありません。<span class="math inline">\(\jointcomp{i}{j}=\statdist_iP_{ij}\)</span> なので <span class="math inline">\(P_{ij}=\jointcomp{i}{j}/\statdist_i\)</span> です。一列の連鎖の U・B の組では、詳細つり合いから <span class="math inline">\(\jointcomp{\mathrm{U}}{\mathrm{B}}=\jointcomp{\mathrm{B}}{\mathrm{U}}\)</span> ですが、それぞれを <span class="math inline">\(\statdist_{\mathrm{U}}=0.375\)</span>、<span class="math inline">\(\statdist_{\mathrm{B}}=0.125\)</span> という違う数で割っています。その結果、<span class="math inline">\(P_{\mathrm{UB}}=0.1\)</span>、<span class="math inline">\(P_{\mathrm{BU}}=0.3\)</span> と違う値になります。</p>
+<p>では <span class="math inline">\(\Joint\)</span> の固有値を見ればよいかというと、一列の連鎖では、<span class="math inline">\(\Joint\)</span> の固有値は <span class="math inline">\(\Pmat\)</span> の固有値と違います。対角に <span class="math inline">\(\statdist_1,\statdist_2,\statdist_3\)</span>（U・B・F の成分）を並べた対角行列を <span class="math inline">\(\mathrm{diag}(\statdist)\)</span> と書くと、<span class="math inline">\(\Joint=\mathrm{diag}(\statdist)\Pmat\)</span> です。固有値の積である行列式は <span class="math inline">\(\det\Joint=\statdist_1\statdist_2\statdist_3\det\Pmat\)</span> です。一列の連鎖では <span class="math inline">\(\det\Pmat=0.18\)</span> で 0 でなく、<span class="math inline">\(\statdist_1\statdist_2\statdist_3&lt;1\)</span> なので、<span class="math inline">\(\det\Joint\)</span> は <span class="math inline">\(\det\Pmat\)</span> と違います。</p>
+<p>原因は、左から <span class="math inline">\(\mathrm{diag}(\statdist)\)</span> を掛けたままで、元に戻していないことです。すべての行に 1 でない同じ数を掛けただけでも、0 でない固有値はその数倍になって変わります。そこで、<strong>左から対角行列を掛けたら、右からその逆行列も掛けて、固有値を変えない形にする</strong>ことを考えます。どの対角行列を使えば対称になるかは、そのあとで決めます。</p>
 </section>
 <section id="固有値を変えない操作相似変換" class="level2">
 <h2 class="anchored" data-anchor-id="固有値を変えない操作相似変換">固有値を変えない操作：相似変換</h2>
@@ -1287,7 +1288,7 @@ window.Quarto = {
 \end{aligned}
 \tag{3}\]</span></span></p>
 <p>右辺の行列式は、積の行列式を行列式の積に分けると <span class="math inline">\(\diagcomp{1}\diagcomp{2}\diagcomp{3}\cdot\det(\sqmat-\eigval\idmat)\cdot\dfrac{1}{\diagcomp{1}\diagcomp{2}\diagcomp{3}}=\det(\sqmat-\eigval\idmat)\)</span> になります。特性多項式が同じなので、固有値も同じです。</p>
-<p>このように、逆行列をもつ行列とその逆行列で両側から挟む操作を<span id="term-similarity-transformation" class="term"><strong>相似変換</strong></span>（<span lang="en">similarity transformation</span>）、できた行列を元の行列と<strong>相似</strong>な行列と呼びます。挟む行列が対角行列でなくても、逆行列をもてば同じ計算が通ります。</p>
+<p>このように、逆行列をもつ行列とその逆行列で両側から挟む操作を<span id="term-similarity-transformation" class="term"><strong>相似変換</strong></span>（<span lang="en">similarity transformation</span>）、できた行列を元の行列と<strong>相似</strong>な行列と呼びます。挟む行列が対角行列でなくても、逆行列をもてば同じ計算が通ります。状態が 3 つより多くても、状態の数だけ対角成分を並べた対角行列で、同じ計算が通ります。</p>
 <p>これで道具がそろいました。<span class="math inline">\(\mathrm{diag}(\diagcomp{1},\diagcomp{2},\diagcomp{3})\)</span> とその逆行列で <span class="math inline">\(\Pmat\)</span> を挟めば、<span class="math inline">\(\diagcomp{i}\)</span> をどう選んでも固有値は <span class="math inline">\(\Pmat\)</span> と同じです。あとは、挟んだ結果が対称になるように <span class="math inline">\(\diagcomp{i}\)</span> を選べればよいわけです。</p>
 </section>
 <section id="どの-diagcompi-なら対称になるか" class="level2">
@@ -1313,11 +1314,11 @@ window.Quarto = {
 </section>
 <section id="なぜ実数か" class="level2">
 <h2 class="anchored" data-anchor-id="なぜ実数か">なぜ実数か</h2>
-<p>ここまでの話を 3 段にまとめます。</p>
+<p>ここまでの話を 3 段にまとめます。定常分布の成分はすべて正とします。</p>
 <ol type="1">
-<li>詳細つり合いは、<span class="math inline">\(\Joint\)</span> が対称であることです。</li>
+<li>詳細つり合いがあれば、<span class="math inline">\(\Joint\)</span> は対称です。</li>
 <li>だから、<span class="math inline">\(\Joint\)</span> の組の成分を同じ数 <span class="math inline">\(\sqrt{\statdist_i\statdist_j}\)</span> で割った対称化した行列（<a href="#eq-symmetrize" class="quarto-xref">式&nbsp;<span>4</span></a>）も対称です。対称行列なので、その固有値はすべて実数です。</li>
-<li>対称化した行列は <span class="math inline">\(\Pmat\)</span> を相似変換したもの（<span class="math inline">\(\statdist\)</span> の成分がすべて正なので作れます）なので、<a href="#eq-similar" class="quarto-xref">式&nbsp;<span>3</span></a> より固有値は <span class="math inline">\(\Pmat\)</span> と同じです。</li>
+<li>対称化した行列は <span class="math inline">\(\Pmat\)</span> を相似変換したもの（<span class="math inline">\(\statdist\)</span> の成分がすべて正なので作れます。成分に 0 があると作れません）なので、<a href="#eq-similar" class="quarto-xref">式&nbsp;<span>3</span></a> より固有値は <span class="math inline">\(\Pmat\)</span> と同じです。</li>
 </ol>
 <p>よって、<span class="math inline">\(\Pmat\)</span> の固有値はすべて実数です。</p>
 </section>
@@ -1326,59 +1327,18 @@ window.Quarto = {
 <p>同じ 3 段を、輪の連鎖でたどります。先に 3 段め、次に 1・2 段めを見ます。</p>
 <p>輪の連鎖でも <span class="math inline">\(\statdist\)</span> の成分はすべて正なので、対称化した行列は作れて、<span class="math inline">\(\Pmat\)</span> と相似です。3 段めは通ります。</p>
 <p><span class="math display">\[\begin{gathered}\mathrm{diag}(\statdist)^{1/2}\,\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\approx\\\begin{pmatrix}0.5 &amp; 0.26 &amp; 0.303\\ 0.058 &amp; 0.15 &amp; 0.375\\ 0.404 &amp; 0.2 &amp; 0.55\end{pmatrix}\end{gathered}\]</span></p>
-<p>しかし、対称ではありません。たとえば U・B の組は 0.26 と 0.058 です。<a href="#eq-symmetrize" class="quarto-xref">式&nbsp;<span>4</span></a> の右端から、組の 2 成分の差は <span class="math inline">\((\jointcomp{\mathrm{U}}{\mathrm{B}}-\jointcomp{\mathrm{B}}{\mathrm{U}})/\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}\)</span>、つまり U から B への確率流を <span class="math inline">\(\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}\)</span> で割ったものです。実際、差は 0.202 で、これは <span class="math inline">\(0.04375/\sqrt{0.375\times0.125}\)</span> に当たります。どの組でも同じで、対称化した行列が対称になるのは確率流がすべて 0 のとき、つまり詳細つり合いのときだけです。</p>
+<p>しかし、対称ではありません。たとえば U・B の組は 0.26 と 0.058 です。<a href="#eq-symmetrize" class="quarto-xref">式&nbsp;<span>4</span></a> の右端から、組の 2 成分の差は <span class="math inline">\((\jointcomp{\mathrm{U}}{\mathrm{B}}-\jointcomp{\mathrm{B}}{\mathrm{U}})/\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}\)</span>、つまり U から B への確率流を <span class="math inline">\(\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}\)</span> で割ったものです。実際、差は 0.202 で、これは <span class="math inline">\(0.04375/\sqrt{0.375\times0.125}\)</span> に当たります。どの組でも、差は確率流を <span class="math inline">\(\sqrt{\statdist_i\statdist_j}\)</span> で割ったものです。したがって、対称化した行列が対称になるのは確率流がすべて 0 のとき、つまり詳細つり合いのときだけです。</p>
 <p>したがって、輪の連鎖で欠けるのは 1 段めの仮定です。2 段めの「対称だから実数」が使えなくなり、この論法からは、固有値が実数とも複素数とも言えなくなります。輪の連鎖の固有値が実際に複素数なのは、この論法から出た結論ではなく、その <span class="math inline">\(\Pmat\)</span> を計算した結果です。</p>
-<p>詳細つり合いは、固有値がすべて実数になるための十分条件で、必要条件ではありません。詳細つり合いを満たさず確率流が回っていても、固有値がすべて実数の遷移行列はあります。失われるのは「実数だという保証」です。</p>
+<p>定常分布の成分がすべて正なら、詳細つり合いは、固有値がすべて実数になるための十分条件で、必要条件ではありません。詳細つり合いを満たさず確率流が回っていても、固有値がすべて実数の遷移行列はあります。失われるのは「実数だという保証」です。</p>
 </section>
-<section id="確かめの問い" class="level2">
-<h2 class="anchored" data-anchor-id="確かめの問い">確かめの問い</h2>
-<div class="check">
-<p><strong>問い 1.</strong> 定常分布の成分がすべて等しい連鎖では、詳細つり合いは何と同じでしょうか。</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>答え
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><span class="math inline">\(\statdist_iP_{ij}=\statdist_jP_{ji}\)</span> で <span class="math inline">\(\statdist_i=\statdist_j\)</span> なので、<span class="math inline">\(\Pmat\)</span> が対称であることと同じです。挟む行列の言葉でいえば、<span class="math inline">\(\diagcomp{i}=\sqrt{\statdist_i}\)</span> がすべて等しいので、挟んでも <span class="math inline">\(\Pmat\)</span> は変わりません（全体が同じ数倍されて打ち消し合います）。</p>
-</div>
-</div>
-</div>
-</div>
-<div class="check">
-<p><strong>問い 2.</strong> 詳細つり合いがあるとき、<span class="math inline">\(\Pmat\)</span> の右固有ベクトル <span class="math inline">\(\righteig\)</span>（固有値 <span class="math inline">\(\eigval\)</span>）から、同じ固有値の左固有ベクトルを作れるでしょうか。ヒント: 対称なのは <span class="math inline">\(\Joint\)</span> です。</p>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">ノート</span>答え
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p><span class="math inline">\(\lefteig_i=\statdist_i\righteig_i\)</span> と置きます。すると</p>
-<p><span class="math display">\[
-\begin{aligned}
-(\lefteig\Pmat)_j&amp;=\sum_i\statdist_i\righteig_iP_{ij}=\sum_i\jointcomp{i}{j}\righteig_i\\
-&amp;=\sum_i\jointcomp{j}{i}\righteig_i\\
-&amp;=\statdist_j\sum_iP_{ji}\righteig_i=\statdist_j(\Pmat\righteig)_j\\
-&amp;=\eigval\,\statdist_j\righteig_j=\eigval\,\lefteig_j
-\end{aligned}
-\]</span></p>
-<p>となります。2 行めの等号で <span class="math inline">\(\Joint\)</span> の対称性（詳細つり合い）を使っています。したがって <span class="math inline">\(\lefteig\)</span> は固有値 <span class="math inline">\(\eigval\)</span> の左固有ベクトルです。下の定理は、これをスペクトル分解まで進めたものです。</p>
-</div>
-</div>
-</div>
-</div>
+<section id="まとめ" class="level2">
+<h2 class="anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li><strong>定常</strong>は、どの状態でも、入る確率の合計と出る確率の合計が等しいことです（状態ごとの和が 0）。</li>
+<li><strong>詳細つり合い</strong>は、どの対でも、行きと帰りが等しいことです（対ごとに 0）。定常より強い条件です。一列の連鎖の定常分布は必ず満たします。この例の輪の連鎖の定常分布は、確率流が回っていて満たしません。輪につながっていても、満たす連鎖はあります。</li>
+<li>定常分布の成分がすべて正で、詳細つり合いがあると、対称化した行列 <span class="math inline">\(\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\)</span> は対称です。この行列は <span class="math inline">\(\Pmat\)</span> と相似なので、<span class="math inline">\(\Pmat\)</span> の固有値はすべて実数です。</li>
+<li>定常分布の成分がすべて正なら、詳細つり合いは、固有値がすべて実数になるための十分条件で、必要条件ではありません。</li>
+</ul>
 <details class="claims"><summary>この節の定理</summary>
 <div class="claims">
 <div id="thm-detailed-balance-spectrum" class="theorem">
@@ -1396,10 +1356,21 @@ window.Quarto = {
 <p>同値: <a href="#eq-symmetrize" class="quarto-xref">式&nbsp;<span>4</span></a> より、対称化した行列の <span class="math inline">\((i,j)\)</span> 成分は <span class="math inline">\(\jointcomp{i}{j}/\sqrt{\statdist_i\statdist_j}\)</span> で、分母は <span class="math inline">\(i,j\)</span> を入れ替えても変わりません。したがって、この行列が対称であることは <span class="math inline">\(\jointcomp{i}{j}=\jointcomp{j}{i}\)</span>（詳細つり合い）と同じです。</p>
 <p>残りの主張: この行列は実対称行列なので、固有値 <span class="math inline">\(\eigval_a\)</span> はすべて実数で（<a href="../math/symmetric-matrices.html#prp-real-eigenvalues">『対称行列のスペクトル分解』の命題「対称行列の固有値」</a>）、互いに直交する長さ 1 の右固有ベクトルがそろいます（<a href="../math/symmetric-matrices.html#thm-orthonormal-eigenvectors">『対称行列のスペクトル分解』の定理「互いに直交する n 個の右固有ベクトル」</a>）。それらを <span class="math inline">\(\mathrm{diag}(\statdist)^{1/2}\righteig_a\)</span> の形に書きます（つまり <span class="math inline">\(\righteig_a\)</span> は、その固有ベクトルに左から <span class="math inline">\(\mathrm{diag}(\statdist)^{-1/2}\)</span> を掛けたものです）。</p>
 <ul>
-<li>固有ベクトルの式に左から <span class="math inline">\(\mathrm{diag}(\statdist)^{-1/2}\)</span> を掛けると、<span class="math inline">\(\Pmat\righteig_a=\eigval_a\righteig_a\)</span> になります。</li>
-<li>正規直交性（内積は <a href="../math/symmetric-matrices.html#def-inner-product">『対称行列のスペクトル分解』の定義「内積と直交」</a>）は <span class="math inline">\(\sum_i\big(\sqrt{\statdist_i}(\righteig_a)_i\big)\big(\sqrt{\statdist_i}(\righteig_b)_i\big)=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i\)</span> で、これが <span class="math inline">\(a=b\)</span> のとき 1、<span class="math inline">\(a\ne b\)</span> のとき 0 になります。</li>
-<li>左固有ベクトルについては、問い 2 の計算から、<span class="math inline">\((\lefteig_a)_i=\statdist_i(\righteig_a)_i\)</span> が固有値 <span class="math inline">\(\eigval_a\)</span> の左固有ベクトルになります。しかも <span class="math inline">\(\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i\)</span> なので、<span class="math inline">\(a=b\)</span> のとき 1、<span class="math inline">\(a\ne b\)</span> のとき 0 です。</li>
-<li>スペクトル分解: 3 つの <span class="math inline">\(\righteig_b\)</span> は（重み付きで）直交するので 1 次独立で、どんな列ベクトルもその和で書けます。各 <span class="math inline">\(\righteig_b\)</span> に対して <span class="math inline">\(\sum_a\eigval_a\righteig_a(\lefteig_a\righteig_b)=\eigval_b\righteig_b=\Pmat\righteig_b\)</span> が成り立つので、<span class="math inline">\(\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a\)</span> です。</li>
+<li><p>固有ベクトルの式に左から <span class="math inline">\(\mathrm{diag}(\statdist)^{-1/2}\)</span> を掛けると、<span class="math inline">\(\Pmat\righteig_a=\eigval_a\righteig_a\)</span> になります。</p></li>
+<li><p>正規直交性（内積は <a href="../math/symmetric-matrices.html#def-inner-product">『対称行列のスペクトル分解』の定義「内積と直交」</a>）は <span class="math inline">\(\sum_i\big(\sqrt{\statdist_i}(\righteig_a)_i\big)\big(\sqrt{\statdist_i}(\righteig_b)_i\big)=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i\)</span> で、これが <span class="math inline">\(a=b\)</span> のとき 1、<span class="math inline">\(a\ne b\)</span> のとき 0 になります。</p></li>
+<li><p>左固有ベクトルについては、<span class="math inline">\((\lefteig_a)_i=\statdist_i(\righteig_a)_i\)</span> と置くと、次のようになります。3 行めの等号で <span class="math inline">\(\Joint\)</span> の対称性（詳細つり合い）を使っています。</p>
+<p><span class="math display">\[
+\begin{aligned}
+(\lefteig_a\Pmat)_j&amp;=\sum_i\statdist_i(\righteig_a)_iP_{ij}\\
+&amp;=\sum_i\jointcomp{i}{j}(\righteig_a)_i\\
+&amp;=\sum_i\jointcomp{j}{i}(\righteig_a)_i\\
+&amp;=\statdist_j\sum_iP_{ji}(\righteig_a)_i\\
+&amp;=\statdist_j(\Pmat\righteig_a)_j\\
+&amp;=\eigval_a\statdist_j(\righteig_a)_j=\eigval_a(\lefteig_a)_j
+\end{aligned}
+\]</span></p>
+<p>したがって <span class="math inline">\(\lefteig_a\)</span> は固有値 <span class="math inline">\(\eigval_a\)</span> の左固有ベクトルです。しかも <span class="math inline">\(\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i\)</span> なので、<span class="math inline">\(a=b\)</span> のとき 1、<span class="math inline">\(a\ne b\)</span> のとき 0 です。</p></li>
+<li><p>スペクトル分解: 状態の数だけある <span class="math inline">\(\righteig_b\)</span> は、<span class="math inline">\(\statdist\)</span> の成分がすべて正なので重みを付けた内積が正定値で、それについて直交するので 1 次独立です。したがって、どんな列ベクトルもその和で書けます。各 <span class="math inline">\(\righteig_b\)</span> に対して <span class="math inline">\(\sum_a\eigval_a\righteig_a(\lefteig_a\righteig_b)=\eigval_b\righteig_b=\Pmat\righteig_b\)</span> が成り立つので、<span class="math inline">\(\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a\)</span> です。</p></li>
 </ul>
 </details>
 </div>
