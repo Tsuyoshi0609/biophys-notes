@@ -131,4 +131,16 @@ why = "絶対値が 1 の固有値の項だけが残る、というページ全�
 
 [detailed-balance]
 
+[[detailed-balance.needs]]
+page = "joint-distribution"
+what = "定常分布から始めた 1 ステップの同時分布の成分が π_iP_ij で、その行の和と列の和が時刻 0 と時刻 1 の分布であること"
+quote = "1 ステップの[同時分布](joint-distribution.qmd#term-joint-distribution)の成分"
+why = "行きと帰りを移る確率の量として読むこと、表の縁で定常を確かめること、「詳細つり合い ＝ J が対称」、対称化した行列の右端の形が崩れる"
+
+[[detailed-balance.needs]]
+page = "vectors-matrices"
+what = "確率ベクトルに遷移行列を右から掛けると 1 ステップ後の確率ベクトルになること"
+quote = "列の和は [1 ステップ後の確率ベクトル](../math/vectors-matrices.qmd) $\\statdist\\Pmat$ です"
+why = "πP=π を定常と読むこと、出入りの差の式、命題 1・2 の証明が崩れる"
+
 [lagrange-multipliers]
