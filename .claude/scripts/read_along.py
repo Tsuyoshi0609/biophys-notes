@@ -1,12 +1,15 @@
-"""まっさらな LLM に、ページを読ませ、要らない説明を見させ、2 つの版を読み比べさせる（スキル lesson-review）。
+"""まっさらな LLM に、ページを読ませ、要らない説明を見させ、版を読み比べさせ、版を部品ごとに分解させる（スキル lesson-review）。
 
     .venv/bin/python .claude/scripts/read_along.py read  <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>"
     .venv/bin/python .claude/scripts/read_along.py trim  <画像のフォルダ> <出力のフォルダ> "<読む人が知っていること>" <ページの qmd> <構成案>
     .venv/bin/python .claude/scripts/read_along.py better <基準の版の画像> <新しい版の画像> <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>"
+    .venv/bin/python .claude/scripts/read_along.py dissect <出力のフォルダ> "<読む人が知っていること>" "<受け取りたいこと>" <版の画像> <版の画像> [<版の画像> …]
 
 read:  page_images.mjs が作った pc-*.png を 1 枚ずつフォルダに置き、その画面について書き終えてから次を渡す。出力は <出力>/report.md
 trim:  要らない説明・小さくできる説明だけを見させる。渡すのは reader.md・page-writing.md・構成案の目的と完成像と条件・画面・元のファイル。出力は <出力>/report.md
-better: 4 人（2 人ずつ、版の順を入れ替える）に、どちらが新しいかを言わずに、友人に渡すほうを選ばせる。3 人以上が新しい版なら「改善した」。ほかは「改善していない」。出力は <出力>/1.md〜4.md と verdict.txt
+better: 4 人（2 人ずつ、版の順を入れ替える）に、どちらが新しいかを言わずに、友人に渡すほうを選ばせる。3 人以上が新しい版なら「改善した」。ほかは「改善していない」。出力は <出力>/1.md〜4.md と verdict.txt。止めるかを決めるときだけ使う
+dissect: 2 人（1 人めは並べた順、2 人めは逆の順で読む）に、どれが新しいかを言わずに、版ごと・部品ごとの働いた所と重い所を書かせる。選ばせない。
+         版の名前は並べた順に A・B・C…で、どの名前がどのフォルダかは <出力>/versions.txt。出力は <出力>/1.md・2.md
 依頼文は .claude/skills/lesson-review/ の brief-*.md。会話・決まり・メモリは渡らない（--safe-mode）。
 claude が誤りを返したら、そこで止まる。依頼が届いていない相手に続きを読ませると、読んだ人の記録に見える別のものができるので、始めからやり直す。
 """
@@ -141,7 +144,33 @@ def better(base: list[Path], new: list[Path], out: Path, known: str, want: str) 
     return out / "verdict.txt"
 
 
+def dissect(versions: list[list[Path]], out: Path, known: str, want: str) -> list[Path]:
+    """版を部品ごとに分解させる。版の名前はどの読み手にも同じで、読む順だけを入れ替える。"""
+    empty(out)
+    names = [chr(ord("A") + i) for i in range(len(versions))]
+    (out / "versions.txt").write_text("".join(f"{n}: {v[0].parent}\n" for n, v in zip(names, versions)), encoding="utf-8")
+
+    def one(i: int) -> Path:
+        order = list(zip(names, versions))[:: 1 if i == 1 else -1]
+        room = out / f"room-{i}"
+        for name, shots in order:
+            (room / name).mkdir(parents=True)
+            for s in shots:
+                shutil.copy(s, room / name)
+        listed = "、".join(f"{name} 版 {span(shots, name + '/')}" for name, shots in order)
+        return once(room, brief("dissect", KNOWN=known, GOAL=want, VERSIONS=listed), out / f"{i}.md")
+
+    with ThreadPoolExecutor(2) as pool:
+        return list(pool.map(one, (1, 2)))
+
+
 def main(argv: list[str]) -> None:
+    if argv and argv[0] == "dissect":
+        if len(argv) < 6:
+            sys.exit(__doc__)
+        for done in dissect([screens(d) for d in argv[4:]], Path(argv[1]), argv[2], argv[3]):
+            print(done)
+        return
     sizes = {"read": range(4, 5), "trim": range(6, 7), "better": range(6, 7)}
     if not argv or len(argv) not in sizes.get(argv[0], ()):
         sys.exit(__doc__)

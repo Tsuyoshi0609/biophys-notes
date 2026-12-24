@@ -57,6 +57,6 @@
 | `.claude/rules/` | 毎回読み込まれる決まり（読む人のための目標・言葉・共同作業・git・文書・置き場所・文字） |
 | `.claude/guides/` | 場面ごとに読む決まり（ページを書く・形・図と色・依存とリンク・決まりの書き方） |
 | `.claude/skills/` | スキル（`lesson-plan`・`lesson-draft`・`lesson-review`・`lesson-untangle`・`lesson-publish`・`show-md`・`show-pdf`） |
-| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・読み進め方（`reading_paths.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませる・理解の積み上がりを追わせる・余分を見させる・深刻さを決めさせる・版を読み比べさせる・良くなったかを決めさせる（`read_along.py`）スクリプトと、そのテスト |
+| `.claude/scripts/` | 検査・文字の表・論理グラフ・ページどうしの依存（`page_graph.py`）・読み進め方（`reading_paths.py`）・索引・構成案・取り込み・読み手に渡す画像（`page_images.mjs`）・1 画面ずつ読ませる・理解の積み上がりを追わせる・余分を見させる・深刻さを決めさせる・版を部品ごとに分解させる・止めるかを決めさせる（`read_along.py`）スクリプトと、そのテスト |
 | `.claude/reader.json` | 文脈を持たない読み手に読ませ終えた文章の指紋（`reader.py done` が書く） |
 | `.claude/settings.json` | 権限（確認の要る操作と、禁じる操作）と、並行作業の有効化（`research-skills:parallel`） |
