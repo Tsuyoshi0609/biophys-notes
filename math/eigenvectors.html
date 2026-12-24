@@ -112,12 +112,22 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
         1
     ],
     "colvec": "x",
+    "diagcomp": [
+        "d_{#1}",
+        1
+    ],
     "coef": [
         "c_{#1}",
         1
     ],
     "idmat": "\\mathbf{I}",
-    "statdist": "\\pi"
+    "statdist": "\\pi",
+    "objfun": "f",
+    "confun": "g",
+    "conval": "b",
+    "multiplier": "\\mu",
+    "gradof": "\\nabla",
+    "Lagfun": "L"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -848,6 +858,11 @@ window.Quarto = {
   <a href="../statmech/perron-frobenius.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ペロン–フロベニウスの定理</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -892,6 +907,11 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/symmetric-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">対称行列のスペクトル分解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/lagrange-multipliers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ラグランジュの未定乗数法</span></a>
   </div>
 </li>
       </ul>
@@ -1068,7 +1088,7 @@ window.Quarto = {
 <p><span class="math display">\[\begin{aligned}&amp;\Pmat^k\,\text{距離}\\[4pt] &amp;=\class{m-main}{1^k}\,\text{係数}_1\,\righteig_1+\class{m-main}{0.9^k}\,\text{係数}_2\,\righteig_2\\[4pt] &amp;\quad +\class{m-main}{0.2^k}\,\text{係数}_3\,\righteig_3\end{aligned}\]</span></p>
 <p>では、係数はどう求めればよいでしょうか。たとえば、<span class="math inline">\(\righteig_2\)</span> の係数だけを取り出すには、<span class="math inline">\(\righteig_1\)</span> と <span class="math inline">\(\righteig_3\)</span> に掛けると 0 になり、<span class="math inline">\(\righteig_2\)</span> に掛けると 0 にならない行ベクトルがあればよいのです。</p>
 <p>左固有ベクトルが、その行ベクトルです。例の左固有ベクトルと右固有ベクトルの積を、すべて計算します。</p>
-<div id="8695efa1" class="cell" data-execution_count="3">
+<div id="b07fab8c" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="3">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -1248,7 +1268,7 @@ window.Quarto = {
 <p>番号ごとに 2 つの係数を掛けると、<span class="math inline">\(k\)</span> ステップ後の期待値の式ができます。</p>
 <p><span class="math display">\[\begin{aligned}&amp;\probvec{k}\,\text{距離}\\[4pt] &amp;=\class{m-sub}{4.25}+\class{m-sub}{2.8}\cdot \class{m-main}{0.9^k}+\class{m-sub}{0.35}\cdot \class{m-main}{0.2^k}\end{aligned}\]</span></p>
 <p>「<span class="math inline">\(k\)</span> ステップ後の期待値」の節で、<span class="math inline">\(\Pmat\)</span> を 1 回ずつ掛けて求めた値と比べます。表の項 1、項 2、項 3 は、期待値の項（nm）です。</p>
-<div id="046e1852" class="cell" data-execution_count="5">
+<div id="e81e5948" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
 <table class="caption-top table table-sm table-striped small">
 <thead>

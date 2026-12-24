@@ -112,12 +112,22 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
         1
     ],
     "colvec": "x",
+    "diagcomp": [
+        "d_{#1}",
+        1
+    ],
     "coef": [
         "c_{#1}",
         1
     ],
     "idmat": "\\mathbf{I}",
-    "statdist": "\\pi"
+    "statdist": "\\pi",
+    "objfun": "f",
+    "confun": "g",
+    "conval": "b",
+    "multiplier": "\\mu",
+    "gradof": "\\nabla",
+    "Lagfun": "L"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -819,6 +829,11 @@ window.Widgets = (() => {
   <a href="../statmech/perron-frobenius.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ペロン–フロベニウスの定理</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -863,6 +878,11 @@ window.Widgets = (() => {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/symmetric-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">対称行列のスペクトル分解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/lagrange-multipliers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ラグランジュの未定乗数法</span></a>
   </div>
 </li>
       </ul>
@@ -935,6 +955,7 @@ window.Widgets = (() => {
 <li><a href="../statmech/markov-chains.html">マルコフ連鎖</a></li>
 <li><a href="../statmech/joint-distribution.html">2 つの時刻の同時分布</a></li>
 <li><a href="../statmech/perron-frobenius.html">ペロン–フロベニウスの定理</a></li>
+<li><a href="../statmech/detailed-balance.html">詳細つり合い</a></li>
 </ul>
 </div>
 

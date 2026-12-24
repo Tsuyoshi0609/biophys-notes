@@ -36,7 +36,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../thermo/index.html" rel="next">
+<link href="../statmech/detailed-balance.html" rel="next">
 <link href="../statmech/joint-distribution.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -112,12 +112,22 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
         1
     ],
     "colvec": "x",
+    "diagcomp": [
+        "d_{#1}",
+        1
+    ],
     "coef": [
         "c_{#1}",
         1
     ],
     "idmat": "\\mathbf{I}",
-    "statdist": "\\pi"
+    "statdist": "\\pi",
+    "objfun": "f",
+    "confun": "g",
+    "conval": "b",
+    "multiplier": "\\mu",
+    "gradof": "\\nabla",
+    "Lagfun": "L"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -848,6 +858,11 @@ window.Quarto = {
   <a href="../statmech/perron-frobenius.html" class="sidebar-item-text sidebar-link active"><span class="chapter-title">ペロン–フロベニウスの定理</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -892,6 +907,11 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/symmetric-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">対称行列のスペクトル分解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/lagrange-multipliers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ラグランジュの未定乗数法</span></a>
   </div>
 </li>
       </ul>
@@ -1793,8 +1813,8 @@ window.Quarto = {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="../thermo/index.html" class="pagination-link" aria-label="熱力学">
-        <span class="nav-page-text"><span class="chapter-title">熱力学</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="../statmech/detailed-balance.html" class="pagination-link" aria-label="詳細つり合い">
+        <span class="nav-page-text"><span class="chapter-title">詳細つり合い</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

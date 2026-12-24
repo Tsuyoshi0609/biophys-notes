@@ -112,12 +112,22 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
         1
     ],
     "colvec": "x",
+    "diagcomp": [
+        "d_{#1}",
+        1
+    ],
     "coef": [
         "c_{#1}",
         1
     ],
     "idmat": "\\mathbf{I}",
-    "statdist": "\\pi"
+    "statdist": "\\pi",
+    "objfun": "f",
+    "confun": "g",
+    "conval": "b",
+    "multiplier": "\\mu",
+    "gradof": "\\nabla",
+    "Lagfun": "L"
 }});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -848,6 +858,11 @@ window.Quarto = {
   <a href="../statmech/perron-frobenius.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ペロン–フロベニウスの定理</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -892,6 +907,11 @@ window.Quarto = {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../math/symmetric-matrices.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">対称行列のスペクトル分解</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../math/lagrange-multipliers.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">ラグランジュの未定乗数法</span></a>
   </div>
 </li>
       </ul>
@@ -1362,7 +1382,7 @@ window.Quarto = {
 <p><strong>時刻 1 の状態を知らないとき</strong>は、2 ステップの遷移確率です。時刻 0 に U にいた分子では、はじめに求めた 0.04 です。時刻 0 に F にいた分子では、次の値です。</p>
 <p><span class="math display">\[\begin{aligned}&amp;(\Pmat^2)_{\mathrm{FF}}\\[4pt] &amp;=0\cdot 0+0.1\cdot 0.4+0.9\cdot 0.9\\[4pt] &amp;=0.85\end{aligned}\]</span></p>
 <p><strong>時刻 1 に B にいると知っているとき</strong>は、マルコフ連鎖なので、どちらも <span class="math inline">\(\Pmat_{\mathrm{BF}}\)</span> です。</p>
-<div id="a1f5dde1" class="cell" data-execution_count="5">
+<div id="f005e276" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -1400,7 +1420,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="マルコフ性を満たさない過程">マルコフ性を満たさない過程</h2>
 <p>マルコフ性が無いと、1 ステップ分の行列を 2 回掛けた値が、本当の確率と違うことがあります。はじめの例の、B からの移り方だけを変えて、確かめます。</p>
 <p>いま U か F にいる分子の移り方は、<span class="math inline">\(\Pmat\)</span> と同じです。いま B にいる分子だけは、次の状態の確率が、1 つ前の時刻にいた状態で変わるとします。それより前にいた状態では、変わりません。次の値は、例として決めました。色の付いた値が、<span class="math inline">\(\Pmat\)</span> と違います。</p>
-<div id="e1f2f76a" class="cell" data-execution_count="6">
+<div id="f73987da" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display cell-output-markdown" data-execution_count="6">
 <table class="caption-top table table-sm table-striped small">
 <thead>
