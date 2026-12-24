@@ -140,6 +140,17 @@ def ubf_note() -> str:
             + "。U と F の間には直接の遷移が無い。値は短い小数になるように選んである。計算は厳密に確かめ、読む人には小数で見せる。")
 
 
+def ubf_loop_note() -> str:
+    """詳細つり合いを満たさない比べる連鎖の値（examples/ubf.py の P_LOOP）。"""
+    sys.path.insert(0, str(ROOT))
+    from examples import ubf  # noqa: E402
+    row = lambda r: "(" + ", ".join(ubf.dec(x) for x in r) + ")"  # noqa: E731
+    re_, im = ubf.LOOP_EIGENVALUES[1]
+    return ("比べるための連鎖（同じ 3 状態で、U と F の間も直接移れる）: 遷移行列は " + ", ".join(row(r) for r in ubf.P_LOOP)
+            + "。定常分布は上と同じ " + row(ubf.PI) + " だが、詳細つり合いを満たさず、U → B → F → U の向きに確率流 " + ubf.dec(ubf.LOOP_CURRENT, 5)
+            + " が回る。固有値は 1 と " + ubf.dec(re_) + " ± " + ubf.dec(im) + "i。")
+
+
 def brief(name: str) -> dict:
     """依頼文。渡すのは目的・芯・完成像・約束・条件・見直しと、固定する線（置き場所・記号・数の根拠・図表の基準）だけ。
     説明の構成・形（文・図・触れるページ・動画）は、頼まれた側が決める（.claude/guides/rules.md）。"""
@@ -156,6 +167,8 @@ def brief(name: str) -> dict:
     lines = [LINE_PLACE.format(name=name, save_to=SAVE_TO), LINE_NOTATION.format(notation=NOTATION)] + LINES
     if re.search(r"U/B/F|ほどけ|折りたたみ|3 状態", sec["条件"]):
         lines.append("例の系の値: " + ubf_note())
+        if "詳細つり合いを満たさない" in sec["条件"]:
+            lines.append("例の系の値: " + ubf_loop_note())
     request = [f"/learn-it {plan['title']}", ""]
     for h in TO_LEARN_IT:
         if sec.get(h):

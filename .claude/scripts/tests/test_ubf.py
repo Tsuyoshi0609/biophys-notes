@@ -53,6 +53,21 @@ class UBFTest(unittest.TestCase):
         self.assertEqual(ubf.vecmat(ubf.PI, P5), ubf.PI)
         self.assertGreater(P5[0][2], Fr(0))   # 5 段後には U から F へ直接の成分が育つ
 
+    def test_loop_chain(self):
+        # 比べる連鎖: 同じ定常分布、詳細つり合いは満たさず、確率流が U→B→F→U を回る、固有値は複素数
+        for row in ubf.P_LOOP:
+            self.assertEqual(sum(row), 1)
+            self.assertTrue(all(x > 0 for x in row))
+        self.assertEqual(ubf.vecmat(ubf.PI, ubf.P_LOOP), ubf.PI)
+        J = ubf.flow(ubf.P_LOOP, ubf.PI)
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            self.assertEqual(J[i][j] - J[j][i], ubf.LOOP_CURRENT)
+        import numpy as np
+        ev = sorted(np.linalg.eigvals(np.array(ubf.as_float(ubf.P_LOOP))), key=lambda z: (-z.real, -z.imag))
+        want = sorted((complex(float(a), float(b)) for a, b in ubf.LOOP_EIGENVALUES), key=lambda z: (-z.real, -z.imag))
+        for a, b in zip(ev, want):
+            self.assertAlmostEqual(a, b, places=12)
+
 
 if __name__ == "__main__":
     unittest.main()

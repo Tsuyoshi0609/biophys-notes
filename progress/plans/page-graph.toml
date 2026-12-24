@@ -132,27 +132,27 @@ why = "絶対値が 1 の固有値の項だけが残る、というページ全�
 [detailed-balance]
 
 [[detailed-balance.needs]]
-page = "markov-chains"
-what = "マルコフ連鎖と遷移行列（P_ij は今 i にいるとき 1 ステップ後に j にいる条件つき確率で、次の状態は今の状態だけで決まる）"
-quote = "1 ステップの間の移り方は、次の遷移行列 $\\mathbf{P}$ で決まるとします。"
-why = "問いの模型そのもので、J_ij=π_iP_ij を同時分布の成分と読む一歩が、これの上に立つ"
+page = "vectors-matrices"
+what = "確率ベクトルを行ベクトルとして右から P を掛けると 1 ステップ後になることと、P の行の和が 1 であること"
+quote = "列の和は 1 ステップ後の確率ベクトル $\\statdist\\Pmat$ です"
+why = "定常の意味（πP=π）と、定常と詳細つり合いを結ぶ 2 つの命題の証明が、これの上に立つ。理由はページに書かれていない"
 
 [[detailed-balance.needs]]
-page = "vectors-matrices"
-what = "確率行列の行の和が 1 であることと、1 ステップ後の確率ベクトルが πP になること"
-quote = "1 ステップ後に $j$ にいる確率です。"
-why = "「割合が変わらない ⇔ J の行の和と列の和が等しい」と、「詳細つり合いなら定常分布」の証明"
+page = "joint-distribution"
+what = "同時分布 J_ij=π_iP_ij と、その行の和・列の和が各時刻の分布になること"
+quote = "1 ステップの[同時分布](joint-distribution.qmd#term-joint-distribution)の成分"
+why = "「定常 ＝ J の行の和と列の和が等しい」「詳細つり合い ＝ J が対称」という、ページ全体の読み方が崩れる"
 
 [[detailed-balance.needs]]
 page = "perron-frobenius"
-what = "どの状態からどの状態へも行ける連鎖では、定常分布がただ 1 つであること"
-quote = "定常分布は $\\pi$ の 1 つだけです。"
-why = "回る連鎖では対称にする s_i が無い、という主張の根拠"
+what = "既約な連鎖の定常分布は成分がすべて正であること"
+quote = "既約な連鎖の定常分布は、成分がすべて正です"
+why = "diag(π)^{±1/2} が作れることと、3 段の議論の一般の主張が、これに頼る。既約の意味もページに無い"
 
 [[detailed-balance.needs]]
-page = "eigenvectors"
-what = "スペクトル分解（線形独立な固有ベクトルが n 個あれば分解でき、左右の固有ベクトルを積が 1 と 0 になるようにそろえる）"
-quote = "から、$\\mathbf{P}$ はスペクトル分解できます。"
-why = "固有値の定理の結論と、左右の固有ベクトルの定理の 2 が、分解の形を当てにしている"
+page = "symmetric-matrices"
+what = "実対称行列の固有値は実数で、正規直交する右固有ベクトルがそろい（固有値が重なっても）、スペクトル分解できること"
+quote = "[対称行列なら固有値はすべて実数](../math/symmetric-matrices.qmd)です"
+why = "3 段の 2 段めと、定理の右固有ベクトル・スペクトル分解の部分が崩れる"
 
 [lagrange-multipliers]
