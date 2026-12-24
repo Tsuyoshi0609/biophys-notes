@@ -66,6 +66,38 @@ assert all(abs(SC[i][j] - SC[j][i] - g) < 1e-12 for (i, j), g in zip(pairs, gap)
 assert abs(SA[U][B] - 0.1 * sqrt(3)) < 1e-12
 trA = sum(P[i][i] for i in range(3))
 assert trA == sum(EIGENVALUES)
+
+# 固有値を手で確かめる畳み（トレースと、1 行めで展開した行列式）
+def tr_tex(M):
+    return "+".join(dec(M[i][i]) for i in range(3)) + "=" + dec(sum(M[i][i] for i in range(3)))
+
+
+def det_tex(M):
+    def minor(j):
+        c = [k for k in range(3) if k != j]
+        return M[1][c[0]] * M[2][c[1]] - M[1][c[1]] * M[2][c[0]], c
+    parts, vals = [], []
+    for j in range(3):
+        if M[0][j] == 0:
+            continue
+        m, c = minor(j)
+        sign = "-" if j == 1 else "+"
+        parts.append((sign if parts or sign == "-" else "") + dec(M[0][j]) + r"\big(" + dec(M[1][c[0]]) + r"\cdot" + dec(M[2][c[1]]) + "-" + dec(M[1][c[1]]) + r"\cdot" + dec(M[2][c[0]]) + r"\big)")
+        vals.append((-1 if j == 1 else 1) * M[0][j] * m)
+    det = sum(vals)
+    s = "".join(parts) + "=" + "".join(("+" if v >= 0 and k else "") + dec(v, 6) for k, v in enumerate(vals)) + "=" + dec(det, 6)
+    return s, det
+
+
+trL = sum(P_LOOP[i][i] for i in range(3))
+detA_tex, detA = det_tex(P)
+detC_tex, detC = det_tex(P_LOOP)
+assert detA == EIGENVALUES[0] * EIGENVALUES[1] * EIGENVALUES[2]
+sC, qC = trL - 1, detC
+discC = sC ** 2 - 4 * qC
+assert sC == 2 * reC and qC == reC ** 2 + imC ** 2 and discC < 0
+U_B = r"_{\mathrm{UB}}"
+B_U = r"_{\mathrm{BU}}"
 ```
 
 このページでは、3 つの状態をもつマルコフ連鎖を例にします。タンパク質の分子の状態を粗く分けた、**ほどけ U・境界 B・折りたたみ F** の 3 つで、この順に 1・2・3 番とします。[遷移行列](markov-chains.qmd#term-transition-matrix)の成分 $P_{ij}$ は、状態 $i$ から 1 ステップで状態 $j$ へ移る確率です。
@@ -220,166 +252,176 @@ $$
 :::
 ::::
 
-## 固有値の違い
+## 2 つの連鎖の固有値
 
-2 つの連鎖について、それぞれの $\Pmat$ の固有値を計算すると、次のようになります。
+ここまでは、2 つの連鎖の違いを同時分布 $\Joint$ で見ました。遷移行列 $\Pmat$ の固有値でも、2 つの連鎖は違います。
 
 | 連鎖 | 詳細つり合い | $\Pmat$ の固有値 |
 |---|---|---|
 | 一列の連鎖 | 満たす | `{python} im(eigA)` |
 | 輪の連鎖 | 満たさない | `{python} im(eigC)` |
 
-どちらにも固有値 1 があるのは、どちらも行の和が 1 だからです。行の和が 1 なら $\Pmat\trans{(1,1,1)}=\trans{(1,1,1)}$ なので、$\trans{(1,1,1)}$ は固有値 1 の右固有ベクトルです。残りの固有値は、一列の連鎖では実数で、輪の連鎖では複素数です。
+::: {.callout-note collapse="true" title="手で確かめる"}
 
-詳細つり合いを満たす一列の連鎖だけ、固有値がすべて実数でした。**詳細つり合いがあると、なぜ固有値は実数になるのでしょうか。** [対称行列なら固有値はすべて実数](../math/symmetric-matrices.qmd)です（@prp-real-eigenvalues）。ところが、ここで対称なのは同時分布 $\Joint$ で、遷移行列 $\Pmat$ ではありません（`{python} im(r"P_{\mathrm{UB}}=" + dec(P[U][B]) + r",\ P_{\mathrm{BU}}=" + dec(P[B][U]))`）。
+どちらの $\Pmat$ も行の和が 1 なので、$\Pmat\trans{(1,1,1)}=\trans{(1,1,1)}$ が成り立ちます。だから 1 は固有値です。トレースは固有値の和、行列式は固有値の積なので、残り 2 つの固有値の和は「トレース − 1」、積は行列式に等しくなります。
 
-## 対称化した行列
+- 一列の連鎖: トレースは `{python} im(tr_tex(P))` なので、残り 2 つの和は `{python} dec(trA - 1)` です。行列式を 1 行めで展開すると `{python} im(detA_tex)` で、これが残り 2 つの積です。和が `{python} dec(trA - 1)`、積が `{python} dec(detA)` なので、残り 2 つは `{python} dec(EIGENVALUES[1])` と `{python} dec(EIGENVALUES[2])` です。
+- 輪の連鎖: トレースは `{python} im(tr_tex(P_LOOP))` なので、残り 2 つの和は `{python} dec(sC)` です。行列式は `{python} im(detC_tex)` です。残り 2 つは `{python} im(r"\eigval^2-" + dec(sC) + r"\,\eigval+" + dec(qC) + "=0")` の根で、判別式が `{python} im(dec(sC ** 2) + "-" + dec(4 * qC) + "=" + dec(discC) + "<0")` なので、`{python} im(dec(reC) + r"\pm" + dec(imC) + "i")` になります。
 
-使う前提は次の 3 つです。
+:::
 
-- $\Joint=\mathrm{diag}(\statdist)\Pmat$ です。成分で書くと $\jointcomp{i}{j}=\statdist_iP_{ij}$ です。$\mathrm{diag}(\statdist)$ は、対角に $\statdist_1,\statdist_2,\statdist_3$ を並べた対角行列です。
-- 詳細つり合いは、$\Joint$ が対称であることと同じです。
-- 既約な連鎖の定常分布は、成分がすべて正です（@prp-unique-stationary）。一列の連鎖も輪の連鎖も既約なので、$\statdist$ のどの成分でも割れます。
+一列の連鎖は 3 つとも実数です。輪の連鎖は複素数の対をもち、そのため確率は振動しながら定常分布へ近づきます。
 
-一列の連鎖では $\Joint$ が対称なので、$\Joint$ の固有値は実数です。けれども、知りたいのは $\Pmat$ の固有値です。$\Joint$ は $\Pmat$ の第 $i$ 行に $\statdist_i$ を掛けたもので、行ごとに違う数を掛けると、固有値は変わってしまいます。たとえば、固有値の積である行列式は $\statdist_1\statdist_2\statdist_3$ 倍になります。
-
-そこで、**対称で、しかも固有値が $\Pmat$ と同じ行列**を作れないかを考えます。作れれば、その行列は対称なので固有値が実数で、その固有値はそのまま $\Pmat$ の固有値です。
-
-$\Pmat$ を $\Joint$ で書くと $P_{ij}=\jointcomp{i}{j}/\statdist_i$ です。$(i,j)$ 成分は $\statdist_i$ で、$(j,i)$ 成分は $\statdist_j$ で割られています。詳細つり合いがあれば分子どうしは等しいのに、組になる 2 つの成分を違う数で割るので、$\Pmat$ は対称になりません。
-
-組の 2 つの成分を**同じ数**で割れば、対称さは残ります。その数は、$i$ と $j$ を入れ替えても変わらず、しかも行の番号 $i$ だけの因子と列の番号 $j$ だけの因子に分けられるものにします。行の因子は左から対角行列を掛けること、列の因子は右から対角行列を掛けることで、行列の積で書けるからです。$\sqrt{\statdist_i\statdist_j}=\sqrt{\statdist_i}\sqrt{\statdist_j}$ がその数です。
+::: {.callout-note collapse="true" title="なぜ固有値で決まるか"}
+$\Pmat$ が $\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a$ と[スペクトル分解](../math/eigenvectors.qmd)できるとします。$\eigval_a$ は固有値、$\righteig_a$ は右固有ベクトル（列）、$\lefteig_a$ は左固有ベクトル（行）です。時刻 0 の確率ベクトルを $\probvec{0}$ とすると、$t$ ステップ後の確率ベクトルは次のようになります。
 
 $$
-\frac{\jointcomp{i}{j}}{\sqrt{\statdist_i\statdist_j}}=\frac{\statdist_iP_{ij}}{\sqrt{\statdist_i\statdist_j}}=\sqrt{\statdist_i}\;P_{ij}\;\frac{1}{\sqrt{\statdist_j}}
+\probvec{t}=\probvec{0}\Pmat^t=\sum_a \eigval_a^{t}\,\big(\probvec{0}\righteig_a\big)\,\lefteig_a
 $$
 
-右端は、$\Pmat$ の第 $i$ 行に $\sqrt{\statdist_i}$ を掛け、第 $j$ 列を $\sqrt{\statdist_j}$ で割ったものです。$\mathrm{diag}(\statdist)^{1/2}$ を対角に $\sqrt{\statdist_1},\sqrt{\statdist_2},\sqrt{\statdist_3}$ を並べた行列、$\mathrm{diag}(\statdist)^{-1/2}$ をその逆行列とすると、行列では次の式になります。
+$t$ を増やしても、$\probvec{0}\righteig_a$（初めの確率ベクトルで決まる数）と $\lefteig_a$ は変わりません。変わるのは $\eigval_a^t$ だけです。つまり各項は、1 ステップごとに $\eigval_a$ 倍されます。
+
+- 固有値 1 の項は、何ステップたってもそのまま残ります。これが定常分布に当たります。
+- 絶対値が 1 より小さい実数の固有値の項は、1 ステップごとに一定の倍率で縮んでいきます。
+- 実数でない固有値は、その複素共役と組で現れます（$\Pmat$ の成分が実数だからです）。$\eigval_a^t$ は、$t$ が 1 増えるたびに偏角が同じ角だけ回ります。そのため組になった 2 項の和は増減を繰り返し、確率は振動しながら定常分布へ近づきます。
+:::
+
+2 つの連鎖は同じ定常分布 $\statdist$ をもちますが、成分の違う別の行列です。そのうち詳細つり合いを満たすのは、固有値がすべて実数になる一列の連鎖のほうです。
+
+ここで問いが立ちます。**詳細つり合いがあると、なぜ固有値は実数になるのでしょうか。**
+
+固有値がすべて実数だと保証される行列として、私たちは[対称行列](../math/symmetric-matrices.qmd)を知っています（@prp-real-eigenvalues）。そして詳細つり合いは「$\Joint$ が対称」ということでした。手がかりはここにありそうです。
+
+## 同時分布をそのまま使えないか
+
+まず、$\Pmat$ そのものは対称ではありません。$\jointcomp{i}{j}=\statdist_iP_{ij}$ なので $P_{ij}=\jointcomp{i}{j}/\statdist_i$ です。一列の連鎖の U・B の組では、詳細つり合いから $\jointcomp{\mathrm{U}}{\mathrm{B}}=\jointcomp{\mathrm{B}}{\mathrm{U}}$ ですが、それぞれを `{python} im(r"\statdist_{\mathrm{U}}=" + dec(PI[U]))`、`{python} im(r"\statdist_{\mathrm{B}}=" + dec(PI[B]))` という違う数で割っています。その結果、`{python} im("P" + U_B + "=" + dec(P[U][B]))`、`{python} im("P" + B_U + "=" + dec(P[B][U]))` と違う値になります。
+
+では $\Joint$ の固有値を見ればよいかというと、$\Joint$ の固有値は $\Pmat$ の固有値と違います。対角に $\statdist_1,\statdist_2,\statdist_3$（U・B・F の成分）を並べた対角行列を $\mathrm{diag}(\statdist)$ と書くと、$\Joint=\mathrm{diag}(\statdist)\Pmat$ です。固有値の積である行列式は $\det\Joint=\statdist_1\statdist_2\statdist_3\det\Pmat$ で、$\statdist_1\statdist_2\statdist_3<1$ を掛けた分だけ小さくなります。
+
+原因は、左から $\mathrm{diag}(\statdist)$ を掛けただけで、それを打ち消していないことです。すべての行に 1 でない同じ数を掛けただけでも、行列式はその数の 3 乗倍になって、固有値は変わります。そこで、**左から掛けたものを、右からその逆行列で打ち消す**ことを考えます。
+
+## 固有値を変えない操作：相似変換
+
+対角行列 $\mathrm{diag}(d_1,d_2,d_3)$ は、$d_i$ がどれも 0 でなければ逆行列 $\mathrm{diag}(1/d_1,1/d_2,1/d_3)$ をもちます。正方行列 $\sqmat$ を左から $\mathrm{diag}(d_1,d_2,d_3)$、右からその逆行列で挟んだ行列の特性多項式を考えます。$\eigval\idmat$ は挟んでも $\eigval\idmat$ のままなので、全体を 1 つにくくれます。
 
 $$
 \begin{aligned}
-&\mathrm{diag}(\statdist)^{-1/2}\Joint\,\mathrm{diag}(\statdist)^{-1/2}\\
-&=\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}
+&\mathrm{diag}(d_1,d_2,d_3)\,\sqmat\,\mathrm{diag}(d_1,d_2,d_3)^{-1}\\
+&\qquad-\eigval\idmat\\
+&=\mathrm{diag}(d_1,d_2,d_3)\,(\sqmat-\eigval\idmat)\\
+&\qquad\times\mathrm{diag}(d_1,d_2,d_3)^{-1}
+\end{aligned}
+$$ {#eq-similar}
+
+右辺の行列式は、積の行列式を行列式の積に分けると $d_1d_2d_3\cdot\det(\sqmat-\eigval\idmat)\cdot\dfrac{1}{d_1d_2d_3}=\det(\sqmat-\eigval\idmat)$ になります。特性多項式が同じなので、固有値も同じです。
+
+このように、逆行列をもつ行列とその逆行列で両側から挟む操作を[**相似変換**]{.term}、できた行列を元の行列と**相似**な行列と呼びます。挟む行列が対角行列でなくても、逆行列をもてば同じ計算が通ります。
+
+これで道具がそろいました。$\mathrm{diag}(d_1,d_2,d_3)$ とその逆行列で $\Pmat$ を挟めば、$d_i$ をどう選んでも固有値は $\Pmat$ と同じです。あとは、挟んだ結果が対称になるように $d_i$ を選べればよいわけです。
+
+## どの $d_i$ なら対称になるか
+
+挟んだ行列の $(i,j)$ 成分は、$i$ 行めに $d_i$ を掛け、$j$ 列めを $d_j$ で割ったもの、つまり $d_iP_{ij}/d_j$ です。これが対称であるとは、どの組でも $d_iP_{ij}/d_j=d_jP_{ji}/d_i$ が成り立つことです。両辺に $d_id_j$ を掛けると、次の条件と同じだと分かります。
+
+$$
+d_i^{\,2}\,P_{ij}=d_j^{\,2}\,P_{ji}
+$$
+
+これを詳細つり合い $\statdist_iP_{ij}=\statdist_jP_{ji}$ と見比べます。$d_i^{\,2}=\statdist_i$、つまり $d_i=\sqrt{\statdist_i}$ と置けば、条件は詳細つり合いそのものになり、満たされます。$d_i$ をすべて同じ正の数倍しても $d_i/d_j$ は変わらないので、$\sqrt{\statdist_i}$ が唯一の選び方というわけではありません。ここでは最も素直なものを選んでいます。
+
+$\sqrt{\statdist_i}$ を取って逆行列を作るには、$\statdist$ の成分がすべて正でなければなりません。この 2 つの連鎖では、$\statdist$ の成分はすべて正です。一般に、既約な連鎖の定常分布は、成分がすべて正です（@prp-unique-stationary）。
+
+対角に $\sqrt{\statdist_1},\sqrt{\statdist_2},\sqrt{\statdist_3}$ を並べた対角行列を $\mathrm{diag}(\statdist)^{1/2}$、その逆行列を $\mathrm{diag}(\statdist)^{-1/2}$ と書きます。こうしてできる行列を、以後は**対称化した行列**と呼びます。$\jointcomp{i}{j}=\statdist_iP_{ij}$ を使うと、2 通りに書けます。
+
+$$
+\begin{aligned}
+&\mathrm{diag}(\statdist)^{1/2}\,\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\\
+&=\mathrm{diag}(\statdist)^{-1/2}\,\Joint\,\mathrm{diag}(\statdist)^{-1/2},\\
+&(i,j)\text{ 成分}=\frac{\sqrt{\statdist_i}\,P_{ij}}{\sqrt{\statdist_j}}=\frac{\jointcomp{i}{j}}{\sqrt{\statdist_i\statdist_j}}
 \end{aligned}
 $$ {#eq-symmetrize}
 
-この行列を、以後は**対称化した行列**と呼びます。
+右端の形を見てください。組になる $(i,j)$ 成分と $(j,i)$ 成分は、$\jointcomp{i}{j}$ と $\jointcomp{j}{i}$ を**同じ数** $\sqrt{\statdist_i\statdist_j}$ で割ったものです。$\Pmat$ では違う数 $\statdist_i$、$\statdist_j$ で割っていたので、対称性が崩れていました。左右から半分ずつ割ることで、対称性が保たれます。
 
-- この等式は $\jointcomp{i}{j}=\statdist_iP_{ij}$ しか使っていません。ですから、**詳細つり合いが無くても成り立ち**、対称化した行列はどの連鎖でも作れます。
-- 対称化した行列が対称になるのは、分子の $\jointcomp{i}{j}=\jointcomp{j}{i}$、つまり**詳細つり合いがあるときだけ**です。分母をそろえただけでは対称になりません。
+一列の連鎖で計算すると、次のとおりです（行と列は U・B・F の順、小数第 3 位に丸めた値）。
 
-## 相似変換
+`{python} dm(r"\begin{gathered}\mathrm{diag}(\statdist)^{1/2}\,\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\approx\\" + mat(SA, r3) + r"\end{gathered}")`
 
-@eq-symmetrize の右辺は、$\Pmat$ を左から $\mathrm{diag}(\statdist)^{1/2}$ で、右からその逆行列で挟んだ形です。一般に、逆行列をもつ行列とその逆行列で両側から挟む操作を[**相似変換**]{.term}と呼び、できた行列を、元の行列と**相似な行列**と呼びます。
+`{python} r3(SA[U][B])` は `{python} im(dec(P[U][B]) + r"\sqrt{" + dec(PI[U] / PI[B]) + "}")` を丸めた値です。$\mathrm{diag}(\statdist)^{1/2}$ で挟んで作れて、$\Pmat$ と相似で、対称になっています。
 
-相似な行列は、元の行列と固有値が同じです。$\eigval\idmat=\mathrm{diag}(\statdist)^{1/2}\,\eigval\idmat\,\mathrm{diag}(\statdist)^{-1/2}$ と書けるので、特性多項式は次のようになります。
+## なぜ実数か
+
+ここまでの話を 3 段にまとめます。
+
+1. 詳細つり合いは、$\Joint$ が対称であることです。
+2. だから、$\Joint$ の組の成分を同じ数 $\sqrt{\statdist_i\statdist_j}$ で割った対称化した行列（@eq-symmetrize）も対称です。対称行列なので、その固有値はすべて実数です。
+3. 対称化した行列は $\Pmat$ を相似変換したもの（$\statdist$ の成分がすべて正なので作れます）なので、@eq-similar より固有値は $\Pmat$ と同じです。
+
+よって、$\Pmat$ の固有値はすべて実数です。
+
+## 輪の連鎖ではどこが通らないか
+
+同じ 3 段を、輪の連鎖でたどります。先に 3 段め、次に 1・2 段めを見ます。
+
+輪の連鎖でも $\statdist$ の成分はすべて正なので、対称化した行列は作れて、$\Pmat$ と相似です。3 段めは通ります。
+
+`{python} dm(r"\begin{gathered}\mathrm{diag}(\statdist)^{1/2}\,\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\approx\\" + mat(SC, r3) + r"\end{gathered}")`
+
+しかし、対称ではありません。たとえば U・B の組は `{python} r3(SC[U][B])` と `{python} r3(SC[B][U])` です。@eq-symmetrize の右端から、組の 2 成分の差は $(\jointcomp{\mathrm{U}}{\mathrm{B}}-\jointcomp{\mathrm{B}}{\mathrm{U}})/\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}$、つまり U から B への確率流を $\sqrt{\statdist_{\mathrm{U}}\statdist_{\mathrm{B}}}$ で割ったものです。実際、差は `{python} r3(gap[0])` で、これは `{python} im(cur + r"/\sqrt{" + dec(PI[U]) + r"\times" + dec(PI[B]) + "}")` に当たります。どの組でも同じで、対称化した行列が対称になるのは確率流がすべて 0 のとき、つまり詳細つり合いのときだけです。
+
+したがって、輪の連鎖で欠けるのは 1 段めの仮定です。2 段めの「対称だから実数」が使えなくなり、この論法からは、固有値が実数とも複素数とも言えなくなります。輪の連鎖の固有値が実際に複素数なのは、この論法から出た結論ではなく、その $\Pmat$ を計算した結果です。
+
+詳細つり合いは、固有値がすべて実数になるための十分条件で、必要条件ではありません。詳細つり合いを満たさず確率流が回っていても、固有値がすべて実数の遷移行列はあります。失われるのは「実数だという保証」です。
+
+## 確かめの問い
+
+::::: {.check}
+**問い 1.** 定常分布の成分がすべて等しい連鎖では、詳細つり合いは何と同じでしょうか。
+
+::: {.callout-note collapse="true" title="答え"}
+$\statdist_iP_{ij}=\statdist_jP_{ji}$ で $\statdist_i=\statdist_j$ なので、$\Pmat$ が対称であることと同じです。挟む行列の言葉でいえば、$d_i=\sqrt{\statdist_i}$ がすべて等しいので、挟んでも $\Pmat$ は変わりません（全体が同じ数倍されて打ち消し合います）。
+:::
+:::::
+
+::::: {.check}
+**問い 2.** 詳細つり合いがあるとき、$\Pmat$ の右固有ベクトル $\righteig$（固有値 $\eigval$）から、同じ固有値の左固有ベクトルを作れるでしょうか。ヒント: 対称なのは $\Joint$ です。
+
+::: {.callout-note collapse="true" title="答え"}
+$\lefteig_i=\statdist_i\righteig_i$ と置きます。すると
 
 $$
 \begin{aligned}
-&\det\!\big(\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}-\eigval\idmat\big)\\
-&=\det\!\big(\mathrm{diag}(\statdist)^{1/2}\big)\det(\Pmat-\eigval\idmat)\\
-&\qquad\times\det\!\big(\mathrm{diag}(\statdist)^{-1/2}\big)\\
-&=\det(\Pmat-\eigval\idmat)
+(\lefteig\Pmat)_j&=\sum_i\statdist_i\righteig_iP_{ij}=\sum_i\jointcomp{i}{j}\righteig_i\\
+&=\sum_i\jointcomp{j}{i}\righteig_i\\
+&=\statdist_j\sum_iP_{ji}\righteig_i=\statdist_j(\Pmat\righteig)_j\\
+&=\eigval\,\statdist_j\righteig_j=\eigval\,\lefteig_j
 \end{aligned}
 $$
 
-最後の等号では、両端の行列式 $\sqrt{\statdist_1\statdist_2\statdist_3}$ とその逆数が打ち消し合っています。特性多項式が同じなので、その根である固有値も同じです。$\mathrm{diag}(\statdist)^{1/2}$ が逆行列をもつために、$\statdist$ の成分がすべて正であることを使っています。
-
-## 固有値が実数になる理由
-
-詳細つり合いがあると $\Pmat$ の固有値が実数になる理由は、次の 3 段です。
-
-1. 詳細つり合いがあれば、$\Joint$ は対称です。 — $\jointcomp{i}{j}=\jointcomp{j}{i}$
-2. $\Joint$ が対称なら、対称化した行列も対称で、固有値はすべて実数です。 — 成分 $\jointcomp{i}{j}/\sqrt{\statdist_i\statdist_j}$ は、$i$ と $j$ を入れ替えても同じ
-3. 対称化した行列は $\Pmat$ と相似なので、固有値は $\Pmat$ と同じです。 — $\det(\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}-\eigval\idmat)=\det(\Pmat-\eigval\idmat)$
-
-2 つの連鎖の対称化した行列を、小数第 3 位に丸めて並べます（成分は $P_{ij}\sqrt{\statdist_i/\statdist_j}$）。
-
-`{python} dm(r"\text{一列の連鎖：}" + mat(SA, r3))`
-
-`{python} dm(r"\text{輪の連鎖：}" + mat(SC, r3))`
-
-一列の連鎖の行列は対称で（`{python} r3(SA[U][B])` は $0.1\sqrt3$）、その固有値 `{python} im(eigA)` が、そのまま $\Pmat$ の固有値です。対角成分は $\Pmat$ の対角成分のままなので、その和 `{python} dec(trA)` は固有値の和に一致します。
-
-輪の連鎖でも $\statdist$ の成分は正なので、対称化した行列は作れ、$\Pmat$ と相似です。3 段めは通ります。成り立たないのは、1 段めの仮定である詳細つり合いです。1 段め「詳細つり合いがあれば $\Joint$ は対称」そのものは正しいままですが、出発点が無いので、2 段めに渡す「$\Joint$ は対称」が得られません。
-
-実際、輪の連鎖の対称化した行列は対称ではありません。組になる成分の差は、成分の式から $(\jointcomp{i}{j}-\jointcomp{j}{i})/\sqrt{\statdist_i\statdist_j}$、つまり $i$ から $j$ への確率流を $\sqrt{\statdist_i\statdist_j}$ で割ったものです。
-
-| 組になる成分 | 一列の連鎖の差 | 輪の連鎖の差 |
-|---|---|---|
-| U→B: $(1,2)$ 成分 − $(2,1)$ 成分 | 0 | `{python} r3(gap[0])` |
-| B→F: $(2,3)$ 成分 − $(3,2)$ 成分 | 0 | `{python} r3(gap[1])` |
-| F→U: $(3,1)$ 成分 − $(1,3)$ 成分 | 0 | `{python} r3(gap[2])` |
-
-輪の連鎖の差は、どれも確率流 `{python} cur` を $\sqrt{\statdist_i\statdist_j}$ で割った値です（B・F の組では `{python} im(r"\sqrt{" + dec(PI[B]) + r"\times" + dec(PI[F]) + "}=" + dec(Fr(1, 4)))` で割ります）。こうして、固有値が実数だという保証は無くなり、この連鎖では実際に固有値が `{python} im(eigC)` と複素数になっています。
-
-ただし、詳細つり合いが無ければ固有値が必ず複素数になる、というわけではありません。失われるのは「実数だという保証」で、「実数であること」そのものではありません。詳細つり合いは、固有値がすべて実数になるための十分条件で、必要条件ではありません。詳細つり合いを満たさず確率流が回っていても、固有値がすべて実数の遷移行列はあります。
-
-## 固有値を計算する前の判定
-
-$\Joint$ が対称かどうかは、$\jointcomp{i}{j}=\statdist_iP_{ij}$ を作って組になる成分を見比べるだけで確かめられ、固有値を計算する必要はありません。対称なら、3 つの段を通って、$\Pmat$ の固有値はすべて実数だと保証されます。対称でなければ、この方法からは何も言えず、固有値は実数のことも複素数のこともあります。
-
-::: {.check}
-1. $\Joint$ のどこを見れば、定常かどうかと、詳細つり合いがあるかどうかを判定できますか。
-2. 輪の連鎖では、3 つの段のうち、どの段の何が成り立っていませんか。
-
-::: {.callout-note collapse="true" title="答え"}
-1. 定常は、各状態 $i$ で、$\Joint$ の第 $i$ 行の和と第 $i$ 列の和が等しいことです。詳細つり合いは、どの組 $(i,j)$ でも $\jointcomp{i}{j}=\jointcomp{j}{i}$、つまり $\Joint$ が対称であることです。
-2. 成り立っていないのは、1 段めの仮定である詳細つり合いです。1 段め「詳細つり合いがあれば $\Joint$ は対称」そのものは正しく、3 段めの相似も通ります。仮定が無いので固有値が実数だという保証が無くなり、この連鎖では実際に複素数になっています。
+となります。2 行めの等号で $\Joint$ の対称性（詳細つり合い）を使っています。したがって $\lefteig$ は固有値 $\eigval$ の左固有ベクトルです。下の定理は、これをスペクトル分解まで進めたものです。
 :::
-:::
-
-詳細つり合いのときは、右固有ベクトルと左固有ベクトルについても、対称化した行列から言えることがあります。後のページで使うので、下の定理にまとめました。
+:::::
 
 :::: {.claims}
 ::: {#thm-detailed-balance-spectrum}
 ## 詳細つり合いを満たす遷移行列のスペクトル
 
-定常分布 $\statdist$ の成分がすべて正とします。このとき、$\statdist$ と $\Pmat$ が詳細つり合い（@def-detailed-balance）を満たすことは、$\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}$ が対称であることと同じです。
-
-詳細つり合いを満たすとき、次のことが成り立ちます。
+定常分布 $\statdist$ の成分がすべて正とします。このとき、詳細つり合い（@def-detailed-balance）は、対称化した行列 $\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}$ が対称であることと同じです。さらにこのとき、
 
 - $\Pmat$ の固有値 $\eigval_a$ はすべて実数です。
-- 右固有ベクトル $\righteig_a$ は、**$\statdist$ で重みを付けた内積** $\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ について正規直交するように取れます。この内積は、重みの無い内積（@def-inner-product）とは別のものです。
-- そのように取った $\righteig_a$ について、$(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ で決まる行ベクトル $\lefteig_a$ は左固有ベクトルで、$\Pmat=\sum_a\eigval_a\,\righteig_a\lefteig_a$ とスペクトル分解（@def-spectral-decomposition）できます。
+- 右固有ベクトル $\righteig_a$ は、**$\statdist$ で重みを付けた内積** $\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$（重みの無い内積 $\sum_i(\righteig_a)_i(\righteig_b)_i$ とは別物です）について正規直交になるように取れます。
+- 左固有ベクトルは $(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ と取れます。
+- $\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a$ とスペクトル分解（@def-spectral-decomposition）できます。
 :::
 
 ::: {.proof}
-**対称であることとの同値**: 対称化した行列の $(i,j)$ 成分は $\statdist_iP_{ij}/\sqrt{\statdist_i\statdist_j}$、$(j,i)$ 成分は $\statdist_jP_{ji}/\sqrt{\statdist_i\statdist_j}$ です。分母は同じ正の数なので、2 つが等しいことは $\statdist_iP_{ij}=\statdist_jP_{ji}$ と同じです。
+同値: @eq-symmetrize より、対称化した行列の $(i,j)$ 成分は $\jointcomp{i}{j}/\sqrt{\statdist_i\statdist_j}$ で、分母は $i,j$ を入れ替えても変わりません。したがって、この行列が対称であることは $\jointcomp{i}{j}=\jointcomp{j}{i}$（詳細つり合い）と同じです。
 
-**固有値**: 詳細つり合いのとき、対称化した行列は実対称行列なので、固有値は実数です（@prp-real-eigenvalues）。$\det\mathrm{diag}(\statdist)^{1/2}\cdot\det\mathrm{diag}(\statdist)^{-1/2}=1$ なので、その特性多項式は $\det(\Pmat-\eigval\idmat)$ に等しく、固有値は $\Pmat$ と同じです。
+残りの主張: この行列は実対称行列なので、固有値 $\eigval_a$ はすべて実数で（@prp-real-eigenvalues）、互いに直交する長さ 1 の右固有ベクトルがそろいます（@thm-orthonormal-eigenvectors）。それらを $\mathrm{diag}(\statdist)^{1/2}\righteig_a$ の形に書きます（つまり $\righteig_a$ は、その固有ベクトルに左から $\mathrm{diag}(\statdist)^{-1/2}$ を掛けたものです）。
 
-**右固有ベクトル**: @thm-orthonormal-eigenvectors から、対称化した行列には、重みの無い内積について正規直交する右固有ベクトルがそろいます。それを $\mathrm{diag}(\statdist)^{1/2}\righteig_a$ と書きます（$\righteig_a$ は、その固有ベクトルに $\mathrm{diag}(\statdist)^{-1/2}$ を掛けたもの）。固有方程式
-
-$$
-\begin{aligned}
-&\mathrm{diag}(\statdist)^{1/2}\Pmat\,\mathrm{diag}(\statdist)^{-1/2}\\
-&\qquad\mathrm{diag}(\statdist)^{1/2}\righteig_a\\
-&=\eigval_a\,\mathrm{diag}(\statdist)^{1/2}\righteig_a
-\end{aligned}
-$$
-
-に左から $\mathrm{diag}(\statdist)^{-1/2}$ を掛けると $\Pmat\righteig_a=\eigval_a\righteig_a$ です。重みの無い内積は $\sum_i\sqrt{\statdist_i}(\righteig_a)_i\sqrt{\statdist_i}(\righteig_b)_i=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ なので、正規直交であることは、そのまま $\statdist$ で重みを付けた内積での正規直交になります。
-
-**左固有ベクトル**: $\lefteig_a=\trans{\righteig_a}\mathrm{diag}(\statdist)$ です。$\Joint=\mathrm{diag}(\statdist)\Pmat$ が対称なので $\mathrm{diag}(\statdist)\Pmat=\trans{\Pmat}\mathrm{diag}(\statdist)$ で、
-
-$$
-\begin{aligned}
-\lefteig_a\Pmat&=\trans{\righteig_a}\trans{\Pmat}\mathrm{diag}(\statdist)\\
-&=\trans{(\Pmat\righteig_a)}\mathrm{diag}(\statdist)=\eigval_a\lefteig_a
-\end{aligned}
-$$
-
-また $\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ は、$a=b$ なら 1、$a\neq b$ なら 0 です。
-
-**スペクトル分解**: 対称化した行列は、@thm-symmetric-spectral-decomposition から $\sum_a\eigval_a\,\bigl(\mathrm{diag}(\statdist)^{1/2}\righteig_a\bigr)\trans{\bigl(\mathrm{diag}(\statdist)^{1/2}\righteig_a\bigr)}$ と書けます。左から $\mathrm{diag}(\statdist)^{-1/2}$、右から $\mathrm{diag}(\statdist)^{1/2}$ を掛けると、
-
-$$
-\begin{aligned}
-\Pmat&=\sum_a\eigval_a\,\righteig_a\trans{\righteig_a}\mathrm{diag}(\statdist)\\
-&=\sum_a\eigval_a\,\righteig_a\lefteig_a
-\end{aligned}
-$$
-
-対称行列の正規直交する固有ベクトルは固有値が重なってもそろうので、この式も固有値が重なっても成り立ちます。
+- 固有ベクトルの式に左から $\mathrm{diag}(\statdist)^{-1/2}$ を掛けると、$\Pmat\righteig_a=\eigval_a\righteig_a$ になります。
+- 正規直交性（内積は @def-inner-product）は $\sum_i\big(\sqrt{\statdist_i}(\righteig_a)_i\big)\big(\sqrt{\statdist_i}(\righteig_b)_i\big)=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ で、これが $a=b$ のとき 1、$a\ne b$ のとき 0 になります。
+- 左固有ベクトルについては、問い 2 の計算から、$(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ が固有値 $\eigval_a$ の左固有ベクトルになります。しかも $\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ なので、$a=b$ のとき 1、$a\ne b$ のとき 0 です。
+- スペクトル分解: 3 つの $\righteig_b$ は（重み付きで）直交するので 1 次独立で、どんな列ベクトルもその和で書けます。各 $\righteig_b$ に対して $\sum_a\eigval_a\righteig_a(\lefteig_a\righteig_b)=\eigval_b\righteig_b=\Pmat\righteig_b$ が成り立つので、$\Pmat=\sum_a\eigval_a\righteig_a\lefteig_a$ です。
 :::
 ::::
