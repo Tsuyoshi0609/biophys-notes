@@ -1,11 +1,11 @@
 # 固有値と緩和の時間尺度
 
 > 名前: spectrum-timescales
-> 状態: 承認
+> 状態: 下書き
 > 部: statmech
 > 段: 1
 > 前提: markov-chains, eigenvectors, perron-frobenius, detailed-balance
-> 材料: docs/lessons/2026-12-25-spectrum-timescales
+> 材料: docs/lessons/2026-12-26-spectrum-timescales
 
 ## 目的
 
