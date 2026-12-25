@@ -37,7 +37,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
 <link href="../mechanics/index.html" rel="next">
-<link href="../statmech/detailed-balance.html" rel="prev">
+<link href="../statmech/spectrum-timescales.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -122,6 +122,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     ],
     "idmat": "\\mathbf{I}",
     "statdist": "\\pi",
+    "lagtime": "\\tau",
+    "relaxtime": [
+        "t_{#1}",
+        1
+    ],
     "objfun": "f",
     "confun": "g",
     "conval": "b",
@@ -183,7 +188,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
     // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
-    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+    const loaded = () => { show(); setTimeout(show, 600); setTimeout(show, 2000); };
+    frame.addEventListener("load", loaded);
+    // 枠が本文より先に読み込みを終えていると、load はもう来ない。そのときは今合わせる
+    let done = false;
+    try { const d = frame.contentDocument; done = d && d.readyState === "complete" && d.URL !== "about:blank"; } catch (e) {}
+    if (done) loaded();
   });
 });
 </script>
@@ -832,6 +842,11 @@ window.Widgets = (() => {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/spectrum-timescales.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">固有値と緩和の時間尺度</span></a>
   </div>
 </li>
       </ul>
@@ -1483,8 +1498,8 @@ window.Widgets = (() => {
   </script>
 <nav class="page-navigation" aria-label="ページ">
   <div class="nav-page nav-page-previous">
-      <a href="../statmech/detailed-balance.html" class="pagination-link" aria-label="詳細つり合い">
-        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">詳細つり合い</span></span>
+      <a href="../statmech/spectrum-timescales.html" class="pagination-link" aria-label="固有値と緩和の時間尺度">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-title">固有値と緩和の時間尺度</span></span>
       </a>          
   </div>
   <div class="nav-page nav-page-next">

@@ -122,6 +122,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     ],
     "idmat": "\\mathbf{I}",
     "statdist": "\\pi",
+    "lagtime": "\\tau",
+    "relaxtime": [
+        "t_{#1}",
+        1
+    ],
     "objfun": "f",
     "confun": "g",
     "conval": "b",
@@ -183,7 +188,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
     // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
-    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+    const loaded = () => { show(); setTimeout(show, 600); setTimeout(show, 2000); };
+    frame.addEventListener("load", loaded);
+    // 枠が本文より先に読み込みを終えていると、load はもう来ない。そのときは今合わせる
+    let done = false;
+    try { const d = frame.contentDocument; done = d && d.readyState === "complete" && d.URL !== "about:blank"; } catch (e) {}
+    if (done) loaded();
   });
 });
 </script>
@@ -863,6 +873,11 @@ window.Quarto = {
   <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/spectrum-timescales.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">固有値と緩和の時間尺度</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -1042,6 +1057,18 @@ window.Quarto = {
 <td><a href="../statmech/perron-frobenius.html">ペロン–フロベニウスの定理</a></td>
 <td>行ベクトル。遷移行列を右から掛けても変わらない確率ベクトル</td>
 </tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\lagtime\)</span></td>
+<td>ラグ時間（1 ステップの時間の長さ）</td>
+<td><a href="../statmech/spectrum-timescales.html">固有値と緩和の時間尺度</a></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\relaxtime{a}\)</span></td>
+<td>緩和時間</td>
+<td><a href="../statmech/spectrum-timescales.html">固有値と緩和の時間尺度</a></td>
+<td>番号 a は、固有値の番号と同じ。英語では implied timescale とも呼ぶ</td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -1060,7 +1087,7 @@ window.Quarto = {
 <tr class="odd">
 <td style="text-align: center;"><span class="math inline">\(\Expect\)</span></td>
 <td>期待値</td>
-<td><a href="../math/vectors-matrices.html">確率行列による時間発展</a></td>
+<td><a href="../statmech/spectrum-timescales.html">固有値と緩和の時間尺度</a></td>
 <td></td>
 </tr>
 <tr class="even">

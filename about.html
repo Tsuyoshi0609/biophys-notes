@@ -121,6 +121,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     ],
     "idmat": "\\mathbf{I}",
     "statdist": "\\pi",
+    "lagtime": "\\tau",
+    "relaxtime": [
+        "t_{#1}",
+        1
+    ],
     "objfun": "f",
     "confun": "g",
     "conval": "b",
@@ -182,7 +187,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
     // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
-    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+    const loaded = () => { show(); setTimeout(show, 600); setTimeout(show, 2000); };
+    frame.addEventListener("load", loaded);
+    // 枠が本文より先に読み込みを終えていると、load はもう来ない。そのときは今合わせる
+    let done = false;
+    try { const d = frame.contentDocument; done = d && d.readyState === "complete" && d.URL !== "about:blank"; } catch (e) {}
+    if (done) loaded();
   });
 });
 </script>
@@ -833,6 +843,11 @@ window.Widgets = (() => {
   <a href="./statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statmech/spectrum-timescales.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">固有値と緩和の時間尺度</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -960,13 +975,13 @@ window.Widgets = (() => {
 <h2 class="anchored" data-anchor-id="読み進め方">読み進め方</h2>
 <p>いま読めるのは、リンクの付いたページだけです。ほかは「作成予定」と書いてあり、これから足していきます。行の右の棒は、公開したページの割合です。</p>
 <div class="paths">
-<details class="path"><summary><span class="path-name">タンパク質の遅い動き</span><span class="path-goal">短いシミュレーションを集めて、遅い動きをどう推定するか</span><span class="path-count">7 ページ中 4 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:57.1%"></i></span></summary><ol class="path-steps">
+<details class="path"><summary><span class="path-name">タンパク質の遅い動き</span><span class="path-goal">短いシミュレーションを集めて、遅い動きをどう推定するか</span><span class="path-count">7 ページ中 5 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:71.4%"></i></span></summary><ol class="path-steps">
 <li><span class="path-dot" aria-hidden="true">1</span><div class="path-title"><span>運動方程式の数値積分</span><span class="path-later">作成予定</span></div><div class="path-ask">原子の動きを計算しても、遅い動きまでなかなか届かないのはなぜか</div></li>
 <li class="is-ready"><span class="path-dot" aria-hidden="true">2</span><div class="path-title"><a href="math/vectors-matrices.html">確率行列による時間発展</a></div><div class="path-ask">遅い動きを丸ごと計算する代わりに、状態の間の移り変わりとして見ると、少し先に各状態にいる確率をどう求めるか</div></li>
 <li class="is-ready"><span class="path-dot" aria-hidden="true">3</span><div class="path-title"><a href="statmech/markov-chains.html">マルコフ連鎖</a></div><div class="path-ask">短い時間の移り変わりを繰り返せば、ずっと先の確率まで求まるか</div></li>
 <li class="is-ready"><span class="path-dot" aria-hidden="true">4</span><div class="path-title"><a href="math/eigenvectors.html">行列のスペクトル分解</a></div><div class="path-ask">先へ進むと、はじめの状態の影響はどう変わるか。速く消える影響と、長く残る影響をどう分けるか</div></li>
 <li class="is-ready"><span class="path-dot" aria-hidden="true">5</span><div class="path-title"><a href="statmech/perron-frobenius.html">ペロン–フロベニウスの定理</a></div><div class="path-ask">長く残る影響もいつかは消えて、どこから始めても同じ確率に落ち着くか</div></li>
-<li><span class="path-dot" aria-hidden="true">6</span><div class="path-title"><span>固有値と緩和の時間尺度</span><span class="path-later">作成予定</span></div><div class="path-ask">落ち着くまで長く残る影響から、遅い動きにかかる時間をどう読むか</div></li>
+<li class="is-ready"><span class="path-dot" aria-hidden="true">6</span><div class="path-title"><a href="statmech/spectrum-timescales.html">固有値と緩和の時間尺度</a></div><div class="path-ask">落ち着くまで長く残る影響から、遅い動きにかかる時間をどう読むか</div></li>
 <li><span class="path-dot" aria-hidden="true">7</span><div class="path-title"><span>マルコフ状態モデル</span><span class="path-later">作成予定</span></div><div class="path-ask">移り変わりの確率を短いシミュレーションから数えて、遅い動きにかかる時間をどう推定するか</div></li>
 </ol></details>
 <details class="path"><summary><span class="path-name">分子動力学シミュレーション</span><span class="path-goal">原子の動きの計算から、自由エネルギーの地形をどう求めるか</span><span class="path-count">6 ページ中 0 ページ公開</span><span class="path-bar" aria-hidden="true"><i style="width:0.0%"></i></span></summary><ol class="path-steps">

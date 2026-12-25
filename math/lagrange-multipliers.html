@@ -122,6 +122,11 @@ window.MathJax.tex = Object.assign(window.MathJax.tex || {}, {macros: {
     ],
     "idmat": "\\mathbf{I}",
     "statdist": "\\pi",
+    "lagtime": "\\tau",
+    "relaxtime": [
+        "t_{#1}",
+        1
+    ],
     "objfun": "f",
     "confun": "g",
     "conval": "b",
@@ -183,7 +188,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     };
     // 中のページは読み込みの後も式や部品を描くので、少し後にも合わせ直す
-    frame.addEventListener("load", () => { show(); setTimeout(show, 600); setTimeout(show, 2000); });
+    const loaded = () => { show(); setTimeout(show, 600); setTimeout(show, 2000); };
+    frame.addEventListener("load", loaded);
+    // 枠が本文より先に読み込みを終えていると、load はもう来ない。そのときは今合わせる
+    let done = false;
+    try { const d = frame.contentDocument; done = d && d.readyState === "complete" && d.URL !== "about:blank"; } catch (e) {}
+    if (done) loaded();
   });
 });
 </script>
@@ -864,6 +874,11 @@ window.Quarto = {
   <a href="../statmech/detailed-balance.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">詳細つり合い</span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statmech/spectrum-timescales.html" class="sidebar-item-text sidebar-link"><span class="chapter-title">固有値と緩和の時間尺度</span></a>
+  </div>
+</li>
       </ul>
   </li>
         <li class="sidebar-item">
@@ -959,14 +974,15 @@ window.Quarto = {
     <h2 id="toc-title">目次</h2>
    
   <ul>
-  <li><a href="#条件の付いた最大の問題" id="toc-条件の付いた最大の問題" class="nav-link active" data-scroll-target="#条件の付いた最大の問題">条件の付いた最大の問題</a></li>
-  <li><a href="#勾配" id="toc-勾配" class="nav-link" data-scroll-target="#勾配">勾配</a></li>
-  <li><a href="#最大の点での勾配の式" id="toc-最大の点での勾配の式" class="nav-link" data-scroll-target="#最大の点での勾配の式">最大の点での勾配の式</a></li>
-  <li><a href="#ラグランジュ関数" id="toc-ラグランジュ関数" class="nav-link" data-scroll-target="#ラグランジュ関数">ラグランジュ関数</a></li>
-  <li><a href="#未定乗数と最大値の変化" id="toc-未定乗数と最大値の変化" class="nav-link" data-scroll-target="#未定乗数と最大値の変化">未定乗数と最大値の変化</a></li>
-  <li><a href="#条件が-2-つの場合" id="toc-条件が-2-つの場合" class="nav-link" data-scroll-target="#条件が-2-つの場合">条件が 2 つの場合</a></li>
-  <li><a href="#最大と言い切れる場合" id="toc-最大と言い切れる場合" class="nav-link" data-scroll-target="#最大と言い切れる場合">最大と言い切れる場合</a></li>
-  <li><a href="#出典" id="toc-出典" class="nav-link" data-scroll-target="#出典">出典</a></li>
+  <li><a href="#代入による解き方" id="toc-代入による解き方" class="nav-link active" data-scroll-target="#代入による解き方">代入による解き方</a></li>
+  <li><a href="#手順の-μ-と最大値の傾き" id="toc-手順の-μ-と最大値の傾き" class="nav-link" data-scroll-target="#手順の-μ-と最大値の傾き">手順の μ と最大値の傾き</a></li>
+  <li><a href="#直線に沿う-1-次の変化" id="toc-直線に沿う-1-次の変化" class="nav-link" data-scroll-target="#直線に沿う-1-次の変化">直線に沿う 1 次の変化</a></li>
+  <li><a href="#df-μ-dgμ-が傾きになる理由" id="toc-df-μ-dgμ-が傾きになる理由" class="nav-link" data-scroll-target="#df-μ-dgμ-が傾きになる理由">df = μ dg：μ が傾きになる理由</a></li>
+  <li><a href="#停留点と最大の点" id="toc-停留点と最大の点" class="nav-link" data-scroll-target="#停留点と最大の点">停留点と最大の点</a></li>
+  <li><a href="#gx-0-が要る所" id="toc-gx-0-が要る所" class="nav-link" data-scroll-target="#gx-0-が要る所">∇g(x*) ≠ 0 が要る所</a></li>
+  <li><a href="#制約が-2-つ以上のとき" id="toc-制約が-2-つ以上のとき" class="nav-link" data-scroll-target="#制約が-2-つ以上のとき">制約が 2 つ以上のとき</a></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a></li>
+  <li><a href="#主張" id="toc-主張" class="nav-link" data-scroll-target="#主張">主張</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/edit/main/math/lagrange-multipliers.qmd" class="toc-action"><i class="bi bi-github"></i>編集</a></li><li><a href="https://github.com/Tsuyoshi0609/biophys-notes/issues/new" class="toc-action"><i class="bi empty"></i>問題を報告</a></li></ul></div></nav>
     </div>
@@ -993,402 +1009,339 @@ window.Quarto = {
 </header>
 
 
-<p>条件の付いた最大・最小の問題を、授業では「変数を 1 つ足して、すべての変数で偏微分し、0 と置く」と解きます。手順は覚えても、なぜ変数を足すと答えが出るのか、足した変数が何を表すのかは、言えないことが多いと思います。</p>
-<p><strong>足した変数は、条件の値を少し変えたとき、最大値がどれだけの割合で変わるかを表す数です。</strong> 例を解きながら、そう言える理由を確かめます。</p>
-<section id="条件の付いた最大の問題" class="level2">
-<h2 class="anchored" data-anchor-id="条件の付いた最大の問題">条件の付いた最大の問題</h2>
-<p>例として、次の問題を考えます。式と値は、例として決めました。</p>
-<dl>
-<dt>最大にする関数</dt>
-<dd>
-<span class="math inline">\(\objfun(\colvec)=3\colvec_1+4\colvec_2\)</span>
-</dd>
-<dt>条件</dt>
-<dd>
-<span class="math inline">\(\confun(\colvec)=\colvec_1^2+\colvec_2^2=25\)</span>
-</dd>
-<dt>範囲</dt>
-<dd>
-<span class="math inline">\(\colvec_1&gt;0,\ \colvec_2&gt;0\)</span>（円の全体を使う場合は、最大と言い切れる場合の節で扱います）
-</dd>
-</dl>
-<p><span class="math inline">\(\colvec\)</span> は、<span class="math inline">\(\colvec_1\)</span> と <span class="math inline">\(\colvec_2\)</span> を縦に並べた列ベクトルです。<span class="math inline">\(\confun\)</span> を条件の関数、右辺の 25 を条件の値と呼び、条件の値を <span class="math inline">\(\conval\)</span> と書きます。</p>
-<p>1 変数の関数なら、微分が 0 になる点を探します。この <span class="math inline">\(\objfun\)</span> の偏微分は、どの点でも 3 と 4 で、0 になる点はありません。条件が無ければ、<span class="math inline">\(\objfun\)</span> はいくらでも大きくなります。</p>
-<p>条件があると、選べる点は、原点からの距離が <span class="math inline">\(\sqrt{25}=5\)</span> の弧の上に限られます。この弧を、条件の曲線と呼ぶことにします。<span class="math inline">\(\objfun\)</span> の値が等しい点を結んだ線を、<span class="math inline">\(\objfun\)</span> の<span id="term-contour-line" class="term"><strong>等高線</strong></span>（<span lang="en">contour line</span>）と呼びます。この <span class="math inline">\(\objfun\)</span> の等高線は、<span class="math inline">\(3\colvec_1+4\colvec_2\)</span> が一定の直線なので、どれも平行です。条件の曲線に、等高線を何本か重ねます。</p>
-<div id="cell-fig-contours" class="cell" data-execution_count="2">
-<div class="cell-output cell-output-display">
-<div id="fig-contours" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-contours-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lagrange-multipliers_files/figure-html/fig-contours-output-1.png" width="506" height="445" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-contours-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;1: 水色の弧が条件の曲線、緑の直線が <span class="math inline">\(f\)</span> の等高線です。直線の端の数は、その直線の上での <span class="math inline">\(f\)</span> の値です。曲がった矢印は、条件の曲線に沿って <span class="math inline">\(f\)</span> が増える向きです。破線は値が 28 の等高線です。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>P (4.8, 1.4) と Q (1.4, 4.8) は、条件の曲線の上の、A でない 2 点です。P の値は <span class="math inline">\(3\times4.8+4\times1.4=20\)</span>、Q の値は 23.4 です。P と Q では、等高線が条件の曲線を横切ります。どちらの点からも、条件の曲線に沿って A の側へ動くと、もっと大きい値の等高線へ移るので、<span class="math inline">\(\objfun\)</span> が増えます。A では、<span class="math inline">\(\objfun=25\)</span> の等高線が、条件の曲線に接します。値が 28 の等高線は、条件の曲線に届きません。A での値 25 は、条件の値 25 とたまたま同じ数で、2 つにつながりはありません。</p>
-<p><strong>最大の点 A では、等高線が条件の曲線に接します。</strong> この「接する」を、計算に使える式にします。</p>
+<p>制約の無い問題では、関数を最大にする点の候補を「勾配が 0 になる点」として探せます。ところが「<span class="math inline">\(x_1 + 2x_2 = 4\)</span> を守ったまま <span class="math inline">\(\objfun\)</span> を最大にする」のように制約 <span class="math inline">\(\confun (\colvec) = \conval\)</span> が付くと、勾配が 0 になる点が制約を満たすとは限りません。</p>
+<p>こうした問題を解くために、ラグランジュ関数を作って偏微分を 0 にする手順（<span id="term-method-of-lagrange-multipliers" class="term"><strong>ラグランジュの未定乗数法</strong></span>（<span lang="en">method of Lagrange multipliers</span>））を習った人もいるでしょう。この手順では、点 <span class="math inline">\(\colvec\)</span> と一緒に未定乗数 <span class="math inline">\(\multiplier\)</span> という数も求まります。そして答えの点が出たら、<span class="math inline">\(\multiplier\)</span> はふつう捨てられます。</p>
+<p><span class="math inline">\(\multiplier\)</span> は、本当に捨ててよい補助の数なのでしょうか。これを確かめるために、制約の値 <span class="math inline">\(\conval\)</span> を少し変えると最大値がどれだけ変わるかを調べ、その結果を <span class="math inline">\(\multiplier\)</span> と比べてみます。</p>
+<hr>
+<section id="代入による解き方" class="level2">
+<h2 class="anchored" data-anchor-id="代入による解き方">代入による解き方</h2>
+<p>例として、次の <span class="math inline">\(\objfun\)</span> を、制約 <span class="math inline">\(\confun (\colvec) = \conval\)</span> のもとで最大にします。</p>
+<p><span class="math display">\[
+\begin{gathered}\objfun (\colvec) = 4 - (x_1-2)^2 - (x_2-2)^2\\ \confun (\colvec) = x_1 + 2x_2\end{gathered}
+\]</span></p>
+<p><span class="math inline">\(\objfun\)</span> は点 <span class="math inline">\((2,2)\)</span> から離れるほど小さくなるので、<span class="math inline">\(\objfun\)</span> の<span id="term-contour-line" class="term"><strong>等高線</strong></span>（<span lang="en">contour line</span>）（<span class="math inline">\(\objfun\)</span> の値が等しい点を結んだ線）は <span class="math inline">\((2,2)\)</span> を中心とする円になります。<span id="term-gradient" class="term"><strong>勾配</strong></span>（<span lang="en">gradient</span>） <span class="math inline">\(\gradof  \objfun  = (\partial \objfun/\partial x_1,\ \partial \objfun/\partial x_2)\)</span> は偏微分を並べたベクトルで、制約が無ければ、勾配が 0 になる点は中心 <span class="math inline">\((2,2)\)</span> だけで、そこでの値 4 が最大値です。ところが中心では <span class="math inline">\(\confun  = 2 + 2\cdot 2 = 6\)</span> です。そのため <span class="math inline">\(\conval  = 4\)</span> のとき、中心は直線 <span class="math inline">\(\confun (\colvec) = 4\)</span> の上にありません。</p>
+<p>ただし、制約が直線なら、知っている方法で解けます。制約を <span class="math inline">\(x_1\)</span> について解くと <span class="math inline">\(x_1 = \conval  - 2x_2\)</span> です。これを <span class="math inline">\(\objfun\)</span> に代入すると、<span class="math inline">\(\objfun\)</span> は <span class="math inline">\(x_2\)</span> だけの関数になります。</p>
+<p><span class="math display">\[
+\objfun  = 4 - (\conval  - 2x_2 - 2)^2 - (x_2 - 2)^2
+\]</span></p>
+<p>これを <span class="math inline">\(x_2\)</span> で微分して 0 とおきます。</p>
+<p><span class="math display">\[
+\begin{gathered}4\conval  - 10x_2 - 4 = 0\\ \Longrightarrow\\ x_2 = 0.4\conval  - 0.4\\ x_1 = \conval  - 2x_2 = 0.2\conval  + 0.8\end{gathered}
+\]</span></p>
+<details>
+<summary>
+微分の計算
+</summary>
+<p>合成関数の微分から、<span class="math inline">\(-(\conval -2x_2-2)^2\)</span> を <span class="math inline">\(x_2\)</span> で微分すると <span class="math inline">\(-2(\conval -2x_2-2)\cdot(-2) = 4(\conval -2x_2-2)\)</span> になります。<span class="math inline">\(-(x_2-2)^2\)</span> を微分すると <span class="math inline">\(-2(x_2-2)\)</span> です。2 つを足すと <span class="math inline">\(4\conval  - 8x_2 - 8 - 2x_2 + 4 = 4\conval  - 10x_2 - 4\)</span> です。もう一度微分すると <span class="math inline">\(-10\)</span> になります。</p>
+</details>
+<p>2 階の微分は <span class="math inline">\(-10\)</span> で、負の定数です。つまりこの <span class="math inline">\(x_2\)</span> の関数は下に開いた放物線なので、微分が 0 になる点が最大です。これで、直線 <span class="math inline">\(\confun (\colvec) = \conval\)</span> の上で <span class="math inline">\(\objfun\)</span> を最大にする点が求まりました。この点を <span class="math inline">\(\colvec^*(\conval)\)</span> と書きます。</p>
+<p>最大値も <span class="math inline">\(\conval\)</span> の式で書けます。中心からのずれは</p>
+<p><span class="math display">\[
+\begin{aligned}\colvec^*(\conval) - (2,2) &amp;= (0.2\conval  - 1.2,\ 0.4\conval  - 2.4)\\ &amp;= \bigl(-0.2(6-\conval),\ -0.4(6-\conval)\bigr)\end{aligned}
+\]</span></p>
+<p>で、その長さの 2 乗は <span class="math inline">\((0.04 + 0.16)(6-\conval)^2 = (6-\conval)^2/5\)</span> です。よって最大値は次のようになります。</p>
+<p><span class="math display">\[
+\objfun (\colvec^*(\conval)) = 4 - \frac{(6-\conval)^2}{5}
+\]</span></p>
+<p><span class="math inline">\(\conval  = 4\)</span> なら、最大の点は <span class="math inline">\((1.6,\ 1.2)\)</span>、最大値は <span class="math inline">\(4 - 4/5 = 3.2\)</span> です。</p>
+<hr>
 </section>
-<section id="勾配" class="level2">
-<h2 class="anchored" data-anchor-id="勾配">勾配</h2>
-<p>道具として、関数の変化を 1 つの列ベクトルで表します。</p>
-<p>点 <span class="math inline">\(\colvec\)</span> から、成分の小さい列ベクトル <span class="math inline">\(d\)</span> だけ動きます。偏微分は、1 つの成分だけを動かしたときの変化の割合です。偏微分が連続なら、<span class="math inline">\(\objfun\)</span> の変化は、成分ごとの変化を足した値で近似できます。</p>
+<section id="手順の-μ-と最大値の傾き" class="level2">
+<h2 class="anchored" data-anchor-id="手順の-μ-と最大値の傾き">手順の μ と最大値の傾き</h2>
+<p>では、習った手順はこの答えとどう関係するのでしょうか。ここでは手順を <span class="math inline">\(\conval\)</span> を文字のまま実行し、答えを、代入で解いた答えと並べてみます。なぜこの手順なのかは、後の節で解きます。</p>
+<p>手順では、まず次の<span id="term-lagrangian-function" class="term"><strong>ラグランジュ関数</strong></span>（<span lang="en">Lagrangian function</span>）を作ります。</p>
 <p><span class="math display">\[
-\begin{aligned}\objfun(\colvec+d)-\objfun(\colvec)&amp;\approx\frac{\partial \objfun}{\partial \colvec_1}d_1+\frac{\partial \objfun}{\partial \colvec_2}d_2\\&amp;=\trans{\gradof\objfun}\,d\end{aligned}
+\Lagfun (\colvec, \multiplier) = \objfun (\colvec) - \multiplier \,\bigl(\confun (\colvec) - \conval \bigr)
 \]</span></p>
-<p>偏微分を縦に並べた列ベクトル <span class="math inline">\(\gradof\objfun\)</span> を、<span class="math inline">\(\objfun\)</span> の<span id="term-gradient" class="term"><strong>勾配</strong></span>（<span lang="en">gradient</span>）と呼びます。右辺の <span class="math inline">\(\trans{\gradof\objfun}\,d\)</span> は、勾配と <span class="math inline">\(d\)</span> の<a href="../math/symmetric-matrices.html#term-inner-product">内積</a>です（<span class="math inline">\(\mathsf T\)</span> は<a href="../math/vectors-matrices.html#term-transpose">転置</a>の印）。</p>
+<p>次に、<span class="math inline">\(x_1\)</span>・<span class="math inline">\(x_2\)</span>・<span class="math inline">\(\multiplier\)</span> についての偏微分をすべて 0 とおきます。</p>
 <p><span class="math display">\[
-\gradof\objfun=\begin{pmatrix}\partial \objfun/\partial \colvec_1\\ \partial \objfun/\partial \colvec_2\end{pmatrix}
+\begin{gathered}\frac{\partial \Lagfun}{\partial x_1} = -2(x_1-2) - \multiplier  = 0\\ \frac{\partial \Lagfun}{\partial x_2} = -2(x_2-2) - 2\multiplier  = 0\\ \frac{\partial \Lagfun}{\partial \multiplier} = -\bigl(\confun (\colvec) - \conval \bigr) = 0\end{gathered}
 \]</span></p>
-<p><strong><span class="math inline">\(\objfun\)</span> の変化は、勾配と動きの内積でほぼ決まります。</strong> だから、<span class="math inline">\(\gradof\objfun\)</span> に垂直に動くと、内積は 0 なので、<span class="math inline">\(\objfun\)</span> はほとんど変わりません。<span class="math inline">\(\gradof\objfun\)</span> が 0 でない点では、<span class="math inline">\(\objfun\)</span> の等高線は <span class="math inline">\(\gradof\objfun\)</span> に垂直です（<span class="math inline">\(\gradof\objfun=0\)</span> なら、どの向きでも内積が 0 で、向きが決まりません）。</p>
-<details class="claims"><summary>この節の定義</summary>
-<div class="claims">
-<div id="def-gradient" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 1 (勾配)</strong></span> 成分が実数の列ベクトル <span class="math inline">\(\colvec\)</span> の関数 <span class="math inline">\(\objfun\)</span> が偏微分を持つとき、偏微分を縦に並べた列ベクトル</p>
-<p><span id="eq-gradient"><span class="math display">\[
-\gradof\objfun(\colvec)=\begin{pmatrix}\partial \objfun/\partial \colvec_1\\ \vdots\\ \partial \objfun/\partial \colvec_n\end{pmatrix}
-\tag{1}\]</span></span></p>
-<p>を、<span class="math inline">\(\colvec\)</span> での <span class="math inline">\(\objfun\)</span> の勾配と呼びます。偏微分が連続なら、小さい列ベクトル <span class="math inline">\(d\)</span> について <span class="math inline">\(\objfun(\colvec+d)-\objfun(\colvec)=\trans{\gradof\objfun(\colvec)}\,d+o(|d|)\)</span> です。</p>
-</div>
-</div>
-</details>
-</section>
-<section id="最大の点での勾配の式" class="level2">
-<h2 class="anchored" data-anchor-id="最大の点での勾配の式">最大の点での勾配の式</h2>
-<p>条件の曲線は、<span class="math inline">\(\confun\)</span> の値が 25 の点を結んだ線です。つまり、<span class="math inline">\(\confun\)</span> の等高線の 1 本です。だから、条件の曲線は <span class="math inline">\(\gradof\confun\)</span> に垂直です。<strong>条件を満たしたまま少し動ける向きは、<span class="math inline">\(\gradof\confun\)</span> に垂直な向きだけです。</strong></p>
-<p>その向きに動いたとき、<span class="math inline">\(\objfun\)</span> がどう変わるかを、P で調べます。<span class="math inline">\(\gradof\confun\)</span> は、偏微分 <span class="math inline">\(2\colvec_1\)</span> と <span class="math inline">\(2\colvec_2\)</span> に P の座標を入れて求めます。</p>
-<p><span class="math display">\[\gradof\objfun=\begin{pmatrix}3\\ 4\end{pmatrix},\quad \gradof\confun=\begin{pmatrix}9.6\\ 2.8\end{pmatrix}\]</span></p>
-<p><span class="math inline">\(u\)</span> は、P で条件の曲線に沿って A の側へ向かう、長さ 1 の列ベクトルです。<span class="math inline">\(\gradof\confun\)</span> をその長さ <span class="math inline">\(\sqrt{9.6^2+2.8^2}=10\)</span> で割った <span class="math inline">\(\trans{(0.96,\ 0.28)}\)</span> を、左回りに 90° 回して（<span class="math inline">\((a,b)\)</span> を <span class="math inline">\((-b,a)\)</span> に替えて）作ります。右回りに回すと、逆の (5, 0) の側を向きます。</p>
-<p><span class="math display">\[u=\begin{pmatrix}-0.28\\ 0.96\end{pmatrix}\]</span></p>
-<p><span class="math display">\[\begin{aligned}\trans{\gradof\confun}u&amp;=9.6\times(-0.28)+2.8\times0.96\\&amp;=0\\[4pt] \trans{\gradof\objfun}u&amp;=3\times(-0.28)+4\times0.96\\&amp;=3\end{aligned}\]</span></p>
-<p>1 つめの内積が 0 なので、<span class="math inline">\(u\)</span> は条件を保つ向きです。2 つめの内積は 3 です。だから、条件の曲線に沿って <span class="math inline">\(u\)</span> の側へ 0.1 だけ動くと、<span class="math inline">\(\objfun\)</span> は約 0.3 増えます。逆の向きに動くと、約 0.3 減ります。条件を満たしたまま、増やすことも減らすこともできるので、<strong>P は最大の点でも最小の点でもありません。</strong></p>
-<p><span class="math inline">\(\gradof\objfun\)</span> のうち、条件を保つ動きに効くのは、曲線に沿った成分 <span class="math inline">\((\trans{\gradof\objfun}u)\,u\)</span> だけです。残りは <span class="math inline">\(u\)</span> に垂直で、変数が 2 つなので <span class="math inline">\(\gradof\confun\)</span> に平行です。だから、条件を保つ動きとの内積が 0 です。</p>
-<p>下の部品では、条件の曲線の上の点を引いて動かせます。<strong><span class="math inline">\(\gradof\objfun\)</span> の、曲線に沿った成分が 0 になる点と、右のグラフの頂上が、同じ点であること</strong>を確かめてください。</p>
-<div id="widget-along" class="widget">
-
-</div>
-<p>P で起きたことは、この例に限りません。<strong><span class="math inline">\(\gradof\objfun\)</span> が <span class="math inline">\(\gradof\confun\)</span> と平行でなければ、曲線に沿った成分が残り、その向きに動くと <span class="math inline">\(\objfun\)</span> が増え、逆に動くと減ります。</strong> だから、最大の点でも最小の点でも、沿った成分は 0 で、<span class="math inline">\(\gradof\objfun\)</span> は <span class="math inline">\(\gradof\confun\)</span> の定数倍です。</p>
-<p><span class="math display">\[
-\gradof\objfun(\colvec^*)=\multiplier\,\gradof\confun(\colvec^*)
-\]</span></p>
-<p><span class="math inline">\(\colvec^*\)</span> は、条件のもとでの最大か最小の点です。理由の中で比べたのは近くの点だけなので、条件を満たす近くの点の中での最大・最小（極大・極小）でもかまいません。この倍率 <span class="math inline">\(\multiplier\)</span>（勾配の式を満たす点ごとに決まる 1 つの数）を、<span id="term-lagrange-multiplier" class="term"><strong>未定乗数</strong></span>（<span lang="en">Lagrange multiplier</span>）と呼び、この式を勾配の式と呼びます。図で見た「等高線が条件の曲線に接する」は、式では、2 つの勾配が平行だということです。</p>
-<p>この式が言えるのは、<span class="math inline">\(\objfun\)</span> と <span class="math inline">\(\confun\)</span> の偏微分が連続で、<span class="math inline">\(\gradof\confun(\colvec^*)\)</span> が 0 でないときです。このとき、<span class="math inline">\(\colvec^*\)</span> の近くの条件の曲線は、途切れも折れもしない 1 本の曲線で、<span class="math inline">\(\gradof\confun\)</span> に垂直な向きに実際に進めます（陰関数定理。たとえば <span class="math inline">\(\partial\confun/\partial\colvec_2\ne0\)</span> なら、条件の式を解いて <span class="math inline">\(\colvec_2\)</span> を <span class="math inline">\(\colvec_1\)</span> の微分できる関数として書けます）。<span class="math inline">\(\gradof\confun\)</span> が 0 の点では、条件を保つ向きが「<span class="math inline">\(\gradof\confun\)</span> に垂直な向き」と決まらず、上の理由が使えません。</p>
-<details class="claims"><summary>この節の定義と定理</summary>
-<div class="claims">
-<div id="def-lagrange-multiplier" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 2 (未定乗数)</strong></span> 条件 <span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span>（<span class="math inline">\(j=1,\dots,m\)</span>）を満たす点 <span class="math inline">\(\colvec^*\)</span> で、勾配（<a href="#def-gradient" class="quarto-xref">定義&nbsp;<span>1</span></a>）について</p>
-<p><span id="eq-gradient-condition"><span class="math display">\[
-\gradof\objfun(\colvec^*)=\sum_{j=1}^{m}\multiplier_j\,\gradof\confun_j(\colvec^*)
-\tag{2}\]</span></span></p>
-<p>を満たす数の組 <span class="math inline">\(\multiplier_1,\dots,\multiplier_m\)</span> を、<span class="math inline">\(\colvec^*\)</span> での未定乗数と呼びます。</p>
-</div>
-<div id="thm-constraint-curve" class="cited theorem" data-source="Lebl, Basic Analysis, Theorem 8.5.6（陰関数定理）から">
-<p><span class="theorem-title"><strong>定理 1 (条件を満たす曲線)</strong></span> <span class="math inline">\(\confun_j\)</span>（<span class="math inline">\(j=1,\dots,m\)</span>）が連続な偏微分を持ち、条件を満たす点 <span class="math inline">\(\colvec^*\)</span> で <span class="math inline">\(\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)\)</span> が<a href="../math/eigenvectors.html#term-linear-independence">線形独立</a>（どれも、残りの定数倍の和で書けない）だとします。どの <span class="math inline">\(j\)</span> でも <span class="math inline">\(\trans{\gradof\confun_j(\colvec^*)}d=0\)</span> となる列ベクトル <span class="math inline">\(d\)</span> ごとに、条件を満たす点だけを通り、<span class="math inline">\(t=0\)</span> で <span class="math inline">\(\colvec^*\)</span> を通り、そこでの微分が <span class="math inline">\(d\)</span> になる、微分できる曲線 <span class="math inline">\(\colvec(t)\)</span> があります。</p>
-<p><em>出典: Lebl, Basic Analysis, Theorem 8.5.6（陰関数定理）から</em></p>
-</div>
-<div id="thm-lagrange-condition" class="theorem">
-<p><span class="theorem-title"><strong>定理 2 (最大・最小の点での勾配の式)</strong></span> <span class="math inline">\(\objfun\)</span> と <span class="math inline">\(\confun_j\)</span>（<span class="math inline">\(j=1,\dots,m\)</span>）が連続な偏微分を持つとします。<span class="math inline">\(\colvec^*\)</span> が条件 <span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span> のもとでの極大か極小の点（条件を満たす近くの点の中で、最大か最小の点）で、<span class="math inline">\(\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)\)</span> が線形独立なら、<a href="#eq-gradient-condition" class="quarto-xref">式&nbsp;<span>2</span></a> を満たす未定乗数（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>2</span></a>）が、ただ 1 組あります。条件が 1 つなら、線形独立は <span class="math inline">\(\gradof\confun(\colvec^*)\ne0\)</span> のことです。</p>
-</div>
-<div class="proof">
-<p><span class="proof-title"><em>証明</em>. </span></p>
-<details class="proof-fold"><summary>証明</summary>
-<p>どの <span class="math inline">\(j\)</span> でも <span class="math inline">\(\trans{\gradof\confun_j(\colvec^*)}d=0\)</span> となる <span class="math inline">\(d\)</span> を 1 つ取ります。<a href="#thm-constraint-curve" class="quarto-xref">定理&nbsp;<span>1</span></a> の曲線 <span class="math inline">\(\colvec(t)\)</span> に沿った <span class="math inline">\(\objfun(\colvec(t))\)</span> は、<span class="math inline">\(t=0\)</span> で極大か極小になる 1 変数の関数なので、微分は 0 です。合成関数の微分と <a href="#eq-gradient" class="quarto-xref">式&nbsp;<span>1</span></a> から、<span class="math inline">\(\trans{\gradof\objfun(\colvec^*)}d=0\)</span> です。</p>
-<p><span class="math inline">\(\gradof\objfun(\colvec^*)=\sum_j\multiplier_j\gradof\confun_j(\colvec^*)+r\)</span> と分けます。<span class="math inline">\(r\)</span> は、どの <span class="math inline">\(\gradof\confun_j(\colvec^*)\)</span> とも内積が 0 の残りです（<span class="math inline">\(\gradof\confun_j(\colvec^*)\)</span> の張る空間への直交射影の残り）。<span class="math inline">\(d=r\)</span> と選べるので、<span class="math inline">\(0=\trans{\gradof\objfun(\colvec^*)}r=\trans{r}r\)</span> となり、<span class="math inline">\(r=0\)</span> です。だから未定乗数があります。2 組あれば、差を係数にした <span class="math inline">\(\gradof\confun_j(\colvec^*)\)</span> の和が 0 になり、線形独立なので差はすべて 0 です。</p>
-</details>
-</div>
-</div>
-</details>
-</section>
-<section id="ラグランジュ関数" class="level2">
-<h2 class="anchored" data-anchor-id="ラグランジュ関数">ラグランジュ関数</h2>
-<p>最大の点を、計算で求めます。知りたいのは <span class="math inline">\(\colvec_1\)</span> と <span class="math inline">\(\colvec_2\)</span> ですが、勾配の式には、値の分からない <span class="math inline">\(\multiplier\)</span> も入っています。未知数は 3 つで、式も 3 本あります。</p>
-<p><span class="math display">\[
-\begin{aligned}3&amp;=\multiplier\cdot 2\colvec_1 &amp;&amp;\text{（勾配の式）}\\ 4&amp;=\multiplier\cdot 2\colvec_2 &amp;&amp;\text{（勾配の式）}\\ \colvec_1^2+\colvec_2^2&amp;=25 &amp;&amp;\text{（条件）}\end{aligned}
-\]</span></p>
-<p>この 3 本を、1 つの関数の偏微分にまとめたものが、<span id="term-lagrangian-function" class="term"><strong>ラグランジュ関数</strong></span>（<span lang="en">Lagrangian function</span>）です。</p>
-<p><span class="math display">\[
-\Lagfun(\colvec,\multiplier)=\objfun(\colvec)-\multiplier\,\bigl(\confun(\colvec)-\conval\bigr)
-\]</span></p>
-<p><span class="math inline">\(\Lagfun\)</span> の偏微分をすべて 0 と置くと、上の 3 本に戻ります（<span class="math inline">\(\multiplier\)</span> の前の符号を負にした理由は、次の節で分かります）。</p>
-<ul>
-<li><span class="math inline">\(\colvec\)</span> の成分で偏微分して 0 と置くと、勾配の式 <span class="math inline">\(\gradof\objfun-\multiplier\gradof\confun=0\)</span> になります</li>
-<li><span class="math inline">\(\multiplier\)</span> で偏微分して 0 と置くと、条件の式 <span class="math inline">\(\confun-\conval=0\)</span> になります</li>
-</ul>
-<p><strong>変数を足すのは、勾配の式と条件を、同じ「偏微分が 0」の形で書くためです。</strong> 答えが出る理由は勾配の式のほうで、<span class="math inline">\(\Lagfun\)</span> は、それと条件をまとめて書く道具です。 こうして最大・最小の点の候補を求める方法を、<span id="term-method-of-lagrange-multipliers" class="term"><strong>ラグランジュの未定乗数法</strong></span>（<span lang="en">method of Lagrange multipliers</span>）と呼びます。探すのは偏微分がすべて 0 になる点です。<span class="math inline">\(\Lagfun\)</span> の最大を探すのではありません。<span class="math inline">\(\confun\ne\conval\)</span> の点では、<span class="math inline">\(\multiplier\)</span> を大きくするか小さくすれば、<span class="math inline">\(\Lagfun\)</span> はいくらでも大きくなるからです。</p>
-<p>未定乗数を <span class="math inline">\(\eigval\)</span> と書く本もあります。</p>
-<p>例の 3 本を解きます。</p>
-<ol type="1">
-<li>はじめの 2 本から、<span class="math inline">\(\multiplier\ne0\)</span>（<span class="math inline">\(\multiplier=0\)</span> なら <span class="math inline">\(3=0\)</span> になる）で、<span class="math inline">\(\colvec_1=1.5/\multiplier\)</span>、<span class="math inline">\(\colvec_2=2/\multiplier\)</span> です</li>
-<li>条件に入れると、<span class="math inline">\((1.5^2+2^2)/\multiplier^2=25\)</span> なので、<span class="math inline">\(\multiplier^2=0.25\)</span> です</li>
-<li><span class="math inline">\(\colvec_1\)</span> と <span class="math inline">\(\colvec_2\)</span> は正なので、<span class="math inline">\(\multiplier=0.5\)</span> です。点は A (3, 4) で、<span class="math inline">\(\objfun\)</span> の値は <span class="math inline">\(3\times3+4\times4=25\)</span> です</li>
-</ol>
-<p>この方法で出るのは候補です。A が最大であることは、最大と言い切れる場合の節で確かめます。</p>
-<details class="claims"><summary>この節の定義</summary>
-<div class="claims">
-<div id="def-lagrange-function" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 3 (ラグランジュ関数)</strong></span> 条件 <span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span>（<span class="math inline">\(j=1,\dots,m\)</span>）のもとで <span class="math inline">\(\objfun\)</span> を最大・最小にする問題で、</p>
-<p><span id="eq-lagrange-function"><span class="math display">\[
-\Lagfun(\colvec,\multiplier_1,\dots,\multiplier_m)=\objfun(\colvec)-\sum_{j=1}^{m}\multiplier_j\,\bigl(\confun_j(\colvec)-\conval_j\bigr)
-\tag{3}\]</span></span></p>
-<p>をラグランジュ関数と呼びます。<span class="math inline">\(\colvec\)</span> の成分についての偏微分がすべて 0 であることは <a href="#eq-gradient-condition" class="quarto-xref">式&nbsp;<span>2</span></a>（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>2</span></a>）と、<span class="math inline">\(\multiplier_j\)</span> についての偏微分がすべて 0 であることは条件と、同じです。</p>
-</div>
-</div>
-</details>
-</section>
-<section id="未定乗数と最大値の変化" class="level2">
-<h2 class="anchored" data-anchor-id="未定乗数と最大値の変化">未定乗数と最大値の変化</h2>
-<p>条件の値 <span class="math inline">\(\conval\)</span> を、25 から 26 に変えます。新しい最大値を知るには、3 本の式をまた解くのでしょうか。A での勾配の式を使うと、解き直さずに見積もれます。</p>
-<p>A から小さい列ベクトル <span class="math inline">\(d\)</span> だけ動くと、<span class="math inline">\(\objfun\)</span> の変化は約 <span class="math inline">\(\trans{\gradof\objfun}d\)</span> です。A では <span class="math inline">\(\gradof\objfun=\multiplier\gradof\confun\)</span> なので、次の式が成り立ちます。</p>
-<p><span class="math display">\[
-\underbrace{\trans{\gradof\objfun}\,d}_{\displaystyle\small\text{$\objfun$ の変化}}=\multiplier\,\underbrace{\trans{\gradof\confun}\,d}_{\displaystyle\small\text{$\confun$ の変化}}
-\]</span></p>
-<p><strong>A から少し動くとき、<span class="math inline">\(\objfun\)</span> の変化は、どの向きでも <span class="math inline">\(\confun\)</span> の変化の約 <span class="math inline">\(\multiplier\)</span> 倍です。</strong> <span class="math inline">\(\confun\)</span> を変えない動きなら、<span class="math inline">\(\objfun\)</span> もほとんど変わりません。</p>
-<p>条件の値を 1 増やすと、最大の点は、<span class="math inline">\(\confun\)</span> が 1 増えた所へ動きます。どちらへ動くかを知らなくても、新しい最大の点が A の近くにあり、1 が小さいとみなせれば、<span class="math inline">\(\objfun\)</span> は約 <span class="math inline">\(\multiplier\times1\)</span> 増えると分かります。どれだけずれるかは、下で確かめます。この例では <span class="math inline">\(\multiplier=0.5\)</span> なので、見積もりは <span class="math inline">\(25+0.5\times1=25.5\)</span> です。</p>
-<p><strong>未定乗数は、条件の値を動かしたときの、最大値の変化の割合です。</strong> <span class="math inline">\(\objfun^*(\conval)\)</span> を、条件の値が <span class="math inline">\(\conval\)</span> のときの最大値（最小の問題なら最小値）とします。</p>
-<p><span class="math display">\[
-\frac{d\objfun^*}{d\conval}=\multiplier
-\]</span></p>
-<p>これが言えるのは、勾配の式が言える前提に加えて、条件の値を変えたとき、最大の点が <span class="math inline">\(\conval\)</span> について微分できるように動くときです。この例で成り立つことは、下で解き直して確かめます。割合は「<span class="math inline">\(\confun\)</span> を 1 増やしたとき」のものなので、同じ条件を <span class="math inline">\(2\confun=2\conval\)</span> と書き直すと、<span class="math inline">\(\multiplier\)</span> は半分になります。<span class="math inline">\(\Lagfun\)</span> で <span class="math inline">\(\multiplier\)</span> の前の符号を正にする本もあります。そうすると、同じ割合が <span class="math inline">\(-\multiplier\)</span> になります。このページで負にしたのは、割合を <span class="math inline">\(\multiplier\)</span> のまま読むためです。</p>
-<p>見積もりを、解き直した値と比べます。解き直すには、ラグランジュ関数の節の計算の 25 を <span class="math inline">\(\conval\)</span> に替えます。<span class="math inline">\(\multiplier^2=6.25/\conval\)</span> から <span class="math inline">\(\multiplier=2.5/\sqrt{\conval}\)</span>、最大の点は <span class="math inline">\((0.6\sqrt{\conval},\ 0.8\sqrt{\conval})\)</span> で、<span class="math inline">\(\conval\)</span> について微分できるように動きます。最大値は次のとおりです。</p>
-<p><span class="math display">\[
-\begin{aligned}\objfun^*(\conval)&amp;=3\times0.6\sqrt{\conval}+4\times0.8\sqrt{\conval}\\&amp;=5\sqrt{\conval}\end{aligned}
-\]</span></p>
-<p><span class="math inline">\(5\sqrt{\conval}\)</span> を <span class="math inline">\(\conval\)</span> で微分すると <span class="math inline">\(2.5/\sqrt{\conval}\)</span> で、その <span class="math inline">\(\conval\)</span> での <span class="math inline">\(\multiplier\)</span> に等しくなります。見積もりは <span class="math inline">\(25+0.5\times(\conval-25)\)</span> です。</p>
-<div id="24084680" class="cell" data-execution_count="3">
-<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="3">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: right;">条件の値 <span class="math inline">\(b\)</span></th>
-<th style="text-align: right;">見積もり</th>
-<th style="text-align: right;">解き直した最大値</th>
-<th style="text-align: right;">ずれ</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">25.5</td>
-<td style="text-align: right;">25.495</td>
-<td style="text-align: right;">0.005</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">36</td>
-<td style="text-align: right;">30.5</td>
-<td style="text-align: right;">30.000</td>
-<td style="text-align: right;">0.500</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<p>26 ではほぼ同じですが、ぴったり同じではありません。見積もりは、割合を 0.5 のまま使いました。実際の割合 <span class="math inline">\(2.5/\sqrt{\conval}\)</span> は、<span class="math inline">\(\conval\)</span> が増えると下がります（<span class="math inline">\(\conval=26\)</span> で約 0.490）。だから、この例で <span class="math inline">\(\conval\)</span> を増やすと、見積もりは解き直した値より大きめに出て、大きく変えるほど、ずれます。</p>
-<p>下の部品では、最大の点を引いて、条件の値を変えられます。<strong>25 の近くでは、見積もりの直線と、解き直した最大値の曲線がほぼ重なり、離れるほど分かれること</strong>を確かめてください。</p>
-<div id="widget-shift" class="widget">
-
-</div>
-<p><strong>辺の長さが <span class="math inline">\(\colvec_1,\colvec_2\)</span> の長方形で、周の長さ <span class="math inline">\(2\colvec_1+2\colvec_2\)</span> を 20 に決めます（<span class="math inline">\(\colvec_1,\colvec_2&gt;0\)</span>）。面積 <span class="math inline">\(\colvec_1\colvec_2\)</span> が最大になる点と、<span class="math inline">\(\multiplier\)</span> を求めてください。次に、周の長さが 20.4 のときの最大の面積を、解き直さずに見積もってください。見積もりは、解き直した値とぴったり同じでしょうか。</strong></p>
-<details class="fold"><summary>答え</summary>
-<div class="fold" title="答え">
-<p>勾配の式は <span class="math inline">\(\colvec_2=2\multiplier\)</span>、<span class="math inline">\(\colvec_1=2\multiplier\)</span> です。条件に入れると <span class="math inline">\(8\multiplier=20\)</span> なので、<span class="math inline">\(\multiplier=2.5\)</span>、点は <span class="math inline">\((5,5)\)</span>、面積は 25 です。条件から <span class="math inline">\(\colvec_2=10-\colvec_1\)</span> なので、面積は <span class="math inline">\(\colvec_1(10-\colvec_1)\)</span> で、この 2 次関数の頂上は <span class="math inline">\(\colvec_1=5\)</span> です。</p>
-<p>見積もりは <span class="math inline">\(25+2.5\times0.4=26\)</span> です。解き直すと、1 辺が 5.1 なので <span class="math inline">\(5.1^2=26.01\)</span> です。近い値ですが、同じではありません。この問題では <span class="math inline">\(\multiplier\)</span> は周の長さとともに増えるのに、見積もりでは 2.5 のまま使ったからです。</p>
-</div>
-</details>
-<details class="claims"><summary>この節の定理</summary>
-<div class="claims">
-<div id="thm-multiplier-sensitivity" class="theorem">
-<p><span class="theorem-title"><strong>定理 3 (未定乗数は最大値の変化の割合)</strong></span> <a href="#thm-lagrange-condition" class="quarto-xref">定理&nbsp;<span>2</span></a> の前提に加えて、条件の値 <span class="math inline">\(\conval_j\)</span> を動かしたとき、最大（最小）の点 <span class="math inline">\(\colvec^*\)</span> が <span class="math inline">\(\conval_j\)</span> について微分できるように動くとします。最大値（最小値）を <span class="math inline">\(\objfun^*=\objfun(\colvec^*)\)</span> とすると、ほかの条件の値を固定した偏微分は、未定乗数（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>2</span></a>）に等しくなります。</p>
-<p><span id="eq-multiplier-sensitivity"><span class="math display">\[
-\frac{\partial \objfun^*}{\partial \conval_j}=\multiplier_j
-\tag{4}\]</span></span></p>
-</div>
-<div class="proof">
-<p><span class="proof-title"><em>証明</em>. </span></p>
-<details class="proof-fold"><summary>証明</summary>
-<p>合成関数の微分と <a href="#eq-gradient-condition" class="quarto-xref">式&nbsp;<span>2</span></a> を順に使います。<span class="math inline">\(k\)</span> は条件の番号です。</p>
-<p><span class="math display">\[
-\begin{aligned}\frac{\partial \objfun^*}{\partial \conval_j}&amp;=\trans{\gradof\objfun(\colvec^*)}\frac{\partial \colvec^*}{\partial \conval_j}\\&amp;=\sum_k\multiplier_k\,\trans{\gradof\confun_k(\colvec^*)}\frac{\partial \colvec^*}{\partial \conval_j}\\&amp;=\sum_k\multiplier_k\,\frac{\partial\,\confun_k(\colvec^*)}{\partial \conval_j}\end{aligned}
-\]</span></p>
-<p>動いた後の点も条件を満たすので、いつも <span class="math inline">\(\confun_k(\colvec^*)=\conval_k\)</span> です。だから、最後の偏微分は <span class="math inline">\(k=j\)</span> のとき 1 で、ほかは 0 です。和には <span class="math inline">\(\multiplier_j\)</span> だけが残ります。</p>
-</details>
-</div>
-</div>
-</details>
-</section>
-<section id="条件が-2-つの場合" class="level2">
-<h2 class="anchored" data-anchor-id="条件が-2-つの場合">条件が 2 つの場合</h2>
-<p>条件が 2 つ以上なら、条件ごとに未定乗数を 1 つ使い、ラグランジュ関数には <span class="math inline">\(-\multiplier_j(\confun_j-\conval_j)\)</span> を条件の数だけ足します。成分が 3 つの例で確かめます。式と値は、例として決めました。</p>
-<dl>
-<dt>最大にする関数</dt>
-<dd>
-<span class="math inline">\(\objfun(\colvec)=10-\colvec_1^2-\colvec_2^2-\colvec_3^2\)</span>
-</dd>
-<dt>条件 1</dt>
-<dd>
-<span class="math inline">\(\confun_1(\colvec)=\colvec_1+\colvec_2+\colvec_3=\conval_1,\quad \conval_1=4\)</span>
-</dd>
-<dt>条件 2</dt>
-<dd>
-<span class="math inline">\(\confun_2(\colvec)=\colvec_1=\conval_2,\quad \conval_2=1\)</span>
-</dd>
-</dl>
-<p>2 つの条件は、それぞれ空間の中の平面を表します。両方を満たす点は、2 枚の平面が交わる直線の上に並びます。この直線を、条件の直線と呼ぶことにします。2 枚の平面が平行でない、つまり <span class="math inline">\(\gradof\confun_1\)</span> と <span class="math inline">\(\gradof\confun_2\)</span> が平行でないときの話です。</p>
-<p>条件の直線に沿う向きは、<span class="math inline">\(\gradof\confun_1\)</span> にも <span class="math inline">\(\gradof\confun_2\)</span> にも垂直です。最大の点では、条件が 1 つのときと同じ理由で、<span class="math inline">\(\gradof\objfun\)</span> に、直線に沿った成分がありません。だから、<span class="math inline">\(\gradof\objfun\)</span> は、直線に垂直な平面の中にあります。<span class="math inline">\(\gradof\confun_1\)</span> と <span class="math inline">\(\gradof\confun_2\)</span> も、直線に垂直なので、この平面の中にあります。平面の中の平行でない 2 本の列ベクトルの定数倍の和で、平面の中のどの列ベクトルも書けます。</p>
-<p><span class="math display">\[
-\begin{aligned}\gradof\objfun(\colvec^*)={}&amp;\multiplier_1\gradof\confun_1(\colvec^*)\\&amp;+\multiplier_2\gradof\confun_2(\colvec^*)\end{aligned}
-\]</span></p>
-<p>例を解きます。勾配は <span class="math inline">\(\gradof\objfun=\trans{(-2\colvec_1,-2\colvec_2,-2\colvec_3)}\)</span>、<span class="math inline">\(\gradof\confun_1=\trans{(1,1,1)}\)</span>、<span class="math inline">\(\gradof\confun_2=\trans{(1,0,0)}\)</span> です。勾配の式を成分ごとに書きます。</p>
-<p><span class="math display">\[
-\begin{aligned}-2\colvec_1&amp;=\multiplier_1+\multiplier_2\\ -2\colvec_2&amp;=\multiplier_1\\ -2\colvec_3&amp;=\multiplier_1\end{aligned}
-\]</span></p>
-<ol type="1">
-<li>後の 2 本から、<span class="math inline">\(\colvec_2=\colvec_3\)</span> です</li>
-<li>2 つの条件から <span class="math inline">\(\colvec_1=1\)</span>、<span class="math inline">\(\colvec_2+\colvec_3=3\)</span> なので、点は <span class="math inline">\((1,\ 1.5,\ 1.5)\)</span> です</li>
-<li>点を勾配の式に入れると、<span class="math inline">\(\multiplier_1=-2\times1.5=-3\)</span>、<span class="math inline">\(\multiplier_2=-2-(-3)=1\)</span> です。最大値は <span class="math inline">\(10-1-2.25-2.25=4.5\)</span> です</li>
-</ol>
-<p>この点が最大だと言い切れる理由は、次の節で示します。図は、条件の直線の向きから見た、最大の点での 3 本の勾配です。</p>
-<div id="cell-fig-two-gradients" class="cell" data-execution_count="4">
-<div class="cell-output cell-output-display">
-<div id="fig-two-gradients" class="quarto-float quarto-figure quarto-figure-center anchored">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-two-gradients-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lagrange-multipliers_files/figure-html/fig-two-gradients-output-1.png" width="425" height="374" class="figure-img">
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-gradients-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;2: 条件の直線を、その向きから見た図です。直線は、中央の点に見えます。水色の矢印は 2 つの条件の関数の勾配、緑の矢印は <span class="math inline">\(f\)</span> の勾配で、破線は、<span class="math inline">\(f\)</span> の勾配を 2 本の勾配の定数倍の和に分けた道筋です。
-</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>最大の点から小さく <span class="math inline">\(d\)</span> だけ動くと、<span class="math inline">\(\objfun\)</span> の変化は約 <span class="math inline">\(\trans{\gradof\objfun}d=\multiplier_1\trans{\gradof\confun_1}d+\multiplier_2\trans{\gradof\confun_2}d\)</span> です。<span class="math inline">\(\confun_2\)</span> を変えない動きなら、後ろの項は消えます。だから、<span class="math inline">\(\multiplier_j\)</span> は、<span class="math inline">\(\conval_j\)</span> を少し変えたときの最大値の変化の割合です。ただし、<strong>ほかの条件の値は固定して</strong>変えます。条件の値を、片方だけ 0.1 増やして確かめます。見積もりは <span class="math inline">\(4.5+\multiplier_j\times0.1\)</span> です。解き直した値は、2 つの条件と勾配の式から出る最大の点 <span class="math inline">\((\conval_2,\ (\conval_1-\conval_2)/2,\ (\conval_1-\conval_2)/2)\)</span> を <span class="math inline">\(\objfun\)</span> に入れて求めます。</p>
-<div id="318530fd" class="cell" data-execution_count="5">
-<div class="cell-output cell-output-display cell-output-markdown" data-execution_count="5">
-<table class="caption-top table table-sm table-striped small">
+<p>はじめの 2 本から <span class="math inline">\(x_1 = 2 - 0.5\multiplier\)</span>、<span class="math inline">\(x_2 = 2 - \multiplier\)</span> が出ます。3 本目は制約 <span class="math inline">\(\confun (\colvec) = \conval\)</span> そのものです。これに入れると <span class="math inline">\((2 - 0.5\multiplier) + 2(2-\multiplier) = 6 - 2.5\multiplier  = \conval\)</span> となり、<span class="math inline">\(\multiplier  = (6-\conval)/2.5\)</span> です。<span class="math inline">\(\conval  = 4\)</span> なら <span class="math inline">\(\multiplier  = 0.8\)</span> で、点は <span class="math inline">\((2-0.4,\ 2-0.8) = (1.6,\ 1.2)\)</span> です。節 1 と同じ点が出ました。</p>
+<p>ここで <span class="math inline">\(\multiplier  = 0.8\)</span> を捨てずに、最大値と比べてみます。<span class="math inline">\(\conval\)</span> を 4 から <span class="math inline">\(\Delta \conval\)</span> だけずらしたときの最大値を、代入で求めた式 <span class="math inline">\(4 - (6-\conval)^2/5\)</span> で求め、その変化を <span class="math inline">\(0.8\Delta \conval\)</span> と並べます。</p>
+<table class="caption-top table">
 <colgroup>
-<col style="width: 13%">
-<col style="width: 13%">
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 18%">
-<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
-<th>増やす値</th>
-<th>固定する値</th>
-<th style="text-align: right;">未定乗数</th>
-<th style="text-align: right;">見積もり</th>
-<th style="text-align: right;">解き直した最大値</th>
-<th style="text-align: right;">最大値の変化</th>
+<th><span class="math inline">\(\conval\)</span></th>
+<th><span class="math inline">\(\Delta \conval\)</span></th>
+<th>最大値 <span class="math inline">\(\objfun (\colvec^*(\conval))\)</span></th>
+<th>変化（<span class="math inline">\(\conval  = 4\)</span> から）</th>
+<th><span class="math inline">\(0.8\Delta \conval\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><span class="math inline">\(b_1\)</span>：4 → 4.1</td>
-<td><span class="math inline">\(b_2=1\)</span></td>
-<td style="text-align: right;">−3</td>
-<td style="text-align: right;">4.2</td>
-<td style="text-align: right;">4.195</td>
-<td style="text-align: right;">−0.305</td>
+<td>3.9</td>
+<td>−0.1</td>
+<td>3.118</td>
+<td>−0.082</td>
+<td>−0.08</td>
 </tr>
 <tr class="even">
-<td><span class="math inline">\(b_2\)</span>：1 → 1.1</td>
-<td><span class="math inline">\(b_1=4\)</span></td>
-<td style="text-align: right;">1</td>
-<td style="text-align: right;">4.6</td>
-<td style="text-align: right;">4.585</td>
-<td style="text-align: right;">0.085</td>
+<td>4</td>
+<td>0</td>
+<td>3.2</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>4.1</td>
+<td>0.1</td>
+<td>3.278</td>
+<td>0.078</td>
+<td>0.08</td>
+</tr>
+<tr class="even">
+<td>4.2</td>
+<td>0.2</td>
+<td>3.352</td>
+<td>0.152</td>
+<td>0.16</td>
+</tr>
+<tr class="odd">
+<td>4.5</td>
+<td>0.5</td>
+<td>3.55</td>
+<td>0.35</td>
+<td>0.4</td>
 </tr>
 </tbody>
 </table>
-</div>
-</div>
-<p>同じ 0.1 だけ増やすと、最大値は、<span class="math inline">\(\conval_1\)</span> を変えたときのほうが大きく変わります。比べるのは未定乗数の絶対値で、3 と 1 です。符号は、増えるか減るかを表します。</p>
-<p><strong>条件が 2 つある最大の問題で、<span class="math inline">\(\multiplier_1=2\)</span>、<span class="math inline">\(\multiplier_2=-5\)</span> でした。どちらの条件の値を変えるほうが、最大値は大きく変わりますか。</strong></p>
-<details class="fold"><summary>答え</summary>
-<div class="fold" title="答え">
-<p>2 つの条件の値を、片方ずつ、同じ大きさだけ少し変えて比べます。変えないほうの条件の値は固定します。このとき、大きく変わるのは <span class="math inline">\(\conval_2\)</span> を変えたほうです。未定乗数の絶対値が 5 と 2 だからです。<span class="math inline">\(\conval_2\)</span> を増やすと、最大値は減ります。</p>
-</div>
-</details>
+<iframe src="media/lagrange-multipliers/index.html" data-anchor="w-b-box" loading="lazy" title="制約の値を小さくずらすほど、最大値の変化が予想 μΔb に近づく" class="lesson-frame">
+</iframe>
+<p>どの行でも、最大値の変化は <span class="math inline">\(0.8\Delta \conval\)</span> に近い値です。差がどれだけかは、代入で求めた式に <span class="math inline">\(6 - \conval  = 2 - \Delta \conval\)</span> を入れると分かります。変化は <span class="math inline">\(0.8 - (2-\Delta \conval)^2/5 = 0.8\Delta \conval  - (\Delta \conval)^2/5\)</span> なので、<span class="math inline">\(0.8\Delta \conval\)</span> との差はちょうど <span class="math inline">\((\Delta \conval)^2/5\)</span> です。差を <span class="math inline">\(\Delta \conval\)</span> で割ると <span class="math inline">\(\Delta \conval/5\)</span> で、これは <span class="math inline">\(\Delta \conval\)</span> を小さくすると 0 に近づきます。そのため、変化を <span class="math inline">\(\Delta \conval\)</span> で割った値は 0.8 に近づきます。つまり、<span class="math inline">\(\conval  = 4\)</span> での最大値の傾き（<span class="math inline">\(\conval\)</span> についての微分）は 0.8 で、手順で捨てていた <span class="math inline">\(\multiplier\)</span> と同じ数です。</p>
+<p>これは <span class="math inline">\(\conval  = 4\)</span> だけの偶然ではありません。<span class="math inline">\(\objfun (\colvec^*(\conval))\)</span> を <span class="math inline">\(\conval\)</span> で微分すると</p>
+<p><span class="math display">\[
+\begin{aligned}\frac{d}{d\conval} \objfun (\colvec^*(\conval)) &amp;= \frac{2(6-\conval)}{5} \\&amp;= \frac{6-\conval}{2.5} \\&amp;= \multiplier\end{aligned}
+\]</span></p>
+<p>となり、どの <span class="math inline">\(\conval\)</span> でも手順の <span class="math inline">\(\multiplier\)</span> と一致します。</p>
+<p>ここで、問いが 2 つ立ちます。</p>
+<ul>
+<li>手順は、なぜ最大の点を出すのか。</li>
+<li>手順の <span class="math inline">\(\multiplier\)</span> は、なぜ最大値の傾きになるのか。</li>
+</ul>
+<p>代入の方法が使えたのは、制約を <span class="math inline">\(x_1\)</span> について解いて代入できたからです。制約が解きにくい曲線なら代入は使えませんし、そもそも代入では <span class="math inline">\(\multiplier\)</span> が出てきません。2 つの問いに答えるには、代入をせずに、最大の点で何が成り立つかを見る必要があります。</p>
+<hr>
 </section>
-<section id="最大と言い切れる場合" class="level2">
-<h2 class="anchored" data-anchor-id="最大と言い切れる場合">最大と言い切れる場合</h2>
-<p>最初の例に戻り、「<span class="math inline">\(\colvec_1\)</span> と <span class="math inline">\(\colvec_2\)</span> は正」という範囲を外します。条件の曲線は、円の全体になります。ラグランジュ関数の節の計算では <span class="math inline">\(\multiplier^2=0.25\)</span> だったので、<span class="math inline">\(\multiplier=-0.5\)</span> も解です。</p>
-<p>このときの点は B <span class="math inline">\((-3,-4)\)</span> で、<span class="math inline">\(\objfun\)</span> の値は -25 です。B も、勾配の式と条件を満たします。けれども、A の 25 より小さいので、最大の点ではありません。B が最小の点であることは、下で確かめます。</p>
-<p>勾配の式が言うのは、条件を保って動いたときの傾きが 0 だということだけです。傾きが 0 の点は、頂上とは限りません。<strong><span class="math inline">\(\gradof\confun\)</span> が 0 でない点では、勾配の式は、最大であるための必要条件ですが、十分条件ではありません。</strong> では、頂上だと言い切れるのは、どんなときでしょうか。2 つの例で、条件を満たす点に沿った <span class="math inline">\(\objfun\)</span> の変わり方を比べます。</p>
-<div id="cell-fig-along" class="cell" data-execution_count="6">
+<section id="直線に沿う-1-次の変化" class="level2">
+<h2 class="anchored" data-anchor-id="直線に沿う-1-次の変化">直線に沿う 1 次の変化</h2>
+<p>最大の点で何が成り立つかを知るために、直線の上の 2 つの点を比べます。</p>
+<div id="cell-fig-tangent" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
-<div id="fig-along" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-tangent" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-along-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="lagrange-multipliers_files/figure-html/fig-along-output-1.png" width="816" height="317" class="figure-img">
+<div aria-describedby="fig-tangent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lagrange-multipliers_files/figure-html/fig-tangent-output-1.png" width="456" height="386" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-along-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-図&nbsp;3: 条件を満たす点に沿って動いたときの <span class="math inline">\(f\)</span> の値です。左は最初の例の円の全体に沿った値（横軸は点 (5, 0) から左回りに測った長さ）、右は 2 つめの例の条件の直線に沿った値（条件を満たす点を <span class="math inline">\((1, 1.5+s, 1.5-s)\)</span> と書いたときの <span class="math inline">\(s\)</span> が横軸で、<span class="math inline">\(f=4.5-2s^2\)</span>）です。短い横線は、傾きが 0 の所です。
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tangent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1: 細い灰色の円は <span class="math inline">\(\objfun\)</span> の等高線、太い線は制約の直線 <span class="math inline">\(x_1+2x_2=4\)</span> です。濃い円は点 A を通る等高線で、A で直線に接しています。A では <span class="math inline">\(\gradof\objfun\)</span>（濃い細い矢印）と <span class="math inline">\(\gradof\confun\)</span>（淡い太い矢印。見やすいように直線に沿って少しずらしてある）が同じ向きです。直線の上のほかの点 B では、<span class="math inline">\(\gradof\objfun\)</span>（濃い細い矢印）に直線に沿う成分（直線の上の矢印）が残り、その向きに直線の上を動くと <span class="math inline">\(\objfun\)</span> が増えます。矢印の長さは、勾配と、直線に沿う成分の大きさの 0.5 倍です。A では、<span class="math inline">\(\gradof\objfun\)</span> の矢印が <span class="math inline">\(\gradof\confun\)</span> の矢印の 0.8 倍の長さです。
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>右の図では、傾きが 0 の所は頂上だけです。理由は、2 つめの例の 2 つの性質にあります。</p>
+<p>まず、直線の上を進む向きを決めます。<span class="math inline">\(\colvec\)</span> を <span class="math inline">\((2,-1)\)</span> の <span class="math inline">\(t\)</span> 倍だけ動かすと、<span class="math inline">\(\confun\)</span> の変化は <span class="math inline">\(2t - 2t = 0\)</span> で、<span class="math inline">\(\confun\)</span> は変わりません。したがって、直線の上の点から直線に沿って進む向きは <span class="math inline">\((2,-1)\)</span> です（<span class="math inline">\(t &lt; 0\)</span> なら逆向きに進みます）。</p>
+<p><strong>最大でない点 B。</strong> <span class="math inline">\(\confun (\mathrm{B}) = 0.4 + 3.6 = 4\)</span> なので、B は直線の上にあります。B から <span class="math inline">\(t(2,-1)\)</span> 動いた点の中心からのずれは <span class="math inline">\((-1.6+2t,\ -0.2-t)\)</span> です。その長さの 2 乗は <span class="math inline">\((2.56 - 6.4t + 4t^2) + (0.04 + 0.4t + t^2) = 2.6 - 6t + 5t^2\)</span> なので、</p>
+<p><span class="math display">\[
+\begin{aligned}\objfun  &amp;= 4 - (2.6 - 6t + 5t^2) \\&amp;= 1.4 + 6t - 5t^2\end{aligned}
+\]</span></p>
+<p>になります。</p>
+<p>1 次の項 <span class="math inline">\(6t\)</span> は、<span class="math inline">\(\objfun\)</span> の全微分から予想できます。<span id="term-total-differential" class="term"><strong>全微分</strong></span>（<span lang="en">total differential</span>） <span class="math inline">\(d\objfun  = \gradof  \objfun \cdot d\colvec\)</span> は、<span class="math inline">\(\colvec\)</span> を <span class="math inline">\(d\colvec\)</span> だけ動かしたときの <span class="math inline">\(\objfun\)</span> の変化のうち、<span class="math inline">\(d\colvec\)</span> について 1 次の部分です。<span class="math inline">\(\gradof  \objfun (\mathrm{B}) = \bigl(-2(0.4-2),\ -2(1.8-2)\bigr) = (3.2,\ 0.4)\)</span> なので、<span class="math inline">\(d\colvec  = t(2,-1)\)</span> なら <span class="math inline">\(d\objfun  = (6.4 - 0.4)\,t = 6t\)</span> となり、1 次の項と一致します。残りの <span class="math inline">\(-5t^2\)</span> は <span class="math inline">\(t\)</span> の 2 乗なので、<span class="math inline">\(t\)</span> が小さいほど <span class="math inline">\(6t\)</span> に比べて無視できます。だから <span class="math inline">\(t &gt; 0\)</span> の向きに少し進めば <span class="math inline">\(\objfun\)</span> は増え、B は最大の点ではありません。</p>
+<p>代入で解いたとき <span class="math inline">\(x_2\)</span> について微分して 0 とおいたのも、実は同じことです。<span class="math inline">\(x_1 = \conval  - 2x_2\)</span> を保ったまま <span class="math inline">\(x_2\)</span> を少し増やすと、<span class="math inline">\(x_1\)</span> はその 2 倍減ります。つまり点は <span class="math inline">\((-2, 1)\)</span> の向き、言い換えると <span class="math inline">\((2,-1)\)</span> の逆向きに、直線に沿って進みます。その微分を 0 とおくことは、直線に沿う <span class="math inline">\(\objfun\)</span> の 1 次の変化を 0 とおくことです。</p>
+<p><strong>最大の点で成り立つこと。</strong> 直線の上の最大の点 <span class="math inline">\(\colvec^*\)</span> では、この 1 次の変化が 0 でなければなりません。もし <span class="math inline">\(\gradof  \objfun (\colvec^*)\cdot(2,-1)\)</span> が 0 でなければ、B と同じように、その符号の向きに少し進むと <span class="math inline">\(\objfun\)</span> が増えてしまうからです。進む量 <span class="math inline">\(t\)</span> が小さい間は、変化のうち 1 次の項が、残り（この例では <span class="math inline">\(t^2\)</span> の項。一般には <span class="math inline">\(t\)</span> より速く小さくなる部分）より大きいので、変化の符号は 1 次の項で決まります。よって</p>
+<p><span class="math display">\[
+\gradof  \objfun (\colvec^*)\cdot(2,-1) = 0
+\]</span></p>
+<p>が成り立ちます。<span class="math inline">\((2,-1)\)</span> と直交するベクトルは、第 2 成分が第 1 成分の 2 倍のもの、つまり <span class="math inline">\((1,2)\)</span> の定数倍です。そして <span class="math inline">\((1,2)\)</span> はちょうど <span class="math inline">\(\gradof  \confun\)</span> です。<span class="math inline">\(\gradof  \confun\)</span> が 0 でないので、その定数倍で <span class="math inline">\((2,-1)\)</span> と直交するベクトルをすべて表せます。したがって、ある数 <span class="math inline">\(\multiplier\)</span> を使って</p>
+<p><span class="math display">\[
+\gradof  \objfun (\colvec^*) = \multiplier \,\gradof  \confun (\colvec^*)
+\]</span></p>
+<p>と書けます。この式を<strong>勾配の条件</strong>、<span class="math inline">\(\multiplier\)</span> を<span id="term-lagrange-multiplier" class="term"><strong>未定乗数</strong></span>（<span lang="en">Lagrange multiplier</span>）と呼びます。「未定」というのは、<span class="math inline">\(\multiplier\)</span> がはじめから決まっている数ではなく、勾配の条件を制約と連立して解いたときに <span class="math inline">\(\colvec^*\)</span> と一緒に初めて決まる数だからです。図で言えば、最大の点では等高線が直線に接し、<span class="math inline">\(\gradof  \objfun\)</span> が直線に直交しています。</p>
+<p><strong>最大の点 A。</strong> A <span class="math inline">\(= (1.6,\ 1.2)\)</span> の中心からのずれは <span class="math inline">\((-0.4,\ -0.8)\)</span> です。A から <span class="math inline">\(t(2,-1)\)</span> 動いたときの長さの 2 乗は <span class="math inline">\((0.16 - 1.6t + 4t^2) + (0.64 + 1.6t + t^2) = 0.8 + 5t^2\)</span> なので、</p>
+<p><span class="math display">\[
+\objfun  = 3.2 - 5t^2
+\]</span></p>
+<p>です。1 次の項が消えています。さらに、直線の上の点はどれも <span class="math inline">\(\mathrm{A} + t(2,-1)\)</span> と書けるので、直線の上ではどこでも <span class="math inline">\(\objfun  \le 3.2\)</span> です。A が最大の点であることが、この式からその場で言えます。そして <span class="math inline">\(\gradof  \objfun (\mathrm{A}) = (0.8,\ 1.6) = 0.8\times(1,2)\)</span> なので、<span class="math inline">\(\multiplier  = 0.8\)</span> です。</p>
+<p>手順の <span class="math inline">\(\multiplier\)</span> がどこから来たかも、これで分かります。手順の <span class="math inline">\(x_1\)</span>・<span class="math inline">\(x_2\)</span> についての偏微分 2 本を並べると <span class="math inline">\(\gradof  \objfun  - \multiplier \gradof  \confun  = 0\)</span> で、これは勾配の条件そのものです。手順の <span class="math inline">\(\multiplier\)</span> は、勾配の条件に現れる未定乗数だったのです。</p>
+<hr>
+</section>
+<section id="df-μ-dgμ-が傾きになる理由" class="level2">
+<h2 class="anchored" data-anchor-id="df-μ-dgμ-が傾きになる理由">df = μ dg：μ が傾きになる理由</h2>
+<p><span class="math inline">\(\multiplier\)</span> がなぜ最大値の傾きになるのかを見るために、勾配の条件を全微分の言葉に直します。最大の点 <span class="math inline">\(\colvec^*\)</span> から、直線に沿うとは限らないどの向きに <span class="math inline">\(d\colvec\)</span> だけ動いても、次の式が成り立ちます。</p>
+<p><span class="math display">\[
+\begin{aligned}d\objfun  &amp;= \gradof  \objfun (\colvec^*)\cdot d\colvec  \\&amp;= \multiplier \,\gradof  \confun (\colvec^*)\cdot d\colvec  \\&amp;= \multiplier \,d\confun\end{aligned}
+\]</span></p>
+<p>読み下すと、「最大の点からどう動いても、<span class="math inline">\(\objfun\)</span> の 1 次の変化は、<span class="math inline">\(\confun\)</span> の 1 次の変化の <span class="math inline">\(\multiplier\)</span> 倍になる」ということです。直線に沿って動けば <span class="math inline">\(d\confun  = 0\)</span> なので <span class="math inline">\(d\objfun  = 0\)</span> で、これは、直線に沿う 1 次の変化が 0 になるという、上で見た結果です。直線から外れて動けば <span class="math inline">\(d\confun  \ne 0\)</span> になり、そのとき <span class="math inline">\(d\objfun\)</span> は <span class="math inline">\(\multiplier \,d\confun\)</span> です。</p>
+<p><span class="math inline">\(\conval\)</span> を変えると、最大の点そのものが動きます。その動きを <span class="math inline">\(d\colvec\)</span> とみなせれば、上の式が使えます。そこで、<strong><span class="math inline">\(\colvec^*(\conval)\)</span> が <span class="math inline">\(\conval\)</span> について微分できるように動く</strong>ことを前提として置きます。これは、<span class="math inline">\(\colvec^*(\conval +\Delta \conval) - \colvec^*(\conval)\)</span> が、1 次までなら決まったベクトルの <span class="math inline">\(\Delta \conval\)</span> 倍で表せる、という意味です。この例では、節 1 の <span class="math inline">\(\colvec^*(\conval) = (0.2\conval  + 0.8,\ 0.4\conval  - 0.4)\)</span> から</p>
+<p><span class="math display">\[
+\colvec^*(\conval +\Delta \conval) - \colvec^*(\conval) = \Delta \conval \,(0.2,\ 0.4)
+\]</span></p>
+<p>となり、前提が成り立っていることが目で見えます。</p>
+<p>この動きについて、<span class="math inline">\(d\confun\)</span> と <span class="math inline">\(d\objfun\)</span> を計算してみてください。ここからは <span class="math inline">\(\conval  = 4\)</span> の点 A で考えます。使うのは <span class="math inline">\(\gradof  \confun  = (1,2)\)</span> と、上で求めた <span class="math inline">\(\gradof  \objfun (\mathrm{A}) = (0.8,\ 1.6)\)</span> です。</p>
+<p><span class="math display">\[
+\begin{aligned}d\confun  &amp;= (1,2)\cdot(0.2,\ 0.4)\,\Delta \conval \\&amp;= \Delta \conval\\ d\objfun  &amp;= (0.8,\ 1.6)\cdot(0.2,\ 0.4)\,\Delta \conval \\&amp;= 0.8\,\Delta \conval\end{aligned}
+\]</span></p>
+<p><span class="math inline">\(d\confun  = \Delta \conval\)</span> は、動いた先が新しい制約 <span class="math inline">\(\confun  = \conval  + \Delta \conval\)</span> の上にあることと合っています。<span class="math inline">\(d\objfun  = 0.8\Delta \conval\)</span> は、最大値の表の <span class="math inline">\(0.8\Delta \conval\)</span> の列そのものです。</p>
+<p>一般の場合も、合成関数の微分で同じように計算できます。</p>
+<p><span class="math display">\[
+\begin{aligned}
+\frac{d}{d\conval} \objfun (\colvec^*(\conval))
+&amp;= \gradof  \objfun (\colvec^*(\conval))\cdot \frac{d\colvec^*}{d\conval} &amp;&amp; \text{（合成関数の微分）}\\
+&amp;= \multiplier \,\gradof  \confun (\colvec^*(\conval))\cdot \frac{d\colvec^*}{d\conval} &amp;&amp; \text{（勾配の条件）}\\
+&amp;= \multiplier \,\frac{d}{d\conval}\, \confun (\colvec^*(\conval)) &amp;&amp; \text{（合成関数の微分を逆に）}\\
+&amp;= \multiplier  &amp;&amp; \text{（どの } \conval  \text{ でも } \confun (\colvec^*(\conval)) = \conval \text{）}
+\end{aligned}
+\]</span></p>
+<p>ここで、<span class="math inline">\(\multiplier\)</span> を定めているのは勾配の条件だという点に注意してください。最大値の傾きと一致するのは、最大の点が微分できるように動くときに導かれる結果です。</p>
+<p><strong>当てはめてみます。</strong> <span class="math inline">\(\conval  = 7\)</span> では <span class="math inline">\(\multiplier  = (6-7)/2.5 = -0.4\)</span> です。ここで <span class="math inline">\(\conval\)</span> を少し増やすと、最大値は増えるでしょうか、減るでしょうか。</p>
+<p><span class="math inline">\(\multiplier  &lt; 0\)</span> なので、最大値は減ります。中心では <span class="math inline">\(\confun  = 6\)</span> なので、<span class="math inline">\(\conval  = 7\)</span> の直線は中心を越えた側にあり、<span class="math inline">\(\conval\)</span> を増やすと直線はさらに中心から遠ざかるからです。また <span class="math inline">\(\conval  = 6\)</span> では <span class="math inline">\(\multiplier  = 0\)</span> です。このとき中心 <span class="math inline">\((2,2)\)</span> が直線の上に来て <span class="math inline">\(\gradof  \objfun  = 0\)</span> となり、<span class="math inline">\(\conval\)</span> を少し動かしても最大値は 1 次では変わりません。</p>
+<hr>
+</section>
+<section id="停留点と最大の点" class="level2">
+<h2 class="anchored" data-anchor-id="停留点と最大の点">停留点と最大の点</h2>
+<p>残っているのは、もう 1 つの問い「手順はなぜ最大の点を出すのか」です。手順で 0 とおいた <span class="math inline">\(\Lagfun\)</span> の偏微分を、ここまでの言葉で読み直します。</p>
+<p><span class="math display">\[
+\begin{gathered}\frac{\partial \Lagfun}{\partial x_1} = \frac{\partial \Lagfun}{\partial x_2} = 0\\ \iff \gradof  \objfun (\colvec) = \multiplier \,\gradof  \confun (\colvec)\\[4pt] \frac{\partial \Lagfun}{\partial \multiplier} = 0 \iff \confun (\colvec) = \conval\end{gathered}
+\]</span></p>
+<p><span class="math inline">\(\Lagfun\)</span> の偏微分がすべて 0 になる点 <span class="math inline">\((\colvec, \multiplier)\)</span> を、<span class="math inline">\(\Lagfun\)</span> の<span id="term-stationary-point" class="term"><strong>停留点</strong></span>（<span lang="en">stationary point</span>）と呼びます。つまりラグランジュ関数は、勾配の条件と制約を「偏微分をすべて 0 にする」という、制約の無い問題と同じ形の 1 組の式にまとめたものです。まとめたのは式の形だけで、停留点が <span class="math inline">\(\Lagfun\)</span> の最大の点になるわけではありません。</p>
+<p>「直線に沿う 1 次の変化」の節で見たとおり、制約が直線なら、最大の点は勾配の条件を満たします。その途中で <span class="math inline">\(\gradof  \objfun\)</span> を <span class="math inline">\(\gradof  \confun\)</span> の定数倍と書けたのは、<span class="math inline">\(\gradof  \confun  = (1,2)\)</span> が 0 でないからでした。したがって、制約が直線で <span class="math inline">\(\gradof  \confun  \ne 0\)</span> なら、最大の点 <span class="math inline">\(\colvec^*\)</span> は、ある <span class="math inline">\(\multiplier\)</span> と組にすると必ず <span class="math inline">\(\Lagfun\)</span> の停留点になります（曲がった制約でも <span class="math inline">\(\gradof  \confun (\colvec^*) \ne 0\)</span> なら同じことが言えることは、次の節の終わりで見ます）。そのため、最大の点があり、そこで <span class="math inline">\(\gradof  \confun  \ne 0\)</span> なら、停留点をすべて求めれば、最大の点はその中に入っています。これが、手順が最大の点を出す理由です。</p>
+<p>ただし、逆は言えません。<span class="math inline">\(\objfun\)</span> を <span class="math inline">\((x_1-2)^2 + (x_2-2)^2\)</span> に替えてみます。すると A では <span class="math inline">\(\gradof  \objfun (\mathrm{A}) = (-0.8,\ -1.6) = -0.8\times(1,2)\)</span> なので、A は <span class="math inline">\(\multiplier  = -0.8\)</span> と組にして停留点になります。ところが節 3 と同じ計算で、A から直線に沿うと <span class="math inline">\(\objfun  = 0.8 + 5t^2\)</span> なので、A は直線の上での<strong>最小</strong>の点です。停留点であることだけでは、最大か最小かは決まりません。極大でも極小でもない停留点が出ることもあります。手順が出すのは、最大の点の<strong>候補</strong>です。</p>
+<p>では、停留点を最大だと言い切れるのはどんなときでしょうか。<span class="math inline">\(\confun\)</span> が 1 次式なら、<span class="math inline">\(\confun (\colvec) = \conval\)</span> を満たす点は直線に並びます。この例では直線の上の点はどれも <span class="math inline">\(\colvec^* + t(2,-1)\)</span> と書けるので、直線の上での <span class="math inline">\(\objfun\)</span> は <span class="math inline">\(t\)</span> だけの関数</p>
+<p><span class="math display">\[
+\varphi(t) = \objfun \bigl(\colvec^* + t(2,-1)\bigr)
+\]</span></p>
+<p>になります。ここで <span class="math inline">\(\objfun\)</span> が<span id="term-concave" class="term"><strong>上に凸</strong></span>（<span lang="en">concave</span>）だとします。上に凸とは、どの 2 点を結ぶ線分の上でも、<span class="math inline">\(\objfun\)</span> のグラフが両端を結ぶ弦より下に来ないことです。この例の <span class="math inline">\(\objfun\)</span> は、どの直線の上でも 2 次の係数が負の 2 次関数になるので、上に凸です。<span class="math inline">\(\varphi\)</span> の弦は <span class="math inline">\(\objfun\)</span> の線分の上の弦なので、<span class="math inline">\(\varphi\)</span> も上に凸になります。</p>
+<p>一方、合成関数の微分と勾配の条件から、<span class="math inline">\(\varphi'(0) = \gradof  \objfun (\colvec^*)\cdot(2,-1) = \multiplier \,(1,2)\cdot(2,-1) = 0\)</span> です。上に凸な 1 変数の関数のグラフは、接線より下にあります。<span class="math inline">\(t = 0\)</span> での接線は傾き 0 の水平な線なので、すべての <span class="math inline">\(t\)</span> で <span class="math inline">\(\varphi(t) \le \varphi(0)\)</span> となり、<span class="math inline">\(\colvec^*\)</span> は直線の上での最大の点です。</p>
+<p>A での <span class="math inline">\(\varphi(t) = 3.2 - 5t^2\)</span> が、まさにこの場合です。代入で解いたときの 2 階の微分 <span class="math inline">\(-10\)</span> も、同じ上に凸の性質を、代入した変数 <span class="math inline">\(x_2\)</span> で見たものです。最小の例の <span class="math inline">\(0.8 + 5t^2\)</span> は下に凸なので、同じ理屈で今度は最小と言えます。</p>
+<p>前提の「<span class="math inline">\(\confun\)</span> が 1 次式」も働いています。<span class="math inline">\(\confun\)</span> が 1 次式でなければ、制約の上の点が <span class="math inline">\(\colvec^* + t\times(\text{一定の向き})\)</span> と書けるとは限らず、<span class="math inline">\(\objfun\)</span> が上に凸でも、制約の上での <span class="math inline">\(\objfun\)</span> が上に凸になるとは限りません。変数や制約がもっと多い場合も含めた形は、末尾の主張の「十分条件」にあります。</p>
+<p>なお、ラグランジュ関数を <span class="math inline">\(\objfun  + \multiplier (\confun  - \conval)\)</span> と書く教科書もあります。その場合は未定乗数の符号が逆になり、最大値の傾きは <span class="math inline">\(-\multiplier\)</span> です。このページでは、傾きが <span class="math inline">\(+\multiplier\)</span> になるように <span class="math inline">\(\objfun  - \multiplier (\confun -\conval)\)</span> の形を使っています。</p>
+<hr>
+</section>
+<section id="gx-0-が要る所" class="level2">
+<h2 class="anchored" data-anchor-id="gx-0-が要る所">∇g(x*) ≠ 0 が要る所</h2>
+<p>勾配の条件を導くときは <span class="math inline">\(\gradof  \confun\)</span> が 0 でないことを使い、μ が傾きになる理由ではさらに、最大の点が微分できるように動くことを前提にしました。<span class="math inline">\(\gradof  \confun  = 0\)</span> だと、この話はどこで崩れるのでしょうか。それを見るために、点の集まりは変えずに、制約の書き方だけを変えてみます。</p>
+<p><span class="math display">\[
+\confun (\colvec) = (x_1 + 2x_2 - 4)^2, \qquad \conval  = 0
+\]</span></p>
+<p><span class="math inline">\(\confun (\colvec) = 0\)</span> を満たすのは、前と同じ直線 <span class="math inline">\(x_1 + 2x_2 = 4\)</span> です。したがって最大の点は今も A で、最大値も 3.2 のままです。ところが <span class="math inline">\(\gradof  \confun  = 2(x_1 + 2x_2 - 4)\,(1,2)\)</span> は、直線の上では <span class="math inline">\((0, 0)\)</span> になります。</p>
+<p><strong>手順が最大の点を取りこぼします。</strong> A での勾配の条件は <span class="math inline">\((0.8,\ 1.6) = \multiplier \,(0,0)\)</span> となり、これを満たす <span class="math inline">\(\multiplier\)</span>はありません。直線の上ではどこでも <span class="math inline">\(\gradof  \confun  = 0\)</span> なので、停留点になるには <span class="math inline">\(\gradof  \objfun  = 0\)</span> が要ります。しかし <span class="math inline">\(\gradof  \objfun  = 0\)</span> となる中心は、直線の上にありません。つまり <span class="math inline">\(\Lagfun\)</span> には停留点が 1 つも無く、手順は最大の点 A を出せないのです。</p>
+<p><strong>傾きがありません。</strong> <span class="math inline">\(\conval\)</span> を <span class="math inline">\(\Delta \conval  &gt; 0\)</span> にずらすと、制約は <span class="math inline">\((x_1+2x_2-4)^2 = \Delta \conval\)</span>、つまり 2 本の直線 <span class="math inline">\(x_1 + 2x_2 = 4 \pm \sqrt{\Delta \conval}\)</span> になります（<span class="math inline">\(\Delta \conval  &lt; 0\)</span> なら、制約を満たす点はありません）。最大値をとるのは、中心に近いほうの直線 <span class="math inline">\(x_1 + 2x_2 = 4 + \sqrt{\Delta \conval}\)</span> の上です。節 1 の式に <span class="math inline">\(\conval  = 4 + \sqrt{\Delta \conval}\)</span> を入れると、最大の点は</p>
+<p><span class="math display">\[
+\begin{aligned}&amp;\bigl(1.6 + 0.2\sqrt{\Delta \conval},\ 1.2 + 0.4\sqrt{\Delta \conval}\bigr)\\ &amp;= \mathrm{A} + \sqrt{\Delta \conval}\,(0.2,\ 0.4)\end{aligned}
+\]</span></p>
+<p>です。<span class="math inline">\(\multiplier\)</span> が傾きになる理由を見たときは、動きが <span class="math inline">\(\Delta \conval \,(0.2,\ 0.4)\)</span> でしたが、ここでは <span class="math inline">\(\sqrt{\Delta \conval}\,(0.2,\ 0.4)\)</span> です。<span class="math inline">\(\sqrt{\Delta \conval}\)</span> は、<span class="math inline">\(\Delta \conval\)</span> を小さくしても <span class="math inline">\(\Delta \conval\)</span> に比例して小さくはならず、<span class="math inline">\(\sqrt{\Delta \conval} \div \Delta \conval\)</span> はいくらでも大きくなります。つまり、最大の点は微分できるようには動きません。</p>
+<p>最大値の変化も、同じ式から <span class="math inline">\(0.8\sqrt{\Delta \conval} - \Delta \conval /5\)</span> と求まります。<span class="math inline">\(\Delta \conval  = 0.01\)</span> なら変化は 0.078 で、変化 <span class="math inline">\(\div\,\Delta \conval\)</span> は 7.8 です。<span class="math inline">\(\Delta \conval  = 0.0001\)</span> なら変化は 0.00798 で、変化 <span class="math inline">\(\div\,\Delta \conval\)</span> は 79.8 です。この比は <span class="math inline">\(\Delta \conval\)</span> を小さくするほど大きくなり続けるので、最大値には <span class="math inline">\(\conval  = 0\)</span> での傾きがありません。</p>
+<p><span class="math inline">\(d\objfun  = \multiplier \,d\confun\)</span> も成り立ちません。A から <span class="math inline">\((1,2)\)</span> の向きに動くと <span class="math inline">\(d\objfun  = \gradof  \objfun (\mathrm{A})\cdot(1,2) = 0.8 + 3.2 = 4\)</span> ですが、<span class="math inline">\(\gradof  \confun  = 0\)</span> なので、<span class="math inline">\(d\confun\)</span> はどの向きでも 0 です。<span class="math inline">\(4 = \multiplier  \times 0\)</span> を満たす <span class="math inline">\(\multiplier\)</span> はありません。</p>
+<p><strong>曲がった制約。</strong> 勾配の条件を導くときは、「<span class="math inline">\(d\confun  = 0\)</span> となる向き」が「制約の上を進める向き」と同じであることを使いました。直線では、これは見たとおりです。制約が曲線の場合にこれを保証するのが、陰関数定理です。陰関数定理によれば、<span class="math inline">\(\gradof  \confun (\colvec^*) \ne 0\)</span> なら、<span class="math inline">\(\colvec^*\)</span> の近くで <span class="math inline">\(\confun (\colvec) = \conval\)</span> を満たす点は 1 本のなめらかな曲線に並び、その曲線の <span class="math inline">\(\colvec^*\)</span> での向きは <span class="math inline">\(\gradof  \confun (\colvec^*)\)</span> に直交します。つまり <span class="math inline">\(d\confun  = 0\)</span> の向きです。</p>
+<p>この曲線に沿って動くとき、最大の点では <span class="math inline">\(\objfun\)</span> の 1 次の変化が 0 になるので、直線のときと同じ理屈で <span class="math inline">\(\gradof  \objfun (\colvec^*) = \multiplier \,\gradof  \confun (\colvec^*)\)</span> が出ます。ところが上の書き直しの例では、<span class="math inline">\(d\confun\)</span> はどの向きでも 0 なのに、実際に進めるのは <span class="math inline">\((2,-1)\)</span> の向き（とその逆）だけです。「<span class="math inline">\(d\confun  = 0\)</span> の向きは進める向き」が成り立たないので、勾配の条件を導く道がそこで切れます。</p>
+<hr>
+</section>
+<section id="制約が-2-つ以上のとき" class="level2">
+<h2 class="anchored" data-anchor-id="制約が-2-つ以上のとき">制約が 2 つ以上のとき</h2>
+<p>変数が 3 個以上あれば、制約を 2 つ <span class="math inline">\(\confun_1(\colvec) = \conval_1\)</span>、<span class="math inline">\(\confun_2(\colvec) = \conval_2\)</span> にできます。このときラグランジュ関数は <span class="math inline">\(\Lagfun  = \objfun  - \multiplier_1(\confun_1 - \conval_1) - \multiplier_2(\confun_2 - \conval_2)\)</span> で、勾配の条件は</p>
+<p><span class="math display">\[
+\gradof  \objfun (\colvec^*) = \multiplier_1\,\gradof  \confun_1(\colvec^*) + \multiplier_2\,\gradof  \confun_2(\colvec^*)
+\]</span></p>
+<p>になります。最大の点 <span class="math inline">\(\colvec^*\)</span> でこの <span class="math inline">\(\multiplier_1\)</span>、<span class="math inline">\(\multiplier_2\)</span> があることは、<span class="math inline">\(\gradof  \confun_1(\colvec^*)\)</span> と <span class="math inline">\(\gradof  \confun_2(\colvec^*)\)</span> が線形独立なら保証されます。線形独立とは、それらを何倍かして足したものが 0 になるのは、どれも 0 倍のときだけ、という意味です。ベクトルが <span class="math inline">\(\gradof  \confun\)</span> 1 つなら、「何倍かして 0 になるのは 0 倍のときだけ」は <span class="math inline">\(\gradof  \confun  \ne 0\)</span> と同じです。つまり、<span class="math inline">\(\gradof  \confun (\colvec^*) \ne 0\)</span> という条件を制約が 2 つ以上の場合に広げたものです。この前提のもとで、最大の点が <span class="math inline">\(\conval_1\)</span>、<span class="math inline">\(\conval_2\)</span> について微分できるように動くなら、最大値の変化は 1 次まで <span class="math inline">\(\multiplier_1\,\Delta \conval_1 + \multiplier_2\,\Delta \conval_2\)</span> です。前提と主張の正確な形は、末尾の主張の「未定乗数と勾配の条件」と「感度」にあります。</p>
+<hr>
+</section>
+<section id="まとめ" class="level2">
+<h2 class="anchored" data-anchor-id="まとめ">まとめ</h2>
+<p>手順で捨てていた未定乗数 <span class="math inline">\(\multiplier\)</span> は、制約の値 <span class="math inline">\(\conval\)</span> を動かしたときに最大値が変わる割合、つまり最大値の <span class="math inline">\(\conval\)</span> についての傾きです（成り立つ前提は下に並べます）。理由は次の 1 行にまとまります。最大の点では、勾配の条件 <span class="math inline">\(\gradof  \objfun  = \multiplier \,\gradof  \confun\)</span> から、どう動いても</p>
+<p><span class="math display">\[
+d\objfun  = \multiplier \,d\confun
+\]</span></p>
+<p>が成り立ちます。<span class="math inline">\(\conval\)</span> を <span class="math inline">\(\Delta \conval\)</span> ずらしたときの最大の点の動きでは <span class="math inline">\(d\confun  = \Delta \conval\)</span> なので、<span class="math inline">\(d\objfun  = \multiplier \,\Delta \conval\)</span> になります。</p>
+<p>それぞれの段が成り立つための前提は次のとおりです。</p>
 <ul>
-<li><span class="math inline">\(\objfun\)</span> が<span id="term-concave" class="term"><strong>上に凸</strong></span>（<span lang="en">concave</span>）です。上に凸とは、どの 2 点 <span class="math inline">\(\colvec,y\)</span> と <span class="math inline">\(0\le t\le1\)</span> でも <span class="math inline">\(\objfun((1-t)\colvec+ty)\ge(1-t)\objfun(\colvec)+t\objfun(y)\)</span>、つまり、2 点の間で <span class="math inline">\(\objfun\)</span> の値が、両端の値を結ぶ線分と同じか、それより上にあることです。<span class="math inline">\(-\colvec_i^2\)</span> はどれも上に凸で（下に開いた放物線）、定義の不等式を足すと分かるとおり、その和も上に凸です</li>
-<li>条件が 1 次式です。このとき、条件を満たす 2 点を結ぶ線分の上の点は、どれも条件を満たします</li>
+<li><strong>勾配の条件を満たす <span class="math inline">\(\multiplier\)</span> がある</strong>ことは、<span class="math inline">\(\gradof  \confun (\colvec^*) \ne 0\)</span> なら保証されます（制約が 2 つ以上なら、<span class="math inline">\(\gradof  \confun_j(\colvec^*)\)</span> が線形独立なら）。<span class="math inline">\(\gradof  \confun  = 0\)</span> だと、最大の点が停留点にならないことがあります。</li>
+<li><strong>最大値の傾きが <span class="math inline">\(\multiplier\)</span> になる</strong>ことは、さらに、最大の点 <span class="math inline">\(\colvec^*\)</span> が <span class="math inline">\(\conval\)</span> について微分できるように動くなら保証されます。</li>
+<li><strong>ラグランジュ関数の停留点は候補</strong>にすぎません。<span class="math inline">\(\objfun\)</span> が上に凸で <span class="math inline">\(\confun\)</span> が 1 次式なら、定義域の内側の停留点は最大だと言い切れます。</li>
 </ul>
-<p>だから、<span class="math inline">\(\colvec^*\)</span> と、条件を満たす別の点 <span class="math inline">\(y\)</span> を結ぶ線分は、全体が条件を満たし、その上で見た <span class="math inline">\(\objfun\)</span> は上に凸な 1 変数の関数です。線分の向き <span class="math inline">\(d=y-\colvec^*\)</span> は、1 次式の条件では <span class="math inline">\(\confun_j(y)-\confun_j(\colvec^*)=\trans{\gradof\confun_j}d\)</span> がぴったり成り立ち、左辺はどちらも <span class="math inline">\(\conval_j\)</span> の差で 0 なので、<span class="math inline">\(\colvec^*\)</span> での傾きは <span class="math inline">\(\trans{\gradof\objfun}d=\sum_j\multiplier_j\trans{\gradof\confun_j}d=0\)</span> です。上に凸な 1 変数の関数は、傾きが増えないので、傾きが 0 の点の左では増え、右では減ります。だから、傾きが 0 の点が頂上です。</p>
-<p><strong><span class="math inline">\(\objfun\)</span> が上に凸で、条件の関数がどれも 1 次式なら、勾配の式と条件を満たす点で、<span class="math inline">\(\objfun\)</span> は条件のもとで最大になります。</strong> <span class="math inline">\(\objfun\)</span> が下に凸（<span class="math inline">\(-\objfun\)</span> が上に凸）なら、最小になります。</p>
-<p>最初の例の <span class="math inline">\(\objfun\)</span> は 1 次式で、定義の不等式を等号で満たすので、上に凸でもあります。使えないのは、条件のほうです。円の条件は 1 次式でないので、条件を満たす 2 点を結ぶ線分が、円から外れます。2 つめの性質が使えないので、勾配の式を満たす B が最大でなくても、おかしくありません。円の例で A が最大だと分かるのは、勾配の式からではありません。円のように閉じて有界な（境目を含み、どこまでも広がらない）集合の上では、連続な <span class="math inline">\(\objfun\)</span> の最大と最小が必ずあります（最大値の定理）。円の上では <span class="math inline">\(\gradof\confun\ne0\)</span> なので、最大と最小の点は勾配の式を満たし、候補は A と B だけです。値を比べると、A が最大、B が最小です。</p>
-<p><strong><span class="math inline">\(\objfun(\colvec)=4-\colvec_1^2-\colvec_2^2\)</span> を、条件 <span class="math inline">\(\colvec_1+2\colvec_2=5\)</span> のもとで最大にします。点 <span class="math inline">\((3,1)\)</span> と点 <span class="math inline">\((1,2)\)</span> は、それぞれ最大の点ですか。理由も言ってください。</strong></p>
-<details class="fold"><summary>答え</summary>
-<div class="fold" title="答え">
-<p>どちらの点も条件を満たします。勾配は <span class="math inline">\(\gradof\objfun=\trans{(-2\colvec_1,-2\colvec_2)}\)</span>、<span class="math inline">\(\gradof\confun=\trans{(1,2)}\)</span> です。</p>
-<p><span class="math inline">\((3,1)\)</span> では <span class="math inline">\(\gradof\objfun=\trans{(-6,-2)}\)</span> で、<span class="math inline">\(\gradof\confun\)</span> と平行ではありません。条件を保つ向き <span class="math inline">\(\trans{(-2,1)}\)</span> との内積は <span class="math inline">\(12-2=10\)</span> で、正です。この向きに動くと <span class="math inline">\(\objfun\)</span> が増え、逆に動くと減ります。だから、最大の点でも最小の点でもありません。</p>
-<p><span class="math inline">\((1,2)\)</span> では <span class="math inline">\(\gradof\objfun=\trans{(-2,-4)}=-2\,\gradof\confun\)</span> で、勾配の式を満たします。それだけでは、最大とは言えません。この問題では <span class="math inline">\(\objfun\)</span> が上に凸で、条件が 1 次式です。だから、最大の点だと言い切れます。</p>
-</div>
-</details>
-<p>冒頭の問いに戻ります。変数を足すのは、勾配の式と条件を、同じ「偏微分が 0」の形で書くためでした。勾配の式は、条件を保って動くときの関数の値の変化の割合が 0 だ、ということを言います。足した変数 <span class="math inline">\(\multiplier\)</span> は、条件の値を少し変えたときの、最大値の変化の割合です。条件が 2 つ以上なら、ほかの条件の値は固定して比べます。</p>
-<details class="claims"><summary>この節の定義と定理</summary>
+<hr>
+</section>
+<section id="主張" class="level2">
+<h2 class="anchored" data-anchor-id="主張">主張</h2>
+<p>ここでは <span class="math inline">\(\objfun\)</span> と <span class="math inline">\(\confun_j\)</span>（<span class="math inline">\(j=1,\dots,m\)</span>）は <span class="math inline">\(\mathbb R^n\)</span> の開集合の上の関数で、連続な偏微分を持つとします。制約は <span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span> です。</p>
+<details class="claims"><summary>この節の定義・定理・命題</summary>
 <div class="claims">
-<div id="def-concave" class="theorem definition">
-<p><span class="theorem-title"><strong>定義 4 (上に凸)</strong></span> 成分が実数の列ベクトル <span class="math inline">\(\colvec\)</span> の関数 <span class="math inline">\(\objfun\)</span> が、どの 2 点 <span class="math inline">\(\colvec\)</span>・<span class="math inline">\(y\)</span> と、<span class="math inline">\(0\le s\le1\)</span> のどの <span class="math inline">\(s\)</span> でも</p>
-<p><span id="eq-concave"><span class="math display">\[
-\objfun\bigl((1-s)\colvec+sy\bigr)\ge(1-s)\,\objfun(\colvec)+s\,\objfun(y)
-\tag{5}\]</span></span></p>
-<p>を満たすとき、<span class="math inline">\(\objfun\)</span> は上に凸であると言います。<span class="math inline">\(-\objfun\)</span> が上に凸なら、<span class="math inline">\(\objfun\)</span> は下に凸であると言います。</p>
+<div id="def-lagrange-multiplier" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 1 (未定乗数)</strong></span> 点 <span class="math inline">\(\colvec^*\)</span> で</p>
+<p><span class="math display">\[
+\gradof\objfun(\colvec^*)=\sum_{j=1}^m\multiplier_j\,\gradof\confun_j(\colvec^*)
+\]</span></p>
+<p>を満たす数の組 <span class="math inline">\(\multiplier_1,\dots,\multiplier_m\)</span> を、<span class="math inline">\(\colvec^*\)</span> での未定乗数と呼びます。この式を勾配の条件と呼びます。</p>
 </div>
-<div id="thm-concave-linear-maximum" class="theorem">
-<p><span class="theorem-title"><strong>定理 4 (上に凸な関数と 1 次の条件での最大)</strong></span> <span class="math inline">\(\objfun\)</span> が連続な偏微分を持ち、上に凸（<a href="#def-concave" class="quarto-xref">定義&nbsp;<span>4</span></a>）で、条件の関数 <span class="math inline">\(\confun_j\)</span> がどれも 1 次式とします。点 <span class="math inline">\(\colvec^*\)</span> が、条件 <span class="math inline">\(\confun_j(\colvec^*)=\conval_j\)</span> と、ある数の組 <span class="math inline">\(\multiplier_j\)</span> について <a href="#eq-gradient-condition" class="quarto-xref">式&nbsp;<span>2</span></a>（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>2</span></a>）を満たすなら、<span class="math inline">\(\objfun\)</span> は、条件を満たす点の中で <span class="math inline">\(\colvec^*\)</span> で最大になります。<span class="math inline">\(\objfun\)</span> が下に凸なら、最小になります。</p>
+<div id="thm-lagrange-condition" class="theorem">
+<p><span class="theorem-title"><strong>定理 1 (勾配の条件)</strong></span> <span class="math inline">\(\colvec^*\)</span> が、制約 <span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span> のもとでの極大か極小の点で、<span class="math inline">\(\gradof\confun_1(\colvec^*),\dots,\gradof\confun_m(\colvec^*)\)</span> が線形独立とします。このとき、<span class="math inline">\(\colvec^*\)</span> での未定乗数（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>1</span></a>）がただ 1 組あります。</p>
 </div>
 <div class="proof">
 <p><span class="proof-title"><em>証明</em>. </span></p>
 <details class="proof-fold"><summary>証明</summary>
-<p>条件を満たす点 <span class="math inline">\(y\)</span> を 1 つ選び、<span class="math inline">\(d=y-\colvec^*\)</span> とします。</p>
-<p><span class="math display">\[
-\begin{aligned}\objfun(y)&amp;\le \objfun(\colvec^*)+\trans{\gradof\objfun(\colvec^*)}\,d\\ &amp;=\objfun(\colvec^*)+\textstyle\sum_j\multiplier_j\trans{\gradof\confun_j(\colvec^*)}\,d\\ &amp;=\objfun(\colvec^*)\\&amp;\qquad+\textstyle\sum_j\multiplier_j\bigl(\confun_j(y)-\confun_j(\colvec^*)\bigr)\\ &amp;=\objfun(\colvec^*)\end{aligned}
+<p><span class="math inline">\(\mathbf J\)</span> を、<span class="math inline">\(\gradof\confun_j(\colvec^*)^{\mathsf T}\)</span> を行に並べた <span class="math inline">\(m\times n\)</span> 行列とします。行が線形独立なので、<span class="math inline">\(\mathbf J\)</span> の列から、正則な <span class="math inline">\(m\times m\)</span> の部分行列を作る <span class="math inline">\(m\)</span> 列を選べます。座標を並べ替えて <span class="math inline">\(\colvec=(u,w)\)</span>（<span class="math inline">\(w\)</span> がその <span class="math inline">\(m\)</span> 個の座標）と書き、<span class="math inline">\(\mathbf J=(\mathbf J_u\ \mathbf J_w)\)</span>、<span class="math inline">\(\mathbf J_w\)</span> は正則とします。</p>
+<p>陰関数定理から、<span class="math inline">\(\colvec^*=(u^*,w^*)\)</span> の近くで、制約を満たす点は <span class="math inline">\(w=\phi(u)\)</span> と書けます。<span class="math inline">\(\phi\)</span> は連続な偏微分を持ち、制約を微分して <span class="math inline">\(\mathbf J_u+\mathbf J_w D\phi(u^*)=0\)</span> です。</p>
+<p><span class="math inline">\(T=\{v:\ \mathbf Jv=0\}\)</span> とします。<span class="math inline">\(v=(v_u,v_w)\in T\)</span> なら <span class="math inline">\(v_w=-\mathbf J_w^{-1}\mathbf J_u v_u=D\phi(u^*)v_u\)</span> です。曲線 <span class="math inline">\(\gamma(t)=(u^*+t v_u,\ \phi(u^*+t v_u))\)</span> は制約を満たし、<span class="math inline">\(\gamma(0)=\colvec^*\)</span>、<span class="math inline">\(\gamma'(0)=v\)</span> です。</p>
+<p><span class="math inline">\(\objfun(\gamma(t))\)</span> は <span class="math inline">\(t=0\)</span> で極値を取るので、<span class="math inline">\(\frac{d}{dt}\objfun(\gamma(t))\big|_{t=0}=\gradof\objfun(\colvec^*)\cdot v=0\)</span> です。この等式がすべての <span class="math inline">\(v\in T\)</span> で成り立つので、<span class="math inline">\(\gradof\objfun(\colvec^*)\)</span> は <span class="math inline">\(T\)</span> の直交補空間にあります。<span class="math inline">\(T\)</span> は <span class="math inline">\(\gradof\confun_j(\colvec^*)\)</span> たちの張る空間 <span class="math inline">\(S\)</span> の直交補空間なので、<span class="math inline">\(T\)</span> の直交補空間は <span class="math inline">\(S\)</span> です。よって勾配の条件を満たす <span class="math inline">\(\multiplier_j\)</span> があります（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>1</span></a>）。</p>
+<p>ただ 1 組であること: 2 組 <span class="math inline">\(\multiplier,\multiplier'\)</span> があれば <span class="math inline">\(\sum_j(\multiplier_j-\multiplier'_j)\gradof\confun_j(\colvec^*)=0\)</span> です。線形独立なので、すべての <span class="math inline">\(j\)</span> で <span class="math inline">\(\multiplier_j=\multiplier'_j\)</span> です。</p>
+</details>
+</div>
+<div id="def-lagrange-function" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 2 (ラグランジュ関数)</strong></span> <span class="math display">\[
+\begin{aligned}\Lagfun(\colvec,\multiplier)=\objfun(\colvec)&amp;\\-\sum_{j=1}^m\multiplier_j\,\bigl(\confun_j(\colvec)-\conval_j\bigr)&amp;\end{aligned}
 \]</span></p>
-<p>1 行目は、下で示す不等式です。2 行目は <a href="#eq-gradient-condition" class="quarto-xref">式&nbsp;<span>2</span></a> を入れました。3 行目は、1 次式の変化が勾配と動きの内積にぴったり等しいことを使います。4 行目は <span class="math inline">\(\confun_j(y)=\confun_j(\colvec^*)=\conval_j\)</span> から出ます。</p>
-<p>1 行目の不等式を示します。条件を満たす点 <span class="math inline">\(y\)</span> と <span class="math inline">\(0&lt;s\le1\)</span> について、<a href="#eq-concave" class="quarto-xref">式&nbsp;<span>5</span></a> の <span class="math inline">\(\colvec\)</span> を <span class="math inline">\(\colvec^*\)</span> とし、<span class="math inline">\(\objfun(\colvec^*)\)</span> を左辺に移して <span class="math inline">\(s\)</span> で割ります。</p>
+<p>をラグランジュ関数と呼びます。</p>
+</div>
+<div id="prp-lagrange-stationary" class="theorem proposition">
+<p><span class="theorem-title"><strong>命題 1 (ラグランジュ関数の停留点)</strong></span> <span class="math inline">\(\Lagfun\)</span>（<a href="#def-lagrange-function" class="quarto-xref">定義&nbsp;<span>2</span></a>）の <span class="math inline">\(\colvec\)</span> の成分についての偏微分がすべて 0 であることは、勾配の条件（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>1</span></a>）と同じです。<span class="math inline">\(\multiplier_j\)</span> についての偏微分がすべて 0 であることは、制約と同じです。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><a href="#def-lagrange-function" class="quarto-xref">定義&nbsp;<span>2</span></a> から <span class="math inline">\(\partial\Lagfun/\partial x_i=\partial\objfun/\partial x_i-\sum_j\multiplier_j\,\partial\confun_j/\partial x_i\)</span> です。この偏微分がすべての <span class="math inline">\(i\)</span> で 0 であることは、<span class="math inline">\(\gradof\objfun=\sum_j\multiplier_j\gradof\confun_j\)</span>（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>1</span></a>）と同じです。<span class="math inline">\(\partial\Lagfun/\partial\multiplier_j=-(\confun_j(\colvec)-\conval_j)\)</span> なので、この偏微分が 0 であることは、<span class="math inline">\(\confun_j(\colvec)=\conval_j\)</span> と同じです。</p>
+</details>
+</div>
+<div id="thm-sensitivity" class="theorem">
+<p><span class="theorem-title"><strong>定理 2 (最大値の制約の値についての微分)</strong></span> <a href="#thm-lagrange-condition" class="quarto-xref">定理&nbsp;<span>1</span></a> の前提に加えて、最大（最小）の点 <span class="math inline">\(\colvec^*(\conval)\)</span> が、制約の値 <span class="math inline">\(\conval=(\conval_1,\dots,\conval_m)\)</span> について微分できるように動くとします。このとき、ほかの制約の値を固定すると、次が成り立ちます。</p>
 <p><span class="math display">\[
-\begin{aligned}&amp;\frac{\objfun\bigl(\colvec^*+s(y-\colvec^*)\bigr)-\objfun(\colvec^*)}{s}\\&amp;\qquad\ge\objfun(y)-\objfun(\colvec^*)\end{aligned}
+\frac{\partial\,\objfun(\colvec^*(\conval))}{\partial\conval_k}=\multiplier_k
 \]</span></p>
-<p><span class="math inline">\(s\)</span> を 0 に近づけると、左辺は、<a href="#eq-gradient" class="quarto-xref">式&nbsp;<span>1</span></a> から <span class="math inline">\(\trans{\gradof\objfun(\colvec^*)}\,d\)</span> に近づきます。下に凸の場合は、<span class="math inline">\(-\objfun\)</span> に同じ結果を使います。未定乗数は <span class="math inline">\(-\multiplier_j\)</span> に変わります。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p>どの <span class="math inline">\(\conval\)</span> でも <span class="math inline">\(\confun_j(\colvec^*(\conval))=\conval_j\)</span> です。両辺を <span class="math inline">\(\conval_k\)</span> で偏微分すると、合成関数の微分から <span class="math inline">\(\gradof\confun_j\cdot\partial\colvec^*/\partial\conval_k=\delta_{jk}\)</span> です（<span class="math inline">\(\delta_{jk}\)</span> は <span class="math inline">\(j=k\)</span> のとき 1、ほかは 0）。</p>
+<p><a href="#thm-lagrange-condition" class="quarto-xref">定理&nbsp;<span>1</span></a> の未定乗数を <span class="math inline">\(\colvec^*(\conval)\)</span> で使うと、次のようになります。</p>
+<p><span class="math display">\[
+\begin{aligned}\frac{\partial\objfun(\colvec^*)}{\partial\conval_k}&amp;=\gradof\objfun\cdot\frac{\partial\colvec^*}{\partial\conval_k}\\&amp;=\sum_j\multiplier_j\,\gradof\confun_j\cdot\frac{\partial\colvec^*}{\partial\conval_k}\\&amp;=\sum_j\multiplier_j\delta_{jk}=\multiplier_k\end{aligned}
+\]</span></p>
+</details>
+</div>
+<div id="def-concave" class="theorem definition">
+<p><span class="theorem-title"><strong>定義 3 (上に凸)</strong></span> 凸な集合 <span class="math inline">\(D\)</span> の上の関数 <span class="math inline">\(\objfun\)</span> が、どの <span class="math inline">\(\colvec,y\in D\)</span> と <span class="math inline">\(0\le t\le1\)</span> についても <span class="math inline">\(\objfun(\colvec+t(y-\colvec))\ge\objfun(\colvec)+t\,(\objfun(y)-\objfun(\colvec))\)</span> を満たすとき、<span class="math inline">\(\objfun\)</span> は上に凸であると言います。不等号が逆向きなら、下に凸であると言います。</p>
+</div>
+<div id="thm-concave-sufficient" class="theorem">
+<p><span class="theorem-title"><strong>定理 3 (最大であることの十分条件)</strong></span> <span class="math inline">\(\objfun\)</span> が凸な開集合 <span class="math inline">\(D\)</span> の上で連続な偏微分を持つ、上に凸（<a href="#def-concave" class="quarto-xref">定義&nbsp;<span>3</span></a>）な関数とします。<span class="math inline">\(\confun_j\)</span> はどれも 1 次式（定数項を許す）とします。制約を満たし、ある <span class="math inline">\(\multiplier_j\)</span> について勾配の条件（<a href="#def-lagrange-multiplier" class="quarto-xref">定義&nbsp;<span>1</span></a>）を満たす点 <span class="math inline">\(\colvec^*\in D\)</span> は、制約を満たす <span class="math inline">\(D\)</span> の点の中で <span class="math inline">\(\objfun\)</span> を最大にします。<span class="math inline">\(\objfun\)</span> が下に凸なら、最小にします。</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span></p>
+<details class="proof-fold"><summary>証明</summary>
+<p><a href="#def-concave" class="quarto-xref">定義&nbsp;<span>3</span></a> の不等式の両辺から <span class="math inline">\(\objfun(\colvec)\)</span> を引いて <span class="math inline">\(t&gt;0\)</span> で割り、<span class="math inline">\(t\to0\)</span> とすると <span class="math inline">\(\gradof\objfun(\colvec)\cdot(y-\colvec)\ge\objfun(y)-\objfun(\colvec)\)</span> です。</p>
+<p><span class="math inline">\(\confun_j\)</span> は 1 次式なので、<span class="math inline">\(\confun_j(y)-\confun_j(\colvec^*)=\gradof\confun_j\cdot(y-\colvec^*)\)</span> が正確に成り立ちます。制約を満たす <span class="math inline">\(y\in D\)</span> では、この差は <span class="math inline">\(\conval_j-\conval_j=0\)</span> です。</p>
+<p>よって勾配の条件から、次が成り立ちます。</p>
+<p><span class="math display">\[
+\begin{aligned}\objfun(y)&amp;\le\objfun(\colvec^*)\\&amp;\quad+\gradof\objfun(\colvec^*)\cdot(y-\colvec^*)\\&amp;=\objfun(\colvec^*)\\&amp;\quad+\sum_j\multiplier_j\,\gradof\confun_j\cdot(y-\colvec^*)\\&amp;=\objfun(\colvec^*)\end{aligned}
+\]</span> 下に凸なら、不等号が逆になり、最小になります。</p>
 </details>
 </div>
 </div>
 </details>
-<script type="application/json" id="lagrange-data">{"a": [3, 4], "b0": 25, "mu": 0.5, "P": [4.8, 1.4], "A": [3, 4]}</script>
-<script src="media/lagrange-multipliers/widgets.js"></script>
-</section>
-<section id="出典" class="level2">
-<h2 class="anchored" data-anchor-id="出典">出典</h2>
-<ol type="1">
-<li>J. Lebl, <a href="https://www.jirka.org/ra/html/sec_svinvfuncthm.html"><em>Basic Analysis: Introduction to Real Analysis</em>, Theorem 8.5.6（陰関数定理）</a>。</li>
-<li>Dartmouth College, Math 14, <a href="https://math.dartmouth.edu/~m14f04/math_14_lagrange.pdf"><em>Lagrange Multipliers and The Implicit Function Theorem</em></a>（条件が 1 つのときに、条件を満たす曲線を陰関数定理から作る計算）。</li>
-</ol>
 
 
 </section>
