@@ -16,7 +16,6 @@
 
 [titles]
 md-integration = "運動方程式の数値積分"
-spectrum-timescales = "固有値と緩和の時間尺度"
 markov-state-models = "マルコフ状態モデル"
 force-fields = "力場"
 canonical = "カノニカル分布"
