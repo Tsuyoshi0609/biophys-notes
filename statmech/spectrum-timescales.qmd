@@ -152,7 +152,7 @@ plt.tight_layout()
 plt.show()
 ```
 
-この $\Pmat$ の固有値は `{python} dec(lam[0])`、`{python} dec(lam[1])`、`{python} dec(lam[2])` です（$\det(\Pmat-\eigval\idmat)$ が $(1-\eigval)(0.9-\eigval)(0.2-\eigval)$ に因数分解できます）。この連鎖は[詳細つり合い](detailed-balance.qmd#term-detailed-balance)を満たします。U と F の間はどちら向きの遷移も 0 なので $0=0$ で成り立ちます。ほかの 2 組は、$\statdist_B/\statdist_U=P_{UB}/P_{BU}=1/3$、$\statdist_F/\statdist_B=P_{BF}/P_{FB}=4$ と比を決めれば成り立ちます。この比を満たす確率ベクトル `{python} im(r"\statdist=" + row(PI))` は、詳細つり合いから定常分布です（@prp-detailed-balance-stationary）。
+この $\Pmat$ の固有値は `{python} dec(lam[0])`、`{python} dec(lam[1])`、`{python} dec(lam[2])` です（$\det(\Pmat-\eigval\idmat)$ が $(1-\eigval)(0.9-\eigval)(0.2-\eigval)$ に因数分解できます）。この連鎖は[詳細つり合い](detailed-balance.qmd#term-detailed-balance)を満たします。U と F の間はどちら向きの遷移も 0 なので $0=0$ で成り立ちます。ほかの 2 組は、$\statdist_B/\statdist_U=P_{UB}/P_{BU}=1/3$、$\statdist_F/\statdist_B=P_{BF}/P_{FB}=4$ と比を決めれば成り立ちます。この比を満たす確率ベクトル `{python} im(r"\statdist=" + row(PI))` は、詳細つり合いから[定常分布](perron-frobenius.qmd#term-stationary-distribution)です（@prp-detailed-balance-stationary）。
 
 観測量は分子の両端の距離で、U・B・F でそれぞれ `{python} dec(far[U])`、`{python} dec(far[B])`、`{python} dec(far[F])` nm とします。列ベクトルで書くと `{python} im(r"\text{距離}=" + row(far) + r"^{\mathsf T}")` nm です。
 
