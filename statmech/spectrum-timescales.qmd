@@ -6,18 +6,17 @@ draft: true
 ```{python}
 #| include: false
 from fractions import Fraction as Fr
-from math import exp, log
+from math import exp, log, sqrt
 
 import matplotlib.pyplot as plt
 from IPython.display import Markdown
 
 from _theme.roles import R
-from examples.ubf import EIGENVALUES, P, PI, approx, char_value, dec, matpow, stationary, vecmat
+from examples.ubf import EIGENVALUES, P, PI, approx, dec, matpow, stationary, vecmat
 
 U, B, F = range(3)
 lam = EIGENVALUES
-psi = ((1, 1, 1), (4, 0, -3), (1, -7, 1))          # 右固有ベクトル（整数で選んだもの）
-lead = (PI, (1, 0, -1), (3, -7, 4))                  # 左固有ベクトルの向き（比例定数を除く）
+base = ((1, 1, 1), (4, 0, -3), (1, -7, 1))          # 右固有ベクトルの向き（整数で選んだもの）
 far = (Fr(8), Fr(6), Fr(1))                          # 分子の両端の距離（nm）
 inB = (0, 1, 0)                                      # B にいれば 1、いなければ 0
 
@@ -26,14 +25,12 @@ def dot(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
-weight = tuple(sum(PI[i] * psi[a][i] ** 2 for i in range(3)) for a in range(3))   # Σ π_i (ψ_a)_i^2
-phi = tuple(tuple(PI[i] * psi[a][i] / weight[a] for i in range(3)) for a in range(3))
-side = tuple(dot(phi[a], far) for a in range(3))                                   # 観測量の側
-overlap = tuple(sum(PI[i] * far[i] * psi[a][i] for i in range(3)) for a in range(3))
-auto = tuple(overlap[a] * side[a] for a in range(3))                               # 自己相関の係数
+weight = tuple(sum(PI[i] * base[a][i] ** 2 for i in range(3)) for a in range(3))   # Σ π_i (向き)_i^2
+psi = tuple(tuple(x / sqrt(weight[a]) for x in base[a]) for a in range(3))         # Σ π_i ψ_i^2 = 1 にそろえた右固有ベクトル
+phi = tuple(tuple(PI[i] * psi[a][i] for i in range(3)) for a in range(3))          # 左固有ベクトル (φ_a)_i = π_i (ψ_a)_i
+side = tuple(dot(phi[a], far) for a in range(3))                                   # 観測量の側 φ_a 距離
+coef = tuple(sum(PI[i] * far[i] * psi[a][i] for i in range(3)) for a in range(3))  # 定常の自己相関の係数の元 c_a
 mean = dot(PI, far)
-var = dot(PI, tuple(x * x for x in far)) - mean ** 2
-one = tuple(dot(P[s], far) for s in range(3))                                      # k=1 の期待値
 
 
 def tau_of(x):
@@ -42,42 +39,36 @@ def tau_of(x):
 
 
 t2, t3 = tau_of(lam[1]), tau_of(lam[2])
+near = lambda x, y: abs(float(x) - float(y)) < 1e-9
 
-assert stationary(P) == PI and mean == side[0] == overlap[0]
-for x in (Fr(0), Fr(1, 3), Fr(2), Fr(-1)):
-    assert char_value(P, x) == (1 - x) * (Fr("0.9") - x) * (Fr("0.2") - x)
+assert stationary(P) == PI and mean == dot(PI, far)
+assert weight[1] == Fr("10.5") and weight[2] == 7
 for a in range(3):
-    assert all(dot(P[i], psi[a]) == lam[a] * psi[a][i] for i in range(3))
-    assert vecmat(phi[a], P) == tuple(lam[a] * x for x in phi[a])
+    assert all(dot(P[i], base[a]) == lam[a] * base[a][i] for i in range(3))
+    assert all(near(x, lam[a] * y) for x, y in zip(vecmat(phi[a], P), phi[a]))
     for b in range(3):
-        assert dot(phi[a], psi[b]) == (1 if a == b else 0)
-assert phi[1] == tuple(Fr(x, 7) for x in lead[1]) and phi[2] == tuple(Fr(x, 56) for x in lead[2])
+        assert near(dot(phi[a], psi[b]), 1 if a == b else 0)
 assert PI[U] * P[U][B] == PI[B] * P[B][U] and PI[B] * P[B][F] == PI[F] * P[F][B] and P[U][F] == P[F][U] == 0
 for k in (0, 1, 2, 7):
     Pk = matpow(P, k)
     for s in range(3):
-        assert dot(Pk[s], far) == sum(lam[a] ** k * psi[a][s] * side[a] for a in range(3))
-        assert dot(Pk[s], inB) == sum(lam[a] ** k * psi[a][s] * dot(phi[a], inB) for a in range(3))
-    assert sum(PI[i] * far[i] * dot(Pk[i], far) for i in range(3)) - mean ** 2 == sum(lam[a] ** k * auto[a] for a in (1, 2))
-assert auto[1] + auto[2] == var
+        assert near(dot(Pk[s], far), sum(float(lam[a]) ** k * psi[a][s] * side[a] for a in range(3)))
+        assert near(dot(Pk[s], inB), sum(float(lam[a]) ** k * psi[a][s] * dot(phi[a], inB) for a in range(3)))
+    assert near(sum(PI[i] * far[i] * dot(Pk[i], far) for i in range(3)) - mean ** 2, sum(float(lam[a]) ** k * coef[a] ** 2 for a in (1, 2)))
+for a in range(3):
+    assert near(coef[a], side[a])
+assert near(psi[1][U] * side[1], 4) and near(psi[2][U] * side[2], Fr("-0.25"))
+assert near(coef[1] ** 2, Fr("10.5")) and near(coef[2] ** 2, Fr("0.4375"))
+assert near(dot(phi[1], inB), 0)
 
 
-def sgn(x):
-    return ("+" if x >= 0 else "-") + dec(abs(x))
+def ap(x):
+    """有理数で閉じない値の小数。0 は 0 と書く"""
+    return "0" if abs(float(x)) < 1e-12 else approx(x)
 
 
-def curve(s):
-    """状態 s から始めた距離の期待値の式"""
-    out = dec(mean)
-    for a in (1, 2):
-        c = psi[a][s] * side[a]
-        if c:
-            out += sgn(c) + r"\cdot" + dec(lam[a]) + "^k"
-    return out
-
-
-def row(v):
-    return r"\left(" + ",".join(dec(x) for x in v) + r"\right)"
+def row(v, f=dec):
+    return r"\left(" + ",\ ".join(f(x) for x in v) + r"\right)"
 
 
 def mat(A):
@@ -90,45 +81,22 @@ def dm(tex):
 
 def im(tex):
     return Markdown(f"${tex}$")
-
-
-def deviation(starts, tmax=20, guide=False, ylim=(1e-3, 8)):
-    """状態ごとに、距離の期待値の定常の値からのずれ（絶対値）を片対数で描く"""
-    fig, ax = plt.subplots(figsize=(5.4, 3.4))
-    ks = list(range(tmax + 1))
-    for s, mark, role in starts:
-        v = [abs(sum(float(lam[a]) ** k * psi[a][s] * float(side[a]) for a in (1, 2))) for k in ks]
-        ax.plot(ks, v, "-" + mark, color=R.line(role), ms=5, lw=1.1, label=f"{'UBF'[s]} から")
-        c2 = psi[1][s] * side[1]
-        if guide and c2:
-            ax.plot(ks, [abs(float(c2)) * float(lam[1]) ** k for k in ks], "--", color=R.muted, lw=1.1)
-            ax.text(tmax * 0.55, abs(float(c2)) * float(lam[1]) ** (tmax * 0.55) * 0.72, f"{dec(abs(c2))}·{dec(lam[1])}^k",
-                    color=R.muted, ha="left", va="top", fontsize=12)
-    ax.set_yscale("log")
-    ax.set_xlim(-0.3, tmax)
-    ax.set_ylim(*ylim)
-    if ylim[0] > 0.1:
-        ax.set_yticks([0.5, 1, 2, 4], ["0.5", "1", "2", "4"])
-        ax.minorticks_off()
-    ax.set_xlabel("時間（ラグ時間 τ を単位）")
-    ax.set_ylabel("|距離の期待値 − 4.25|（nm）")
-    ax.legend(frameon=False, fontsize=12)
-    plt.tight_layout()
-    plt.show()
 ```
 
-実験で追うのは、分子の両端の距離のような測れる量が、時間とともにどう変わるかです。一方、[遷移行列](markov-chains.qmd#term-transition-matrix) $\Pmat$ が直接教えるのは、1 ステップで何が起こるかだけです。[スペクトル分解](../math/eigenvectors.qmd#term-spectral-decomposition)の各項も「1 ステップで $\eigval_a$ 倍になる」としか言いません。このページでは、この「1 ステップで何倍」を時間の長さに読み替えます。そのうえで、いちばん遅く消える項が、分子の動きの何を表すかを読みます。
+遷移行列の固有値が 1、0.9、0.2 だと分かったとします。[スペクトル分解](../math/eigenvectors.qmd#term-spectral-decomposition)の $0.9^k$ と $0.2^k$ の項は、$k$ が大きくなると消え、固有値 1 の項の[定常分布](perron-frobenius.qmd#term-stationary-distribution)だけが残ります。では、それぞれの項は、時間でいうとどれだけの長さで減るのでしょうか。消えていく項は、分子の何が動いている姿なのでしょうか。
 
-## 例の連鎖と距離の曲線
+この 2 つに答えると、スペクトル分解に出てくる右固有ベクトル $\righteig_a$ と左固有ベクトル $\lefteig_a$ が、それぞれ何なのかも見えてきます。
 
-例として、タンパク質の分子の状態を、ほどけ U・境界 B・折りたたみ F の 3 つに粗く分けた連鎖を使います。1 ステップの時間の長さを[**ラグ時間**]{.term}と呼び、$\lagtime$ と書きます。遷移行列は、行が今の状態、列が 1 ステップ後の状態で、U・B・F の順に次のとおりとします。値は例として決めたものです。
+## 例の連鎖
+
+タンパク質 1 本の形を、ほどけ U・境界 B・折りたたみ F の 3 つの状態で粗く見ます。[遷移行列](markov-chains.qmd#term-transition-matrix)は、行が今の状態、列が 1 ステップ後の状態で、U・B・F の順に次の値とします（例として決めた値）。
 
 `{python} dm(r"\Pmat=" + mat(P))`
 
 ```{python}
 #| label: fig-ubf-states
 #| echo: false
-#| fig-cap: "U・B・F の間の 1 ステップの遷移確率。輪の矢印は、その状態にとどまる確率です。U と F の間には直接の遷移がありません。"
+#| fig-cap: "U・B・F の間の 1 ステップの遷移確率。輪の矢印は、その状態にとどまる確率です。"
 from matplotlib.patches import Circle, FancyArrowPatch
 
 fig, ax = plt.subplots(figsize=(5.4, 2.3))
@@ -152,185 +120,171 @@ plt.tight_layout()
 plt.show()
 ```
 
-この $\Pmat$ の固有値は `{python} dec(lam[0])`、`{python} dec(lam[1])`、`{python} dec(lam[2])` です（$\det(\Pmat-\eigval\idmat)$ が $(1-\eigval)(0.9-\eigval)(0.2-\eigval)$ に因数分解できます）。この連鎖は[詳細つり合い](detailed-balance.qmd#term-detailed-balance)を満たします。U と F の間はどちら向きの遷移も 0 なので $0=0$ で成り立ちます。ほかの 2 組は、$\statdist_B/\statdist_U=P_{UB}/P_{BU}=1/3$、$\statdist_F/\statdist_B=P_{BF}/P_{FB}=4$ と比を決めれば成り立ちます。この比を満たす確率ベクトル `{python} im(r"\statdist=" + row(PI))` は、詳細つり合いから[定常分布](perron-frobenius.qmd#term-stationary-distribution)です（@prp-detailed-balance-stationary）。
+固有値は `{python} im(r"\eigval_1=1,\ \eigval_2=" + dec(lam[1]) + r",\ \eigval_3=" + dec(lam[2]))` で、番号は絶対値の大きい順に付けます。定常分布は `{python} im(r"\statdist=" + row(PI))` で、この連鎖は[詳細つり合い](detailed-balance.qmd#term-detailed-balance)を満たします。
 
-観測量は分子の両端の距離で、U・B・F でそれぞれ `{python} dec(far[U])`、`{python} dec(far[B])`、`{python} dec(far[F])` nm とします。列ベクトルで書くと `{python} im(r"\text{距離}=" + row(far) + r"^{\mathsf T}")` nm です。
+## 固有値を時間で読む
 
-U にいる多くの分子から始めて、$k$ ステップ後の距離の期待値（多くの分子についての平均）を追います。$k=1$ なら、$\Pmat$ の U の行を使って `{python} im(dec(P[U][U]) + r"\cdot" + dec(far[U]) + "+" + dec(P[U][B]) + r"\cdot" + dec(far[B]) + "=" + dec(one[U]))` nm です。一般の $k$ では、初めの確率ベクトル $\probvec{0}=(1,0,0)$ を使って、期待値は $\probvec{0}\Pmat^k\,\text{距離}$ です。ここに $\Pmat^k=\sum_a\eigval_a^k\righteig_a\lefteig_a$ を入れると、各項は「$\eigval_a^k$」と「$k$ に依らない数」の積になります。$k$ が大きいときに残る定数は、定常分布での期待値 `{python} im(r"\statdist\,\text{距離}=" + dec(mean))` nm です。残る 2 つの数は、$k=0$ で `{python} dec(far[U])`、$k=1$ で `{python} dec(one[U])` になる条件を連立して解くと決まります。
+連鎖の 1 ステップが表す時間の長さを[**ラグ時間**]{.term}と呼び、$\lagtime$ と書きます。$k$ ステップ後は、時間 $k\lagtime$ です。$\eigval^k$ を時間の関数として読むために、$\eigval=e^{\ln\eigval}$ を使って指数関数に書き直します。
 
-`{python} dm(r"\begin{aligned}&\probvec{0}\Pmat^k\,\text{距離}\\&\quad=" + curve(U) + r"\ \text{nm}\end{aligned}")`
+$0<\eigval_a<1$ なら、次のように書けます。
 
-この曲線を、実験の図のように描いたのが @fig-semilog-u です。縦軸は定常の値からのずれ（期待値 − `{python} dec(mean)` nm）を対数目盛で取り、横軸は時間 $k\lagtime$ です。
+$$\begin{aligned}\eigval_a^k&=e^{k\ln\eigval_a}=e^{-k\lagtime/\relaxtime{a}},\\ \relaxtime{a}&=-\frac{\lagtime}{\ln\eigval_a}\end{aligned}$$
 
-```{python}
-#| label: fig-semilog-u
-#| echo: false
-#| fig-cap: "U から始めた距離の期待値の、定常の値からのずれ（点、縦軸は対数目盛）。破線は遅い項だけを取り出したものです。"
-deviation([(U, "o", "main")], guide=True, ylim=(0.3, 5))
-```
+$\relaxtime{a}$ を、モード $a$ の[**緩和時間**]{.term}と呼びます。英語では implied timescale とも呼びます。モードとは、スペクトル分解の 1 つの項のことです。その項は、時間 $\relaxtime{a}$ が進むごとに $1/e\approx0.37$ 倍になります（@def-relaxation-time）。
 
-$k=0$ と $k=1$ の点が破線より少し下にあり、$k=2$ からあとの点は破線の直線にほぼ重なります。このページでは、次の 2 つに答えます。
+| モード | 固有値 | $\ln\eigval_a$ | 緩和時間 |
+|:--|:-:|:-:|:-:|
+| 2（遅い） | `{python} dec(lam[1])` | `{python} approx(log(lam[1]), 3)` | `{python} approx(t2)`$\,\lagtime$ |
+| 3（速い） | `{python} dec(lam[2])` | `{python} approx(log(lam[2]), 3)` | `{python} approx(t3)`$\,\lagtime$ |
 
-- この直線の傾きは、どんな時間の長さを表すのか
-- 遅く消える項 `{python} im(dec(psi[1][U] * side[1]) + r"\cdot" + dec(lam[1]) + "^k")` は、分子の動きの何を表すのか
-
-## 片対数の傾きと緩和時間
-
-点がすぐに直線に乗るのは、`{python} im(dec(lam[2]) + "^k")` の項がすぐ小さくなるからです。3 ステップで `{python} im(dec(lam[2]) + "^3=" + dec(lam[2] ** 3))` なので、そこから先のずれは、ほぼ `{python} im(dec(psi[1][U] * side[1]) + r"\cdot" + dec(lam[1]) + "^k")` だけです。その対数は $k$ の 1 次式です。
-
-`{python} dm(r"\ln\!\left(" + dec(psi[1][U] * side[1]) + r"\cdot" + dec(lam[1]) + r"^k\right)=\ln" + dec(psi[1][U] * side[1]) + r"+k\ln" + dec(lam[1]))`
-
-$k$ が 1 増えるたびに、つまり時間が $\lagtime$ 進むたびに、対数は $-\ln0.9$ ずつ下がります。片対数で直線に見えるのはこのためで、傾きは時間あたり $\ln0.9/\lagtime$ です。
-
-この傾きを、時間の長さで言い直します。ずれが $1/e$ 倍になるのは、対数が 1 下がるときです。それには $-1/\ln0.9$ ステップかかり、時間にすると $-\lagtime/\ln0.9\approx$ `{python} approx(t2)`$\,\lagtime$ です。どの固有値でも同じで、$\eigval^k=e^{k\ln\eigval}=e^{-k\lagtime/t}$ とおくと、その項は時間 $k\lagtime$ の指数関数として減り、時間 $t=-\lagtime/\ln\eigval$ で $1/e$ 倍になります。この $t$ を、そのモードの[**緩和時間**]{.term}（英語では implied timescale）と呼びます。番号は固有値の絶対値が大きい順に振り、モード $a$ の緩和時間を $\relaxtime{a}$ と書きます。
-
-$$\relaxtime{a}=-\frac{\lagtime}{\ln|\eigval_a|}\qquad(a\ge2)$$
-
-$\eigval_1=1$ の項は減らないので、緩和時間を持ちません。絶対値を付けたのは、負の固有値の項が 1 ステップごとに符号を変えながら $|\eigval_a|^k$ で減るからです（この例には出てきません。定義は @def-relaxation-time）。
-
-| モード | 固有値 | 緩和時間 |
-|:--|:-:|:-:|
-| 2 | `{python} dec(lam[1])` | `{python} approx(t2)`$\,\lagtime$ |
-| 3 | `{python} dec(lam[2])` | `{python} approx(t3)`$\,\lagtime$ |
-
-0.9 を見て「1 ステップに 1 割ずつ減るので、およそ 10 ステップ」と読んだ人もいるでしょう。これは、$\eigval$ が 1 に近いときの近似 $-\ln\eigval\approx1-\eigval$ を使って $t\approx\lagtime/(1-\eigval)=10\lagtime$ としたものに当たり、`{python} approx(t2)`$\,\lagtime$ に近い値です。ただし 0.2 では $1-\eigval=0.8$ と $-\ln\eigval\approx$ `{python} approx(-log(0.2))` が合わないので、緩和時間は対数の式で求めます。
-
-速いモードの緩和時間 `{python} approx(t3)`$\,\lagtime$ は、ラグ時間より短い長さです。この連鎖が見ているのは時間 $\lagtime$ ごとの状態だけなので、言えるのは「1 ステップで `{python} dec(lam[2])` 倍になる」ことまでです。$\lagtime$ より短い時間にどんな形で減るかは、$\Pmat$ からは分かりません。`{python} approx(t3)`$\,\lagtime$ は、$\lagtime$ ごとの値を指数関数でつないだときの長さです。
-
-では、緩和時間はラグ時間の取り方に依るでしょうか。傾きは時間あたりの量なので、記録を $2\lagtime$ ごとに取り直して連鎖を作っても同じ傾きになるか、が問いです。これを遷移行列で確かめます。
-
-ラグ時間 $\lagtime$ の連鎖が正確にマルコフ連鎖なら、ラグ時間 $n\lagtime$ の遷移行列は $\Pmat^n$ です（途中の状態について和を取る、[チャップマン–コルモゴロフの式](markov-chains.qmd#term-chapman-kolmogorov-equation)）。$\Pmat^n=\sum_a\eigval_a^n\righteig_a\lefteig_a$ は、同じ組 $(\righteig_a,\lefteig_a)$ による $\Pmat^n$ のスペクトル分解なので、$\Pmat^n$ の固有値はちょうど $\eigval_a^n$ です。そこから求めた緩和時間は、$n$ が約分されて元のままになります（@thm-relaxation-time-lag）。
-
-$$-\frac{n\lagtime}{\ln|\eigval_a^n|}=-\frac{n\lagtime}{n\ln|\eigval_a|}=\relaxtime{a}$$
-
-たとえば $\Pmat^2$ の固有値は `{python} dec(lam[1] ** 2)` と `{python} dec(lam[2] ** 2)` です。ラグ時間 $2\lagtime$ から求めても、`{python} approx(2 * tau_of(lam[1] ** 2))`$\,\lagtime$ と `{python} approx(2 * tau_of(lam[2] ** 2))`$\,\lagtime$ になります。この計算の条件は、連鎖が正確にマルコフ連鎖であることです。このページの例は $\Pmat$ で与えたマルコフ連鎖なので成り立ちますが、実際の分子の動きの記録を粗い状態に分けて作った連鎖は、正確にはマルコフ連鎖ではありません。そのような連鎖では、データから求めた緩和時間がラグ時間とともに変わることがあります。
-
-速い時間も、片対数の傾きとして見えます。@fig-semilog-starts は、U に加えて F と B から始めた場合を重ねたものです。どの式も、$k=0$ と $k=1$ の値から係数を解いて出しました。
-
-- F から：`{python} im(curve(F))`（$k=1$ で `{python} dec(one[F])` nm）
-- B から：`{python} im(curve(B))`（$k=1$ で `{python} dec(one[B])` nm）
+固有値の比は `{python} dec(lam[1] / lam[2])` ですが、緩和時間の比は対数の比で `{python} approx(t2 / t3, 1)` です。固有値が 1 に近いほど $|\ln\eigval|$ は 0 に近く、緩和時間は急に長くなります（@fig-decay）。速いモードの $\relaxtime{3}$ はラグ時間より短く、1 ステップごとの値を指数関数でつないだときの長さです。1 ステップの間にどう減るかは、遷移行列からは分かりません。
 
 ```{python}
-#| label: fig-semilog-starts
+#| label: fig-decay
 #| echo: false
-#| fig-cap: "始める状態ごとの、距離の期待値の定常の値からのずれの絶対値（縦軸は対数目盛）。U と F の線は平行で、B の線は急に落ちます。"
-deviation([(U, "o", "main"), (F, "^", "accent"), (B, "s", "sub")])
-```
-
-F の線は、数ステップ後に U の線と平行になり、その傾きから $\relaxtime{2}$ が読めます。B の線は始めから急な直線で、その傾き $\ln0.2/\lagtime$ から $\relaxtime{3}$ が読めます。B から始めると $0.9^k$ の項がありません。遅い項の係数は、U から `{python} dec(psi[1][U] * side[1])`、F から `{python} im(dec(psi[1][F] * side[1]))`、B から `{python} dec(psi[1][B] * side[1])` です。この違いが何から来るのかを、次の節で見ます。
-
-## 係数の 2 つの因子
-
-係数 4、−3、0 は、$k=0,1$ の値から解いて出した数です。これだけでは、何がこの数を決めているのかが見えません。そこで、スペクトル分解を入れた式を、掛け算の順を変えずに括り直します。
-
-$$
-\begin{aligned}
-&\probvec{0}\Pmat^k\,\text{距離}\\
-&\quad=\sum_a\eigval_a^k\,\big(\probvec{0}\righteig_a\big)\big(\lefteig_a\,\text{距離}\big)
-\end{aligned}
-$$
-
-$\probvec{0}$ は行ベクトル、$\righteig_a$ は列ベクトルなので、$\probvec{0}\righteig_a$ は 1 つの数で、初めの分布だけで決まります。これを**初めの側**と呼びます。$\lefteig_a$ は行ベクトル、距離は列ベクトルなので、$\lefteig_a\,\text{距離}$ も 1 つの数で、観測量だけで決まります。これを**観測量の側**と呼びます。各モードの係数は、この 2 つの積です。
-
-**$a=1$ の項。** $\Pmat$ の各行の和は 1 なので、$\righteig_1=(1,1,1)^{\mathsf T}$ で、組になる左固有ベクトルは $\lefteig_1=\statdist$ です。初めの側は確率の和なので 1、観測量の側は定常の期待値 `{python} dec(mean)` です。
-
-**$\righteig_2$ を求める。** $\Pmat\righteig_2=0.9\,\righteig_2$ を行ごとに書きます。U の行は $0.9(\righteig_2)_U+0.1(\righteig_2)_B=0.9(\righteig_2)_U$ なので、$(\righteig_2)_B=0$ です。$P_{UU}$ と固有値がどちらも 0.9 なので、この例の値ではこうなります。B の行は $0.3(\righteig_2)_U+0.4(\righteig_2)_F=0.9(\righteig_2)_B=0$ です。整数で選ぶと `{python} im(r"\righteig_2=" + row(psi[1]) + r"^{\mathsf T}")` です。固有値 0.2 の右固有ベクトルは、同じ手順で `{python} im(r"\righteig_3=" + row(psi[2]) + r"^{\mathsf T}")` になります。
-
-**$\lefteig_a$ を作る。** 詳細つり合いを満たす連鎖では、左固有ベクトルの成分は $\statdist_i(\righteig_a)_i$ に比例します（@thm-detailed-balance-spectrum）。大きさは、スペクトル分解の組の条件 $\lefteig_a\righteig_a=1$ で決めます。$\sum_i\statdist_i(\righteig_a)_i^2$ は、$\righteig_2$ で `{python} dec(weight[1])`、$\righteig_3$ で `{python} dec(weight[2])` なので、その数で割ります。
-
-`{python} dm(r"\begin{aligned}\lefteig_2&=\frac{1}{" + dec(weight[1]) + r"}\big(" + dec(PI[U]) + r"\cdot4,\ 0,\ " + dec(PI[F]) + r"\cdot(-3)\big)\\&=\tfrac17" + row(lead[1]) + r"\\ \lefteig_3&=\tfrac1{56}" + row(lead[2]) + r"\end{aligned}")`
-
-$\righteig_a$ を $s$ 倍に選び直すと、$\lefteig_a$ は $1/s$ 倍になります。そのため下の初めの側は $s$ 倍、観測量の側は $1/s$ 倍に変わりますが、2 つの積である係数は変わりません。このページでは、上の整数の $\righteig_a$ を使います。
-
-**観測量の側と初めの側。** 観測量の側は、次の 2 つです。
-
-`{python} dm(r"\begin{aligned}\lefteig_2\,\text{距離}&=\tfrac17(8-1)=" + dec(side[1]) + r"\\ \lefteig_3\,\text{距離}&=\tfrac1{56}(3\cdot8-7\cdot6+4\cdot1)\\&=" + dec(side[2]) + r"\end{aligned}")`
-
-1 つの状態から始めると、$\probvec{0}$ はその状態で 1、ほかで 0 です。そのため初めの側は、$\righteig_a$ のその状態の成分になります。
-
-| 始める状態 | 初めの側 $\probvec{0}\righteig_2$ | 初めの側 $\probvec{0}\righteig_3$ | 期待値（nm） |
-|:--|:-:|:-:|:--|
-| U | `{python} im(dec(psi[1][U]))` | `{python} im(dec(psi[2][U]))` | `{python} im(curve(U))` |
-| B | `{python} im(dec(psi[1][B]))` | `{python} im(dec(psi[2][B]))` | `{python} im(curve(B))` |
-| F | `{python} im(dec(psi[1][F]))` | `{python} im(dec(psi[2][F]))` | `{python} im(curve(F))` |
-
-どの行も、前の節の式に合います。モード 2 の観測量の側は、始め方に依らず `{python} dec(side[1])` です。したがって遅い項の係数の違いは、すべて初めの側、つまり $\righteig_2$ の成分 4、0、−3 から来ています。では、$\righteig_2$ のこの符号の並びは、分子の何を表しているのでしょうか。
-
-## 遅いモードの正体
-
-前の節の割り方を、観測量の側と確率の側から 1 回ずつ使います。
-
-**観測量の側から。** 状態の上の関数として、U で 4、B で 0、F で −3 を取る量、つまり $\righteig_2$ そのものを観測量に取ってみます。観測量の側は $\lefteig_a\righteig_2$ で、スペクトル分解の組の条件から $a=2$ で 1、ほかで 0 です。したがって状態 $i$ から始めた期待値は、$0.9^k(\righteig_2)_i$ の 1 項だけです。
-
-$\righteig_2$ は、期待値がモード 2 だけで減っていく観測量です。その値は U で正、F で負、B で 0 です。分子についてこの量を平均すると、U の確率が定常より多く F の確率が少ない向き（このあと確率の側から見る $\lefteig_2$ の向き）に、集団がどれだけずれているかを量ることになります。B から始めた距離に遅い項が無かったのは、$(\righteig_2)_B=0$ で、この量の平均が始めから 0 だからです。
-
-**確率の側から。** 期待値を取る前の確率ベクトルも、同じように展開できます。
-
-$$
-\begin{aligned}
-\probvec{k}&=\probvec{0}\Pmat^k\\
-&=\statdist+\sum_{a\ge2}\eigval_a^k\,\big(\probvec{0}\righteig_a\big)\,\lefteig_a
-\end{aligned}
-$$
-
-数ステップ後に $0.2^k$ の項が消えると、$\statdist+0.9^k(\probvec{0}\righteig_2)\lefteig_2$ が残ります。$\lefteig_2=\tfrac17(1,0,-1)$ を足すと、U と F の間で確率が移り、B の確率は変わりません（@fig-left-eigvec）。移る向きは、係数 $\probvec{0}\righteig_2$ の符号で決まります。U から始めると係数は $+4$ で、U に余り、F に同じだけ不足があり、どちらも $0.9^k$ で縮みます。F から始めると係数は $-3$ で、向きが逆になります。
-
-```{python}
-#| label: fig-left-eigvec
-#| echo: false
-#| fig-cap: "遅いモードの左固有ベクトルの成分。U で正、B で 0、F で負です。"
-fig, ax = plt.subplots(figsize=(5.4, 2.6))
-v = [float(x) for x in phi[1]]
-ax.bar(range(3), v, width=0.55, color=R["main"], edgecolor=R.line("main"))
-ax.axhline(0, color=R.muted, lw=1)
-ax.set_xticks(range(3), ["U（ほどけ）", "B（境界）", "F（折りたたみ）"])
-ax.set_yticks([0])
-ax.set_ylim(-0.21, 0.21)
-ax.set_ylabel("φ₂ の成分")
+#| fig-cap: "2 つのモードの項の大きさ。点が 1 ステップごとの値で、曲線は点を指数関数でつないだものです。横の点線が 1/e で、曲線がそこを横切る時間が緩和時間です。"
+fig, ax = plt.subplots(figsize=(5.4, 3.0))
+ts = [x / 20 for x in range(0, 401)]
+for a, role in ((1, "main"), (2, "accent")):
+    l = float(lam[a])
+    ax.plot(ts, [l ** t for t in ts], color=R.line(role), lw=1.4)
+    ax.plot(range(21), [l ** k for k in range(21)], "o", color=R.line(role), ms=4)
+    t = tau_of(l)
+    ax.plot([t, t], [0, exp(-1)], ":", color=R.line(role), lw=1.2)
+    ax.text(t + 0.3, exp(-1) + 0.05, f"t{'₂₃'[a - 1]} = {approx(t)}τ", color=R.line(role), fontsize=12)
+ax.axhline(exp(-1), color=R.muted, lw=1, ls=":")
+ax.text(19.8, exp(-1) + 0.03, "1/e", color=R.muted, ha="right", fontsize=12)
+ax.set_xlim(0, 20)
+ax.set_ylim(0, 1.05)
+ax.set_xlabel("時間（ラグ時間 τ を単位）")
+ax.set_ylabel("項の大きさ")
 plt.tight_layout()
 plt.show()
 ```
 
-速いモードがほぼ消えた後も、遅いモードは大きく残ります。3 ステップ後には `{python} im(dec(lam[2]) + "^3=" + dec(lam[2] ** 3))` ですが、`{python} im(dec(lam[1]) + "^3=" + dec(lam[1] ** 3))` です。モード 3 は 1 ステップごとに `{python} dec(lam[2])` 倍と大きく縮むので、この差がすぐに開きます。ただし残るのは、初めの側 $\probvec{0}\righteig_2$ が 0 でない始め方のときです。
+同じ系を $2\lagtime$ ごとに数え直して遷移行列を作ると、緩和時間は変わるでしょうか。マルコフ連鎖なら、ラグ時間 $n\lagtime$ の遷移行列は $\Pmat^n$ です（[チャップマン–コルモゴロフの式](markov-chains.qmd#term-chapman-kolmogorov-equation)）。$\Pmat$ の固有ベクトルは $\Pmat^n$ の固有ベクトルでもあり、固有値は $\eigval_a^n$ になるので、$n$ が約分されます。
 
-これで 2 つ目の問いに答えられます。モード 2 が消えることは、集団の中の U の側と F の側の偏りがならされる緩和で、その時間の長さが $\relaxtime{2}\approx$ `{python} approx(t2)`$\,\lagtime$ です。この緩和が遅い理由は、遷移行列の成分に見えます。U と F を出る確率は 1 ステップに `{python} dec(1 - P[U][U])` と小さく、B を出る確率は `{python} dec(1 - P[B][B])` と大きくなっています。U と F の間で偏りがならされるには、確率が出にくい U か F から出て B を通るほかに道が無く、B には長くとどまりません。そのため、ならされる速さは出口の狭い U と F で決まります。定常分布になった後も、$P_{UB}$・$P_{BU}$・$P_{BF}$・$P_{FB}$ は 0 でないので、1 つ 1 つの分子は状態を移り続けます。落ち着くのは、各状態にいる分子の割合です。
+$$-\frac{n\lagtime}{\ln\eigval_a^n}=-\frac{n\lagtime}{n\ln\eigval_a}=\relaxtime{a}$$
 
-ここから、問いが 2 つ出てきます。測る量を替えたら、遅いモードが見えなくなることはあるでしょうか。また、定常分布から始めると割合は動きませんが、そのとき測れる量に分子の移り変わりは見えるでしょうか。
+だからマルコフ連鎖なら、緩和時間は 1 ステップの取り方でなく、系の性質です（@thm-relaxation-time-lag）。この例では、粗く見た 3 状態の上で $\Pmat$ そのものを与え、正確にマルコフ連鎖としているので成り立ちます。実際の分子の動きの記録を粗い状態に分けて作った連鎖は正確にはマルコフ連鎖でなく、緩和時間がラグ時間とともに変わることがあります。
 
-## 観測量と現れる時間
+## 消えていく項は確率の偏り
 
-モード $a$ の係数は「初めの側 × 観測量の側」でした。観測量の側 $\lefteig_a\,\text{観測量}$ が 0 なら、どこから始めても、その観測量の期待値にモード $a$ は現れません。初めの側が 0 なら、その始め方でだけ現れません（B から始めた距離がこれでした）。
+分布 $\probvec{k}$ のうち $0.9^k$ で消えていくのは、どんな形のずれでしょうか。$\probvec{k}=\probvec{0}\Pmat^k$ にスペクトル分解を入れると、$a=1$ の項は、$\righteig_1=(1,1,1)^{\mathsf T}$、$\lefteig_1=\statdist$ で $\probvec{0}\righteig_1=1$ なので、定常分布になります。残りは次の形です。
 
-例として、B にいれば 1、いなければ 0 の観測量 $(0,1,0)^{\mathsf T}$ を取ります。その期待値は B にいる確率です。観測量の側は、$\lefteig_1$ で $\statdist_B=$ `{python} dec(dot(phi[0], inB))`、$\lefteig_2$ で `{python} dec(dot(phi[1], inB))`（$\lefteig_2$ の B 成分が 0 なので）、$\lefteig_3$ で `{python} im(dec(dot(phi[2], inB)))` です。U から始めると、初めの側は 1、4、1 なので、期待値は `{python} im(dec(dot(phi[0], inB)) + r"\,(1-" + dec(lam[2]) + "^k)")` です。$k=1$ で $P_{UB}=$ `{python} dec(P[U][B])` に合います。この観測量にはどの始め方でも $\relaxtime{3}$ しか現れず、傾きから $\relaxtime{2}$ は読めません。片対数の傾きから $\relaxtime{2}$ が読めるのは、モード 2 の観測量の側と初めの側がどちらも 0 でないときです。
+$$\probvec{k}=\statdist+\sum_{a\ge2}\eigval_a^k\,\underbrace{\big(\probvec{0}\righteig_a\big)}_{\text{数}}\,\underbrace{\lefteig_a}_{\text{行ベクトル}}$$
 
-次に、定常分布から始めた場合です。初めの側は $\statdist\righteig_a=\lefteig_1\righteig_a$ で、$a\ge2$ では 0 です。そのため、どの観測量の期待値も動きません。それでも分子は状態を移り続けているので、時刻 0 の距離と $k$ ステップ後の距離の積を取り、多くの分子について平均します。そこから定常の期待値の 2 乗を引いたものを、距離の[**自己相関**]{.term}（統計の言葉では自己共分散）と呼びます。
-積の平均には、「時刻 0 に $i$、$k$ ステップ後に $j$」にいる分子の割合が要ります。時刻 0 に $i$ にいる割合は $\statdist_i$ で、そのうち $k$ ステップ後に $j$ にいる割合は $(\Pmat^k)_{ij}$ なので、割合は $\statdist_i(\Pmat^k)_{ij}$ です。積の平均は次のとおりです。
+分布に足されるのは左固有ベクトル $\lefteig_a$ の形です。$k=0$ とおくと $\probvec{0}=\statdist+\sum_{a\ge2}(\probvec{0}\righteig_a)\lefteig_a$ なので、数 $\probvec{0}\righteig_a$ は、初めの分布が形 $\lefteig_a$ をどれだけ持つかを表します。例の連鎖の値は @fig-eigvecs のとおりです。
+
+```{python}
+#| label: fig-eigvecs
+#| echo: false
+#| fig-cap: "左固有ベクトル（上）と右固有ベクトル（下）の成分。左の列が遅いモード 2、右の列が速いモード 3 です。"
+fig, axes = plt.subplots(2, 2, figsize=(5.6, 3.8), sharex=True)
+for r, (vecs, tex) in enumerate(((phi, r"\varphi"), (psi, r"\psi"))):
+    for c, (a, role) in enumerate(((1, "main"), (2, "accent"))):
+        ax = axes[r][c]
+        v = [float(x) for x in vecs[a]]
+        ax.bar(range(3), v, width=0.55, color=R[role], edgecolor=R.line(role))
+        ax.axhline(0, color=R.muted, lw=1)
+        lim = max(abs(x) for x in v) * 1.6
+        ax.set_ylim(-lim, lim)
+        for i, x in enumerate(v):
+            ax.text(i, x + (lim * 0.08 if x >= 0 else -lim * 0.08), ap(x), ha="center",
+                    va="bottom" if x >= 0 else "top", fontsize=11, color=R.text)
+        ax.set_yticks([])
+        ax.set_title(f"${tex}_{a + 1}$（{'遅い' if a == 1 else '速い'}）", fontsize=12)
+        ax.set_xticks(range(3), ["U", "B", "F"])
+plt.tight_layout()
+plt.show()
+```
+
+::: {.fold title="固有ベクトルの値の出し方"}
+$\Pmat\righteig_a=\eigval_a\righteig_a$ を行ごとに解くと、向きは $\righteig_2\propto(4,0,-3)^{\mathsf T}$、$\righteig_3\propto(1,-7,1)^{\mathsf T}$ です。詳細つり合いのもとでは、左固有ベクトルを $(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ と取れます（@thm-detailed-balance-spectrum）。大きさは $\sum_i\statdist_i(\righteig_a)_i^2=1$ にそろえました。こうすると、組の条件 $\lefteig_a\righteig_a=1$ も満たされます。
+:::
+
+**$a\ge2$ の左固有ベクトルは、確率の偏りです。** スペクトル分解の組の条件（$a\ne b$ なら $\lefteig_a\righteig_b=0$）を $b=1$ に使うと、成分の和が 0 になるからです。そのため、分布に足しても確率の合計は変わりません。`{python} im(r"\lefteig_2=" + row(phi[1], ap))` は、U と F の間で確率を移し、B には触れません。係数が正なら U に、負なら F に確率を足します。速いモードの `{python} im(r"\lefteig_3=" + row(phi[2], ap))` は、B の過不足で、その分を U と F が補います。
+
+**右固有ベクトルは、状態の上の関数です。** 状態ごとに 1 つの値を持ち、分布に掛けると 1 つの数になります。
+
+`{python} dm(r"\probvec{0}\righteig_2=" + approx(psi[1][U]) + r"\,(\probvec{0})_{\mathrm U}-" + approx(-psi[1][F]) + r"\,(\probvec{0})_{\mathrm F}")`
+
+この数は、U と F の確率の比が定常分布の比 `{python} dec(PI[U])` : `{python} dec(PI[F])` のときにちょうど 0 です（$(\lefteig_2)_i=\statdist_i(\righteig_2)_i$ の U と F の成分が逆符号で同じ大きさなので）。比が U に寄っていれば正、F に寄っていれば負です。つまり $\probvec{0}\righteig_2$ は、初めの分布が U と F の間の偏りをどれだけ持つかを測ります。B から始めると 0 なので、遅いモードは乗りません。
+
+3 ステップで、速いモードは `{python} im(dec(lam[2]) + "^3=" + dec(lam[2] ** 3))` 倍になってほぼ消えますが、遅いモードは `{python} im(dec(lam[1]) + "^3=" + approx(lam[1] ** 3))` 倍にしか減りません。その後は次の形だけが残ります。
+
+`{python} dm(r"\probvec{k}\approx\statdist+" + dec(lam[1]) + r"^k\,\big(\probvec{0}\righteig_2\big)\,\lefteig_2")`
+
+B の確率はほぼ `{python} dec(PI[B])` のままで、動くのは U と F の間の偏りだけです（@fig-dist）。この偏りがならされることは、U と F の間を確率が行き来すること、つまり折りたたみとほどけの反応です。偏りは、緩和時間 $\relaxtime{2}\approx$ `{python} approx(t2)`$\,\lagtime$ ごとに $1/e$ 倍に減ります。
+
+```{python}
+#| label: fig-dist
+#| echo: false
+#| fig-cap: "U から始めた分布の時間変化。破線は定常分布です。B の確率は数ステップで定常の値に着き、U と F の確率はゆっくり入れ替わります。"
+fig, ax = plt.subplots(figsize=(5.4, 3.0))
+ks = list(range(31))
+for s, mark, role in ((U, "o", "main"), (B, "s", "sub"), (F, "^", "accent")):
+    ax.plot(ks, [float(matpow(P, k)[U][s]) for k in ks], "-" + mark, color=R.line(role), ms=3.5, lw=1.1,
+            label=f"{'UBF'[s]} にいる確率")
+    ax.axhline(float(PI[s]), color=R.line(role), ls="--", lw=0.9)
+ax.set_xlim(0, 30)
+ax.set_ylim(0, 1.02)
+ax.set_xlabel("時間（ラグ時間 τ を単位）")
+ax.set_ylabel("確率")
+ax.legend(frameon=False, fontsize=11)
+plt.tight_layout()
+plt.show()
+```
+
+## 観測量に現れる緩和時間
+
+実験やシミュレーションで追うのは、分布でなく、分子の両端の距離のような量の平均です。距離は U・B・F で `{python} dec(far[U])`、`{python} dec(far[B])`、`{python} dec(far[F])` nm とし、列ベクトルで `{python} im(r"\text{距離}=" + row(far) + r"^{\mathsf T}")` nm と書きます（例として決めた値）。平均 $\probvec{k}\,\text{距離}$ は、上の分解に右から距離を掛けて得られます。
+
+$$
+\begin{aligned}
+&\probvec{k}\,\text{距離}\\
+&\quad=\sum_a\eigval_a^k\,\underbrace{\big(\probvec{0}\righteig_a\big)}_{\text{初めの分布の側}}\,\underbrace{\big(\lefteig_a\,\text{距離}\big)}_{\text{観測量の側}}
+\end{aligned}
+$$
+
+スペクトル分解の項は $\righteig_a\lefteig_a$ の積なので、左から掛ける初めの分布は $\righteig_a$ と組になり、右から掛ける観測量は $\lefteig_a$ と組になります。そのため各項の係数は、初めの分布がモード $a$ の偏りをどれだけ持つか（初めの分布の側）と、観測量がその偏りをどれだけ見るか（観測量の側）の、2 つの数の積に分かれます。U から始めると $\probvec{0}=(1,0,0)$ なので、初めの分布の側は $\righteig_a$ の U 成分です。
+
+| モード | $\probvec{0}\righteig_a$ | $\lefteig_a\,\text{距離}$（nm） | 係数（nm） |
+|:--|:-:|:-:|:-:|
+| 1（定常） | 1 | `{python} dec(mean)` | `{python} dec(mean)` |
+| 2（遅い） | `{python} approx(psi[1][U])` | `{python} approx(side[1])` | `{python} approx(psi[1][U] * side[1])` |
+| 3（速い） | `{python} approx(psi[2][U])` | `{python} approx(side[2])` | `{python} approx(psi[2][U] * side[2])` |
+
+`{python} dm(r"\begin{aligned}&\probvec{k}\,\text{距離}\\&\quad=" + dec(mean) + "+4\\cdot" + dec(lam[1]) + "^k-0.25\\cdot" + dec(lam[2]) + r"^k\ \text{nm}\end{aligned}")`
+
+遅いモードの観測量の側 $\lefteig_2\,\text{距離}$ は、$\lefteig_2$ の B 成分が 0 で、U と F の成分が逆符号で同じ大きさなので、U と F の距離の差に比例します。そのため、U と F で同じ値をとる観測量には、遅いモードが現れません。たとえば「B にいれば 1、いなければ 0」の観測量の平均は B にいる確率で、そこに現れる減っていく項は $0.2^k$ だけで、折りたたみとほどけの緩和は見えません。
+
+## 定常での揺らぎ
+
+定常分布から始めると、平均はもう変わりません。それでも分子は状態を移り続けるので、ある時刻の距離と $k$ ステップ後の距離は、$k$ とともに相関を失っていきます。2 つの積の平均から、平均の 2 乗を引いた量を、距離の[**自己相関**]{.term}（統計の言葉では自己共分散）と呼びます。
+
+時刻 0 に状態 $i$、$k$ ステップ後に $j$ にいる確率は $\statdist_i(\Pmat^k)_{ij}$ なので、積の平均は次の式です。
 
 $$\sum_{i,j}\statdist_i\,\text{距離}_i\,(\Pmat^k)_{ij}\,\text{距離}_j$$
 
-これは期待値の式 $\probvec{0}\Pmat^k\,\text{距離}$ の $\probvec{0}$ を、成分が $\statdist_i\,\text{距離}_i$ の行ベクトルに置き換えたものです。だから前の節と同じ割り方がそのまま使えます。
+これは前の節の式の $\probvec{0}$ を、成分が $\statdist_i\,\text{距離}_i$ の行ベクトルに置き換えたものです。そのため初めの分布の側が $\sum_i\statdist_i\,\text{距離}_i(\righteig_a)_i$ に替わり、$a=1$ の項は平均の 2 乗になって、引いた分と打ち消し合います。
 
-置き換えた後の初めの側は $\sum_i\statdist_i\,\text{距離}_i\,(\righteig_a)_i$ で、これを距離と $\righteig_a$ の**重なり**と呼びます。観測量の側は前の節と同じです。係数は 2 つの積です。
+$$
+\begin{aligned}
+&\text{自己相関}\\
+&\quad=\sum_{a\ge2}\eigval_a^k\Big(\sum_i\statdist_i\,\text{距離}_i\,(\righteig_a)_i\Big)\\&\qquad\times\big(\lefteig_a\,\text{距離}\big)
+\end{aligned}
+$$
 
-- $a=1$：重なりは `{python} dec(overlap[0])`、観測量の側も `{python} dec(side[0])` で、項は定常の期待値の 2 乗です。引いた分と打ち消し合います。
-- $a=2$：重なりは `{python} im(r"0.375\cdot8\cdot4+0.5\cdot1\cdot(-3)=" + dec(overlap[1]))`、観測量の側は `{python} dec(side[1])` で、係数は `{python} dec(auto[1])` です。
-- $a=3$：重なりは `{python} im(r"0.375\cdot8+0.125\cdot6\cdot(-7)+0.5\cdot1=" + dec(overlap[2]))`、観測量の側は `{python} im(dec(side[2]))` で、係数は `{python} dec(auto[2])` です。
+詳細つり合いの関係 $(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ を使うと、$\lefteig_a\,\text{距離}=\sum_i\statdist_i(\righteig_a)_i\,\text{距離}_i$ となり、2 つのかっこは同じ実数 $\coef{a}$ になります。そのため係数は $\coef{a}^2$ で、負になりません（@thm-autocorrelation-modes）。
 
-`{python} dm(r"\begin{aligned}&\text{自己相関}\\&\quad=" + dec(auto[1]) + r"\cdot" + dec(lam[1]) + "^k+" + dec(auto[2]) + r"\cdot" + dec(lam[2]) + r"^k\ \text{nm}^2\end{aligned}")`
+距離では `{python} im(r"\coef{2}\approx" + approx(coef[1]))`、`{python} im(r"\coef{3}\approx" + approx(coef[2]))` nm で、自己相関は `{python} im(approx(coef[1] ** 2) + r"\cdot" + dec(lam[1]) + "^k+" + approx(coef[2] ** 2) + r"\cdot" + dec(lam[2]) + r"^k\ \text{nm}^2")` です。定常での距離の揺らぎが前の値を忘れていく時間には、遅いモードの `{python} approx(t2)`$\,\lagtime$ が主に現れます。
 
-$k=0$ では距離の分散 `{python} dec(var)` nm² で、そのうち `{python} dec(auto[1] / var * 100)`% がモード 2 の分です。定常での距離の揺らぎが前の値を忘れていく時間には、遅い `{python} approx(t2)`$\,\lagtime$ が主に現れます。
+## まとめ
 
-係数が負にならないのは、同じ重なりが 2 回掛かるからです。観測量の側は、$\lefteig_a$ を $\statdist_i(\righteig_a)_i$ から作ったので、重なりを $\sum_i\statdist_i(\righteig_a)_i^2$ で割ったものです。したがって係数は「重なりの 2 乗 ÷ 正の数」です。ここで詳細つり合いを使ったのは、$\lefteig_a$ を $\statdist_i(\righteig_a)_i$ に比例させた所と、$\righteig_a$ を実数に取れる所です。詳細つり合いが無いと、2 つの側は別の数になりえます。$\righteig_a$ を $\sum_i\statdist_i(\righteig_a)_i^2=1$ にそろえると、係数は重なりの 2 乗そのものになります（@thm-autocorrelation-modes）。
-
-## まとめ：冒頭の曲線
-
-U から始めた距離の期待値 `{python} im(curve(U))` nm を、項ごとに読みます。
-
-- **`{python} dec(mean)`**：固有値 1 の項で、定常分布での期待値です。減らないので、緩和時間を持ちません。
-- **`{python} im(dec(psi[1][U] * side[1]) + r"\cdot" + dec(lam[1]) + "^k")`**：係数 4 は、初めの側（$\righteig_2$ の U 成分 4）× 観測量の側（1）です。片対数の傾きが $\relaxtime{2}\approx$ `{python} approx(t2)`$\,\lagtime$ を与えます。これは、集団の中の U の側と F の側の偏りが、B を通ってならされる緩和の時間です。
-- **`{python} im(dec(psi[2][U] * side[2]) + r"\cdot" + dec(lam[2]) + "^k")`**：1 ステップで `{python} dec(lam[2])` 倍になるので、数ステップでほとんど残りません。緩和時間 $\relaxtime{3}\approx$ `{python} approx(t3)`$\,\lagtime$ は、ラグ時間より短い長さです。
-
-固有値 $\eigval_a$ が表す時間の長さは $\relaxtime{a}=-\lagtime/\ln|\eigval_a|$ で、その項が $1/e$ 倍に減るまでの時間です。連鎖が正確にマルコフ連鎖なら、この値はラグ時間の取り方に依りません。
+- 固有値 $0<\eigval_a<1$ は、緩和時間 $\relaxtime{a}=-\lagtime/\ln\eigval_a$ という時間の長さを表します。例の連鎖では `{python} approx(t2)`$\,\lagtime$ と `{python} approx(t3)`$\,\lagtime$ で、マルコフ連鎖ならラグ時間の取り方に依りません。
+- 左固有ベクトル $\lefteig_a$ は確率の偏りで、右固有ベクトル $\righteig_a$ は、初めの分布がその偏りをどれだけ持つかを測る、状態の上の関数です。遅いモードは U と F の間の偏りで、それがならされることが折りたたみとほどけの反応です。
+- 観測量の平均に現れるのは、初めの分布の側と観測量の側の 2 つの数がどちらも 0 でないモードです。定常の自己相関では、詳細つり合いによって 2 つの数が同じになり、係数は 2 乗になります。
 
 :::: {.claims}
 ::: {#def-relaxation-time}
@@ -352,7 +306,7 @@ $|\eigval_a^k|=e^{-k\lagtime/\relaxtime{a}}$ なので、$|\eigval_a^k|$ は、�
 :::
 
 ::: {.proof}
-ラグ時間 $n\lagtime$ の遷移行列は $\Pmat^n$ です（@thm-k-step-transition）。$\Pmat$ を三角行列に相似変換すると、対角に固有値 $\eigval_a$ が重複も含めて並びます。その $n$ 乗の対角は $\eigval_a^n$ なので、$\Pmat^n$ の固有値は、重複も含めて $\eigval_a^n$ です。$|\eigval_a|^n$ の大小の順は $|\eigval_a|$ の順と同じなので、番号は対応します。@eq-relaxation-time から、$-n\lagtime/\ln|\eigval_a^n|=-\lagtime/\ln|\eigval_a|$ です。
+ラグ時間 $n\lagtime$ の遷移行列は $\Pmat^n$ です（@thm-k-step-transition）。$\Pmat$ を複素数の上で三角行列に相似変換すると、対角に固有値 $\eigval_a$ が重複も含めて並びます。その $n$ 乗の対角は $\eigval_a^n$ なので、$\Pmat^n$ の固有値は、重複も含めて $\eigval_a^n$ です。$|\eigval_a|^n$ の大小の順は $|\eigval_a|$ の順と同じなので、番号は対応します。@eq-relaxation-time から、$-n\lagtime/\ln|\eigval_a^n|=-\lagtime/\ln|\eigval_a|$ です。
 :::
 
 ::: {#thm-autocorrelation-modes}
@@ -373,6 +327,6 @@ $$ {#eq-autocorrelation-modes}
 :::
 
 ::: {.proof}
-$\stateat{0}$ が $\statdist$ に従い、そこから $k$ ステップ進むので、$\Pr(\stateat{0}=i,\stateat{k}=j)=\statdist_i(\Pmat^k)_{ij}$ で、$\Expect[\text{観測量}(\stateat{0})\,\text{観測量}(\stateat{k})]=\sum_{i,j}\statdist_i\,\text{観測量}(i)\,(\Pmat^k)_{ij}\,\text{観測量}(j)$ です（@thm-k-step-transition）。@thm-detailed-balance-spectrum から、固有値と $\righteig_a$ は実数で、$\righteig_a$ を重みつきの内積について正規直交に取ると、$(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ は左固有ベクトルで、$\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ は $a=b$ で 1、ほかで 0 です（同じ定理から、この内積で正規直交な $\righteig_a$ が状態の数だけそろい、基底になります）。そのため $\sum_a\righteig_a\lefteig_a$ は単位行列で、$\Pmat^k=\sum_a\eigval_a^k\righteig_a\lefteig_a$ です。これを入れると、$a$ の項は $\eigval_a^k\big(\sum_i\statdist_i\,\text{観測量}(i)(\righteig_a)_i\big)\big(\lefteig_a\,\text{観測量}\big)$ で、2 つのかっこはどちらも実数の $\coef{a}$ なので、積は 0 以上です。$a=1$ の項は $\eigval_1^k\coef{1}^2=\coef{1}^2$ で、$\coef{1}=\sum_i\statdist_i\,\text{観測量}(i)$ は期待値なので、左辺へ移します。
+$\stateat{0}$ が $\statdist$ に従い、そこから $k$ ステップ進むので、$\Pr(\stateat{0}=i,\stateat{k}=j)=\statdist_i(\Pmat^k)_{ij}$ で、$\Expect[\text{観測量}(\stateat{0})\,\text{観測量}(\stateat{k})]=\sum_{i,j}\statdist_i\,\text{観測量}(i)\,(\Pmat^k)_{ij}\,\text{観測量}(j)$ です（@thm-k-step-transition）。@thm-detailed-balance-spectrum から、固有値と $\righteig_a$ は実数で、$\righteig_a$ を重みつきの内積について正規直交に取ると、$(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ は左固有ベクトルで、$\lefteig_a\righteig_b=\sum_i\statdist_i(\righteig_a)_i(\righteig_b)_i$ は $a=b$ で 1、ほかで 0 です（同じ定理から、この内積で正規直交な $\righteig_a$ が状態の数だけそろい、基底になります）。$\righteig_a$ を列に並べた正方行列と $\lefteig_a$ を行に並べた行列の積が単位行列なので、逆の順の積 $\sum_a\righteig_a\lefteig_a$ も単位行列です。これに左から $\Pmat^k$ を掛け、$\Pmat^k\righteig_a=\eigval_a^k\righteig_a$ を使うと、$\Pmat^k=\sum_a\eigval_a^k\righteig_a\lefteig_a$ です。これを入れると、$a$ の項は $\eigval_a^k\big(\sum_i\statdist_i\,\text{観測量}(i)(\righteig_a)_i\big)\big(\lefteig_a\,\text{観測量}\big)$ で、2 つのかっこはどちらも実数の $\coef{a}$ なので（2 つ目は $(\lefteig_a)_i=\statdist_i(\righteig_a)_i$ から）、係数 $\coef{a}^2$ は 0 以上です。$a=1$ の項は $\eigval_1^k\coef{1}^2=\coef{1}^2$ で、$\coef{1}=\sum_i\statdist_i\,\text{観測量}(i)$ は期待値なので、左辺へ移します。
 :::
 ::::

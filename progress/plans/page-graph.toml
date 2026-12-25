@@ -150,23 +150,24 @@ why = "πP=π を定常と読むこと、出入りの差の式、命題 1・2 �
 [[spectrum-timescales.needs]]
 page = "markov-chains"
 what = "マルコフ連鎖では、ラグ時間 nτ の遷移行列が P^n であること（チャップマン–コルモゴロフの式）と、k ステップ後の分布が p(0)P^k であること"
-quote = "ラグ時間 $n\\lagtime$ の遷移行列は $\\Pmat^n$ です（途中の状態について和を取る、[チャップマン–コルモゴロフの式](markov-chains.qmd#term-chapman-kolmogorov-equation)）"
-why = "距離の期待値の式 p(0)P^k 距離、緩和時間がラグ時間に依らないこと、自己相関の同時の割合が崩れる"
+quote = "マルコフ連鎖なら、ラグ時間 $n\\lagtime$ の遷移行列は $\\Pmat^n$ です"
+why = "緩和時間がラグ時間に依らないこと、p(k)=p(0)P^k から始まる分解のすべて、自己相関の同時の確率が崩れる"
 
 [[spectrum-timescales.needs]]
 page = "eigenvectors"
 what = "スペクトル分解 P^k=Σλ_a^kψ_aφ_a と、左右の固有ベクトルの組の条件 φ_aψ_b"
-quote = "ここに $\\Pmat^k=\\sum_a\\eigval_a^k\\righteig_a\\lefteig_a$ を入れると"
-why = "曲線が λ_a^k の和になること、係数を初めの側と観測量の側に割ること、P^n の固有値が λ_a^n であることが崩れる"
+quote = "$\\probvec{k}=\\probvec{0}\\Pmat^k$ にスペクトル分解を入れると"
+why = "分布と観測量の平均を項に分けること、a≥2 の左固有ベクトルの成分の和が 0 である理由、係数を 2 つの側に分けることが崩れる"
 
 [[spectrum-timescales.needs]]
 page = "perron-frobenius"
-what = "定常分布の意味と、k が大きいとき分布が定常分布に近づくこと"
-quote = "$k$ が大きいときに残る定数は、定常分布での期待値"
-why = "固有値 1 の項を定常の期待値と読むこと、定常分布から始めた自己相関の問いが崩れる"
+what = "定常分布の意味と、固有値 1 の項が定常分布として残ること"
+quote = "$\\lefteig_1=\\statdist$ で $\\probvec{0}\\righteig_1=1$ なので、定常分布になります"
+why = "分布を定常分布と偏りに分けること、定常分布から始めた自己相関の問いが崩れる"
 
 [[spectrum-timescales.needs]]
 page = "detailed-balance"
-what = "詳細つり合いを満たす確率ベクトルは定常分布であること、詳細つり合いのもとで固有値が実数で、左固有ベクトルが π_i(ψ_a)_i に比例し、右固有ベクトルが重みつきの内積で正規直交に取れること"
-quote = "詳細つり合いを満たす連鎖では、左固有ベクトルの成分は $\\statdist_i(\\righteig_a)_i$ に比例します"
-why = "π を詳細つり合いから定めること、φ_a の作り方、自己相関の係数が重なりの 2 乗になることが崩れる"
+what = "詳細つり合いのもとで固有値が実数で、左固有ベクトルが (φ_a)_i=π_i(ψ_a)_i と取れ、右固有ベクトルが重みつきの内積で正規直交に取れること"
+quote = "詳細つり合いの関係 $(\\lefteig_a)_i=\\statdist_i(\\righteig_a)_i$ を使うと"
+why = "固有ベクトルの値、p(0)ψ_2 が定常の比で 0 になる理由、自己相関の係数が c_a^2 で 0 以上になることが崩れる"
+
